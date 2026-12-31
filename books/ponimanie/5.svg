@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="480" height="220" viewBox="0 0 480 220" role="img" aria-labelledby="title desc">
+  <title id="title">Как разместить 26 пассажиров</title>
+  <desc id="desc">В четырёх лодках заняты все шесть мест. В пятой лодке два места заняты и четыре свободны.</desc>
+  <defs>
+    <g id="hull" fill="none" stroke="currentColor" stroke-width="3">
+      <path d="M0 0Q33 15 33 54L28 95Q26 107 14 107H-14Q-26 107-28 95L-33 54Q-33 15 0 0Z"/>
+    </g>
+    <g id="pair">
+      <circle cx="-12" r="8"/><circle cx="12" r="8"/>
+    </g>
+    <g id="full" color="#006557" fill="#006557">
+      <use xlink:href="#hull"/>
+      <use xlink:href="#pair" y="35"/><use xlink:href="#pair" y="59"/><use xlink:href="#pair" y="83"/>
+    </g>
+  </defs>
+  <g font-family="Arial, DejaVu Sans, sans-serif" font-size="23" text-anchor="middle" fill="#122e32">
+    <text x="240" y="29" font-size="26" font-weight="bold">26 = 4 · 6 + 2</text>
+    <g transform="translate(60 44)">
+      <use xlink:href="#full"/><use xlink:href="#full" x="90"/><use xlink:href="#full" x="180"/><use xlink:href="#full" x="270"/>
+      <g transform="translate(360)" color="#b53e1e">
+        <use xlink:href="#hull"/><use xlink:href="#pair" y="35" fill="#b53e1e"/>
+        <g fill="none" stroke="#b53e1e" stroke-width="2">
+          <use xlink:href="#pair" y="59"/><use xlink:href="#pair" y="83"/>
+        </g>
+      </g>
+    </g>
+    <g fill="none" stroke-width="2.5" stroke-linejoin="round">
+      <path d="M27 160v9H363v-9" stroke="#006557"/>
+      <path d="M387 160v9h66v-9" stroke="#b53e1e"/>
+    </g>
+    <text x="195" y="199" fill="#006557">24 пассажира</text>
+    <text x="420" y="199" fill="#b53e1e">ещё 2</text>
+  </g>
+</svg>

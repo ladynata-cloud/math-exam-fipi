@@ -6,7 +6,7 @@ import json
 import subprocess
 import unittest
 from unittest.mock import patch
-from oge_worked_steps_book_context import ROOT, PINS, OLD_HELP, NEW_HELP, PAN, matches_worked_steps_ui
+from oge_worked_steps_book_context import ROOT, PINS, OLD_HELP, NEW_HELP, PAN, CIRCLE_OVERVIEW, matches_worked_steps_ui
 from oge_video_models_book_context import without_download_controls, restore_quadrilateral_angles, QUADRILATERAL_ANGLES
 
 spec = importlib.util.spec_from_file_location('book_math', ROOT / 'tools/oge-book-exam-math.py')
@@ -20,8 +20,10 @@ def case(ident, width):
     fixture = FIXTURES[ident].get('sourceVariant', FIXTURES[ident])
     original = fixture['visibleText']
     text = original.replace('Хочешь подсказку?', 'Разобрать по шагам')
-    if ident in ('59', '60') and width == 1280:
-        text = text.replace('Если рисунок не помещается, прокрути его пальцем или кнопками. Стрелки клавиатуры тоже работают. ← ВлевоВправо → ', '')
+    if ident == '58':
+        text = text.replace(PAN, CIRCLE_OVERVIEW if width == 1280 else CIRCLE_OVERVIEW + PAN, 1)
+    elif ident in ('59', '60') and width == 1280:
+        text = text.replace(PAN, '', 1)
     hashes = {route: hashlib.sha256((ROOT / route[1:]).read_bytes()).hexdigest()
               for route in [pin['route'], *PINS['assets']]}
     record = dict(id=ident, width=width, prefix='', route=pin['route'], finalPath=pin['route'],
@@ -193,6 +195,69 @@ class WorkedStepContext(unittest.TestCase):
             with (patch.object(math, 'verified_context', return_value=(text, [])),
                   patch.object(math, 'geom', return_value='0' * 64)):
                 self.assertFalse(math.exact_reviewed_context(record, updated, FIXTURES))
+
+
+class PracticalFigureContext(unittest.TestCase):
+    def check_screen(self, ident, width):
+        slug, anchor, reviewed_sha, original_sha = math.FIGURE_PAGES[ident]
+        page_sha = math.FIGURE_LIVE[ident]
+        folder = '/trainers/oge-1-5-trainers/'
+        route = folder + f'practice-1-5-{slug}.html'
+        raw = (ROOT / route[1:]).read_bytes()
+        self.assertEqual(math.digest(raw), page_sha)
+        self.assertEqual(math.digest(math.restore_book_school(route[1:], raw)), reviewed_sha)
+        fixture = FIXTURES[ident].get('sourceVariant', FIXTURES[ident])
+        original = fixture['visibleText']
+        label = 'Показать рисунок целиком '
+        text = original.replace(anchor, label + anchor, 1)
+        self.assertEqual(text.count(label), 1)
+        paths = [route] + [folder + name for name in math.FIGURE_ASSETS]
+        resources = {p: dict(status=200, sha256=math.digest((ROOT / p[1:]).read_bytes())) for p in paths}
+        nav = dict(kind='oge-return-v1', visibleText='← Все темы ОГЭ Главная',
+                   servedHtmlSha256=page_sha, originalHtmlSha256=original_sha)
+        record = dict(id=ident, width=width, prefix='', route=route, finalPath=route,
+                      sha256=page_sha, finalHtmlSha256=page_sha, resources=resources,
+                      initialVisibleText=text, publicWayfinding=nav,
+                      unfilteredInitialVisibleText=nav['visibleText'] + ' ' + text)
+        oracle = fixture['oracles'][0]
+        # Isolate text/resource checks here. CI independently hashes the actual
+        # SVG nodes for every recorded case and compares the original geometry.
+        with patch.object(math, 'geom', return_value=fixture['geometrySha256']):
+            self.assertTrue(math.exact_reviewed_context(record, oracle, FIXTURES))
+            with patch.object(math, 'restore_book_school', return_value=raw + b' modified'):
+                self.assertFalse(math.exact_reviewed_context(record, oracle, FIXTURES))
+            stale = copy.deepcopy(record)
+            stale['sha256'] = stale['finalHtmlSha256'] = reviewed_sha
+            stale['resources'][route]['sha256'] = stale['publicWayfinding']['servedHtmlSha256'] = reviewed_sha
+            self.assertFalse(math.exact_reviewed_context(stale, oracle, FIXTURES))
+            for bad in (original, text + ' 1', text.replace(label, label * 2),
+                        text.replace(label, '') + ' ' + label.strip(), text.replace(anchor, '0')):
+                changed = dict(record, initialVisibleText=bad,
+                               unfilteredInitialVisibleText=nav['visibleText'] + ' ' + bad)
+                self.assertFalse(math.exact_reviewed_context(changed, oracle, FIXTURES))
+            for key, value in [('width', 1280), ('prefix', '/book/oge/2026-10-31/v1'),
+                               ('route', route + '?other'), ('finalPath', '/'), ('sha256', '0' * 64),
+                               ('finalHtmlSha256', '0' * 64), ('publicWayfinding', None)]:
+                self.assertFalse(math.exact_reviewed_context(dict(record, **{key: value}), oracle, FIXTURES))
+            for key in ('servedHtmlSha256', 'originalHtmlSha256'):
+                changed = dict(record, publicWayfinding=dict(nav, **{key: '0' * 64}))
+                self.assertFalse(math.exact_reviewed_context(changed, oracle, FIXTURES))
+            for key, value in [('prompt', oracle['prompt'] + '?'), ('expected', 'changed')]:
+                self.assertFalse(math.exact_reviewed_context(record, dict(oracle, **{key: value}), FIXTURES))
+            for path in paths:
+                for key, value in [('status', 404), ('sha256', '0' * 64)]:
+                    changed = copy.deepcopy(record)
+                    changed['resources'][path][key] = value
+                    self.assertFalse(math.exact_reviewed_context(changed, oracle, FIXTURES))
+        self.assertFalse(math.exact_reviewed_context(record, oracle, FIXTURES), 'missing SVG')
+
+    def test_one_precise_overview_control_only_on_reviewed_mobile_pages(self):
+        self.assertEqual(set(math.FIGURE_PAGES), {'08', '09', '10', '12'})
+        self.assertEqual(set(math.FIGURE_ASSETS), {'practical-variant.css', 'practical-variant.js'})
+        for ident in math.FIGURE_PAGES:
+            for width in (320, 390):
+                with self.subTest(ident=ident, width=width):
+                    self.check_screen(ident, width)
 
 
 if __name__ == '__main__':

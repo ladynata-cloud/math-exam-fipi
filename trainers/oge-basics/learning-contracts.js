@@ -29,7 +29,8 @@ function fresh(){return {view:'practice',lessonIndex:0,step:0,answer:'',answers:
 function create(contentId,seed,options={}){
  if(contentId!==LAB&&contentId!==ESTIMATE&&!courseStage(contentId)&&!multiplication?.has(contentId)&&!own(bank,contentId))throw Error('Неизвестный тренажёр.');
  if(!Number.isInteger(seed)||seed<0||seed>4294967295)throw Error('Некорректный вариант задания.');
- const varied=contentId===ESTIMATE||contentId==='units-area'||!!courseStage(contentId);
+ const percentPart=contentId==='percentages/percent-of-number-and-whole';
+ const varied=percentPart||contentId===ESTIMATE||contentId==='units-area'||!!courseStage(contentId);
  const generatorVersion=options.generatorVersion===undefined?(varied?2:1):options.generatorVersion;
  if(![1,2].includes(generatorVersion)||(!varied&&generatorVersion!==1))throw Error('Неизвестная версия примера.');
  let source,task,lessons=[],steps=[],items=[],divisionTask=null,divisionTasks=[],rule='';
@@ -38,7 +39,8 @@ function create(contentId,seed,options={}){
  }else if(contentId===ESTIMATE){source=generatorVersion===2?estimation.makeV2(seed):estimation.make(seed);rule=source.rule;task=clone(source.task);steps=clone(source.steps);lessons=source.lessons.map(l=>({...clone(l),question:question(l.question)}));
  }else if(contentId===LAB){const keys=Object.keys(division.levels),level=keys[seed%keys.length];divisionTask=division.make(level,seed||1);source={family:'division',title:'Лаборатория деления уголком'};rule=division.levels[level].idea;task={kind:'input',prompt:divisionTask.dividend+' : '+divisionTask.divisor};steps=division.plan(divisionTask).actions;
  }else{
-  source=bank[contentId](seed);rule=source.rule||'';
+  const generate=percentPart&&generatorVersion===1?bank[contentId].v1:bank[contentId];
+  source=generate(seed);rule=source.rule||'';
   if(source.family==='division'){
    const t=source.task,rows=source.config.lessons[t.mode]||[];
    lessons=rows.map(r=>({title:r[0],short:r[1],lead:r[2],html:r[3],question:question(r[4])}));rule=source.config.rules[t.mode]||'';
@@ -59,6 +61,16 @@ function create(contentId,seed,options={}){
   }else{
    task=question(source.task);
    lessons=source.lessons.map(l=>({title:l.title,short:l.short||l.title,lead:l.lead||l.intro||'',html:l.html||'',question:question(typeof l.question==='function'?l.question():l.question)}));
+   // Preserve the exact practice text in saved v1 tasks, including hints.
+   if(contentId==='units-area'&&generatorVersion===1){
+    if(task.skill==='m2cm2'){
+     task.hint1='1 м² = 10 000 см².';
+     task.hint2='Умножьте на 10 000.';
+    }else if(task.skill==='area'){
+     const cm=Number(task.prompt.match(/<strong>(\d+) см<\/strong>/)[1]);
+     task.hint2=`${cm} см = ${String(cm/100).replace('.',',')} м.`;
+    }
+   }
    // Version 1 envelopes are stored with their complete original explanation.
    if(contentId==='units-area' && generatorVersion===1){
     const lesson=lessons[1];

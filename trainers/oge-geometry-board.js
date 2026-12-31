@@ -54,6 +54,55 @@
     notifyTimer = root.setTimeout(() => { notifyTimer = null; changed(); }, 0);
   }
   root.addEventListener('pagehide', () => { if (notifyTimer !== null) { root.clearTimeout(notifyTimer); notifyTimer = null; } });
+  // Handle local answer fields here, alongside the native input and click handlers.
+  // Shared rooms use the existing bounded replay path without local quiz changes.
+  if (!active) {
+    const q = selector => doc.querySelector(selector);
+    // Карточки выбора типа задания должны работать и без мыши.
+    function prepareTypeCards(){
+     for(const card of doc.querySelectorAll('#main .rzcard,#main .tcard')){
+      if(card.hasAttribute('tabindex'))continue;
+      card.setAttribute('role','button');card.tabIndex=0;
+      card.addEventListener('keydown',event=>{
+       if(event.target!==card||event.defaultPrevented||!['Enter',' '].includes(event.key))return;
+       event.preventDefault();if(!event.repeat)card.click();
+      });
+     }
+    }
+
+    // После зачёта показываем именно отправленное число, включая неверные ответы.
+    // У №17 остаётся ещё одна попытка, пока «Ответить» доступна.
+    function refreshControls(){
+     prepareTypeCards();
+     const [answer,check,next]=({16:['#qAns','#qCheck','#qNext'],17:['#ans','#chk','#nxt'],18:['#qIn','#qOk','#qNext']})[page];
+     const field=q(answer),submit=q(check),proceed=q(next);
+     if(!field||!submit)return;
+     if(page===18&&proceed&&!submit.disabled)submit.disabled=true;
+     if(submit.disabled&&proceed&&!field.disabled)field.disabled=true;
+    }
+    if(page===16){
+
+    // Пробел между цифрами не должен превращать два числа в один ответ.
+    function checkNumberFormat(event){
+     const action=event.target.closest?.('#qCheck,#check');
+     if(event.type==='click'&&!action)return;
+     if(event.type==='keydown'&&(event.key!=='Enter'||!event.target.matches('#qAns,#ans')))return;
+     const field=doc.querySelector((action||event.target).id.startsWith('q')?'#qAns':'#ans');
+     if(!field||field.disabled||!/\d\s+\d/.test(field.value))return;
+     event.preventDefault();event.stopImmediatePropagation();
+     field.setCustomValidity('Запишите одно число без пробелов между цифрами.');
+     field.reportValidity();field.setCustomValidity('');
+    }
+    doc.addEventListener('click',checkNumberFormat,true);
+    doc.addEventListener('keydown',checkNumberFormat,true);
+
+    }
+    if(q('#main')){
+     refreshControls();
+     new MutationObserver(refreshControls).observe(q('#main'),{subtree:true,childList:true,attributes:true,attributeFilter:['disabled']});
+    }
+  }
+
   // Assistance is sticky for this actual task, not merely the visible help panel.
   doc.addEventListener('click', function(event) {
     if (applying) return;

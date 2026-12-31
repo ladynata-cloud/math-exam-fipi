@@ -69,6 +69,11 @@
   .dots span{width:14px;height:14px;border:1.5px solid var(--ink);border-radius:3px}
   .dots span.ok{background:var(--ink)}
   .dots span.bad{background:var(--red);border-color:var(--red)}
+  .path18{display:flex;flex-wrap:wrap;gap:8px 18px;margin:6px 0 16px;padding:12px 16px;background:#edf3ff;border-radius:12px}
+  .path18 a{color:#16307f;font-weight:700;text-underline-offset:3px}
+  .wrap{overflow-wrap:anywhere}
+  .transfer{margin-top:12px;padding:12px;border-left:3px solid #16307f;background:#edf3ff}
+  @media(max-width:540px){.cases,.methods,.plist{grid-template-columns:1fr}.row>*{max-width:100%}}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -80,6 +85,10 @@
 <body>
 <div class="wrap">
   <a class="back" href="index.html">← Оглавление</a>
+  <nav class="path18" aria-label="Маршрут по заданию 18">
+    <a href="school.html">Мой маршрут №18</a>
+    <a href="irrational.html">Дальше · корни и знак правой части →</a>
+  </nav>
   <p class="eyebrow">задание 18 · глава 3 · дробно-рациональные уравнения</p>
   <h1>Дробно-рациональные уравнения</h1>
   <p class="lede">Дробь равна нулю, когда числитель — ноль, а знаменатель — <b>нет</b>. Вся глава про второе условие: выколотые точки съедают кандидатов в корни, и именно на этом строятся задачи с параметром.</p>
@@ -105,12 +114,13 @@
 
     <div class="card">
       <h2>Неравенства с дробью</h2>
-      <p>Умножать неравенство на знаменатель нельзя — его знак зависит от x. Дробные неравенства решаются <b>методом интервалов</b>: нули числителя — обычные точки, нули знаменателя — всегда выколотые. Этому посвящён отдельный тренажёр курса — «Метод интервалов».</p>
+      <p>Перед умножением неравенства на знаменатель установи его знак. Если он отрицательный, знак неравенства меняется. Нулевой знаменатель запрещён. Дробные неравенства решаются <b>методом интервалов</b>: нули числителя — обычные точки, нули знаменателя — всегда выколотые. Этому посвящён отдельный тренажёр курса — «Метод интервалов».</p>
     </div>
 
     <div class="card">
       <h2>Мостик к графике: дробно-линейная функция</h2>
-      <p>Любая дробь <span class="fx">(ax + b)/(cx + d)</span> выделением целой части превращается в <span class="fx">k/(x − h) + v</span> — гиперболу со смещённым центром <span class="fx">(h; v)</span>. Асимптоты <span class="fx">x = h</span> и <span class="fx">y = v</span> — это скелет графика: научись читать по ним коэффициенты в «Живых моделях».</p>
+      <p>При c ≠ 0 дробь <span class="fx">(ax + b)/(cx + d)</span> можно записать как <span class="fx">k/(x − h) + v</span>. Здесь h = −d/c, v = a/c, k = (bc − ad)/c². Например, (2x + 1)/(x − 3) = 2 + 7/(x − 3). При k ≠ 0 график — гипербола с асимптотами x = h и y = v.</p>
+      <p>Если k = 0, получается прямая y = v с выколотой точкой при x = h. При c = 0 знаменатель постоянный. Если d ≠ 0, делим на d, а при d = 0 дробь нигде не определена.</p>
     </div>
   </section>
 
@@ -127,7 +137,7 @@
       <p class="liveinfo" id="vInfo"></p>
       <p>Перечисли <b>все</b> значения a, при которых корней меньше двух (через точку с запятой):</p>
       <div class="row">
-        <input type="text" id="vAns" inputmode="decimal" autocomplete="off" style="width:220px" aria-label="значения a">
+        <input type="text" id="vAns" inputmode="text" autocomplete="off" style="width:220px" aria-label="значения a">
         <button class="btn" id="vCheck">Проверить</button>
       </div>
       <div class="feedback" id="vFb"></div>
@@ -187,7 +197,7 @@
   <section class="view" id="view-test">
     <div class="card red">
       <h2>Квиз: выколотые точки</h2>
-      <p class="small muted">Четыре вопроса. Если значений несколько — перечисли через точку с запятой (например: -4; 0; 4).</p>
+      <p class="small muted">Четыре вопроса. Если значений несколько — перечисли через точку с запятой (например, −7; 6).</p>
       <div class="dots" id="quizDots"></div>
       <div id="quizList"></div>
       <div class="row" style="margin-top:6px">
@@ -205,7 +215,7 @@
   </section>
 </div>
 
-<script src="number-input.js"></script>
+<script src="number-input.js?v=20261227-1"></script>
 <script>
 (function(){
   "use strict";
@@ -253,20 +263,6 @@
     });
   });
 
-  /* парсеры: 0.5 / 0,5 / 1/2 ; множества через ; или пробел */
-  function pset(v){
-    v=(v||"").trim();
-    if(!v) return null;
-    var parts=v.replace(/\s*\/\s*/g,"/").split(/[;\s]+/).filter(Boolean).map(parseParameterNumber);
-    if(parts.some(function(x){return x==null||isNaN(x);})) return NaN;
-    parts.sort(function(a,b){return a-b;});
-    return parts.filter(function(x,i){return i===0||Math.abs(x-parts[i-1])>1e-9;});
-  }
-  function sameSet(u,a){
-    if(!u||typeof u==="number"||u.length!==a.length) return false;
-    for(var i=0;i<a.length;i++) if(Math.abs(u[i]-a[i])>1e-9) return false;
-    return true;
-  }
   function fmt(x){ return Number.isInteger(x)?(""+x):(""+x).replace(".",","); }
 
   /* =======================================================
@@ -389,7 +385,7 @@
       if(!cur) return;
       var k=parseParameterNumber($("#hk").value), h=parseParameterNumber($("#hh").value), v=parseParameterNumber($("#hv").value);
       if(k===null||h===null||v===null){ fb.className="feedback warn on"; fb.textContent="Впиши все три коэффициента."; return; }
-      var ok=Math.abs(k-cur.k)<1e-9&&Math.abs(h-cur.h)<1e-9&&Math.abs(v-cur.v)<1e-9;
+      var ok=parameterEquals($("#hk").value,cur.k)&&parameterEquals($("#hh").value,cur.h)&&parameterEquals($("#hv").value,cur.v);
       if(ok){
         streak++; if(streak>best){best=streak; save({drillBest:best});}
         $("#hStreak").textContent=streak; $("#hBest").textContent=best;
@@ -528,42 +524,12 @@
       { t:"4. При каком a уравнение (x² − 1)/(x − 1) = a не имеет корней?", a:[2],
         s:"При x ≠ 1 левая часть равна x + 1.\nx + 1 = a → x = a − 1, и нужно a − 1 ≠ 1.\nПри a = 2 единственный кандидат совпал с выколотой точкой — корней нет.\nОтвет: 2." }
     ];
-    var list=$("#quizList"), dots=$("#quizDots");
-    quiz.forEach(function(q,i){
-      var wrap=document.createElement("div");
-      wrap.className="card"; wrap.style.background="rgba(255,255,255,.55)"; wrap.style.borderColor="var(--line)"; wrap.style.marginBottom="12px";
-      wrap.innerHTML='<p class="qtask fx">'+q.t+'</p>'
-        +'<div class="row"><label class="mono small">Ответ:</label>'
-        +'<input type="text" inputmode="decimal" autocomplete="off" data-i="'+i+'" style="width:170px" aria-label="ответ на вопрос '+(i+1)+'">'
-        +'<button class="btn ghost" data-sol="'+i+'">Разбор</button></div>'
-        +'<div class="sol qsol" id="qsol'+i+'">'+q.s+'</div>';
-      list.appendChild(wrap);
-      dots.appendChild(document.createElement("span"));
-    });
-    $$("[data-sol]",list).forEach(function(btn){
-      btn.addEventListener("click",function(){ $("#qsol"+btn.dataset.sol).classList.toggle("on"); });
-    });
-    $("#quizCheck").addEventListener("click",function(){
-      var right=0, filled=0;
-      $$("input[data-i]",list).forEach(function(inp,i){
-        var u=pset(inp.value); var d=dots.children[i];
-        d.className="";
-        if(u===null) return;
-        filled++;
-        if(sameSet(u,quiz[i].a)){ right++; d.className="ok"; }
-        else d.className="bad";
-      });
-      var fb=$("#quizFb");
-      if(filled<quiz.length){ fb.className="feedback warn on"; fb.textContent="Заполнены не все поля: "+filled+" из "+quiz.length+"."; }
-      else if(right===quiz.length){ fb.className="feedback ok on"; fb.textContent="4 из 4 — глава закрыта. Выколотые точки больше не съедят твои корни."; save({passed:true,key:"quiz"}); }
-      else { fb.className="feedback bad on"; fb.textContent="Верно "+right+" из "+quiz.length+". Каждый кандидат из числителя проверяй против нулей знаменателя."; }
-    });
-    $("#quizReset").addEventListener("click",function(){
-      $$("input[data-i]",list).forEach(function(inp){inp.value="";});
-      Array.prototype.forEach.call(dots.children,function(d){d.className="";});
-      $("#quizFb").className="feedback";
-      $$(".qsol",list).forEach(function(s){s.classList.remove("on");});
-    });
+    parameterQuiz(quiz,TID,save,"quiz",[
+      ["Найди нуль числителя и подставь в знаменатель. Когда кандидат запрещён?", "При каком a уравнение (x − 7)/(x + a) = 0 не имеет корней?", -7, "Единственный нуль числителя равен 7. Когда 7 + a = 0?", "Числитель даёт x = −1. Реши −1 + a = 0, чтобы исключить этот корень."],
+      ["Выпиши оба нуля числителя. Какой из них обращает знаменатель в ноль?", "Найди корень (x² − 25)/(x + 5) = 0.", 5, "Из чисел 5 и −5 исключи то, которое обращает x + 5 в ноль.", "Разложи x² − 9 на (x − 3)(x + 3). После сокращения сохрани запрет x ≠ 3."],
+      ["Кандидаты могут совпасть между собой или с запрещённой точкой. Проверь оба события.", "При каком отрицательном a уравнение (x² − a²)/(x + 6) = 0 имеет один корень?", -6, "Проверь, при каком отрицательном a один из кандидатов ±a равен −6.", "Проверь три равенства отдельно. Когда a = −a, когда a = 4, когда −a = 4?"],
+      ["Сократи дробь, сохрани запрет. При каком a решение нарушит его?", "При каком a уравнение (x² − 9)/(x − 3) = a не имеет корней?", 6, "После сокращения получается x + 3 = a при x ≠ 3. Какое значение принимает x + 3 в запрещённой точке?", "После сокращения x = a − 1, но x ≠ 1. Какое a нарушит ограничение?"]
+    ]);
   })();
 
   /* =======================================================
@@ -592,7 +558,6 @@
       btn.addEventListener("click",function(){
         var el=$("#hsol"+btn.dataset.h); el.classList.toggle("on");
         btn.textContent=el.classList.contains("on")?"Скрыть разбор":"Показать разбор";
-        if(el.classList.contains("on")) save({key:"hw"+btn.dataset.h});
       });
     });
   })();

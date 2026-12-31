@@ -202,7 +202,7 @@ function methodPlan(t){
    'Переведи ребро в сантиметры. Посчитай кубики в одном слое и умножь на число слоёв.',
    'Вдоль одного ребра кубики стоят в один ряд. А сколько таких рядов в слое и сколько слоёв в кубе?'];
  case 'practice-units-match':
-  return ['Как сравнить длину вагона и высоту стола, если в вариантах разные единицы?',
+  return ['Как сравнить длины, если в вариантах разные единицы?',
    'Выразить обе длины в метрах','Сравнить только числа перед единицами',
    'Переведи сантиметры в метры. Затем проверь, какая из величин могла бы быть меньше метра.',
    'Например, 50 см меньше 2 м, хотя 50 больше 2. Сравни длины в одинаковых единицах.'];
@@ -1180,7 +1180,7 @@ function practiceRows(id){
    ? '<p role="status">Чтобы увидеть чертёж, обнови страницу. Все размеры есть в условии.</p>'
    : `<div class="task-support">${root.PathPracticeView.markup(t)}${primaryVisual(t)}</div>`;
   const opening=practiceFigure ? support+statement : statement+support;
-  host.innerHTML=`<div class="task-first-course">${lineNav}<div class="task-first-heading"><span class="eyebrow">ЕГЭ 2027 · Базовый уровень · Задание ${meta.pos}</span><h1>${E(meta.title)}</h1></div><section class="panel task-first-problem${besideFigure?' plane-problem':''}" aria-label="Условие и ответ">${opening}${inputMarkup(t,'answer',question({q:prompt}),undefined,l.seed)}<p id="feedback" class="feedback" role="status"></p>${learningCycle?'<div id="completionAction" hidden></div>':''}${learningActions}<div class="actions task-first-help-actions"><button id="startSteps" type="button">Решать по шагам</button></div><details id="taskHelp" class="task-first-help"><summary>Подсказка к задаче</summary><div class="task-first-help-body">${u.legacyDraft?`<aside class="callout"><strong>Ранее записано</strong><p>${E(u.legacyDraft)}</p><p class="muted">Эта запись сохранена из прежнего урока. Проверь, к какому шагу она относится; в ответ задачи она не подставляется.</p></aside>`:''}${learningCycle && firstQuestions[t.id]?`<p id="methodOpening" data-method-question>${M(openingQuestion(t))}</p>${besideFigure&&!desk?idea:`<details id="methodDetails"><summary>Как выполнить шаг</summary>${idea}</details>`}`:idea}<details id="taskModel"><summary>Как это увидеть на модели?</summary>${t.model.expansion?`<p>${M(t.model.expansion)}</p>`:''}<div id="model"></div></details><details id="taskSteps"><summary>Помочь решить по шагам?</summary><div id="taskStepsBody"></div>${meta.id==='equations'||D.equationPractice?.has(meta.id)?'<button type="button" id="moreGuided">Ещё похожее уравнение по шагам</button>':''}</details><button type="button" id="returnToAnswer">Вернуться к моему ответу</button></div></details><div class="actions task-first-next">${nextLink}<button id="new" type="button">Ещё задача этого типа</button><a class="btn" href="#map">Выбрать задание</a></div></section><div class="task-first-skill-map"></div><details id="taskNote" class="task-first-note"><summary>Хочешь объяснить своё решение?</summary><label for="note">Как ты получил ответ и как его проверил?</label><textarea id="note" rows="4"></textarea><p class="muted">Запись сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает рассуждение.</p></details><details class="task-first-options"><summary>Другие типы и результаты</summary><label for="typeSelect">Какой тип задачи разобрать?</label><select id="typeSelect">${currentIndex.map(m=>`<option value="${m.id}" ${m.id===meta.id?'selected':''}>${E(m.title)}</option>`).join('')}</select><p><a href="#report">Мой отчёт</a> · <a href="../sources/index.html#p${meta.pos}">Источники и границы покрытия</a></p><p class="muted">Это авторские учебные задачи. Помощь, исправление и самостоятельное решение нового условия учитываются отдельно.</p>${context.equationPracticeLinks(meta.id)}${context.fractionPracticeLink(meta.id)}</details></div>`;
+  host.innerHTML=`<div class="task-first-course">${lineNav}<div class="task-first-heading"><span class="eyebrow">ЕГЭ 2027 · Базовый уровень · Задание ${meta.pos}</span><h1>${E(meta.title)}</h1></div><section class="panel task-first-problem${besideFigure?' plane-problem':''}" aria-label="Условие и ответ">${opening}${inputMarkup(t,'answer',question({q:prompt}),undefined,l.seed)}<p id="feedback" class="feedback" role="status"></p>${learningCycle?'<div id="completionAction" hidden></div>':''}${learningActions}<div class="actions task-first-help-actions"><button id="startSteps" type="button">Решать по шагам</button></div><details id="taskHelp" class="task-first-help"><summary>Подсказка к задаче</summary><div class="task-first-help-body">${u.legacyDraft?`<aside class="callout"><strong>Ранее записано</strong><p>${E(u.legacyDraft)}</p><p class="muted">Эта запись сохранена из прежнего урока. Проверь, к какому шагу она относится; в ответ задачи она не подставляется.</p></aside>`:''}${learningCycle && firstQuestions[t.id]?`<p id="methodOpening" data-method-question>${M(openingQuestion(t))}</p>${besideFigure&&!desk?idea:`<details id="methodDetails"><summary>Как выполнить шаг</summary>${idea}</details>`}`:idea}<details id="taskModel"><summary>Как это увидеть на модели?</summary>${t.model.expansion?`<p>${M(t.model.expansion)}</p>`:''}<div id="model"></div></details><details id="taskSteps"><summary>Помочь решить по шагам?</summary><div id="taskStepsBody"></div>${meta.id==='equations'||D.equationPractice?.has(meta.id)?'<button type="button" id="moreGuided">Ещё похожее уравнение по шагам</button>':''}</details><button type="button" id="returnToAnswer">Вернуться к моему ответу</button></div></details><div class="actions task-first-next">${nextLink}<button id="new" type="button">Ещё задача этого типа</button><a class="btn" href="#map">Выбрать задание</a></div></section><div class="task-first-skill-map"></div><details id="taskNote" class="task-first-note"><summary>Хочешь объяснить своё решение?</summary><label for="note">Как ты получил ответ и как его проверил?</label><textarea id="note" rows="4"></textarea><p class="muted">Это общий блокнот по теме. При смене задачи запись сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает рассуждение.</p></details><details class="task-first-options"><summary>Другие типы и результаты</summary><label for="typeSelect">Какой тип задачи разобрать?</label><select id="typeSelect">${currentIndex.map(m=>`<option value="${m.id}" ${m.id===meta.id?'selected':''}>${E(m.title)}</option>`).join('')}</select><p><a href="#report">Мой отчёт</a> · <a href="../sources/index.html#p${meta.pos}">Источники и границы покрытия</a></p><p class="muted">Это авторские учебные задачи. Помощь, исправление и самостоятельное решение нового условия учитываются отдельно.</p>${context.equationPracticeLinks(meta.id)}${context.fractionPracticeLink(meta.id)}</details></div>`;
   if(learningCycle && root.self===root.top && new URLSearchParams(root.location.search).get('learning')!=='1' &&
      Number.isInteger(meta.pos) && meta.pos>=1 && meta.pos<=21){
    const lab=meta.pos===20?'<a href="/books/ege/base-20.html">Средняя скорость по часам</a>':
@@ -1314,6 +1314,9 @@ function practiceRows(id){
     const packs=D.counted(t.answer,'упаковке','упаковках','упаковках');
     const amount=D.counted(t.answer*t.params.pack,'тетрадь','тетради','тетрадей');
     u.feedback=`${lead} В ${packs} ${amount} — этого хватит.`;
+   }else if(t.id==='practice-percent-reverse'){
+    const {p,after}=t.params, remainder=100-p, coefficient=D.F(remainder/100);
+    u.feedback=`${lead} До скидки товар стоил ${D.F(t.answer)} ₽. Осталось 100% − ${p}% = ${remainder}% прежней цены. На 1% приходится ${D.F(after)} : ${remainder} = ${D.F(after/remainder)} ₽. Поскольку ${remainder}% = ${coefficient}, оба способа дают одну цену. ${D.F(after)} : ${remainder} · 100 = ${D.F(after)} : ${coefficient} = ${D.F(t.answer)} ₽.`;
    }else{
     const draft=u.finalDraft.trim();
     const accepted=root.PathPracticeView.answerChoices(t)?.find(choice=>choice.value===draft)?.label
@@ -1331,13 +1334,54 @@ function practiceRows(id){
    const redraw=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.getAttribute('data-'+prefix+'-choice')===input.value)));
    buttons.forEach(b=>b.onclick=()=>{input.value=b.getAttribute('data-'+prefix+'-choice');change(input.value);redraw();});redraw();
   }
-  const writeFinal=value=>{if(learningCycle && l.done)return;u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;save();};
+  const writeFinal=value=>{
+   if(learningCycle && l.done)return;
+   u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;
+   if(desk&&u.feedbackKind==='bad'){
+    u.feedback=u.feedbackKind='';$('#feedback').textContent='';$('#feedback').className='feedback';
+    root.EgeRemediation.clear?.();
+   }
+   save();
+  };
+  // Formatting problems do not spend a first attempt. The checker still owns all
+  // mathematical decisions, including multiple valid digit strings.
+  const zeroDenominator=value=>/\/\s*[+−-]?0(?:[,.]0*)?$/.test(value.trim());
+  function formatIssue(item,value){
+   if(!desk||root.PathPracticeView.answerChoices(item))return '';
+   const entered=value.trim();
+   if(item.answerKind==='match')return /^\d+$/.test(entered)?'':'Введи четыре цифры подряд, без пробелов.';
+   if(['solutions','multi'].includes(item.answerKind))return /^\d+$/.test(entered)?'':'Введи только цифры подряд, без пробелов.';
+   if(item.rule||item.exactValue||item.answerKind||!Number.isFinite(item.a??item.answer))return '';
+   if(D.parse(entered)!==null)return '';
+   return zeroDenominator(entered)?'Знаменатель дроби не может равняться нулю.':'Не удалось прочитать число. Введи, например, 0,75 или 3/4 без единиц измерения.';
+  }
+  function finalAdvice(value){
+   if(!desk||t.id==='round')return learningFeedback(t,value);
+   const cue=retryMessage(t,value,t.steps.length);
+   if(cue)return cue;
+   const usual=learningFeedback(t,value);
+   if(l.step!==t.steps.length)return usual;
+   if(t.answerKind==='multi')return 'Сравни проверенные пункты. Выпиши номера утверждений с ответом 1, без повторений.';
+   if(t.answerKind==='match')return 'Сверь запись с пройденными шагами. Для каждой буквы выпиши выбранный номер в порядке из условия.';
+   if(t.id==='practice-digits-multiple')return 'Проверь, что все четыре цифры чётные и разные. Сверь последнюю цифру и сумму цифр с тем, что уже нашёл.';
+   if(!usual.startsWith('Пока не получилось. Начни с вопроса'))return usual;
+   return 'Все шаги уже проверены. Сравни свой итог с записью решения. '+question(t);
+  }
   answer.oninput=()=>writeFinal(answer.value);bindChoices('answer',writeFinal);
   $('#answerForm').onsubmit=event=>{
    event.preventDefault();const value=answer.value;
    if(learningCycle && l.done)return;
    if(!value.trim())return feedback('Сначала запиши ответ на вопрос задачи.',true);
    if(l.done)return feedback('Этот вариант уже проверен. Нажми «Ещё задача этого типа».');
+   const issue=formatIssue(t,value);
+   if(issue){
+    feedback(issue+' Попытка не потрачена.',true);
+    if(zeroDenominator(value)){
+     root.EgeRemediation.show({id:meta.id,meta,task:t,value:value.replace(/−/g,'-'),expected:t.answer,openSteps});
+     $('#ege-remediation a')?.addEventListener('click',markHelp,{once:true});
+    }
+    return;
+   }
    const ok=D.correct(t,value),independent=!l.attempted&&!l.help&&!seen(t);
    l.attempted=true;expose(t);
    if(ok){
@@ -1352,7 +1396,9 @@ function practiceRows(id){
      feedback(independent?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.');
     }
    }
-   else{l.help=true;if(learningCycle)u.mistakes=Math.min(1000,u.mistakes+1);feedback(root.PathPracticeView.wrongFeedback(t,value,learningCycle?(desk&&t.id!=='round'&&retryMessage(t,value,t.steps.length)||learningFeedback(t,value)):'Пока неверно. Проверь, что нужно найти, знак и единицы. Если трудно, открой подсказку.'),true);root.EgeRemediation.show({id:meta.id,meta,task:t,value,expected:t.answer,openSteps});}
+   else{l.help=true;if(learningCycle)u.mistakes=Math.min(1000,u.mistakes+1);feedback(root.PathPracticeView.wrongFeedback(t,value,learningCycle?finalAdvice(value):'Пока неверно. Проверь, что нужно найти, знак и единицы. Если трудно, открой подсказку.') ,true);
+    if(desk&&l.step===t.steps.length)root.EgeRemediation.clear?.();
+    else root.EgeRemediation.show({id:meta.id,meta,task:t,value,expected:t.answer,openSteps});}
    save();
   };
   let mountedModel=false;
@@ -1420,7 +1466,9 @@ function practiceRows(id){
    }
    if(!$('#stepAnswerForm'))return;
    const stepFormat=$('#stepAnswerFormat');
-   if(stepFormat.textContent.startsWith('Введи число без единиц измерения.'))stepFormat.textContent='Число без единиц. Дробь можно ввести через / или с запятой.';
+   if(t.answerKind==='match')stepFormat.textContent='Введи номер варианта для этого пункта.';
+   else if(t.id==='practice-logic-order')stepFormat.textContent='Введи 1, если это обязательно верно, или 0, если такого вывода сделать нельзя.';
+   else if(stepFormat.textContent.startsWith('Введи число без единиц измерения.'))stepFormat.textContent='Число без единиц. Дробь можно ввести через / или с запятой.';
    $('#stepAnswerForm').append(stepFormat);
    $('#stepWhy').before($('#stepFeedback'));
    $('#stepWhy>summary').textContent='Подсказка к этому шагу';
@@ -1470,7 +1518,11 @@ function practiceRows(id){
    skillMap?.refresh();
    if(!step||!$('#stepAnswer'))return;
    const field=$('#stepAnswer');field.value=u.stepDraft;
-   const writeStep=value=>{u.stepDraft=value.slice(0,10000);save();};field.oninput=()=>writeStep(field.value);bindChoices('stepAnswer',writeStep);
+   const writeStep=value=>{
+    u.stepDraft=value.slice(0,10000);
+    if(desk&&$('#stepFeedback').textContent){u.stepFeedback='';$('#stepFeedback').textContent='';root.EgeRemediation.clear?.();}
+    save();
+   };field.oninput=()=>writeStep(field.value);bindChoices('stepAnswer',writeStep);
    $('#stepAnswerForm').onsubmit=event=>{
     event.preventDefault();
     const value=field.value;
@@ -1479,7 +1531,8 @@ function practiceRows(id){
      return;
     }
     markHelp();
-    if(D.correct(step,value)){
+    const issue=formatIssue(step,value);
+    if(!issue&&D.correct(step,value)){
      root.EgeRemediation.clear?.();
      u.stepAnswers[l.step]=value;
      l.step++;
@@ -1500,10 +1553,10 @@ function practiceRows(id){
      const fallback=desk
       ? retryMessage(t,value,l.step)||'Проверь этот шаг. '+hintText()
       : 'Проверь этот шаг. '+(route||planeTasks.has(t.id) ? hintText() : step.why);
-     u.stepFeedback=root.PathPracticeView.wrongFeedback(step,value,planeFeedback(t,value,l.step)||fallback);
+     u.stepFeedback=issue||root.PathPracticeView.wrongFeedback(step,value,planeFeedback(t,value,l.step)||fallback);
      $('#stepFeedback').innerHTML=M(u.stepFeedback);
      $('#stepFeedback').className='feedback bad';
-     root.EgeRemediation.show({id:meta.id,meta,task:t,stepIndex:l.step,value,expected:step.a,feedback:$('#stepFeedback')});
+     root.EgeRemediation.show({id:meta.id,meta,task:t,stepIndex:l.step,value:value.replace(/−/g,'-'),expected:step.a,feedback:$('#stepFeedback')});
      if(desk){
       const reminder=$('#stepFeedback + #ege-remediation');
       const repeated=reminder?.querySelector('p');
@@ -1609,7 +1662,7 @@ function practiceRows(id){
     // Explicitly switching to a new independent task must survive a reload.
     const entry=new URL(root.location.href);
     entry.searchParams.delete('guide');
-    root.history.replaceState(root.history.state,'',entry.href);
+    root.history.replaceState({...root.history.state,bookLesson:meta.id},'',entry.href);
    }
    fresh(meta.id);
    if(learningCycle) {
@@ -1618,12 +1671,12 @@ function practiceRows(id){
    }
   }
   studyButton.onclick=()=>{
-   if(!studyLink || l.done || !(u.finalDraft || u.legacyDraft || u.stepDraft || l.step))return startIndependent();
+   if((!studyLink&&(!desk||root.history?.state?.bookLesson!==meta.id)) || l.done || !(u.finalDraft || u.legacyDraft || u.stepDraft || l.step))return startIndependent();
    // A fresh seed replaces both input buffers. Give the learner a way back.
    const question=root.document.createElement('div');
    question.className='callout';
    question.id='bookReplaceQuestion';
-   question.innerHTML='<p>В новой задаче будут другие числа. Текущий черновик и шаги этого решения сотрутся.</p><div class="actions"><button type="button" id="bookStay">Продолжить эту задачу</button><button type="button" id="bookReplace">Начать новую</button></div>';
+   question.innerHTML='<p>Начать другую попытку? Текущий черновик и шаги этого решения сотрутся.</p><div class="actions"><button type="button" id="bookStay">Продолжить эту задачу</button><button type="button" id="bookReplace">Начать новую</button></div>';
    studyButton.hidden=true;
    studyButton.after(question);
    $('#bookStay').onclick=()=>{question.remove();studyButton.hidden=false;studyButton.focus();};

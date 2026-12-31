@@ -31,13 +31,55 @@
     if (text.includes('/') || text.includes(':')) return 'Запиши числитель и знаменатель целыми числами через одну черту «/».';
     return 'Введи только число без единиц измерения. Дробную часть можно отделить запятой или точкой.';
   }
+  // Classify exact fractions, including a negative denominator. A repeated
+  // value may be written differently on the next attempt.
+  function parameterFeedback(q, value, step, repeat) {
+    const {sum,limit} = q.parameterRoots;
+    const [n,d] = value[1] > 0n ? value : value.map(v=>-v);
+    const top = BigInt(limit)*d;
+    if (step === 0) return {help:true,message:repeat
+      ? `Если один из корней нулевой, подставь x = 0 в x² − ${sum}x + a = 0. Что осталось слева?`
+      : 'Сейчас нужен параметр, при котором произведение корней равно нулю. Вырази его по теореме Виета.'};
+    if (step === 1) return {help:true,message:repeat
+      ? `Сравни коэффициенты в (x − ${sum/2})² и x² − ${sum}x + a. Какой свободный член нужен для полного квадрата?`
+      : (n === 0n ? 'Это ответ на предыдущий шаг. ' : '') + q.steps[1][1]};
+    if (n === top) {
+      if (!repeat) return {message:q.mistake[1],help:true,first:false};
+      return {
+        message:`Подставь a = ${limit}. Получается (x − ${sum/2})² = 0. Сколько разных значений x подходит?`,
+        probe:`Есть только x = ${sum/2}. Эта граница не входит. Возьми ближайшее целое слева и проверь его.`,
+        help:true
+      };
+    }
+    if (n === 0n) return {
+      first:step < 0,part:q.steps[0][0],help:true,
+      context:repeat
+        ? `При a = 0 корни 0 и ${sum}. Нуль не положителен. Теперь по условию D > 0 найди правую границу.`
+        : `При a = 0 получаем x(x − ${sum}) = 0. Один корень нулевой. Нужен положительный параметр.`,
+      message:q.steps[1][0]
+    };
+    if (n < 0n) return {help:true,message:repeat
+      ? `По Виету x₁x₂ = a. Отрицательное произведение означает разные знаки. Какой знак нужен у a?`
+      : 'Могут ли два положительных числа иметь отрицательное произведение? Проверь знак a.'};
+    if (n > top) return {help:true,message:repeat
+      ? `Запиши (x − ${sum/2})² = ${limit} − a. Может ли квадрат быть отрицательным?`
+      : `При таком a дискриминант ${sum*sum} − 4a отрицателен. Найди, где он меняет знак.`};
+    if (n%d !== 0n) return {help:true,message:repeat
+      ? `На оси отметь интервал (0; ${limit}). Какая последняя целая точка строго внутри него?`
+      : 'Корни подходят, но параметр в условии должен быть целым. Найди самое большое допустимое целое.'};
+    return {help:true,message:repeat
+      ? `Реши неравенство ${sum*sum} − 4a > 0. Какая целая точка ближе всего к правой границе слева?`
+      : 'Оба корня положительны и различны. Проверь, сохранятся ли эти условия, если увеличить a на единицу.'};
+  }
   // A number can have several roles. Prefer the actual goal and the
   // exercise-specific diagnostic. Never infer that earlier steps were done.
-  function feedback(q, raw, step = -1, hint = false) {
+  function feedback(q, raw, step = -1, hint = false, repeat = false) {
     const guided = step >= 0;
     const expected = guided ? q.steps[step][2] : q.answer;
-    if (!read(raw)) return {message:formatAdvice(raw), format:true};
+    const value = read(raw);
+    if (!value) return {message:formatAdvice(raw), format:true};
     if (matches(raw,expected)) return null;
+    if (q.parameterRoots) return parameterFeedback(q,value,step,repeat || hint);
     const last = q.steps.length-1;
     // A selected option number can equal a displacement on the drawing.
     // An incorrect choice is not evidence that the displacement was found.
@@ -148,6 +190,9 @@
         if (trigger.isConnected) trigger.focus();
       },{once:true});
       root.addEventListener('hashchange',close);
+      // Loading the practice can outlast the previous dialog’s close event.
+      // Let the browser remember this opener for synchronous keyboard return.
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
       dialog.showModal();
       focusStart(dialog);
     }
@@ -176,7 +221,7 @@
     }[key];
     return related && new URL(related,location.origin+'/ege-profil/').href;
   }
-  function run(dialog, {ids, key, fill, last, change, fromHub, guardSwitch, resumeFailed}) {
+  function run(dialog, {ids, key, fill, last, change, fromHub, guardSwitch, resumeFailed, complement}) {
     const bar = tag('header');
     const select = tag('select');
     select.setAttribute('aria-label','Навык');
@@ -243,7 +288,7 @@
       if (s.stage === 'done' || s.stage === 'try') s.hint = false;
       q = task(restored);
       // A formerly unrecognised error in a pending draft may now show a cue.
-      if (s.stage === 'try' && s.wrong && q.recovery && feedback(q,s.draft)?.help)
+      if (s.stage === 'try' && s.wrong && (q.recovery || q.parameterRoots) && feedback(q,s.draft)?.help)
         s.help = true;
       choices = order();
       save();
@@ -339,6 +384,17 @@
       else if (s.stage === 'method') methods();
       else if (s.stage === 'steps') steps();
       else {
+        if (q.parameterRoots) {
+          const label = tag('label','','Как обоснуешь, что это самое большое подходящее число?');
+          const note = tag('textarea');
+          label.htmlFor = note.id = 'reason';
+          note.rows = 2;
+          note.maxLength = 1000;
+          note.style.cssText = 'font:inherit;width:100%;padding:8px;border:1px solid #759b99;border-radius:12px;resize:vertical';
+          note.value = typeof s.reason === 'string' ? s.reason.slice(0,1000) : '';
+          note.oninput = () => { s.reason = note.value; save(); };
+          body.append(label,note,tag('p','muted','Черновик по желанию. Проверяется только число. Довод можно сверить после ответа.'));
+        }
         answer(false);
         const row = tag('div','row');
         row.append(action('Выбрать способ',()=>advance('method','method')),
@@ -353,7 +409,7 @@
         focus.scrollIntoView({block:'nearest'});
       }
     }
-    function answer(guided) {
+    function answer(guided, singleStep) {
       const k = guided ? 'work' : 'draft';
       const lastStep = guided && s.step === q.steps.length-1;
       const form = tag('form');
@@ -366,7 +422,7 @@
       input.maxLength = 60;
       input.value = s[k];
       input.placeholder = 'Число или дробь';
-      input.setAttribute('aria-describedby','message');
+      input.setAttribute('aria-describedby',singleStep ? 'step message' : 'message');
       label.htmlFor = 'value';
       const line = tag('div','entry');
       const check = tag('button','primary',guided && !lastStep ? 'Проверить шаг' : 'Проверить');
@@ -386,15 +442,27 @@
       });
       resume.hidden = true;
       form.append(resume);
-      const explain = () => feedback(q,input.value,guided ? s.step : -1,s.hint);
+      const step = guided ? s.step : -1;
+      const explain = () => feedback(q,input.value,step,s.hint,s.retry?.repeat === true);
       function show(error) {
         if (error.part) {
           msg.replaceChildren(tag('strong','','Число подходит к этому шагу'),tag('div','',error.part),
+            ...(error.context ? [tag('div','',error.context)] : []),
             tag('strong','','Дальше'),tag('div','',error.message));
-        } else msg.textContent = error.message;
+        } else msg.textContent = singleStep && !error.format ? singleStep.hint : error.message;
+        if (error.probe) {
+          const row = tag('div','row');
+          const reason = tag('p');
+          row.append(...['Одно','Два'].map((word,i)=>action(word,()=>{
+            reason.className = i ? 'hint' : 'good';
+            reason.textContent = (i ? 'Совпавшие корни считаем один раз. ' : 'Верно. ') + error.probe;
+            reason.scrollIntoView({block:'nearest'});
+          })));
+          msg.append(row,reason);
+        }
         input.setAttribute('aria-invalid','true');
         resume.hidden = !error.first;
-        body.querySelector('.eyebrow').textContent = progress();
+        if (!singleStep) body.querySelector('.eyebrow').textContent = progress();
       }
       if (s.wrong) {
         const previous = explain();
@@ -406,12 +474,20 @@
         resume.hidden = true;
         msg.replaceChildren();
         input.removeAttribute('aria-invalid');
-        save();
+        if (!singleStep) save();
       };
       form.onsubmit = event => {
         event.preventDefault();
         const raw = input.value;
         s[k] = raw;
+        if (q.parameterRoots) {
+          const value = read(raw);
+          if (value) {
+            const previous = s.retry?.step === step && typeof s.retry.raw === 'string' && read(s.retry.raw);
+            const repeat = Boolean(previous && previous[0]*value[1] === value[0]*previous[1]);
+            s.retry = {step,raw,repeat};
+          }
+        }
         const error = explain();
         if (error) {
           if (!error.format) {
@@ -419,7 +495,7 @@
             s.wrong = true;
             if (error.help) s.help = true;
           }
-          if (!save()) return;
+          if (!singleStep && !save()) return;
           show(error);
           input.focus();
           input.select();
@@ -427,6 +503,12 @@
           return;
         }
         s.wrong = false;
+        if (singleStep) {
+          const success = heading('Верно. ' + singleStep.why, 'status');
+          form.replaceWith(success,action('Вернуться к уроку',()=>dialog.close(),'primary'));
+          success.focus();
+          return;
+        }
         if (!guided || lastStep) {
           done(s.help ? 'help' : s.round >= 3 ? 'repeat' : s.mistake ? 'corrected' : 'alone',raw);
         } else {
@@ -470,6 +552,41 @@
       row.append(action('Показать решение',()=>done('shown',''),'plain'));
       body.append(row);
     }
+    function parameterTransfer() {
+      const {sum,limit} = q.parameterRoots;
+      const [question,expected,hint,why] = [
+        ['Корни должны иметь разные знаки. Какое наибольшее целое a подойдёт?',-1,
+         'Проверь знак произведения. Подходит ли нуль?',
+         'Нужно a < 0. При этом D > 0 автоматически, а произведение отрицательно. Наибольшее такое целое равно −1.'],
+        ['Сколько целых a дают два различных неотрицательных корня?',limit,
+         'Теперь разрешён нулевой корень. Проверь обе границы заново.',
+         `Подходят целые от 0 до ${limit-1} включительно. При нуле один корень равен нулю, при a = ${limit} корни совпадут. Всего ${limit} значений.`],
+        ['Сколько целых a дают два различных отрицательных корня?',0,
+         'Какой знак будет у суммы двух отрицательных чисел?',
+         `Сумма корней равна ${sum} при любом a. Двух отрицательных корней быть не может. Таких значений нет.`]
+      ][s.round%3];
+      const box = tag('details');
+      const line = tag('div','entry');
+      const label = tag('label','',question);
+      const input = tag('input');
+      input.id = label.htmlFor = 'transfer';
+      input.maxLength = 60;
+      const note = tag('p');
+      note.setAttribute('role','status');
+      const check = () => {
+        const ok = matches(input.value,expected);
+        note.className = ok ? 'good' : 'hint';
+        note.textContent = ok ? 'Верно. '+why : read(input.value) ? hint : formatAdvice(input.value);
+      };
+      input.onkeydown = e=>{if(e.key==='Enter'){e.preventDefault();check();}};
+      input.oninput = ()=>{note.textContent='';note.className='';};
+      line.append(input,action('Проверить себя',check));
+      box.append(tag('summary','','Измени одно условие и проверь себя'),label,line,note,
+        action('Сверить рассуждение',()=>{note.className='hint';note.textContent=why;},'plain'));
+      body.append(box,tag('p','muted',s.help || s.mistake
+        ? 'Завтра реши другое условие без подсказок. Объясни, какие границы входят в ответ.'
+        : 'Через три дня повтори на новом условии. Запиши доказательство до проверки числа.'));
+    }
     function result() {
       const title = {
         shown:'Разбор открыт. Попробуй другое условие.',
@@ -480,7 +597,13 @@
       }[s.result];
       body.append(heading(title,'status'));
       if (s.result === 'shown') q.steps.forEach((step,i)=>body.append(tag('p','good',(i+1)+'. '+step[3])));
+      if (q.parameterRoots && typeof s.reason === 'string' && s.reason.trim())
+        body.append(tag('p','','Твой довод — '+s.reason.slice(0,1000)));
       body.append(tag('p','solution',q.solution));
+      if (q.parameterRoots) {
+        body.append(tag('p','','Сверь довод. Ты объяснил, почему границы не входят, оба корня положительны и большее целое не подойдёт?'));
+        parameterTransfer();
+      }
       body.append(tag('p','muted','Это тренировка одного навыка. Баллы за экзаменационное задание не выставляются.'));
       const row = tag('div','row');
       row.append(action(s.round >= 2 ? 'Повторить знакомый пример' : 'Решить другую задачу',()=>{
@@ -496,7 +619,19 @@
       } else row.append(action(fromHub ? 'К курсу' : 'Вернуться к уроку',()=>dialog.close()));
       body.append(row);
     }
-    start();
+    // A one-step detour must not load or replace a separate, possibly
+    // unfinished full exercise. The menu and the full exercise still use start().
+    if (complement) q = root.ProfileRehearsals[key](0);
+    if (q?.complementStep) {
+      const step = q.complementStep;
+      s = {...fresh(0), help:true};
+      const title = tag('h2','',step.title);
+      title.id = 'title';
+      title.tabIndex = -1;
+      body.append(tag('div','eyebrow','Один шаг · с помощью'),title,heading(step.prompt,'step'));
+      answer(true,step);
+      body.append(action('Открыть полную тренировку',start,'plain'));
+    } else start();
   }
   if (typeof module !== 'undefined') module.exports = {read,matches,feedback};
   else root.ProfilePractice = {prepare, canResume(key) {

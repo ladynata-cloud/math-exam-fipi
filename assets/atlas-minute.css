@@ -1,0 +1,5 @@
+#atlas-minute{max-width:820px;margin:32px auto;padding:clamp(16px,3vw,30px);border:1px solid #ccddd7;border-left:5px solid #086457;background:#fffefa;color:#122e42;border-radius:12px;font:17px/1.55 system-ui,sans-serif}
+#atlas-minute h2{font:700 clamp(22px,3vw,29px)/1.2 Georgia,serif;margin:0 0 14px;color:#122e42}
+#atlas-minute summary{cursor:pointer;font-weight:620;color:#086457;padding:12px 0;border-top:1px solid #ccddd7}
+#atlas-minute p{margin:8px 0 16px}
+#atlas-minute a{color:#115a9d;text-underline-offset:4px}

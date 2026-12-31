@@ -75,3 +75,40 @@ test('current angle notation survives harmonization with classified answers and 
   assert.equal(f.state().retainedProof.written,'Прежнее доказательство биссектрисы.');assert.deepEqual(f.errors,[]);
  }finally{f.close();}
 });
+
+test('searchable lessons keep their title, example and lesson links after startup',()=>{
+ const entries=require('./lesson_search.json');
+ const catalog=new JSDOM(fs.readFileSync(ROOT+'/geometry-course/index.html','utf8'));
+ const titles=new Set(),descriptions=new Set();
+ for(const [id,entry] of Object.entries(entries)){
+  const unit=C.units.find(u=>u.id===id);
+  const card=catalog.window.document.querySelector('[data-id="'+id+'"]');
+  assert.equal(card.querySelector('h3 a').textContent,entry.heading);
+  assert(card.textContent.includes(unit.title),id+' keeps its original course name');
+  const page=dom(id),doc=page.w.document;
+  assert.equal(doc.querySelectorAll('h1').length,1);
+  assert(page.q('h1').textContent.startsWith(entry.heading),id);
+  assert.equal(doc.title,entry.title+' · '+unit.grade+' класс · MathExam');
+  assert.equal(doc.querySelectorAll('meta[name="description"]').length,1);
+  assert.equal(page.q('meta[name="description"]').content,entry.description);
+  assert.equal(page.q('link[rel="canonical"]').href,'https://mathexam.space/geometry-course/atlas/'+id+'.html');
+  titles.add(doc.title);
+  descriptions.add(entry.description);
+  const note=page.q('.lesson-example');
+  assert.equal(note.open,false);
+  assert.equal(note.querySelector(':scope > p').textContent,entry.task);
+  const steps=note.querySelectorAll('details');
+  assert.equal(steps.length,2);
+  assert([...steps].every(step=>!step.open));
+  assert(steps[0].textContent.includes(entry.example));
+  assert(note.textContent.includes(entry.transfer));
+  assert(steps[1].textContent.includes(entry.check));
+  assert.equal(note.querySelector('a').getAttribute('href'),entry.link+'.html');
+  assert(C.units.some(u=>u.id===entry.link&&u.id!==id));
+  if(unit.chapter===7)assert.equal(page.q('h1 a').getAttribute('href'),'#chapter');
+  page.close();
+ }
+ assert.equal(titles.size,Object.keys(entries).length);
+ assert.equal(descriptions.size,titles.size);
+ catalog.window.close();
+});

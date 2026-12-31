@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">В сумме логарифмов нужны два положительных множителя, подходит только 3. Под единым логарифмом положительное произведение получается и при минус двух.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="32" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">Какие корни допустимы?</text>
+    <text x="104" y="69" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Сумма</text>
+    <text x="104" y="98" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">логарифмов</text>
+    <polyline points="212,77 575,77" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <polyline points="565.24,82.08 575,77 565.24,71.92" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <polyline points="459,77 575,77" stroke="#006456" stroke-width="5" fill="none"/>
+    <polyline points="563.47,83 575,77 563.47,71" stroke="#006456" stroke-width="5" fill="none"/>
+    <circle cx="459" cy="77" r="6" stroke="#006456" stroke-width="3" fill="#ffffff"/>
+    <circle cx="507" cy="77" r="7" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="267" y="113" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">−2</text>
+    <text x="315" y="113" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">−1</text>
+    <text x="459" y="113" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">2</text>
+    <text x="507" y="113" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">3</text>
+    <text x="104" y="166" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Логарифм</text>
+    <text x="104" y="195" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">произведения</text>
+    <polyline points="212,174 575,174" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <polyline points="565.24,179.08 575,174 565.24,168.92" stroke="#123337" stroke-width="2.4" fill="none"/>
+    <polyline points="459,174 575,174" stroke="#006456" stroke-width="5" fill="none"/>
+    <polyline points="563.47,180 575,174 563.47,168" stroke="#006456" stroke-width="5" fill="none"/>
+    <circle cx="459" cy="174" r="6" stroke="#006456" stroke-width="3" fill="#ffffff"/>
+    <circle cx="507" cy="174" r="7" stroke="#006456" stroke-width="3" fill="#006456"/>
+    <text x="267" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">−2</text>
+    <text x="315" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">−1</text>
+    <text x="459" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">2</text>
+    <text x="507" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#123337">3</text>
+    <polyline points="315,67 315,87" stroke="#123337" stroke-width="2.5" fill="none"/>
+    <polyline points="260,70 274,84" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="260,84 274,70" stroke="#a33c1e" stroke-width="4" fill="none"/>
+    <polyline points="315,174 212,174" stroke="#006456" stroke-width="5" fill="none"/>
+    <polyline points="223.53,168 212,174 223.53,180" stroke="#006456" stroke-width="5" fill="none"/>
+    <circle cx="315" cy="174" r="6" stroke="#006456" stroke-width="3" fill="#ffffff"/>
+    <circle cx="267" cy="174" r="7" stroke="#006456" stroke-width="3" fill="#006456"/>
+  </g>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">У треугольника ABC основание BC равно 12 см, стороны AB и AC равны 10 и 14 см.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="300" y="235" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#006456">12</text>
+    <polygon points="228,31.64 192,208 408,208" stroke="#123337" stroke-width="3" fill="none"/>
+    <text x="209" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">A</text>
+    <text x="173" y="217" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">B</text>
+    <text x="427" y="217" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">C</text>
+    <text x="182" y="123" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">10</text>
+    <text x="339" y="107" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">14</text>
+  </g>
+</svg>

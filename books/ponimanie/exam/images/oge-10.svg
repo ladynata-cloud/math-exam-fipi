@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Строка задаёт число слева, столбец задаёт число справа. Сумма 10 стоит в трёх клетках. Пара из двух пятёрок занимает одну клетку.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="101" y="41" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">2</text>
+    <text x="39" y="84" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">2</text>
+    <polygon points="71,55 131,55 131,97 71,97" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="101" y="83" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">4</text>
+    <polygon points="131,55 191,55 191,97 131,97" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="161" y="83" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">7</text>
+    <polygon points="191,55 251,55 251,97 191,97" stroke="#d1dfdc" stroke-width="1.4" fill="#b6e5d9"/>
+    <text x="221" y="83" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">10</text>
+    <polygon points="251,55 311,55 311,97 251,97" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="281" y="83" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">13</text>
+    <text x="161" y="41" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">5</text>
+    <text x="39" y="126" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">5</text>
+    <polygon points="71,97 131,97 131,139 71,139" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="101" y="125" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">7</text>
+    <polygon points="131,97 191,97 191,139 131,139" stroke="#d1dfdc" stroke-width="1.4" fill="#b6e5d9"/>
+    <text x="161" y="125" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">10</text>
+    <polygon points="191,97 251,97 251,139 191,139" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="221" y="125" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">13</text>
+    <polygon points="251,97 311,97 311,139 251,139" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="281" y="125" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">16</text>
+    <text x="221" y="41" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">8</text>
+    <text x="39" y="168" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">8</text>
+    <polygon points="71,139 131,139 131,181 71,181" stroke="#d1dfdc" stroke-width="1.4" fill="#b6e5d9"/>
+    <text x="101" y="167" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="700" fill="#123337">10</text>
+    <polygon points="131,139 191,139 191,181 131,181" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="161" y="167" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">13</text>
+    <polygon points="191,139 251,139 251,181 191,181" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="221" y="167" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">16</text>
+    <polygon points="251,139 311,139 311,181 251,181" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="281" y="167" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">19</text>
+    <text x="281" y="41" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#006456">11</text>
+    <text x="39" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#34468b">11</text>
+    <polygon points="71,181 131,181 131,223 71,223" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="101" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">13</text>
+    <polygon points="131,181 191,181 191,223 131,223" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="161" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">16</text>
+    <polygon points="191,181 251,181 251,223 191,223" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="221" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">19</text>
+    <polygon points="251,181 311,181 311,223 251,223" stroke="#d1dfdc" stroke-width="1.4" fill="#ffffff"/>
+    <text x="281" y="209" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">22</text>
+    <polygon points="131,97 191,97 191,139 131,139" stroke="#a33c1e" stroke-width="3" fill="none"/>
+    <text x="454" y="46" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">Сумма очков</text>
+    <text x="454" y="85" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#34468b">Строка — левое окно</text>
+    <text x="454" y="117" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="400" fill="#006456">Столбец — правое окно</text>
+    <polyline points="348,141 560,141" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <text x="454" y="177" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">5 + 5 = 10</text>
+    <text x="454" y="208" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="21" font-weight="400" fill="#123337">один исход</text>
+  </g>
+</svg>

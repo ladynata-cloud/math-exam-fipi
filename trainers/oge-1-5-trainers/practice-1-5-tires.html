@@ -3,8 +3,88 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ОГЭ: задачи 1–5 про шины — тренажёр | MathExam</title>
-<meta name="description" content="Задачи 1–5 ОГЭ про шины: разбери маркировку, рассчитай высоту боковины и диаметр колеса. Одна таблица на вариант и проверка шагов решения.">
+<title>Шины в ОГЭ №1–5 · Маркировка и диаметр колеса</title>
+<meta property="og:title" content="Шины в ОГЭ №1–5 · Маркировка и диаметр колеса">
+<meta property="og:description" content="Шины в заданиях 1–5 ОГЭ. Буква R означает радиальную конструкцию шины. За ней указан посадочный диаметр в дюймах.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-tires.html">
+<meta property="og:image" content="https://mathexam.space/assets/oge-week/tires.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Шины · ОГЭ №1–5">
+<script type="application/ld+json">
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    "name": "Шины в ОГЭ №1–5 · Маркировка и диаметр колеса",
+    "description": "Шины в заданиях 1–5 ОГЭ. Буква R означает радиальную конструкцию шины. За ней указан посадочный диаметр в дюймах.",
+    "url": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-tires.html",
+    "image": "https://mathexam.space/assets/oge-week/tires.svg",
+    "educationalLevel": "9 класс",
+    "learningResourceType": "Interactive simulation",
+    "isAccessibleForFree": true,
+    "inLanguage": "ru",
+    "author": {
+      "@type": "Person",
+      "name": "Наталья Алябьева"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Главная",
+        "item": "https://mathexam.space/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "ОГЭ",
+        "item": "https://mathexam.space/oge/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Задания 1–5",
+        "item": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-map.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "name": "Шины",
+        "item": "https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-tires.html"
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Что сокращается при сравнении колёс с одинаковыми дисками?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "При вычитании диаметров одинаковые диаметры дисков сокращаются. Остаётся удвоенная разность высот боковин."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Как перейти от разности диаметров к разности радиусов?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Раздели разность диаметров пополам. Проверь, какие единицы требует вопрос."
+        }
+      }
+    ]
+  }
+]
+</script>
+<meta name="description" content="Шины в заданиях 1–5 ОГЭ. Буква R означает радиальную конструкцию шины. За ней указан посадочный диаметр в дюймах.">
 <link rel="canonical" href="https://mathexam.space/trainers/oge-1-5-trainers/practice-1-5-tires.html">
 <style>
   :root {
@@ -356,6 +436,7 @@
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="/assets/oge-practical-week.css">
 </head>
 <body data-mode="practice" data-practical-page="tires">
 <nav class="oge-wayfinding" aria-label="Навигация ОГЭ"><a href="/trainers/oge-course/">← Все темы ОГЭ</a><a href="/">Главная</a></nav>
@@ -419,6 +500,7 @@
   <div class="layout">
     <main>
       <div class="step-stepper" id="step-stepper">
+        <button class="reset-btn" id="reset-btn">Сбросить этот вариант</button>
         <button class="step-btn active" data-step="0"><span class="step-num">1</span><span class="step-name">Маркировка</span></button>
         <button class="step-btn" data-step="1"><span class="step-num">2</span><span class="step-name">Таблица варианта</span></button>
         <button class="step-btn" data-step="2"><span class="step-num">3</span><span class="step-name">Задача 1</span></button>
@@ -455,7 +537,6 @@
           <div class="stat"><div class="val" id="stat-solved">0</div><div class="lbl">из 7 шагов</div></div>
           <div class="stat"><div class="val" id="stat-streak">0</div><div class="lbl">подряд верно</div></div>
         </div>
-        <button class="reset-btn" id="reset-btn">Сбросить этот вариант</button>
       </div>
       <div class="side-card">
         <h3>Режимы</h3>
@@ -607,11 +688,12 @@ function saveStore(){
     try{var _md=0;for(var _k in s.byCode){_md+=(s.byCode[_k].solvedSteps||[]).filter(Boolean).length;}var _mp=JSON.parse(localStorage.getItem('mathExamCourseProgress.v1')||'{}');_mp['practiceTiresTrainer']={solved:_md,total:VARIANTS.length*7};localStorage.setItem('mathExamCourseProgress.v1',JSON.stringify(_mp));}catch(e){}
   }catch(e){}
 }
-function loadProgFor(code){
-  const s=loadStore();
-  const p = s.byCode && s.byCode[code];
-  if(p) return { solvedSteps:p.solvedSteps||[false,false,false,false,false,false,false], streak:p.streak||0, currentStep:p.currentStep||0 };
-  return { solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 };
+function loadProgFor(code,reset=false){
+  const saved=reset ? null : loadStore().byCode?.[code];
+  const solvedSteps=Array.from({length:7},(_,i)=>saved?.solvedSteps?.[i]===true);
+  const streak=Number.isInteger(saved?.streak) && saved.streak>=0 ? saved.streak : 0;
+  const step=saved?.currentStep;
+  return { solvedSteps, streak, currentStep:Number.isInteger(step) && step>=0 && step<7 ? step : 0 };
 }
 
 /* ===== GENERIC CELL VALIDATION ===== */
@@ -676,7 +758,7 @@ function refreshStepperDone(){
 }
 function markStepDone(idx){
   if(!prog.solvedSteps[idx]){ prog.solvedSteps[idx]=true; prog.streak++; }
-  refreshStepperDone(); updateStats(); saveStore();
+  refreshStepperDone(); updateStats(); goToStep(idx);
 }
 function resetStreak(){ prog.streak=0; updateStats(); saveStore(); }
 
@@ -1032,7 +1114,7 @@ function renderTask1(){
     <div class="calc-table-wrap"><table class="compat-table"><thead><tr><th>Ширина, мм</th>${th}</tr></thead><tbody>${body}</tbody></table></div>
     ${subHTML('t1-col','1','Какой столбец нужен?',`В задаче дан диск <span class="math">${disk} дюймов</span>. Введи номер столбца.`,'дюйм',`Диск ${disk}″ → и столбец берём ${disk}″.`,false)}
     ${subHTML('t1-widths','2','Какие ширины подходят?',`В столбце ${disk}″ выпиши все ширины, где стоит размер (не «—»), через запятую.`,'мм',`В столбце ${disk}″ размеры есть в строках: ${okW.join(', ')}.`,true,true)}
-    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class="math">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`,true)}
+    ${subHTML('t1-final','3',`Выбери ${extreme}`,`Из подходящих ширин <span class="math">{${okW.join(', ')}}</span> выбери <b>${extreme}</b>.`,'мм',`В столбце ${disk}″ пропусти строки с прочерком. Сравни ширины слева у оставшихся строк и выбери ${extreme}.`,true)}
     <div class="teacher-block"><div class="label">Решение задачи 1</div>
       <div class="step">Берём столбец «диск ${disk}″».</div>
       <div class="step">Размеры есть в строках: ${okW.join(', ')}.</div>
@@ -1044,7 +1126,13 @@ function renderTask1(){
   </div>`;
   CHECKS['t1-col']={correct:disk,tol:0.5,stepIdx:2,hint:v=>`В задаче дан диск ${disk} дюймов — значит, и столбец ${disk}.`};
   CHECKS['t1-widths']={custom:'multi',expect:okW,okMsg:`В столбце ${disk}″ подходят: ${okW.join(', ')}.`,hint:got=>{ if(got.some(x=>x<100)) return 'Это профили (второе число). А нужны ШИРИНЫ — первый столбец таблицы.'; return `В столбце ${disk}″ размеры есть в строках: ${okW.join(', ')}. Выпиши все ширины через запятую.`; }};
-  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{ const other=mode==='min'?Math.max.apply(null,okW):Math.min.apply(null,okW); if(Math.abs(v-other)<0.5) return `Это ${mode==='min'?'самое большое':'самое маленькое'} значение. А нужно ${extN}: ${ans}.`; if(v<100) return 'Это профиль/диск, а в ответ — ширина шины в мм.'; return `${extN.charAt(0).toUpperCase()+extN.slice(1)} из {${okW.join(', ')}} — это ${ans}.`; }};
+  CHECKS['t1-final']={correct:ans,tol:0.5,stepIdx:2,isFinal:true,hint:v=>{
+    if(v===disk) return 'Это диаметр диска в дюймах. Найди его столбец, а ширину в миллиметрах прочитай слева.';
+    const row=compat.rows.find(r=>r.w===v);
+    if(!row) return 'Такой строки в таблице нет. Проверь ширину в первом столбце. Она указана в миллиметрах.';
+    if(!row.cells[disk]) return `В строке ${v} мм под ${disk}″ стоит прочерк. Ищи в этом столбце строки с маркировкой шины.`;
+    return `Эта ширина подходит для диска ${disk}″. Есть ли в этом столбце шина ${mode==='min'?'меньшей':'большей'} ширины?`;
+  }};
 }
 
 /* ===== RENDER: TASK 2 (H, from table) ===== */
@@ -1352,14 +1440,27 @@ function refreshVariantBar(){
   const sel=document.getElementById('variant-select'); if(sel) sel.value=String(state.variantIdx);
   const vf=document.getElementById('vb-factory'); if(vf) vf.textContent=VARIANTS[state.variantIdx].factory;
 }
-function loadVariant(idx){
+function restoreSolvedCards(){
+  // Each code fixes all five questions. Rebuild only previously accepted
+  // final answers, without submitting checks or increasing the streak.
+  for(const [id,check] of Object.entries(CHECKS)){
+    if(!check.isFinal || !prog.solvedSteps[check.stepIdx]) continue;
+    const sub=document.getElementById(id);
+    const input=sub.querySelector('.substep-input');
+    input.value=fmt(check.correct);
+    input.classList.add('correct');
+    markSubstepDone(sub);
+    showFb(sub.querySelector('.substep-feedback'),'correct','<b>Верно!</b> Ответ сохранён.');
+  }
+}
+function loadVariant(idx,reset=false){
   state.variantIdx=((idx%VARIANTS.length)+VARIANTS.length)%VARIANTS.length;
   VD=buildVariant(VARIANTS[state.variantIdx]);
-  prog={ solvedSteps:[false,false,false,false,false,false,false], streak:0, currentStep:0 };
+  prog=loadProgFor(VARIANTS[state.variantIdx].code,reset);
   refreshVariantBar();
   render();
-  goToStep(0);
-  saveStore();
+  restoreSolvedCards();
+  goToStep(prog.currentStep);
 }
 
 function initialVariantIndex(saved, search){
@@ -1392,11 +1493,24 @@ function init(){
   const sel=document.getElementById('variant-select'); if(sel) sel.addEventListener('change',e=>loadVariant(+e.target.value));
   const pv=document.getElementById('vb-prev'); if(pv) pv.addEventListener('click',()=>loadVariant(state.variantIdx-1));
   const nx=document.getElementById('vb-next'); if(nx) nx.addEventListener('click',()=>loadVariant(state.variantIdx+1));
-  const rs=document.getElementById('reset-btn'); if(rs) rs.addEventListener('click',()=>loadVariant(state.variantIdx));
+  const rs=document.getElementById('reset-btn'); if(rs) rs.addEventListener('click',()=>{
+    if(confirm('Сбросить ответы и прогресс только в этом варианте?')) loadVariant(state.variantIdx,true);
+  });
 
   loadVariant(state.variantIdx);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 </script>
+<section class="mx-oge-week" id="minute" aria-labelledby="minute-title">
+  <p class="mx-oge-label">ОГЭ №1–5 · Шины · Разбор за 1 минуту</p>
+  <h2 id="minute-title">Как прочитать 185/60 R15?</h2>
+  <p class="mx-oge-trap"><strong>Где легко ошибиться.</strong> Буква R означает радиальную конструкцию шины. За ней указан посадочный диаметр в дюймах.</p>
+  <p>Для шины 185/60 R15 высота боковины равна 185 × 0,60 = 111 мм. Диаметр диска — 15 × 25,4 = 381 мм. Диаметр колеса — 381 + 2 × 111 = 603 мм. Проверь, что по обе стороны диска осталось по 111 мм.</p>
+  <p class="mx-oge-check"><strong>Проверь себя.</strong> Как изменится диаметр при той же ширине и профиле 65%?</p>
+  <details><summary>Что сокращается при сравнении колёс с одинаковыми дисками?</summary><p>При вычитании диаметров одинаковые диаметры дисков сокращаются. Остаётся удвоенная разность высот боковин.</p></details>
+  <details><summary>Как перейти от разности диаметров к разности радиусов?</summary><p>Раздели разность диаметров пополам. Проверь, какие единицы требует вопрос.</p></details>
+  <div role="navigation" aria-label="Другие задания ОГЭ №1–5"><a href="practice-1-5-roads-schema.html" rel="prev">← Дороги по схеме</a><a href="practice-1-5-map.html#week">План на неделю</a><a href="practice-1-5-paper-sheets.html" rel="next">Бумага А0–А6 →</a></div>
+</section>
+<script src="/assets/oge-practical-week.js"></script>
 </body>
 </html>

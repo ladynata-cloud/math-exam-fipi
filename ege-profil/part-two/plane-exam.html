@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>№ 17 · Экзаменационная практика по планиметрии | MathExam</title>
+<meta name="description" content="Профильный ЕГЭ по математике. 12 задач с доказательством и вычислением, чертежи по шагам и самопроверка письменной работы по критериям.">
+<link rel="canonical" href="https://mathexam.space/ege-profil/part-two/plane-exam.html">
+<style>
+:root{--ink:#123c3b;--muted:#426561;--green:#146650;--paper:#f4f8f6;--line:#c8dcd4;--help:#fff5da;--red:#9c302d;--ok:#e5f5ee;font:17px/1.53 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box;min-width:0}body{max-width:1180px;padding:0 24px;margin:auto;overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:3px}button,input,textarea,select{font:inherit;color:inherit;background:white}
+button,.button{min-height:44px;border:1px solid var(--green);border-radius:11px;background:var(--green);color:white;padding:8px 14px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;max-width:100%}
+button.light,.button{background:white;color:var(--green)}button:hover,.button:hover{filter:brightness(.93)}:focus-visible{outline:3px solid #d59318;outline-offset:3px}
+input[type=text],textarea{border:1px solid #85a59c;padding:10px 12px;width:100%;border-radius:9px}
+textarea{resize:vertical;display:block;margin:6px 0 15px}textarea[readonly],input[readonly]{background:var(--paper)}
+header,nav,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header{justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line)}
+header>a{font-weight:850;font-size:1.35rem;text-decoration:none}nav a{font-size:.92rem;padding:8px 4px;min-height:42px}
+h1,h2,h3{line-height:1.24;letter-spacing:-.02em;margin:8px 0 12px}h1{font-size:clamp(1.42rem,3vw,2.2rem)}h2{font-size:1.3rem}h3{font-size:1.12rem}
+p{margin:8px 0 12px}.muted,small{font-size:.89rem;color:var(--muted)}.tag{font-size:.77rem;letter-spacing:.07em;color:var(--green);font-weight:750;text-transform:uppercase}.spread{justify-content:space-between}
+article,.box{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:17px;align-items:start}
+article{border-top:5px solid var(--green)}figure{margin:6px 0;text-align:center}svg{display:block;width:100%;max-width:420px;margin:auto}figure+figure{border-top:1px solid var(--line)}.route{padding:17px 0 0}.route p{margin-bottom:6px}
+#numbers{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:12px 0 3px}
+#numbers a{text-align:center;background:white;border-radius:10px;line-height:1.2;padding:8px 1px;text-decoration:none;border:1px solid var(--line);font-size:1.02rem;font-weight:700}
+#numbers small{display:block;font-size:.72rem;margin-top:3px;font-weight:500}#numbers a[aria-current]{background:var(--green);color:white}#numbers a[aria-current] small{color:white}
+.help,.ok,.warn{border-radius:10px;padding:12px 14px;margin:12px 0;background:var(--help)}.ok{background:var(--ok);color:#144d3b}.warn{background:#fff1ec;color:var(--red)}
+#assist:not(:empty){border-top:4px solid #db9f43}
+summary{cursor:pointer;font-weight:650;padding:9px 0;color:var(--green)}.line{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.pick{width:100%;text-align:left;justify-content:start;margin-bottom:8px;font-weight:550}
+textarea,input,label{font-size:1rem}fieldset{border:0;padding:0;margin:13px 0}legend,label{font-weight:650}fieldset label{display:flex;gap:8px;cursor:pointer;padding:9px 4px;font-weight:450}input[type=radio]{flex:none;width:18px;height:18px;accent-color:var(--green)}
+ol,ul{padding-left:22px}li{margin:7px 0}footer{margin:22px 0 40px}.gap{margin:12px 0}
+#report{width:100%;min-height:12em;font-size:15px;white-space:pre-wrap}#alert{margin-top:8px}.skip{position:absolute;left:-5000px}.skip:focus{left:10px;background:white;padding:8px}
+[hidden]{display:none!important}
+@media(min-width:920px) and (min-height:810px){article{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+@media(max-width:850px){.grid{grid-template-columns:1fr;gap:0}#numbers{grid-template-columns:repeat(6,1fr)}article svg{max-width:350px}.grid:has(#assist:not([hidden])) article svg{max-width:300px}}
+@media(max-width:540px){body{padding:0 11px;font-size:16px}article,.box{padding:13px}header{gap:2px;padding:10px 0 2px}nav{gap:5px}nav a{font-size:14px}#numbers{grid-template-columns:repeat(4,1fr)}.row{gap:7px}button,.button{padding:9px 11px}h2{font-size:1.17rem}}
+@media print{body{padding:0;background:white;max-width:none;color:black;font-size:11pt}header,footer,.skip,.row button,.button,#numbers,#assist,#writing,#save,#tip,#feedback,#grader,#alert,summary,nav{display:none!important}.grid{display:block}article,.box{padding:8px;border:0;position:static;max-height:none;overflow:visible}figure{break-inside:avoid}svg{max-width:320px}li{break-inside:avoid}}
+</style>
+
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<a class="skip" href="#problem">К условию</a>
+<header><a href="../../">MathExam</a><nav aria-label="Учебные материалы"><a href="index.html#fipi/2027/17">← Курс № 17</a><a href="../planimetry-oral/">Планиметрия вслух</a><a href="#teacher" id="reportLink">Отчёт</a></nav></header>
+<main>
+<section class="route">
+<div class="tag">Профильный ЕГЭ · Планиметрия</div>
+<h1>№ 17 · Экзаменационная практика</h1>
+<p>Выбери условие. Запиши доказательство и вычисления до открытия помощи. Если застрянешь, пройди задачу по шагам.</p>
+<details><summary>Как тренироваться на шести парах задач</summary><p>Начни с условий 1–6. После разбора закрой образец и повтори трудный шаг по памяти. На следующий день реши парное условие из 7–12 с другими данными. Для проверки выбора способа возьми случайную задачу из ещё не начатой пары.</p><p>В условии показаны данные. В ходе работы на рисунке появятся дополнительные линии и знаки уже обоснованных прямых углов. Нажми «Завершить попытку и сверить», чтобы увидеть полный разбор и проверить запись по критериям.</p></details>
+<div id="numbers" aria-label="Условия"></div>
+<div class="row spread"><p class="muted" id="counts"></p><button id="random" class="light">Случайная новая задача</button></div>
+<div id="alert" role="status" hidden class="warn"></div>
+</section>
+<div class="grid">
+<article id="problem" tabindex="-1" aria-labelledby="heading"></article>
+<div>
+<section class="box" id="writing">
+<h2>Твоя работа</h2>
+<p id="flag" class="muted"></p>
+<label for="idea">Первый ход и его причина</label><textarea rows="2" id="idea" maxlength="800" placeholder="Что следует из условия?"></textarea>
+<label for="proof">а) Доказательство</label><textarea rows="4" id="proof" maxlength="6000"></textarea>
+<label for="calc">б) Обоснование и вычисления</label><textarea rows="3" id="calc" maxlength="6000"></textarea>
+<form id="final">
+<label for="result" id="target">Ответ пункта б)</label>
+<input id="result" type="text" autocomplete="off" maxlength="120" aria-describedby="format">
+<p id="format" class="muted"></p>
+<button id="check">Проверить число</button>
+</form>
+<div id="feedback" aria-live="polite"></div>
+<p class="muted" id="save"></p>
+<div id="tools">
+<div class="row"><button id="hint" class="light">Намёк</button><button id="guide" class="light">Решать по шагам</button></div>
+<p class="muted">Обе кнопки отметят помощь. Проверяется только числовой результат. Текст оценивает преподаватель.</p>
+<div id="tip" class="help" hidden></div>
+</div>
+</section>
+<section id="assist" class="box" hidden tabindex="-1" aria-label="Пошаговое решение"></section>
+<section id="finish" class="box">
+<h2>Сверка с разбором</h2>
+<p>При открытии разбора запись попытки сохранится и закроется для правки. Пропущенные пункты останутся пустыми. Затем можно повторить задачу.</p>
+<button id="reveal">Завершить попытку и сверить</button>
+</section>
+<section id="review" tabindex="-1" class="box" hidden></section>
+<section id="grader" class="box" hidden></section>
+<section class="box">
+<div class="row"><button id="pair" class="light">Другое условие пары</button><button id="again" class="light">Повторить условие</button></div>
+<p class="muted" id="next"></p>
+</section>
+</div>
+</div>
+<noscript>Для проверки и чертежей включи JavaScript.</noscript>
+<section class="box" id="teacher" tabindex="-1">
+<h2>Отчёт для преподавателя</h2>
+<p>В отчёт войдут условия, черновики, попытки, первая проверка числа, просмотренная помощь и самооценка. Проверь текст перед отправкой. Ничего не передаётся автоматически.</p>
+<div class="row"><button id="showReport" class="light">Показать отчёт</button><button id="download" class="light">Скачать TXT</button></div>
+<label for="report" hidden>Текст отчёта</label><textarea id="report" aria-label="Текст отчёта" readonly hidden></textarea>
+<div role="status" id="reportMsg"></div>
+</section>
+</main>
+<footer class="muted">Авторские учебные задания MathExam. Результаты сохраняются только в этом браузере, если устройство разрешает локальное хранение. Для самостоятельной пробы после помощи выбери новое условие.</footer>
+<script>
+(()=>{
+'use strict';
+const by=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+function rat(a,b){const g=gcd(a,b);return b===g?String(a/g):a/g+'/'+b/g}
+function rational(s){
+  const m=String(s).trim().replace(/−/g,'-').replace(/,/g,'.').match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);
+  if(!m)return null;
+  const decimal=x=>[BigInt(x.replace('.','')),10n**BigInt((x.split('.')[1]||'').length)];
+  const [a,b]=decimal(m[1]),[c,d]=decimal(m[2]||'1');
+  return c===0n?null:[a*d,b*c]
+}
+function eq(a,b){
+  const x=rational(a),y=rational(b);
+  return !!(x&&y&&x[0]*y[1]===x[1]*y[0])
+}
+function compare(expected,raw){
+  const a=String(raw).split(';');
+  if(!a.every(rational))return null;
+  const b=[...expected];
+  for(const entry of a){const i=b.findIndex(v=>eq(v,entry));if(i<0)return false;b.splice(i,1)}
+  return !b.length
+}
+// Scene coordinates use a mathematical axis directed upwards. Marks follow the reasoning.
+function scene(desc,P,segments,circles,marks,labels,caption=''){
+  const all=Object.values(P);
+  for(const [x,y,r] of circles)all.push([x-r,y-r],[x+r,y+r]);
+  const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const k=Math.min(300/(x1-x0),240/(y1-y0)), w=364,h=(y1-y0)*k+62;
+  const tr=([x,y])=>[(x-(x0+x1)/2)*k+w/2,31+(y1-y)*k];
+  const unit=(p,q,d)=>{const a=q[0]-p[0],b=q[1]-p[1],f=d/Math.hypot(a,b);return [a*f,b*f]};
+  const add=([x,y],[a,b])=>[x+a,y+b];
+  let out='<figure><svg role="img" aria-label="'+esc(desc)+'" viewBox="0 0 '+w+' '+h+'"><title>'+esc(desc)+'</title>';
+  circles.forEach(([x,y,r])=>{const [cx,cy]=tr([x,y]);out+='<circle cx="'+cx+'" cy="'+cy+'" r="'+k*r+'" fill="none" stroke="#36759a" stroke-width="1.8"/>'});
+  segments.forEach((s,i)=>s.split(' ').filter(Boolean).forEach(path=>{
+    out+='<polyline points="'+[...path].map(l=>tr(P[l]).join(',')).join(' ')+'" fill="none" stroke="'+['#163b46','#0b7964','#b24e1d'][i]+'" stroke-width="2.1" stroke-linejoin="round" '+(i===2?'stroke-dasharray="6 4"':'')+'/>';
+  }));
+  for(const name of marks){
+    const [a,o,b]=[...name].map(l=>tr(P[l])),u=unit(o,a,10),v=unit(o,b,10);
+    out+='<polyline data-right-angle="'+name+'" points="'+[add(o,u),add(add(o,u),v),add(o,v)].map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#ab401c" stroke-width="2"/>';
+  }
+  for(const [l,p] of Object.entries(P)){
+    const [x,y]=tr(p),[dx,dy]=labels[l]||[0,-15];
+    out+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#143d48"/><text x="'+(x+dx)+'" y="'+(y+dy+6)+'" font-size="18" font-weight="650" fill="#113948" text-anchor="middle" stroke="white" stroke-width="4" paint-order="stroke">'+l+'</text>'
+  }
+  return out+'</svg>'+(caption?'<figcaption class="muted">'+esc(caption)+'</figcaption>':'')+'</figure>'
+}
+const pick=(ask,good,wrong1,wrong2,hint,more,why)=>({ask,choices:[[good,true],wrong1,wrong2],hint,more,why});
+const num=(ask,answer,hint,more,why,errors={})=>({ask,answer,hint,more,why,errors});
+function inner(b){
+ const u=b?8:5,h=u+7,s=b?17:13,total=b?h*u:s,f=2*u*u/(s*s),r=u*7/s;
+ return {
+ prompt:'В равнобедренном остроугольном треугольнике ABC стороны AB и BC равны. Проведена высота CH. Окружность с центром O внутри треугольника BCH касается AB, BC и CH.',
+ a:b?'Докажи, что AO ⟂ OC.':'Докажи, что ∠OAC = 45°.',
+ b:'Найди '+(b?'площадь треугольника ABC':'длину BC')+', если BO = 7 и AC = '+2*u+'.',
+ target:b?'Площадь ABC':'Длина BC',answer:[total],
+ hint:'Обведи треугольник, внутри которого лежит круг. Какие две биссектрисы этого треугольника проходят через O?',
+ fig(n){
+   const P={A:[-u,0],B:[0,h],C:[u,0],H:[-u+f*u,f*h],O:[0,u]};
+   if(n>=3)P.M=[0,0];
+   return scene('Треугольник ABC, высота CH и окружность внутри BCH',P,
+   ['ABCA CH',n>0?'BOC':'',n>=3?'AOM':''],[[0,u,r]],n>=3?['BHC','AOC','BMC']:['BHC'],
+   {A:[-15,4],B:[0,-15],C:[15,4],H:[-16,0],O:[14,1],M:[0,17]})
+ },
+ steps:[
+  pick('Почему луч CO делит угол BCH пополам?','Центр O равноудалён от прямых CB и CH и лежит внутри угла.',
+   ['Из равенства AB и BC.','Эти стороны встречаются в B. Они дают равенство углов при A и C, но где на рисунке O?'],
+   ['Потому что CH — высота.','Высота даёт прямой угол при H. Для биссектрисы при C используй касания.'],
+   'Сравни расстояния от O до двух касательных, идущих из C.','Оба расстояния равны радиусу. Где лежит точка внутри угла, равноудалённая от его сторон?',
+   'Окружность вписана в BCH. Поэтому CO и BO делят пополам углы BCH и HBC соответственно.'),
+  pick('Пусть ∠BCA = α. Чему равен ∠BCO?','α − 45°',
+   ['α/2','Луч CO делит угол BCH, а не весь угол BCA. Сначала найди ∠BCH.'],
+   ['90° − α','Столько составляет ∠ACH. Найди оставшуюся часть ∠BCA и раздели её пополам.'],
+   'Найди ∠ABC через два равных угла при основании. Угол HBC совпадает с ABC.',
+   'В прямоугольном BCH вычти 180° − 2α из 90° и раздели результат пополам.',
+   '∠ABC = 180° − 2α. Из прямоугольного BCH получаем ∠BCH = 90° − ∠ABC = 2α − 90°. Значит, ∠BCO = α − 45°, откуда ∠ACO = 45°.'),
+  pick('Почему ∠OAC = ∠ACO?','Биссектриса BO угла ABC лежит на серединном перпендикуляре к AC.',
+   ['OA и OC — радиусы данной окружности.','Точки A и C не лежат на окружности. Используй равенство AB и BC.'],
+   ['AO и CO — обе высоты ABC.','Для этого потребовались бы прямые углы с BC и AB. Где проходит ось симметрии ABC?'],
+   'Продли BO до основания AC и обозначь точку пересечения M. Какие свойства есть у BM?',
+   'В равнобедренном треугольнике биссектриса из вершины B одновременно медиана и высота. Сравни прямоугольные треугольники AMO и CMO.',
+   'Пусть M — середина AC. Биссектриса BM угла ABC перпендикулярна AC и проходит через O. Поэтому OA = OC, ∠OAC = ∠ACO = 45° и ∠AOC = 90°.'),
+  num('Чему равна длина BM?',h,'В треугольнике AOC проведи медиану OM к гипотенузе AC. Найди OM.',
+   'Медиана к гипотенузе равна её половине. Внутренняя точка O лежит между B и M. Какие длины нужно сложить?',
+   'Точка O внутри ABC лежит между B и M. В прямоугольном AOC медиана OM равна половине AC. Значит, OM = MC = '+u+', BM = BO + OM = '+h+'.',
+   {[u]:'Это половина AC, равная OM. Учти ещё отрезок BO.'})
+ ],
+ end:b?'Площадь ABC равна AC · BM / 2 = 16 · 15 / 2 = 120.':'По теореме Пифагора BC² = BM² + MC² = 144 + 25 = 169. Следовательно, BC = 13.',
+ crit:'Укажи, какой именно угол делит CO, и обоснуй положение O на оси симметрии ABC.',
+ alternative:'Чтобы решить б), можно обойтись без отрезка AO. Из ∠ACO = 45° и OM ⟂ AC следует, что треугольник CMO прямоугольный и равнобедренный. Значит, OM = MC. Для такого расчёта нужны доказательства равенства ∠ACO = 45° и положения O на BM. Результат а) здесь не используется.',
+ errors:{[h]:'Это высота BM. Сверь, какую величину нужно найти с её помощью.',[u]:'Это половина основания. Сначала найди расстояние от B до AC.'}
+ };
+}
+function tangent(b){
+ const x=b?7:9,y=b?10:12,d=y*y/x,answer=b?'100/7':'25';
+ return {
+ prompt:'Окружность с центром O касается сторон угла ANB в точках A и B. Отрезок BC — диаметр этой окружности.'+(b?' Отрезки NO и AB пересекаются в M.':''),
+ a:b?'Докажи, что MB² = MO · MN.':'Докажи, что AC параллельна NO.',
+ b:'Найди '+(b?'MN':'NO')+', если AC = '+2*x+' и AB = '+2*y+'.',
+ target:b?'Длина MN':'Длина NO',answer:[answer],
+ hint:'Что можно сказать о положении N и O относительно концов хорды AB? Сравни две пары расстояний.',
+ fig(n){
+   const P={N:[-d,0],A:[0,y],B:[0,-y],C:[2*x,y],O:[x,0]};
+   if(b||n>=1)P.M=[0,0];
+   return scene('Касательные NA и NB, хорда AB и диаметр BC',P,
+    ['ANBCA AB',b||n>=1?'NO':'',''],[[x,0,Math.hypot(x,y)]],
+    [...(n>=1?['OMB']:[]),...(n>=2?[b?'NBO':'BAC']:[]),...(n>=3?[b?'BAC':'NBO']:[])],
+    {A:[-1,-16],B:[-4,17],C:[13,-9],N:[-14,0],O:[12,-12],M:[-13,-12]})
+ },
+ steps:[
+  pick('Чем является прямая NO для отрезка AB?','Серединным перпендикуляром',
+   ['Касательной к окружности','Эта прямая проходит через центр. Сравни расстояния от N до A и B.'],
+   ['Прямой, содержащей хорду AB','A и B — разные точки касания. Какие две точки равноудалены от A и B?'],
+   'Используй равенство радиусов и свойство касательных из одной точки.',
+   'NA = NB и OA = OB. Какая прямая проходит через все точки плоскости, равноудалённые от A и B?',
+   'NA = NB как отрезки касательных из N. Также OA = OB как радиусы. Поэтому NO — серединный перпендикуляр к AB. Обозначим пересечение через M. Получаем MB = MA = AB/2.'),
+  pick('Как обосновать равенство MB² = MO · MN?','MB — высота к гипотенузе NO прямоугольного треугольника NBO.',
+   ['MB — медиана к NO, поэтому MO = MN.','M делит пополам AB. Каким свойством MB обладает по отношению к прямой NO?'],
+   ['MB — радиус окружности.','Центр окружности — O. Проверь угол между радиусом OB и касательной NB.'],
+   'Какой угол образуют OB и NB? Где находится прямой угол между прямыми AB и NO?',
+   'У прямоугольного треугольника NBO высота BM делит гипотенузу NO на два отрезка. Запиши теорему о квадрате высоты.',
+   'OB ⟂ BN по свойству касательной. В прямоугольном треугольнике NBO отрезок BM — высота к гипотенузе NO. Точка M лежит между N и O, и по теореме о высоте MB² = MO · MN.'),
+  pick('Почему AC параллельна NO?','Угол BAC опирается на диаметр BC, поэтому AC и NO перпендикулярны AB.',
+   ['AC — касательная в A.','C также лежит на окружности. На какую хорду опирается угол BAC?'],
+   ['AB и BC равны как хорды.','BC — диаметр. Сравни направления AC и NO относительно одной и той же прямой AB.'],
+   'Найди вписанный угол с концами сторон в B и C.',
+   'Угол BAC опирается на полуокружность. Сравни углы BAC и BMO.',
+   'Угол BAC прямой как вписанный угол, опирающийся на диаметр BC. Поскольку NO ⟂ AB и AC ⟂ AB, получаем AC ∥ NO.'),
+  num('Чему равна длина MO?',x,'Рассмотри треугольник ABC. На его сторонах AB и BC есть две середины.',
+   'M — середина AB, O — середина BC. С какой стороной нужно сравнить среднюю линию MO?',
+   'В ABC точки M и O — середины AB и BC. Поэтому MO = AC/2 = '+x+', MB = AB/2 = '+y+'.',
+   {[y]:'Это MB. Для MO сравни отрезок, соединяющий середины двух сторон, с третьей стороной.',[2*x]:'Это вся сторона AC. Нужна длина средней линии.'})
+ ],
+ end:b?'По доказанному MN = MB²/MO = 10²/7 = 100/7.':'По теореме о высоте MN = MB²/MO = 12²/9 = 16. Следовательно, NO = MN + MO = 16 + 9 = 25.',
+ crit:'Отдельно объясни, какие прямые перпендикулярны AB и откуда следует равенство отрезков AM и MB.',
+ alternative:'Можно обойтись без теоремы о высоте. Пусть MO = x, MB = y и MN = z. Из прямоугольных треугольников BMO и BMN получаем BO² = x² + y², BN² = z² + y². В NBO по теореме Пифагора (x + z)² = x² + z² + 2y². После сокращения xz = y². Так соотношение между отрезками доказано заново. Длину MO можно найти по двум серединам в ABC.',
+ errors:b?{'149/7':'Такова длина NO. Какие два отрезка её составляют?',7:'Это длина MO. Сверь, какая часть гипотенузы нужна.'}:{16:'Это длина MN. Найди всю гипотенузу NO.',15:'Это радиус OB. Проверь, где заканчивается NO.'}
+ }
+}
+function pentagon(b){
+ const p=b?9:10,q=b?12:6,x=b?4/3:1.5,z=Math.sqrt(1-x*x/4);
+ const A=[-p*x,0],B=[-p*x/2,p*z],C=[B[0]+q,B[1]],D=[q,0],E=[q*x*x/2,-q*x*z],M=[0,0];
+ const ox=(B[0]+C[0])/2,oy=(p*p-2*ox*B[0]-A[0]*A[0]+2*ox*A[0])/(2*B[1]);
+ return {
+ prompt:'Выпуклый пятиугольник ABCDE вписан в окружность. Даны AB = CD и BC = DE. Диагонали AD и BE пересекаются в M.',
+ a:b?'Докажи, что AM · DE = ME · AB.':'Докажи, что BCDM — параллелограмм.',
+ b:'Найди '+(b?'AD':'BE')+', если AB = '+p+', BC = '+q+' и '+(b?'BE = 25.':'AD = 21.'),
+ target:b?'Длина AD':'Длина BE',answer:[b?24:19],
+ hint:'Соедини A и C. Какие вписанные углы с вершинами C и A опираются на равные хорды AB и CD?',
+ fig(n){return scene('Вписанный пятиугольник ABCDE с пересекающимися диагоналями AD и BE',{A,B,C,D,E,M},['ABCDEA','AD BE',n>0?'AC BD':''],[[ox,oy,Math.hypot(ox-A[0],oy)]],[],{A:[-14,0],B:[-10,-13],C:[8,-14],D:[15,1],E:[8,14],M:[-10,15]})},
+ steps:[
+  pick('Какую пару углов можно использовать для доказательства BC ∥ AD?','∠BCA и ∠CAD',
+   ['∠BAC и ∠CAD','Они опираются на BC и CD. Равны ли эти хорды по условию?'],
+   ['∠CBA и ∠CDA','Эти углы в сумме дают 180° для любого вписанного четырёхугольника ABCD. Найди углы с общей секущей AC.'],
+   'Рассмотри дуги AB и CD между соседними вершинами. Найди углы, опирающиеся на них.',
+   'При секущей AC один накрест лежащий угол имеет вершину C, второй — A. Для второй пары прямых выбери секущую BD.',
+   'Возьмём дуги AB и CD без других вершин. При равных хордах их градусные меры либо равны, либо дают в сумме 360°. Второе исключено, ведь на окружности есть ещё и остальные дуги пятиугольника. Поэтому ∠BCA = ∠CAD, откуда BC ∥ AD. Так же из равенства хорд BC и DE следует ∠CDB = ∠DBE, значит CD ∥ BE. Получаем параллелограмм BCDM.'),
+  pick('Какие равенства превращают два треугольника у M в равнобедренные?','BM = AB и DM = DE',
+   ['BM = BC и DM = CD','У параллелограмма равны противоположные стороны. Выпиши их пары.'],
+   ['AM = MD и BM = ME','M — вершина параллелограмма, а не точка пересечения его диагоналей. Рассмотри стороны BM и DM.'],
+   'Вырази BM через CD, а DM через BC. Вернись к равным хордам.',
+   'В ABM сравни AB и BM с одной хордой CD. В DEM сравни DM и DE с хордой BC.',
+   'Из параллелограмма BM = CD = AB, DM = BC = DE. Значит, треугольники ABM и EDM равнобедренные.'),
+  pick('Чему равно отношение AM/ME?','AB/DE',
+   ['DE/AB','Поставь в числитель сторону треугольника ABM. Какой стороне соответствует AB?'],
+   ['1','Основания двух равнобедренных треугольников не обязаны быть равны. Сравни углы при M.'],
+   'Углы AMB и EMD вертикальные. Какие ещё углы равны этим углам в своих треугольниках?',
+   'В ABM и EDM сравни углы при основаниях AM и EM. Запиши подобие так, чтобы M совпало с M.',
+   'Вертикальные углы AMB и EMD равны. Поэтому равны и углы BAM и DEM при основаниях. По двум углам треугольники ABM и EDM подобны. Следовательно, AM/ME = AB/DE, то есть AM · DE = ME · AB.'),
+  b?num('Найди ME.',16,'Укажи на BE часть BM и найди её равную сторону в параллелограмме.','ME = BE − BM, при этом BM = AB.','BM = 9, DM = 12, ME = 25 − 9 = 16.',{13:'Ты вычел DM. Отрезок BE содержит BM.'}):
+    num('Найди AM.',15,'На отрезке AD выдели часть MD и найди её равную сторону в параллелограмме.','AM = AD − DM, при этом DM = BC.','BM = 10, DM = 6, AM = 21 − 6 = 15.',{11:'Ты вычел BM. На диагонали AD лежит DM.'})
+ ],
+ end:b?'По подобию AM = 16 · 9/12 = 12. Тогда AD = AM + MD = 12 + 12 = 24.':'По подобию ME = 15 · 6/10 = 9. Тогда BE = BM + ME = 10 + 9 = 19.',
+ crit:'Укажи две пары равных вписанных углов и обоснуй соответствие сторон при подобии.',
+ alternative:'После доказательства параллельности можно применить теорему о пересекающихся хордах AD и BE. Она даёт AM · MD = BM · ME. Подставляя MD = DE и BM = AB, получаем то же равенство без подобия. Важно объяснить обе подстановки. Одной ссылки на пересечение хорд недостаточно.',
+ errors:b?{12:'Возможно, найдена одна часть AD. Где находится точка M?'}:{9:'Похоже, это ME. Какие отрезки составляют BE?'}
+ }
+}
+function parallel(b){
+ const u=b?8:5,v=b?15:12,s=b?17:13,d=s*s/v,hl=v-u;
+ return {
+ prompt:'В параллелограмме ABCD угол BAD острый. Из B проведены высоты BH и BK к сторонам AD и CD. Точки H и K лежат внутри этих сторон. Известно, что AB = BK. На AD отмечена точка M, для которой AM = BH.',
+ a:'Докажи, что BM = HK.',
+ b:'Найди площадь треугольника '+(b?'HMK':'AHK')+', если AB = '+s+', BH = '+v+'.',
+ target:'Площадь '+(b?'HMK':'AHK'),answer:[b?'49/2':'35/2'],
+ hint:'В треугольниках с искомыми сторонами BM и HK уже есть по две попарно равные стороны. Какие углы заключены между ними?',
+ fig(n){
+  const P={A:[0,0],B:[u,v],C:[d+u,v],D:[d,0],H:[u,0],K:[u+v,v-u],M:[v,0]};
+  if(n>=3)P.L=[u,v-u];
+  return scene('Параллелограмм ABCD, высоты BH и BK и точка M на AD',P,
+   ['ABCDA BH BK',n>=1?'BM HK':'',n>=3?'KL':''],[],['BHA','BKC',...(n>=1?['ABK']:[]),...(n>=3?['BLK']:[])],
+   {A:[-13,12],B:[-6,-16],C:[13,-9],D:[6,16],H:[0,17],K:[16,0],M:[-8,17],L:[-15,0]})
+ },
+ steps:[
+  pick('Почему ∠MAB = ∠HBK?','Их стороны попарно перпендикулярны, оба угла острые.',
+   ['Это накрест лежащие углы.','У этих углов нет общей секущей. Сопоставь прямые AM и BH, затем AB и BK.'],
+   ['Эти углы равны, потому что AM = BH.','Одной пары равных сторон мало. Вспомни, к каким сторонам проведены высоты.'],
+   'Используй CD ∥ AB и BK ⟂ CD. Затем определи, какая прямая перпендикулярна BH.',
+   'В прямоугольном ABH угол HAB дополняет ∠ABH до 90°. Какой ещё угол дополняет ∠ABH до 90°?',
+   'AM ⟂ BH. Так как CD ∥ AB и BK ⟂ CD, получаем AB ⟂ BK. Луч BH проходит внутри прямого угла ABK. Каждый из углов MAB и HBK дополняет угол ABH до 90°. Значит, ∠MAB = ∠HBK. По равенствам AM = BH и AB = BK треугольники MAB и HBK равны по двум сторонам и углу между ними. Значит, BM = HK.'),
+  num('Найди AH.',u,'В ABH гипотенуза AB, известный катет BH.','Вычти квадрат BH из квадрата AB. Выясни, какая величина получилась до извлечения корня.',
+   'В прямоугольном ABH имеем AH² = '+s+'² − '+v+'² = '+(u*u)+', поэтому AH = '+u+'. Точки идут в порядке A, H, M, D, так как AH < AM.',
+   {[u*u]:'Получен квадрат AH. Для длины извлеки корень.',[s-v]:'Ты вычел длины. Теорема Пифагора связывает их квадраты.'}),
+  pick('Через K проведи прямую, параллельную AD. Она пересекает прямую BH в L. Какой отрезок равен AH?','BL',
+   ['BK','По условию BK равен AB. Ищи соответствующий катет в прямоугольном треугольнике BKL.'],
+   ['KL','Сравни ∠LBK с ∠HAB. Отрезок AH прилегает к острому углу при A.'],
+   'Точка K лежит между C и D. Поэтому L лежит между B и H. Найди прямые углы в BKL и ABH.',
+   'В BKL и ABH равны гипотенузы BK и AB, а также острые углы при B и A соответственно. Сравни прилежащие катеты.',
+   'Проведём KL ∥ AD, L на BH. Так как K внутри CD, прямая KL проходит между BC и AD. Отсюда L внутри BH. Прямоугольные треугольники BKL и ABH равны по гипотенузе BK = AB и острому углу LBK = HAB. Следовательно, BL = AH = '+u+'.'),
+  num('Чему равна высота из K к прямой AD?',hl,'Высота из K равна расстоянию между прямыми KL и AD. На BH лежит отрезок такой длины.',
+   'Из BH вычти BL. Не подменяй высоту длиной наклонного отрезка HK.',
+   'Искомая высота равна LH = BH − BL = '+v+' − '+u+' = '+hl+'.',
+   {[u]:'Это расстояние BL до верхнего основания. Нужна оставшаяся часть BH.',[v]:'Это высота всего параллелограмма. Точка K находится ниже прямой BC.'})
+ ],
+ end:b?'HM = AM − AH = 15 − 8 = 7. Площадь HMK равна HM · LH/2 = 7 · 7/2 = 49/2.':'Площадь AHK равна AH · LH/2 = 5 · 7/2 = 35/2.',
+ crit:'Укажи равные углы между известными сторонами и обоснуй высоту именно к выбранному основанию.',
+ alternative:'Можно сразу строить KL ∥ AD в пункте б). Для сравнения треугольников BKL и ABH достаточно доказать равенство углов LBK и HAB через перпендикулярность и использовать BK = AB. Равенство BM = HK в этом вычислении не требуется. Запиши обоснование углов в б), если а) пропущен.',
+ errors:b?{49:'Проверь множитель в формуле площади треугольника.',28:'Сколько составляет HM, если известно AM и AH? Ты мог взять основание AH.'}:{35:'Это произведение основания на высоту. Проверь формулу площади треугольника.',30:'Ты взял высоту BH. Где находится вершина K относительно основания BC?'}
+ }
+}
+function circles(b){
+ const h=b?15:24,u=b?8:7,v=b?20:18,r=b?17:25,s=b?25:30,t=v+u,d=v-u;
+ const answers=b?[d*h,t*h]:[2*d,2*t];
+ return {
+ prompt:'Две окружности с центрами O и P пересекаются в точках A и B. Прямая через A параллельна OP и повторно пересекает окружности в C и D соответственно.',
+ a:'Докажи, что CD = 2 · OP.',
+ b:'Радиусы окружностей равны соответственно '+r+' и '+s+', AB = '+(2*h)+'. Найди все возможные значения '+(b?'площади треугольника COD.':'длины CD.'),
+ target:b?'Все возможные площади COD':'Все возможные длины CD',
+ answer:answers,
+ hint:'Опусти перпендикуляры из центров на прямую CD. Какие отрезки эти перпендикуляры разделят пополам?',
+ fig(n){
+   function draw(sign){
+    const P={A:[0,h],B:[0,-h],O:[sign*u,0],P:[v,0],C:[sign*2*u,h],D:[2*v,h]};
+    if(n>=1){P.H=[sign*u,h];P.K=[v,h]}
+    if(n>=3)P.M=[0,0];
+    const mx=sign<0?'по разные стороны':'по одну сторону';
+    return scene('Пересечение двух окружностей, прямая CD через A',P,
+      ['AB '+(sign<0?'CD':'AD'),(n>=3&&sign>0?'MOP':'OP')+(n>=3?' AO AP':''),n>=1?'OH PK':''],
+      [[sign*u,0,r],[v,0,s]],n>=1?['OHA','PKD','HOP','KPO',...(n>=3?['AMP','MAD']:[])]:[],
+      {A:[-5,-16],B:[0,17],C:[sign<0?-13:0,-14],D:[14,0],H:[-4,17],K:[4,17],M:[-11,14],O:[sign<0?-11:4,16],P:[1,16]},
+      n>=4?'Центры '+mx+' от AB':'')
+   }
+   return draw(-1)+(n>=4?draw(1):'')
+ },
+ steps:[
+  pick('Опусти OH и PK перпендикулярно прямой CD. Какое утверждение следует из свойства хорды?','H — середина AC, K — середина AD.',
+   ['H и K — середины CD.','Концы CD принадлежат разным окружностям. Укажи хорду каждой окружности отдельно.'],
+   ['A — середина CD.','Расстояния от A до C и D зависят от положения центров. Найди середины двух хорд.'],
+   'Начни с окружности с центром O. Отметь обе точки, где её пересекает прямая CD.',
+   'Перпендикуляр из центра к хорде делит её пополам. Примени факт сначала к AC, затем к AD.',
+   'Пусть H и K — основания перпендикуляров из O и P на прямую CD. По свойству перпендикуляра из центра к хорде H — середина AC, K — середина AD. Так как CD ∥ OP, четырёхугольник OHKP — прямоугольник, поэтому HK = OP.'),
+  pick('Почему CD вдвое больше HK при любом порядке точек?','При гомотетии с центром A и коэффициентом 2 точки H и K переходят в C и D.',
+   ['A всегда лежит между H и K.','Расположение точек не оговорено. Какое преобразование удваивает AH и AK на тех же лучах?'],
+   ['HK — средняя линия треугольника ACD.','A, C, D лежат на одной прямой. Можно ли построить здесь невырожденный треугольник?'],
+   'Мысленно удвой расстояния от A до обеих середин, сохраняя направления лучей.',
+   'При увеличении с центром A удваивается расстояние между любыми двумя точками. Проследи за H и K.',
+   'Гомотетия с центром A и коэффициентом 2 переводит H в C и K в D. Поэтому CD = 2 · HK = 2 · OP. Вывод сохраняется и при расположении C и D на одном луче из A.'),
+  num('Пусть M — середина AB. Найди OM.',u,'Соедини O и P с A. Почему обе точки O и P лежат на серединном перпендикуляре к AB?',
+   'В прямоугольном треугольнике AMO гипотенуза равна первому радиусу. Длина AM составляет половину AB.',
+   'Каждый центр равноудалён от A и B, поэтому OP — серединный перпендикуляр к AB. По теореме Пифагора OM² = '+r+'² − '+h+'² = '+u*u+' и PM² = '+s+'² − '+h+'² = '+v*v+'. Значит, OM = '+u+', PM = '+v+'.',
+   {[v]:'Это расстояние от второго центра P. Для O используй первый радиус.',[u*u]:'Получен квадрат расстояния. Найди саму длину.'}),
+  pick('Как расположены центры относительно прямой AB?','Возможны обе конфигурации, по одну и по разные стороны.',
+   ['Только по разные стороны.','Пересечение окружностей не гарантирует, что M лежит на отрезке OP. Попробуй поместить оба центра справа от M.'],
+   ['Только по одну сторону.','Один из центров можно отразить относительно AB. Изменятся ли расстояния от него до A и B?'],
+   'На серединном перпендикуляре отложи каждое расстояние в двух направлениях от M.',
+   'Можно независимо отражать любой центр относительно AB, сохраняя радиус и точки пересечения. Какие два расстояния OP получатся?',
+   'Если O и P по разные стороны от AB, то OP = '+v+' + '+u+' = '+t+'. Если по одну, OP = '+v+' − '+u+' = '+d+'. Оба положения реализуемы, так как отражение одного центра относительно AB сохраняет расстояния до A и B. Других случаев нет.')
+ ],
+ end:b?'Длина CD равна 24 или 56. Высота из O к CD равна AM = 15, поскольку OP ∥ CD и AM ⟂ OP. Возможные площади COD равны 24 · 15/2 = 180 и 56 · 15/2 = 420.':'Удваиваем обе возможные длины OP. Получаем CD = 22 или CD = 50.',
+ crit:'Обоснуй формулу для любого порядка точек. Покажи, что каждое найденное положение возможно, и объясни, почему других нет.',
+ alternative:'Без гомотетии раздели доказательство на два случая. Если H и K лежат по разные стороны от A, то CD = AC + AD = 2(AH + AK). Если по одну, то CD = |AC − AD| = 2|AH − AK|. Обе формулы дают 2 · HK. При вычислении через равенство CD = 2 · OP пункт б) опирается на а).',
+ errors:{[d]:'Похоже, найдена одна из длин OP. Что именно требуется вычислить?',[t]:'Возможно, найдена только сумма расстояний до общей хорды. Нарисуй второй случай.'}
+ }
+}
+function outside(b){
+ const u=b?6:9,v=b?8:12,s=b?10:15,c=b?9:7,t=b?17:20;
+ const P={A:[-u,v],B:[0,0],C:[c,0],H:[-u,0],E:[c*u*u/(s*s),-c*u*v/(s*s)]};
+ return {
+ prompt:'В треугольнике ABC угол B тупой. Высота AH опущена на продолжение CB за B, а высота CE — на продолжение AB за B.',
+ a:b?'Докажи, что треугольники BEH и BCA подобны.':'Докажи, что ∠BEH = ∠BCA.',
+ b:'Найди EH, если AB = '+s+', AH = '+v+', BC = '+c+'.',
+ target:'Длина EH',answer:[b?'51/5':'12'],
+ hint:'Из каких точек сторона AC видна под прямым углом?',
+ fig(n){return scene('Треугольник с тупым углом B. Точки H и E лежат на продолжениях сторон.',P,
+   ['ABCA AH CE HE',n>=2?'BEH':'','BE BH'],n>=1?[[(c-u)/2,v/2,t/2]]:[],['AHB','AEC'],
+   {A:[-10,-13],B:[2,-16],C:[15,0],H:[-14,4],E:[4,17]})},
+ steps:[
+  pick('На какой окружности одновременно лежат A, C, H и E?','С диаметром AC',
+   ['С диаметром AB','При H угол AHB прямой, но A, B и E лежат на одной прямой. Поищи общую гипотенузу.'],
+   ['С центром B','Пересечение продолжений сторон ещё не означает, что B равноудалена от этих четырёх точек. Какие два угла прямые?'],
+   'Назови прямые углы при H и при E, у которых по одному лучу идёт к A, другой — к C.',
+   'Точки, из которых один и тот же отрезок виден под прямым углом, лежат на окружности с этим диаметром.',
+   'Из условия ∠AHC = ∠AEC = 90°. Значит, H и E лежат на окружности с диаметром AC.'),
+  pick('Какой угол с вершиной C равен ∠AEH?','∠ACH',
+   ['∠ECA','Он опирается на хорду EA. Назови концы хорды, которую видит ∠AEH.'],
+   ['∠ECH','Он опирается на хорду EH. В исходном угле E — вершина, а не конец хорды.'],
+   'Определи концы дуги, на которую опирается ∠AEH. Где относительно прямой AH находятся E и C?',
+   'E и C по одну сторону AH, поскольку E лежит на луче AB за B, а C — на луче HB за B. Найди другой вписанный угол с концами A и H.',
+   'Точки E и C находятся по одну сторону прямой AH, так как E лежит на луче AB за B, а C — на луче HB за B. Поэтому вписанные углы AEH и ACH опираются на одну дугу AH и равны. Лучи EB и EA совпадают, как и CB и CH. Получаем ∠BEH = ∠BCA. Также ∠EBH = ∠CBA как вертикальные, поэтому треугольники BEH и BCA подобны.'),
+  num('Чему равна длина BH?',u,'В прямоугольном треугольнике ABH назови гипотенузу.',
+   'Найди разность квадратов AB и AH, затем извлеки положительный корень.',
+   'По теореме Пифагора BH² = '+s+'² − '+v+'² = '+u*u+', откуда BH = '+u+'.',
+   {[u*u]:'Получен квадрат BH. Как найти длину?', [s-v]:'Ты вычел длины. Сначала возведи в квадрат гипотенузу и известный катет.'}),
+  num('Найди AC.',t,'Укажи порядок точек H, B и C. Какая из длин является суммой двух других?',
+   'Найди HC как сумму BH и BC. У треугольника AHC катеты AH и HC.',
+   'B находится между H и C. Получаем HC = '+u+' + '+c+' = '+(u+c)+'. Тогда AC² = '+v+'² + '+(u+c)+'² = '+t*t+', следовательно AC = '+t+'.',
+   {[u+c]:'Это катет HC. Найди гипотенузу AC.',[t*t]:'Это квадрат AC. Не забудь извлечь корень.'})
+ ],
+ end:'В подобии BEH и BCA вершина H соответствует A, E соответствует C. Поэтому EH/AC = BH/BA. Получаем EH = '+t+' · '+u+'/'+s+' = '+rat(t*u,s)+'.',
+ crit:'Обоснуй равенство вписанных углов и проверь порядок точек на продолжениях сторон.',
+ alternative:'Можно обойтись без окружности. Вертикальные углы ABH и CBE равны. Обозначим их через φ. Из прямоугольных треугольников получаем BH/BA = cos φ = BE/BC. Вертикальные углы EBH и CBA также равны. По двум пропорциональным сторонам и углу между ними треугольники BEH и BCA подобны. Отсюда следует и равенство углов BEH и BCA.',
+ errors:{[t]:'Это длина AC. Сравни её с EH по подобию.',[u]:'Это катет BH, он нужен для коэффициента подобия.'}
+ }
+}
+const makers=[inner,tangent,pentagon,parallel,circles,outside];
+const bank=Array.from({length:12},(_,i)=>makers[i%6](i>=6));
+// In the first tangent task the parallel lines are the goal of part (a).
+[bank[1].steps[1],bank[1].steps[2]]=[bank[1].steps[2],bank[1].steps[1]];
+const proofLength=[3,2,1,1,2,2,3,2,3,1,2,2];
+const links=[
+ 'Для нахождения OM использовано следствие пункта а) — прямой угол AOC. Если нашёл OM другим способом, проверь, все ли его предпосылки доказаны.',
+ 'Для расчёта достаточно обосновать, что M — середина AB, а BM — высота в NBO. Эти факты нужны в б), даже если а) у тебя записан иначе. Сам вывод AC ∥ NO для применения теоремы о средней линии необязателен.',
+ 'Равенства BM = CD и DM = BC получены из а). Если ссылаешься на параллелограмм в расчёте, нужен довод в пользу обеих пар параллельных сторон.',
+ 'В б) нужна часть рассуждения из а) про равенство углов. Само равенство BM = HK можно не использовать. Проверь, что в твоём решении объяснено равенство ∠LBK и ∠HAB.',
+ 'В вычислении используется формула CD = 2 · OP, доказанная в а). Одного рисунка с центрами по разные стороны от AB для ответа недостаточно.',
+ 'Равенство углов из а) даёт одну пару равных углов. Обоснуй вторую пару, чтобы перейти к подобию в б).',
+ 'Вычисление OM по медиане к гипотенузе требует прямого угла AOC из а). Для другого способа проверь обоснование OM = MC.',
+ 'Отрезок MN найден из равенства, доказанного в а). Применение готовой формулы без объяснения, почему BM служит высотой к гипотенузе, оставит пробел.',
+ 'Кроме пропорции из а), для б) нужны равенства BM = AB и DM = DE. Если твоё доказательство а) обходилось без них, установи их при вычислении.',
+ 'Для б) требуется равенство ∠LBK и ∠HAB. Обоснуй его, даже если ты не использовал BM = HK.',
+ 'В б) использованы равенство из а) и расстояние между параллельными прямыми CD и OP. Для каждого положения центров обоснуй и основание, и высоту.',
+ 'В пропорции для EH использовано подобие из а). Прежде чем подставлять длины, запиши соответствие вершин двух треугольников.'
+];
+const key='MathExam.planeExam17.v1.';
+const ids=['idea','proof','calc','result'];
+let temporary=false;
+const warn=msg=>{by('alert').hidden=false;by('alert').textContent=msg};
+function blocked(){temporary=true;warn('Хранилище браузера недоступно. Новые записи останутся только на открытой странице. Скачай отчёт до выхода.')}
+function read(i){
+ try{const a=JSON.parse(localStorage.getItem(key+i)||'[]');
+  if(Array.isArray(a)&&a.every(r=>r&&ids.every(id=>typeof r[id]==='string')
+    &&Array.isArray(r.attempts)&&r.attempts.every(v=>v&&typeof v.value==='string')
+    &&Array.isArray(r.moves)&&r.moves.every(v=>v&&typeof v.value==='string')
+    &&Array.isArray(r.help)&&(!r.before||Array.isArray(r.before))&&Array.isArray(r.order)
+    &&bank[i-1].steps.every((q,j)=>!q.choices||Array.isArray(r.order[j])&&r.order[j].slice().sort().join(',')==='0,1,2')
+    &&Number.isInteger(r.done)&&r.done>=0&&r.done<=4))return a;
+ }catch{}
+ blocked();return []
+}
+const records=bank.map((_,i)=>read(i+1));
+let number,task,r;
+function status(a){return a.closed?'сверка':a.guided?'по шагам':a.hinted?'с опорой':'в работе'}
+function mode(a){return [a.repeat?'Повтор знакомого условия':a.related?'Новое условие знакомой пары':'Первая работа с условием',a.guided?'по шагам':a.hinted?'с намёком':a.empty?'просмотр разбора':'без подсказки',a.closed?'попытка закрыта':'можно редактировать'].join(' · ')}
+const pairIndex=i=>i>6?i-7:i+5;
+function nav(){
+ const seen=records.filter(a=>a.length).length,closed=records.filter(a=>a.some(x=>x.closed)).length;
+ by('numbers').innerHTML=records.map((a,i)=>'<a href="#'+(i+1)+'" '+(i===number-1?'aria-current="page"':'')+'>'+(i+1)+'<small>'+(a.length?status(a.at(-1)):'новая')+'</small></a>').join('');
+ by('counts').textContent='Начато '+seen+' из 12. С разбором сверено '+closed+'. Эти счётчики не оценивают доказательства.';
+ by('random').textContent=records.some((a,i)=>i!==number-1&&!a.length)?'Случайная новая задача':'Выбрать другое условие'
+}
+function save(){
+ const list=records[number-1];
+ if(list.at(-1)!==r){list.push(r);nav()}
+ if(!temporary)try{localStorage.setItem(key+number,JSON.stringify(list))}catch{blocked()}
+ by('save').textContent=temporary?'Только на этой странице · скачай отчёт':'Сохранено в этом браузере';
+ if(!by('report').hidden)by('report').value=report();
+}
+function fresh(repeat){
+ return {at:new Date().toLocaleString('ru-RU'),repeat,related:!!records[pairIndex(number)].length,idea:'',proof:'',calc:'',result:'',moves:[],attempts:[],done:0,help:[],order:task.steps.map(step=>step.choices?shuffle([0,1,2]):[])}
+}
+function beforeHelp(){
+ if(!r.before)r.before=ids.map(id=>r[id]);
+}
+function shuffle(a){
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ return a
+}
+function jump(el){el.focus({preventScroll:true});el.scrollIntoView({block:'start'})}
+function go(initial=false){
+ const v=Number(location.hash.slice(1));
+ number=Number.isInteger(v)&&v>=1&&v<=12?v:1;
+ task=bank[number-1];
+ const list=records[number-1];
+ r=list.at(-1)||fresh(false);
+ by('save').textContent=list.length?(temporary?'Только на этой странице':'Сохранено в этом браузере'):'Пока нет записей';
+ paint();by('problem').scrollTop=0;
+ if(!initial)jump(by('problem'))
+}
+function problem(){
+ const n=r.closed?4:r.done;
+ by('problem').innerHTML='<div class="tag">Условие '+number+' из 12</div><h2 id="heading">Задача № 17</h2><p>'+esc(task.prompt)+'</p><p><b>а)</b> '+esc(task.a)+'</p><p><b>б)</b> '+esc(task.b)+'</p>'+task.fig(n)+'<p class="muted">Используй только данные условия и доказанные свойства. Другой обоснованный способ допустим.</p>';
+}
+function paint(){
+ nav();problem();
+ by('flag').textContent=mode(r);
+ for(const id of ids){by(id).value=r[id];by(id).readOnly=!!r.closed}
+ const plural=task.answer.length>1;
+ by('target').textContent=task.target;
+ by('format').textContent='Введи точное число без округления. Для дроби используй запятую или знак /.'+(plural?' Перечисли все значения через точку с запятой в любом порядке.':'');
+ by('check').textContent=plural?'Проверить значения':'Проверить число';
+ by('check').hidden=by('tools').hidden=by('finish').hidden=!!r.closed;
+ by('again').hidden=!r.closed;
+ by('feedback').innerHTML='';
+ if(r.closed||r.attempts.at(-1)?.value===r.result)feedback();
+ by('pair').textContent='Другое условие пары · '+(number>6?number-6:number+6);
+ by('next').textContent=records[pairIndex(number)].length?'Парное условие уже знакомо. Попробуй решить его заново без подсказок.':'В паре меняются данные и вопрос. Для проверки выбора способа лучше взять задачу другой темы.';
+ by('tip').hidden=!r.tip;
+ by('tip').textContent=r.tip||'';
+ by('guide').textContent=r.guided?'К текущему шагу':'Решать по шагам';
+ by('hint').textContent=r.hinted?'Ещё намёк':'Намёк';
+ by('review').hidden=by('grader').hidden=!r.closed;
+ if(r.closed)review();else{by('review').innerHTML='';by('grader').innerHTML=''}
+ guided()
+}
+function feedback(){
+ const ans=compare(task.answer,r.result);
+ const count=r.attempts.filter(a=>a.value===r.result).length;
+ let text=ans===null?'Нужна запись числа или дроби с ненулевым знаменателем. Проверка не засчитана.':
+  ans?'Числовой ответ совпал. Полноту обоих пунктов ещё нужно проверить по записи.':
+  count>=2?'Этот ответ уже не совпадал. Проверь, какую величину ты нашёл перед подстановкой в последнюю формулу.':
+  'Числовой ответ не совпал. Проверь, на какой вопрос отвечает твой результат.';
+ if(r.closed&&ans===false)text='Числовой ответ не совпал. Сравни вычисления с разбором.';
+ if(r.closed&&!r.result.trim())text='Числовой ответ пропущен.';
+ by('feedback').innerHTML='<p class="'+(ans?'ok':'warn')+'">'+text+'</p>'
+}
+function nextHint(){
+ beforeHelp();
+ const current=task.steps[Math.min(r.done,task.steps.length-1)];
+ const err=Object.entries(task.errors).find(([s])=>eq(s,r.result));
+ const prev=r.help.filter(s=>s===r.done).length;
+ const own=err&&r.result.trim()&&compare(task.answer,r.result)===false;
+ const last=r.done===task.steps.length;
+ const partial=task.answer.length>1&&task.answer.some(x=>eq(x,r.result));
+ const prompt=last?'Запиши, какая величина уже найдена на последнем шаге. Сопоставь её с вопросом пункта б).':prev>=(r.done?1:2)?current.more:prev||r.done?current.hint:task.hint;
+ r.tip=partial?'Это одно из верных значений. Отрази центр только одной окружности относительно AB. Как изменится OP?':own&&!prev?err[1]:prompt;
+ r.help.push(r.done);r.hinted=true;save();paint();
+ by('tip').scrollIntoView({block:'nearest'});
+}
+function message(q,raw,count){
+ const detail=Object.entries(q.errors||{}).find(([a])=>eq(a,raw));
+ return count>=2?q.more:detail?detail[1]:q.hint
+}
+function guided(){
+ const box=by('assist');box.hidden=!r.guided||r.closed;
+ if(box.hidden){box.innerHTML='';return}
+ const j=r.done,q=task.steps[j];
+ let html='<div class="tag">С опорой · '+j+' из '+task.steps.length+'</div>';
+ if(j)html+='<details><summary>Что уже установлено</summary><ol>'+task.steps.slice(0,j).map(s=>'<li>'+esc(s.why)+'</li>').join('')+'</ol></details>';
+ if(!q){
+  html+='<h2>Переход к ответу</h2><p>Запиши цепочку доказательства своими словами. Заверши расчёт и проверь ответ в пункте б).</p><button id="back">К записи решения</button>';
+ }else{
+  html+='<h2>Шаг '+(j+1)+'</h2><p id="question">'+esc(q.ask)+'</p>';
+  const last=r.moves.at(-1);
+  if(q.choices){
+   html+=r.order[j].map(k=>'<button class="light pick" data-choice="'+k+'">'+esc(q.choices[k][0])+'</button>').join('');
+  }else{
+   html+='<form id="sub"><input type="text" id="stepInput" autocomplete="off" aria-labelledby="question" maxlength="70" value="'+esc(r.stepInput||'')+'"><button class="gap">Проверить шаг</button></form>';
+  }
+  html+='<button class="light" id="stepHint">Подсказка к шагу</button><div id="stepMsg" role="status">'+(last?.i===j?'<p class="warn">'+esc(last.msg)+'</p>':'')+'</div>';
+ }
+ if(j)html='<p class="ok"><strong>Верный шаг.</strong> '+esc(task.steps[j-1].why)+'</p>'+task.fig(j)+html;
+ box.innerHTML=html;
+ if(!q){by('back').onclick=()=>by('proof').focus();return}
+ box.querySelectorAll('[data-choice]').forEach(el=>el.onclick=()=>checkStep(+el.dataset.choice));
+ if(!q.choices){
+   by('sub').onsubmit=e=>{e.preventDefault();checkStep(by('stepInput').value)};
+   by('stepInput').oninput=e=>{r.stepInput=e.target.value;save()}
+ }
+ by('stepHint').onclick=()=>{
+  const count=r.help.filter(n=>n===j).length;
+  r.help.push(j);save();
+  by('stepMsg').innerHTML='<p class="help">'+esc(count?q.more:q.hint)+'</p>'
+ };
+}
+function checkStep(v){
+ const j=r.done,q=task.steps[j];
+ if(!q||r.closed)return;
+ const count=r.moves.filter(a=>a.i===j).length+1;
+ if(!q.choices&&!rational(v)){by('stepMsg').innerHTML='<p class="warn">Введи число или дробь. Проверь знаменатель.</p>';return}
+ const correct=q.choices?v===0:eq(v,q.answer);
+ const msg=correct?q.why:q.choices?q.choices[v][1]+(count>=2?' '+q.more:''):message(q,v,count);
+ r.moves.push({i:j,value:q.choices?q.choices[v][0]:v,ok:correct,msg});
+ if(correct){
+  r.done++;r.stepInput='';r.tip='';by('tip').hidden=true;save();problem();guided();jump(by('assist'))
+ }else{
+  save();by('stepMsg').innerHTML='<p class="warn">'+esc(msg)+'</p>';
+  by('stepInput')?.select();by('stepMsg').scrollIntoView({block:'nearest'})
+ }
+}
+function review(){
+ const score=assessment(r);
+ const hasProof=!!r.proof.trim(),hasCalc=!!r.calc.trim(),isRight=compare(task.answer,r.result);
+ const items=task.steps.map(q=>'<li>'+esc(q.why)+'</li>');
+ const split=proofLength[number-1];
+ by('review').innerHTML='<div class="tag">После попытки · '+number+'</div><h2>Один из способов</h2><p>'+esc(task.crit)+'</p>'+
+  '<h3>а) Доказательство</h3><ol>'+items.slice(0,split).join('')+'</ol>'+
+  '<h3>б) Вычисление</h3><ol>'+items.slice(split).join('')+'<li>'+esc(task.end)+'</li></ol>'+
+  '<div class="ok"><b>Ответ пункта б)</b> '+esc(task.answer.join(' и '))+'</div>'+
+  '<h3>Как связаны пункты</h3><p>'+esc(links[number-1])+'</p>'+
+  '<details><summary>Другой ход решения</summary><p>'+esc(task.alternative)+'</p></details>';
+ const radio=(name,value,text,allowed=true)=>'<label><input type="radio" name="'+name+'" value="'+value+'" '+(r[name]===value?'checked ':'')+(allowed?'':'disabled ')+'> '+text+'</label>';
+ by('grader').innerHTML='<h2>Самопроверка записи</h2><p>Сравни то, что было написано до просмотра разбора. Ответ без обоснования баллов не приносит. При другом верном способе оцени полноту доводов.</p>'+
+ '<fieldset><legend>а) Утверждение доказано?</legend>'+
+ radio('gradeA','yes','Да, объяснён каждый переход.',hasProof)+radio('gradeA','no','Есть пробел или пункт пропущен.')+'</fieldset>'+
+ '<fieldset><legend>б) Как получен ответ?</legend>'+
+ radio('gradeB','own','Верно и обоснованно без использования пункта а).',hasCalc&&isRight)+
+ radio('gradeB','uses','Верно и обоснованно с использованием утверждения а).',hasCalc&&isRight)+
+ radio('gradeB','math','При полном обосновании допущена только арифметическая ошибка. Все использованные факты доказаны.',hasCalc&&isRight===false&&r.result.split(';').length===task.answer.length)+
+ radio('gradeB','no','Есть пробел в обосновании или пункт пропущен.')+'</fieldset>'+
+ '<p class="muted">Выбор ограничен записью в полях и проверкой числа. Итоговый балл определяет преподаватель.</p>'+
+ '<div id="score" role="status">'+(score?score:'Оцени оба пункта.')+'</div>'+
+ '<details><summary>За что дают 0–3 балла?</summary><p><b>3</b> — доказательство и обоснованный верный расчёт.</p><p><b>2</b> — верный пункт б), обоснованный независимо от недоказанного а), либо доказанный а) и только арифметическая ошибка в обоснованном б).</p><p><b>1</b> — верный а), или независимо обоснованный б) с арифметической ошибкой, или правильный расчёт б) с опорой на недоказанный а).</p><p><b>0</b> — другие случаи, в том числе арифметическая ошибка в б) при опоре на недоказанный а). В этом случае отметь пробел в обосновании.</p></details>';
+ by('grader').querySelectorAll('input').forEach(el=>el.onchange=()=>{
+   r[el.name]=el.value;save();by('score').innerHTML=assessment(r)||'Оцени оба пункта.'
+ })
+}
+function assessment(a){
+ if(!a.gradeA||!a.gradeB)return '';
+ const proved=a.gradeA==='yes';
+ const points=({own:proved?3:2,uses:proved?3:1,math:proved?2:1,no:proved?1:0})[a.gradeB];
+ return 'Самооценка — '+points+' из 3. '+(a.gradeB==='uses'&&!proved?'Пункт б) зависит от недоказанного а). ':'')+(a.guided||a.hinted?'Была помощь. ':'')+(a.repeat?'Знакомое условие. ':'')+'Это предварительная оценка.'
+}
+function report(){
+ const parts=['MathExam · ЕГЭ № 17 · Экзаменационная практика','Текст решений и самооценка требуют проверки преподавателя.'];
+ records.forEach((list,i)=>{
+  if(!list.length)return;
+  const t=bank[i];
+  parts.push('','Условие '+(i+1)+'. '+t.prompt,'а) '+t.a,'б) '+t.b);
+  list.forEach((a,j)=>{
+   const first=a.attempts[0];
+   parts.push('Попытка '+(j+1)+' · '+a.at+' · '+mode(a),'Первый ход: '+(a.idea||'—'),'а) '+(a.proof||'—'),'б) '+(a.calc||'—'),'Ответ: '+(a.result||'—'),
+    ...(a.before?['До обращения за помощью',...a.before.map((v,k)=>['Первый ход','а)','б)','Ответ'][k]+' — '+(v||'пропущено'))]:[]),
+    'Первая проверка: '+(first?first.value+' · '+(first.ok?'совпало':'не совпало')+' · '+(first.aid?'с помощью':'до помощи'):'не было'),
+    'Проверок числа: '+a.attempts.length+' · намёков: '+a.help.length+' · пройдено шагов: '+a.done,
+    ...a.moves.map(v=>'Шаг '+(v.i+1)+'. '+v.value+' · '+(v.ok?'верно':'ошибка')),
+    assessment(a)||'Самооценки нет.');
+  })
+ });
+ return parts.length===2?'Пока нет записей. Начни с первого хода.':parts.join('\n')
+}
+for(const id of ids)by(id).oninput=e=>{
+ if(r.closed)return;
+ r[id]=e.target.value;
+ if(id==='result')by('feedback').innerHTML='';
+ save()
+};
+by('final').onsubmit=e=>{
+ e.preventDefault();if(r.closed)return;
+ const ok=compare(task.answer,r.result);
+ if(ok!==null){
+   r.attempts.push({value:r.result,ok,aid:!!(r.guided||r.hinted)});save()
+ }
+ feedback()
+};
+by('hint').onclick=nextHint;
+by('guide').onclick=()=>{beforeHelp();r.guided=true;save();paint();jump(by('assist'))};
+by('reveal').onclick=()=>{
+ r.closed=true;r.empty=!ids.some(id=>r[id].trim());
+ if(r.result.trim()&&r.attempts.at(-1)?.value!==r.result&&compare(task.answer,r.result)!==null)r.attempts.push({value:r.result,ok:compare(task.answer,r.result),aid:!!(r.guided||r.hinted)});
+ save();paint();jump(by('review'))
+};
+by('again').onclick=()=>{if(!r.closed)return;r=fresh(true);by('save').textContent='Предыдущая работа доступна в отчёте.';paint();jump(by('problem'))};
+by('pair').onclick=()=>{location.hash=number>6?number-6:number+6};
+by('random').onclick=()=>{
+ const remaining=bank.map((_,i)=>i+1).filter(i=>i!==number);
+ const unused=remaining.filter(i=>!records[i-1].length);
+ const unknown=unused.filter(i=>!records[pairIndex(i)].length);
+ const pool=unknown.length?unknown:unused.length?unused:remaining;
+ location.hash=pool[Math.floor(Math.random()*pool.length)]
+};
+function displayReport(){by('report').value=report();by('report').hidden=false}
+by('reportLink').onclick=e=>{e.preventDefault();displayReport();jump(by('teacher'))};
+by('showReport').onclick=()=>{displayReport();by('report').focus()};
+by('download').onclick=()=>{
+ displayReport();
+ const blob=new Blob(['\uFEFF',by('report').value],{type:'text/plain;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='MathExam_17.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ by('reportMsg').textContent='Если скачивание недоступно, скопируй текст отчёта из поля.'
+};
+document.querySelector('.skip').onclick=e=>{e.preventDefault();jump(by('problem'))};
+window.addEventListener('hashchange',()=>go());
+go(true)
+})();
+</script>
+</body>
+</html>

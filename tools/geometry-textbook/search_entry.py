@@ -4,7 +4,7 @@ import sys
 
 # The exporter and the historical gate both receive the HTML after the
 # independently verified public navigator pair has been removed.
-WEB = '3e41d13a1b917b29d4ae21ef53366f1a7f435771304a99d088f960f487b27031'
+WEB = 'fc9d4988029f27db82d5280140b5d9432a5e473bf55ef456ea4db5ec814e92da'
 BOOK = '7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b'
 START = b'<!-- angle-entry:start -->'
 END = b'<!-- angle-entry:end -->'

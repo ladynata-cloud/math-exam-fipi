@@ -84,6 +84,14 @@ for (const supplement of [...supplements, sphere, mixed, circumspheres, round, v
     chain.push(amendment);
   }
 }
+// Exact change on the printed proof page in 2eba740cabf5d50258196edd74c60f8b3b06bb19.
+// The original 71-file aggregate and all existing negative controls still run.
+const printedProof = 'geometry-course/trainers/ch2-p1-t3-proof-sas.html';
+assert(!Object.hasOwn(amendmentChains, printedProof));
+amendmentChains[printedProof] = [{
+  beforeSHA256: '4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3',
+  afterSHA256: '1c22f6c4f7ba16e65fd9294ff34cd1c8310d123979768f67870436391182790b'
+}];
 assert.deepEqual(baseline.groups.map(group => group.group), ['geometry_textbook', 'first_steps', 'legacy_trainers', 'stereo_textbook', 'literacy', 'ege_bridge']);
 function filesAt(relative) {
   const name = path.join(root, relative);
@@ -109,7 +117,24 @@ const midpointCorrection = {
   afterSHA256: 'fc19090cb07916adcea019d2adfe75f4cbc672741a2cf3e3af6ff069dae19454'
 };
 assert.equal(approvedAreaFiles[midpointCorrection.file], midpointCorrection.beforeSHA256);
-const newGroups = {geometry_textbook: {...approvedAreaFiles, ...gradeRoute.additions}, stereo_textbook: {...sphere.additions, ...extraCards}};
+// The shared download gate also protects the three previously released voice
+// additions (#1215, #1218, #1219). Freeze every path and byte from the voice
+// subtree of dcaca285c10d798f7caa741e90259ea869293b41, independently from
+// the eleven legacy files and their original amendment chains.
+const voice = require('./preservation-supplement-voice-1219.json');
+const voiceRoot = 'ege-profil/atanasyan-10-11/voice/';
+assert.equal(Object.keys(voice).length, 189);
+assert.equal(hash(JSON.stringify(voice)), '2ca20eafb636768aaaa35fd9ba1fba092261eb1440df684c4051d41d7e35277a');
+assert(Object.hasOwn(voice, voiceRoot + 'index.html'));
+for (const name of Object.keys(voice)) {
+  assert(name.startsWith(voiceRoot));
+  assert(/^(index\.html|media\/[a-f0-9]{18}\.json)$/.test(name.slice(voiceRoot.length)));
+}
+const newGroups = {
+  geometry_textbook: {...approvedAreaFiles, ...gradeRoute.additions},
+  stereo_textbook: {...sphere.additions, ...extraCards},
+  ege_bridge: voice
+};
 const viewportStyle = 'geometry-course/textbook/assets/style.css';
 function restoreViewportSelector(bytes) {
   // #828 allows the grade navigation between the course nav and textbook.
@@ -120,29 +145,14 @@ function restoreViewportSelector(bytes) {
   assert.equal(hash(restored), 'b7f5ef3408a2cd8c0fe82ba33f5a3bddc076b6b7bd6dd5f5424f6f9406dedee5', 'restore the exact pre-828 textbook stylesheet');
   return restored;
 }
-// #1215, #1218 and #1219 published a separate course inside the protected
-// bridge. Pin its entire inventory at dcaca285c10d798f7caa741e90259ea869293b41
-// (voice tree 870518cb8212b6feeed77d2cedc013ba55afa40c). The digest covers
-// sorted repository paths + NUL + Git blob IDs + LF, including voice/index.html.
-// Compute those IDs from the working files, so an uncommitted edit also fails.
-const voicePrefix = 'ege-profil/atanasyan-10-11/voice/';
-const voiceCount = 189;
 function verify(group, read = file => fs.readFileSync(path.join(root, file)), extra = []) {
   const files = [...new Set(group.paths.flatMap(filesAt).concat(extra))].filter(file => !group.excluded.includes(file)).sort();
-  const voice = group.group === 'ege_bridge' ? crypto.createHash('sha256') : null;
-  let voiceFiles = 0;
   const additions = newGroups[group.group] || {};
-  assert.equal(files.length, group.fileCount + Object.keys(additions).length + (voice ? voiceCount : 0), group.group + ': exact protected file set size');
+  assert.equal(files.length, group.fileCount + Object.keys(additions).length, group.group + ': exact protected file set size');
   for (const file of Object.keys(additions)) assert(files.includes(file), 'required reviewed addition: ' + file);
   const digest = crypto.createHash('sha256');
   for (const file of files) {
     const bytes = read(file);
-    if (voice && file.startsWith(voicePrefix)) {
-      const blob = crypto.createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
-      voice.update(file + '\0' + blob + '\n');
-      voiceFiles++;
-      continue;
-    }
     const current = hash(file === viewportStyle ? restoreViewportSelector(bytes) : bytes), chain = amendmentChains[file];
     if (Object.hasOwn(additions, file)) {
       const expected = file === midpointCorrection.file ? midpointCorrection.afterSHA256 : additions[file];
@@ -155,19 +165,9 @@ function verify(group, read = file => fs.readFileSync(path.join(root, file)), ex
     }
     digest.update(file + '\0' + (chain ? chain[0].beforeSHA256 : current) + '\n');
   }
-  if (voice) {
-    assert.equal(voiceFiles, voiceCount, 'ege_bridge: exact voice file set size');
-    assert.equal(voice.digest('hex'), '9b7320116a47d10def795aa22f2977f2e7629a034b8387fd61517da1c5630eaa',
-      'ege_bridge: exact reviewed voice paths and bytes');
-  }
   assert.equal(digest.digest('hex'), group.sha256, group.group + ': every source path and byte must match the authorized base');
 }
 for (const group of baseline.groups) verify(group);
-const bridge = baseline.groups.find(group => group.group === 'ege_bridge');
-assert.throws(() => verify(bridge, undefined, [voicePrefix + 'extra.json']), /exact protected file set size/);
-assert.throws(() => verify(bridge, undefined, [bridge.paths[0] + 'extra.json']), /exact protected file set size/);
-assert.throws(() => verify(bridge, file => file === voicePrefix + 'index.html' ? Buffer.from('CHANGED') :
-  fs.readFileSync(path.join(root, file))), /exact reviewed voice paths and bytes/);
 const geometry = require(root + '/geometry-course/textbook/data/course.json');
 const currentStereo = require(root + '/stereo-course/textbook/data/course.json');
 assert.equal(currentStereo.lessons.length, 781);
@@ -195,6 +195,10 @@ for (const group of baseline.groups.filter(group => newGroups[group.group])) {
   const sample = Object.keys(newGroups[group.group])[0];
   assert.throws(() => verify(group, file => file === sample ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
+const bridge = baseline.groups.find(group => group.group === 'ege_bridge');
+const audioSample = Object.keys(voice).find(name => name.startsWith(voiceRoot + 'media/'));
+assert.throws(() => verify(bridge, file => file === audioSample ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
+assert.throws(() => verify(bridge, undefined, [voiceRoot + 'media/unapproved.json']), /exact protected file set size/);
 const geometryGroup = baseline.groups.find(group => group.group === 'geometry_textbook');
 const stylesheet = fs.readFileSync(path.join(root, viewportStyle), 'utf8');
 const readModifiedStyle = css => file => file === viewportStyle ? Buffer.from(css) : fs.readFileSync(path.join(root, file));
@@ -204,4 +208,4 @@ const routeFile = Object.keys(gradeRoute.additions)[0];
 for (const amended of [routeFile, midpointCorrection.file]) {
   assert.throws(() => verify(geometryGroup, file => file === amended ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
-console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, voiceFiles: voiceCount, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, negativeControls: 7 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));
+console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, voiceAdditions: Object.keys(voice).length, negativeControls: 6 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));

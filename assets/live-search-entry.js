@@ -249,3 +249,183 @@ document.querySelectorAll('[data-live-lesson]').forEach(el=>{const w=el.querySel
     card.hidden = false;
   }
 })();
+
+/* Short practice is a progressive enhancement. The paper tasks stay readable
+   if the script does not load. Answers never leave the page. */
+(()=>{
+'use strict';
+const root=document.querySelector('[data-short-lesson]');
+if (!root) return;
+const $=name=>root.querySelector('#tp-'+name);
+const qs=JSON.parse($('interactive').dataset.questions);
+const topic=root.dataset.shortLesson;
+if(topic==='percent'){
+ const shops=document.getElementById('repeat-shops');
+ const changes=document.getElementById('repeat-changes');
+ if(shops){shops.hash='two-shops';shops.textContent='Вернуться к двум магазинам';}
+ if(changes) changes.hash='two-changes';
+ const sheet=new URLSearchParams(location.search).get('sheet');
+ const back=document.getElementById('sheet-back');
+ if(back && ['skidki','water','club','week'].includes(sheet)){
+   back.querySelector('a').href='/school-discovery/percent-check.html#'+sheet;
+   back.hidden=false;
+   document.getElementById('discount-start')?.classList.remove('tp-primary');
+ }
+}
+let index=0,mistakes=0,help=0,done=false,solo=0,total=0,review=0,second=0;
+function evaluate(key,n){
+ if(typeof key==='number')return key===n?'':qs[index].mistakes?.[n]||qs[index].hint;
+ if(key==='odd2'){
+  if(n<10||n>99)return 'Требуется двузначное число от 10 до 99.';
+  if(n%2===0)return 'Это чётное число. В условии речь только о нечётных.';
+  return n%3===0?'Это число делится на 3. Оно подтверждает вывод в одном случае. Найди исключение.':'';
+ }
+ if(key==='four'){
+  if(n<2||n>50)return 'Число должно быть от 2 до 50 включительно.';
+  if(n%4)return 'Условие не выполнено. Сначала выбери число, кратное 4.';
+  return n%8===0?'Выбранное число делится и на 8. Для опровержения вывод должен быть ложным.':'';
+ }
+ if(key==='five'){
+  if(n<10||n>99||n%10!==5)return 'Нужно двузначное число с последней цифрой 5.';
+  return n%15===0?'Это число делится на 15. Поищи такое, которое не делится на 3.':'';
+ }
+ if(key==='six'){
+  if(n<1||n>50)return 'Выбери натуральное число от 1 до 50.';
+  if(n%6||n%4)return 'Проверь оба условия. Число должно делиться и на 6, и на 4.';
+  return n%24===0?'У этого числа выполняется и вывод. Нужно, чтобы оно не делилось на 24.':'';
+ }
+ throw Error('Unknown exercise');
+}
+function conclusion(key,n){
+ if(typeof key==='number')return qs[index].solution;
+ const d={odd2:3,four:8,five:15,six:24}[key];
+ const test={odd2:'двузначное и нечётное',four:'делится на 4',five:'двузначное и оканчивается на 5',six:'делится на 6 и на 4'}[key];
+ return 'Число '+n+' '+test+'. При делении на '+d+' остаётся '+(n%d)+'. Этого исключения достаточно.';
+}
+function feedback(s,good=false){$('feedback').className=good?'good':'';$('feedback').textContent=s}
+function stats(){if(total===0){$('stats').textContent='';return}$('stats').textContent='С первой попытки без помощи — '+solo+' из '+total+' завершённых. После исправления или подсказки — '+second+'. С разбором — '+review+'.'}
+function draw(){
+ const t=qs[index];help=mistakes=0;done=false;
+ $('questionNo').textContent='Задача '+(index+1)+' из '+qs.length;
+ $('qtitle').textContent=index===qs.length-1?'Проверь себя на новой задаче':'Попробуй самостоятельно';
+ $('prompt').textContent=t.prompt;$('unit').textContent=t.unit;
+ $('answer').value='';$('answer').disabled=false;$('answer').inputMode=topic==='percent'?'decimal':'numeric';
+ $('hint').textContent='Подсказка';$('hint').hidden=false;$('send').hidden=false;$('next').hidden=true;
+ $('final').hidden=true;$('restart').hidden=true;feedback('');stats()
+}
+function finish(showed){
+ done=true;total++;
+ if(showed)review++;else if(!mistakes&&!help)solo++;else second++;
+ $('answer').disabled=true;$('send').hidden=true;$('hint').hidden=true;stats();
+ if(index+1<qs.length){$('next').hidden=false;$('next').textContent=showed?'Новая задача →':'Следующая задача →';$('next').focus({preventScroll:true})}
+ else{
+  $('restart').hidden=false;$('final').hidden=false;
+  $('conclusion').textContent = showed ? 'Открыт разбор последней задачи. Проверь себя на других числах в тренажёре.'
+    : help ? 'Последняя задача решена с подсказкой. Попробуй ещё одну без помощи.'
+    : mistakes ? 'Ты исправил ошибку в последней задаче. Проверь свой способ на новых числах.'
+    : (solo===qs.length?'Все четыре задачи решены с первой попытки. ':'Последняя задача решена самостоятельно. ') +
+      'Теперь попробуй объяснить свой ход и решить задачу в тренажёре.';
+
+ }
+}
+$('form').addEventListener('submit',e=>{
+ e.preventDefault();if(done)return;
+ const t=qs[index];let v=$('answer').value.trim();
+ if(t.unit==='%'&&v.endsWith('%'))v=v.slice(0,-1).trim();
+ if(t.unit==='₽'&&v.endsWith('₽'))v=v.slice(0,-1).trim();
+ if(/^\d{1,3}([ \u00a0\u202f]\d{3})+$/.test(v))v=v.replace(/\s/g,'');
+ if(!/^\d{1,9}([.,]\d{1,5})?$/.test(v)){feedback('Введи одно неотрицательное число. Единицы уже указаны рядом.');return}
+ const n=Number(v.replace(',','.'));
+ if(topic!=='percent'&&!Number.isInteger(n)){feedback('Здесь нужно целое число.');return}
+
+ const err=evaluate(t.answer,n);
+ if(!err){
+  const independent=mistakes===0&&help===0;
+  feedback((independent?'Верно с первой попытки. ':'Верно после подсказки или исправления. ')+conclusion(t.answer,n),true);finish(false);return;
+ }
+ mistakes++;feedback(err+(mistakes>=2&&err!==t.hint?' '+t.hint:'')+(mistakes>=3?' Можно открыть разбор и проверить ход решения.':''));
+ if(mistakes>=2){help=1;$('hint').textContent='Показать разбор'}
+ $('answer').select();
+});
+$('hint').onclick=()=>{
+ if(done)return;const t=qs[index];
+ if(help===0){help=1;feedback(t.hint);$('hint').textContent='Показать разбор'}
+ else{feedback('Разбор. '+t.solution);finish(true)}
+};
+$('next').onclick=()=>{if(!done||index>=qs.length-1)return;index++;draw();$('answer').focus()};
+$('restart').onclick=()=>{index=solo=total=review=second=0;draw();$('answer').focus()};
+draw();
+if($('slide')) $('slide').disabled=false;
+if($('slide')) $('slide').oninput=()=>{
+ const v=Number($('slide').value);
+ [...$('squares').children].forEach((c,i)=>c.classList.toggle('on',i<v));
+ $('rate').textContent=v+'%';$('saved').textContent='Скидка '+(v*8).toLocaleString('ru-RU')+' ₽';
+ $('receipt').innerHTML='К оплате <b>'+((100-v)*8).toLocaleString('ru-RU')+' ₽</b>. Одна клетка стоит 8 ₽.';
+};
+
+$('interactive').hidden=false;
+$('paper').hidden=true;
+root.querySelector('a.tp-primary').addEventListener('click',event=>{
+ if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ root.querySelector('.tp-test').scrollIntoView({block:'start'});
+ $(done?(index===qs.length-1?'restart':'next'):'answer').focus({preventScroll:true});
+});
+$('print').addEventListener('click',()=>{
+ const sheet=document.createElement('section');
+ sheet.className='tp-worksheet';
+ const heading=document.createElement('h2');
+ heading.textContent=root.querySelector('h1').textContent;
+ const line=document.createElement('p');
+ line.textContent='MathExam · Имя __________________  Дата ____________';
+ const note=document.createElement('p');
+ note.textContent='Запиши решение и объясни, почему ответ подходит.';
+ sheet.append(line,heading,note,$('paper').querySelector('ol').cloneNode(true));
+ document.body.append(sheet);
+ document.body.classList.add('tp-printing');
+ try{window.print()}finally{document.body.classList.remove('tp-printing');sheet.remove()}
+});
+if(topic==='counter'){
+ const stage=document.getElementById('stage');
+ const back=document.getElementById('tp-back');
+ // The workshop owns these ten fragment names. Preserve links to every stage.
+ function syncWorkshop(){
+  const active=Array.from(stage.options).some(opt=>'#'+opt.value===location.hash);
+  const heading=stage.closest('header').querySelector('h2');
+  if(active) heading.setAttribute('aria-level','1');
+  else heading.removeAttribute('aria-level');
+  root.hidden=active;
+  back.hidden=!active;
+  if(active) window.scrollTo(0,0);
+ }
+ window.addEventListener('hashchange',syncWorkshop);
+ syncWorkshop();
+}
+})();
+
+/* Second exterior-angle problem with the extension on a different side. */
+  (() => {
+    const form = document.querySelector('#angle-transfer form');
+    if (!form) return;
+    const field = form.querySelector('input');
+    const message = document.getElementById('angle-transfer-message');
+    form.addEventListener('input', () => { message.textContent = ''; });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = field.value.trim().replace(/\s*°$/, '').replace(',', '.');
+      const numeric = /^\+?\d+(?:\.\d+)?$/.test(value);
+      const angle = Number(value);
+      const correct = /^\+?0*71(?:\.0+)?$/.test(value);
+      message.classList.toggle('correct', correct);
+      if (!numeric) message.textContent = 'Введи градусную меру угла B одним числом.';
+      else if (correct) message.textContent = 'Верно! Углы при A и B дают 47° + 71° = 118°. Проверь, найдёшь ли ты нужную пару на другом чертеже.';
+      else if (angle === 62) message.textContent = '62° — внутренний угол при C. Ты уже знаешь два внутренних угла. Вычти оба из 180°.';
+      else if (angle === 15) message.textContent = 'В сумму 180° ты включил внешний угол. Найди сначала смежный с ним внутренний угол при C.';
+      else if (angle === 69) message.textContent = '69° подходило в первом примере. Здесь внешний угол на 2° больше, а угол A тот же. Как изменится искомый угол?';
+      else if (angle === 59) message.textContent = 'Пополам делят сумму равных углов. Один из двух углов здесь равен 47°. Вычти его из суммы.';
+      else if (angle <= 0 || angle >= 118) message.textContent = 'Угол B — одно из двух положительных слагаемых. Их сумма равна 118°. Угол B должен быть меньше неё.';
+      else message.textContent = 'Прибавь к своему ответу 47°. Если сумма отличается от 118°, измени ответ на эту разницу.';
+      if (message.getBoundingClientRect().bottom > innerHeight - 80) message.scrollIntoView({block:'end'});
+    });
+    form.hidden = false;
+  })();

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Остатки 1 и 7, 2 и 6, 3 и 5 образуют несовместимые пары. Из каждой пары можно взять один класс целиком. Из классов 0 и 4 только по одному числу.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <text x="176" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Один из двух классов</text>
+    <text x="473" y="35" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Особые остатки</text>
+    <polyline points="345,20 345,180" stroke="#d1dfdc" stroke-width="2" fill="none"/>
+    <polyline points="78,80 78,147" stroke="#a33c1e" stroke-width="3" fill="none"/>
+    <circle cx="78" cy="80" r="23" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <circle cx="78" cy="147" r="23" stroke="#123337" stroke-width="2.5" fill="#ffffff"/>
+    <text x="78" y="88" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">1</text>
+    <text x="78" y="155" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">7</text>
+    <polyline points="176,80 176,147" stroke="#a33c1e" stroke-width="3" fill="none"/>
+    <circle cx="176" cy="80" r="23" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <circle cx="176" cy="147" r="23" stroke="#123337" stroke-width="2.5" fill="#ffffff"/>
+    <text x="176" y="88" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">2</text>
+    <text x="176" y="155" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">6</text>
+    <polyline points="274,80 274,147" stroke="#a33c1e" stroke-width="3" fill="none"/>
+    <circle cx="274" cy="80" r="23" stroke="#006456" stroke-width="2.5" fill="#b6e5d9"/>
+    <circle cx="274" cy="147" r="23" stroke="#123337" stroke-width="2.5" fill="#ffffff"/>
+    <text x="274" y="88" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#006456">3</text>
+    <text x="274" y="155" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">5</text>
+    <circle cx="420" cy="80" r="23" stroke="#a33c1e" stroke-width="2.5" fill="#ffd1ab"/>
+    <text x="420" y="88" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">0</text>
+    <circle cx="521" cy="80" r="23" stroke="#a33c1e" stroke-width="2.5" fill="#ffd1ab"/>
+    <text x="521" y="88" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">4</text>
+    <text x="471" y="147" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="400" fill="#a33c1e">по одному</text>
+    <text x="300" y="218" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#006456">4 + 4 + 4 + 1 + 1 = 14</text>
+  </g>
+</svg>

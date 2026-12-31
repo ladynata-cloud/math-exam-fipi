@@ -170,6 +170,16 @@
 
   function initGrid() {
     const nativeRoots = [doc.querySelector('.topnav'), doc.querySelector('body > .wrap')].filter(Boolean);
+    if(global.OgeCourseSharedMode){
+      global.persistStandaloneSession=()=>{};
+      global.saveProgress=()=>{};
+      // The original page initialises two personal counters before mounting.
+      // A shared worksheet keeps only counts for this room, even in the hidden view.
+      progressState.solved=0;
+      progressState.streak=0;
+      updateStats();
+      global.applyBoardTrainerState(catalogSession(0,0,'practice','off'));
+    }
     const nativeRender = global.renderFromState;
     const variants = new Map();
     let busy = 0, queued = false;
@@ -220,6 +230,17 @@
       });
     }
 
+    // The worksheet rejects malformed notation before the native checker runs.
+    // Keep the sanitized draft and mirror its error without charging an attempt.
+    function invalidNumber(index) {
+      if (index === 0) return;
+      const candidate = getState();
+      candidate.view.taskIndex = index;
+      candidate.tasks[index].checked = true;
+      candidate.tasks[index].feedback = 'invalid-number';
+      commitLocalState(candidate, { render: false });
+    }
+
     function check(index, values) {
       return inNative(() => {
         const selected = getState();
@@ -265,11 +286,17 @@
         // Native feedback is reused after a remote state update, without deriving
         // or presenting answer keys in an unanswered question.
         const status = record.feedback === 'none' ? undefined : { ok: record.feedback === 'correct', message: record.feedback === 'correct' ? 'Верно! Задание решено.' : record.feedback === 'incomplete' ? 'Заполни все строки.' : record.feedback === 'invalid-number' ? 'Введи число.' : 'Проверь ответ и попробуй ещё раз.' };
-        return api.question({ id: current.selection.variantKey + '-' + (index + 1), number: index + 1, condition: capture.condition, fields, page: 'roads-grid', helpType: helpTypes[index], onDraft: values => draft(index, values), check: values => check(index, values), status,
+        return api.question({ id: current.selection.variantKey + '-' + (index + 1), number: index + 1, condition: capture.condition, fields, page: 'roads-grid', helpType: helpTypes[index], onDraft: values => draft(index, values), onInvalidNumber: () => invalidNumber(index), check: values => check(index, values), status,
           helpSteps: index === 0 ? ['Найди в описании место, где шоссе поворачивает.', 'Определи направление поворота и проследи путь от начала до конца.', 'Сопоставь названия с номерами на плане.'] : undefined,
           helpNative: () => markup(capture.hint.replace(/из задачи 3/g, 'между начальным и конечным пунктами').replace(/сплошные синие линии/g, 'сплошные линии') + '<details><summary>Показать полное решение</summary>' + capture.solution + '</details>') });
       });
-      api.mount({ title: 'Дороги по клеткам · задания 1–5', condition, visual: gridDiagram(scenario), tables: gridPriceTable(scenario, variant), controls, questions, nativeRoots });
+      api.mount({ title: 'Дороги по клеткам · задания 1–5', condition, visual: gridDiagram(scenario), tables: gridPriceTable(scenario, variant), controls, questions, nativeRoots }).addEventListener('practical-repeat', () => {
+        const next=getState(), fresh=freshTasks();
+        next.tasks=fresh.map((item,i)=>({...item, completed:next.tasks[i].completed}));
+        next.view.taskIndex=0;
+        inNative(()=>commitLocalState(next));
+        mountGrid();
+      });
     }
     mountGrid();
   }
@@ -323,19 +350,26 @@
       const questions = tasks.map(task => {
         const native = problem(variant, task), key = solvedKey(selectedVariant, task), saved = drafts[key] || {};
         const questionText = markup(native.text + (native.extra || ''));
+        if(task===2||task===3){
+          const forms={'Антоновка':'Антоновки','Егорка':'Егорки'};
+          for(const place of questionText.querySelectorAll('b'))if(forms[place.textContent])place.textContent=forms[place.textContent];
+        }
         for (const table of questionText.querySelectorAll('table')) {
           const scroll = node('div', null, 'pv-table-scroll');
           scroll.tabIndex = 0; scroll.setAttribute('role', 'region'); scroll.setAttribute('aria-label', 'Деревни в порядке записи ответа; таблица прокручивается по горизонтали');
           table.style.minWidth = '520px'; table.before(scroll); scroll.append(table);
         }
-        return api.question({ id: key, number: task, condition: questionText, fields: [{ key: 'answer', label: labels[task], value: saved.value || '', inputMode: task === 1 ? 'numeric' : 'decimal' }], page: 'roads-schema', helpType: task, check: values => check(task, values), status: saved.status || (prog.solved[key] ? { ok: true, message: 'Задание уже решено.' } : undefined), onDraft: values => { drafts[key] = { value: values.answer }; store(draftKey, drafts); }, helpNative: () => solution(variant, task) });
+        return api.question({ id: key, number: task, condition: questionText, fields: [{ key: 'answer', label: labels[task], value: saved.value || '', inputMode: task === 1 ? 'numeric' : 'decimal' }], page: 'roads-schema', helpType: task, check: values => check(task, values), status: saved.status || (!drafts[key] && prog.solved[key] ? { ok: true, message: 'Задание уже решено.' } : undefined), onDraft: values => { drafts[key] = { value: values.answer }; store(draftKey, drafts); }, helpNative: () => solution(variant, task) });
       });
-      api.mount({ title: variant.group === 'main' ? 'Схема дорог · задания 1–5' : 'Схема дорог · дополнительное задание 5', condition, visual: schemaDiagram(), tables: schemaGivens(), controls, questions, nativeRoots });
+      api.mount({ title: variant.group === 'main' ? 'Схема дорог · задания 1–5' : 'Схема дорог · дополнительное задание 5', condition, visual: schemaDiagram(), tables: schemaGivens(), controls, questions, nativeRoots }).addEventListener('practical-repeat', () => {
+        for(const task of tasks)drafts[solvedKey(selectedVariant,task)]={value:''};
+        store(draftKey,drafts);mountSchema();
+      });
     }
     mountSchema();
     global.PracticalBoard?.register({id:'practice-1-5-roads-schema',get:()=>({variant:selectedVariant}),valid:d=>global.PracticalBoard.exact(d,['variant'])&&Number.isInteger(d.variant)&&d.variant>=0&&d.variant<VARIANTS.length,
       describe:d=>(VARIANTS[d.variant].group==='main'?[1,2,3,4,5]:[5]).map(task=>global.PracticalBoard.description(global.PracticalBoard.kind('roads-schema',task,problem(VARIANTS[d.variant],task).text))),
-      set:d=>{selectedVariant=d.variant;for(const key of Object.keys(drafts))delete drafts[key];prog={solved:{},streak:0};cur=screenIndex(selectedVariant,VARIANTS[selectedVariant].group==='main'?1:5);mountSchema();}});
+      set:d=>{selectedVariant=d.variant;if(global.OgeCourseSharedMode){for(const key of Object.keys(drafts))delete drafts[key];prog={solved:{},streak:0};}cur=screenIndex(selectedVariant,VARIANTS[selectedVariant].group==='main'?1:5);mountSchema();}});
   }
 
   api.register('roads-grid', initGrid);

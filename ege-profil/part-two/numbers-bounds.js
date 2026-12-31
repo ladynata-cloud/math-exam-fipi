@@ -12,7 +12,10 @@ const h={...tools,grid(rows,cols,active=[],marked=[]){
 const names={O:'Суммы и произведения',P:'Множества с запретами',G:'Таблицы, графы и покрытия',H:'Ходы и стратегии',N:'Делимость и дроби',C:'Цифры и коды',R:'Проверка утверждений',S:'Построения'};
 const labels=['','Разминка','Основной','Сложный'];
 const norm=x=>String(x).toLowerCase().replace(/ё/g,'е').trim();
-const asNum=s=>/^[+-]?\d+$/.test(s)?Number(s):NaN;
+function asNum(s){
+ const v=root.Profile19Coach?root.Profile19Coach.integer(s):(/^[+-]?\d+$/.test(s)?s:null);
+ return v!==null&&Number.isSafeInteger(Number(v))?Number(v):NaN;
+}
 const intText=s=>String(s??'').trim().replace(/[−–]/g,'-');
 function parse(raw){
  const s=intText(raw);
@@ -57,13 +60,14 @@ function catalogue(el,a,all,group){
  const finished=t=>flags(t).some(s=>s.complete===true),seen=t=>flags(t).length>0;
  const carry=a.read('bound.filter')||{};
  const pick=bank.filter(t=>!seen(t));
+ const warm=pick.filter(t=>t.level===1);
  const starter=bank.filter(t=>t.level===1&&!mixed(t));
  const entry=starter.find(t=>!finished(t))||bank.find(t=>!finished(t))||starter[0];
  const due=bank.filter(t=>flags(t).some(s=>s.complete&&s.at&&Date.now()-s.at>259200000)&&!a.read(key(t,true))?.complete);
  el.innerHTML='<div class="path">'+menu()+link('#work19/explore/D1','Попробовать со стопками')+(root.Profile19Proof?link('#work19/proof','Как обосновать ответ?'):'')+'</div>'+
  '<section class="hero"><div><small>№19 · '+bank.length+' новых задач</small><h1>Оценка + пример</h1><p>36 задач на максимум и минимум. Ещё 12 — на проверку утверждений и построения.</p></div>'+
  link(addr(current||entry,!!current&&last.blind),current?'Продолжить '+label(current,a):'Начать с разминки',true)+'</section>'+
- '<div class="line">'+link(addr(choose(pick.length?pick:bank),true),'Задача без названия метода')+
+ '<div class="line">'+link(addr(choose(warm.length?warm:pick.length?pick:bank),true),'Задача без названия метода')+
  (due.length?link(addr(due[0],true),'Повторить через три дня · '+due.length):'')+
  btn('print','Печать подборки')+'</div>'+
  '<p class="bd-progress">Новые задачи с ответами и примером · '+bank.filter(finished).length+' из '+bank.length+' &nbsp; Примеры к прежним пунктам · '+old.filter(t=>flags(t).some(s=>s.vectorOK)).length+' из '+old.length+'</p>'+
@@ -98,6 +102,7 @@ function catalogue(el,a,all,group){
 }
 function lesson(el,t,a,blind){
  const k=key(t,blind),saved=a.read(k)||{},q=s=>el.querySelector(s);
+ if(!origin(t))a.write('last',{more:t.id,blind});
  const prompts=[...t.parts,[t.ask,t.answer]],final=prompts.length-1,letter=i=>a.letters[origin(t)?t.i:i];
  const entry=i=>i<=final?prompts[i]:t.steps[i-final-1];
  const len=prompts.length+t.steps.length;
@@ -117,7 +122,8 @@ function lesson(el,t,a,blind){
  const validate=s=>{const p=parse(s);return p.error||t.check(p.v)};
  r.vectorOK=!!saved.vectorOK&&!validate(r.vector);
  const nextPool=bank.filter(x=>x!==t&&!a.read(key(x))&&!a.read(key(x,true)));
- const next=choose(nextPool.length?nextPool:bank.filter(x=>x!==t));
+ const sameLevel=nextPool.filter(x=>x.level===t.level);
+ const next=choose(sameLevel.length?sameLevel:nextPool.length?nextPool:bank.filter(x=>x!==t));
  const same=bank.filter(x=>x!==t&&x.id[0]===t.id[0]);
  const follow=same.find(x=>!a.read(key(x))&&!a.read(key(x,true)))||choose(same);
  const back=origin(t)?link(a.url(t.source,blind?'solo':'learn',t.i),'Вернуться к '+oldLabel(t,a)):menu();
@@ -182,12 +188,13 @@ function lesson(el,t,a,blind){
   q('.bd-panes').classList.toggle('bd-start',opening);
   q('[data-prooftext]').parentNode.firstChild.nodeValue=opening?'Мой довод к пункту '+letter(i)+')':bound;
   q('[data-prooftext]').value=opening?r['part'+i]:r.draft;
-  q('[data-prooftext]').oninput=()=>{r[opening?'part'+i:'draft']=prooftext.value;save()};
+  q('[data-prooftext]').oninput=()=>{r[opening?'part'+i:'draft']=prooftext.value;r.record=false;save();syncReview()};
   const jump=last?'К своему примеру':i===len-1?'Вернуться к ответу':part?'К пункту '+letter(i+1)+')':'Следующий шаг';
   const ask=part?'Пункт '+letter(i)+')':criterion(t)+' · шаг '+(i-final)+' из '+t.steps.length;
   const tip=p[2]||t.steps[0][2],solution=p[3]||t.proof;
   panel.innerHTML='<p class="crumb">'+ask+'</p>'+
    (!part?'<p>'+math(t.ask)+'</p><details><summary>Предыдущие шаги</summary>'+t.steps.map((z,j)=>j<i-final-1&&slots[final+1+j].ok?'<p>'+math(z[0])+' <b>'+esc(z[1])+'</b> '+math(z[3])+'</p>':'').join('')+'</details>':'')+
+   (t.id==='D12'&&!part&&i===final+1?'<p>Пусть h — наибольшая высота. Для шести стопок получаем не больше h + (h − 4) + … + (h − 20) = 6h − 60 жетонов. Их должно быть 89.</p>':'')+
    '<form autocomplete="off"><label for="bd-answer" class="question">'+math(p[0])+'</label>'+
    '<div class="bd-answer"><input id="bd-answer" maxlength="40" placeholder="'+(binary?'Да или нет':'Целое число')+'" '+(binary||Number(p[1])<0?'':'inputmode="numeric"')+'><button>Проверить</button></div>'+
    (binary?'<div class="line">'+btn('да','Да')+btn('нет','Нет')+'</div>':'')+'</form>'+
@@ -204,7 +211,7 @@ function lesson(el,t,a,blind){
   field.value=x.raw;if(x.ok)correct();
   field.oninput=()=>{
    if(last&&blind&&binary)q('.bd-build').hidden=true;
-   x.raw=field.value;x.ok=false;q('[data-advance]').hidden=true;
+   x.raw=field.value;x.ok=false;r.record=false;q('[data-advance]').hidden=true;
    reply.className='';reply.textContent='';save();tabs();summary();
   };
   for(const s of ['да','нет'])if(binary)q('[data-b="'+s+'"]').onclick=()=>{field.value=s;field.oninput();aim(field)};
@@ -219,7 +226,7 @@ function lesson(el,t,a,blind){
    else{
     mark();x.assist=true;
     if(last&&!mixed(t)&&!origin(t)){
-     const impossible=t.dir==='max'?+raw>+p[1]:+raw<+p[1];
+     const impossible=t.dir==='max'?asNum(raw)>+p[1]:asNum(raw)<+p[1];
      reveal(impossible?'Для '+raw+' ограничения не выполнятся. '+t.steps[0][2]:'Границу '+raw+' можно улучшить. '+t.hint,'oops');
     }else reveal((binary?'Сверь вывод с условием. ':'Проверь результат '+raw+'. ')+tip,'oops');
    }
@@ -288,7 +295,7 @@ function lesson(el,t,a,blind){
   }
   function change(value,remember=true){
    if(remember&&r.vector!==value){history.push(r.vector);if(history.length>80)history.shift()}
-   r.vector=list.value=value;r.vectorOK=false;msg.textContent='';msg.className='';
+   r.vector=list.value=value;r.vectorOK=false;r.record=false;msg.textContent='';msg.className='';
    draw();save();tabs();summary();
   }
   list.oninput=()=>change(list.value);
@@ -323,6 +330,10 @@ function lesson(el,t,a,blind){
   if(r.vectorOK)verdict('');
   showAttempt();draw();
  }
+ function syncReview(){
+  const item=q('[data-reviewed-extra]');
+  if(item)item.checked=r.record;
+ }
  function summary(){
   const panel=q('.bd-summary'),n=slots.slice(0,final+1).filter(x=>x.ok).length;
   const allDone=n===final+1&&r.vectorOK;
@@ -333,9 +344,12 @@ function lesson(el,t,a,blind){
    '<b>Ответы · '+n+' из '+(final+1)+'</b><b>Пример · '+(r.vectorOK?'проверен':'нужна проверка')+'</b>'+
    (!blind?'<b>Шаги · '+doneSteps+' из '+t.steps.length+'</b>':'')+'</div>'+
    (allDone?'<p class="ok">'+help+'. Ответы и пример проверены. '+(mixed(t)?'Объясни, почему твой пример решает вопрос.':'Отдельно сверь общий довод. Даже верный пример доказывает только достижимость.')+'</p>':'')+
+   (allDone&&!origin(t)?'<div class="checks"><label><input type="checkbox" data-reviewed-extra>Я сверил доводы ко всем трём пунктам с разбором или с учителем</label></div>':'')+
    '<div class="line">'+(!blind||allDone?btn('compare','Сверить полное решение','quiet'):'')+
    (follow?link(addr(follow,true),'Другая задача этой темы'):'')+link(addr(next,true),'Задача без названия метода →',allDone)+'</div><div data-full></div>'+
    (root.Profile19Proof?.action(origin(t)?a.tasks.indexOf(t.source)+1:a.tasks.length+bank.indexOf(t)+1,'more'+t.id+(blind?'s':''))||'');
+  const review=q('[data-reviewed-extra]');
+  if(review){syncReview();review.onchange=()=>{r.record=review.checked;save()}}
   const compare=q('[data-b="compare"]');
   if(compare)compare.onclick=()=>{
    mark();r.solution=true;save();
@@ -359,17 +373,24 @@ function render(container,[,id,mode],a){
  if(t)lesson(el,t,a,mode==='solo');
  else catalogue(el,a,all,id);
 }
-function matches(search,method,level){
- const words=norm(search).split(/\s+/).filter(Boolean);
- if(!words.length&&!method)return '';
- const ext=bank.filter(t=>{
-  const hay=norm([t.title,t.story,t.method,t.ask,...t.parts.map(p=>p[0])].join(' '));
-  const tag=method==='Оценка и пример'||method==='family:Оценки и достижимость'?!mixed(t):!method||hay.includes(norm(method));
-  return tag&&(!+level||+level===t.level)&&words.every(w=>hay.includes(w));
+// Keep the two attempts separate. A result is complete only if the
+// three answers AND the example belong to the same attempt.
+function cards(read,offset){
+ return bank.map((t,i)=>{
+  const guided=read(key(t)),solo=read(key(t,true));
+  const attempts=[guided,solo].filter(Boolean);
+  const number=offset+i+1;
+  const count=r=>r?.slots?.slice(0,3).filter(x=>x?.ok).length||0;
+  const n=Math.max(count(guided),count(solo));
+  const complete=attempts.some(x=>x.complete&&x.vectorOK&&count(x)===3);
+  const reviewed=attempts.some(x=>x.complete&&x.record);
+  const began=attempts.some(x=>x.help||x.vector||x.draft||x.part0||x.part1||x.plan||x.slots?.some(z=>z?.raw||z?.first||z?.ok));
+  const help=attempts.some(x=>x.help)||!!read('proof.help.'+number);
+  const tags=root.Profile19Coach?.methods(t)||[mixed(t)?'Конструкция':'Оценка и пример'];
+  return {t,number,tags,group:names[t.id[0]],n,complete,reviewed,began,help,
+   blind:count(solo)>count(guided)||!guided&&!!solo,
+   example:attempts.some(x=>x.vectorOK)};
  });
- if(!ext.length)return '';
- return '<details class="box"><summary>Ещё в новых задачах · '+ext.length+'</summary>'+
-  ext.map(t=>'<p><a href="'+addr(t)+'">'+esc(t.title)+'</a> · '+esc(t.method)+'</p>').join('')+'</details>';
 }
-root.Profile19Bounds={render,parse,intro,bank,matches};
+root.Profile19Bounds={render,parse,intro,bank,cards,addr,printItem};
 })(globalThis);

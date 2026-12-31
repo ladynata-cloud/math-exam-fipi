@@ -340,11 +340,21 @@ function parseAns(raw){
   var s=String(raw||'').trim().toLowerCase().replace(/−/g,'-');
   var hadUnit=false;
   var unitRe=/(руб(лей|ля)?|р\.|км\/ч|м\/с²|м\/с|г\/см³|кг\/м³|см³|м³|см²|м²|ом(а|ов)?|км|кг|гр|г|см|мм|м|мин|час(а|ов)?|ч|сек|с|°[cf]|°|шт(ук|уки)?|л|дж|вт|н|а|в|ф)\.?\s*$/;
-  var guard=0;
-  while(unitRe.test(s)&&guard<5){s=s.replace(unitRe,'').trim();hadUnit=true;guard++}
-  s=s.replace(/\s+/g,'').replace(/,/g,'.').replace(/^\+/,'');
-  if(s===''||isNaN(Number(s)))return {value:null,hadUnit:hadUnit};
-  return {value:Number(s),hadUnit:hadUnit};
+  var unit=s.match(unitRe);
+  if(unit){s=s.slice(0,unit.index).trim();hadUnit=true;}
+  // Never concatenate separate digits or turn e-notation into an exam answer.
+  s=s.replace(/,/g,'.');
+  if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)||!Number.isFinite(Number(s)))return {value:null,hadUnit:hadUnit};
+  return {value:Number(s),hadUnit:hadUnit,unit:unit?unit[0].trim().replace(/\.$/,''):''};
+}
+function unitFeedback(p,task){
+  if(!p.hadUnit)return '';
+  if(task && task.story && task.story.includes('в ньютонах')){
+    if(p.unit==='н')return '';
+    var info=p.unit==='кг'?'Килограммы измеряют массу. ':'';
+    return info+'Найди в условии единицу силы. Силу измеряют в ньютонах (Н). Введи только число.';
+  }
+  return 'Проверь единицы по вопросу задачи. Как в бланке ОГЭ, запиши только число.';
 }
 function near(a,b){return Math.abs(a-b)<1e-9+1e-12*Math.max(Math.abs(a),Math.abs(b))}
 
@@ -1225,6 +1235,8 @@ function checkNumeric(inputEl,task){
   if(A.done)return;
   var p=parseAns(inputEl.value);
   if(p.value===null){showFeedback('info','Введи число. Десятичную дробь можно писать и через запятую, и через точку.');return}
+  var issue=unitFeedback(p,task);
+  if(issue){showFeedback('warn',issue);return;}
   var unitNote=p.hadUnit?' Кстати: в бланке ОГЭ пишем только число, без единиц измерения.':'';
   if(near(p.value,task.answer)){
     var wasDone=A.done,ok=!A.shown;
@@ -1313,7 +1325,7 @@ function mountFormulaHint(host,task){
     }else{
       const row=document.createElement('div');row.className='answer-row';const input=document.createElement('input');input.className='ans';input.type='text';input.setAttribute('aria-label','Ответ на шаг');input.autocomplete='off';input.maxLength=128;
       const button=document.createElement('button');button.type='button';button.className='btn btn-check';button.textContent='Проверить шаг';
-      const check=()=>{const parsed=parseAns(input.value);if(parsed.value===null){feedback.textContent='Введи число.';return;}if(near(parsed.value,step.answer))advance();else wrong();};
+      const check=()=>{const parsed=parseAns(input.value);if(parsed.value===null){feedback.textContent='Введи число.';return;}if(parsed.hadUnit){feedback.textContent='На этом шаге введи только число.';return;}if(near(parsed.value,step.answer))advance();else wrong();};
       button.onclick=check;input.onkeydown=event=>{if(event.key==='Enter'&&!event.isComposing){event.preventDefault();if(!event.repeat)check();}};row.appendChild(input);row.appendChild(button);current.appendChild(row);
     }
     current.appendChild(feedback);
@@ -1623,6 +1635,7 @@ function drawSteps(){
       if(moved)return;
       var p=parseAns($('#stepIn').value);
       if(p.value===null){showFeedback('info','Введи число (запятая и точка — обе подходят).');return}
+      if(p.hadUnit){showFeedback('info','На этом шаге введи только число.');return;}
       if(near(p.value,st.answer)){advance();if(!isLast)showFeedback('ok','Верно. Следующий шаг.')}
       else{
         missTask(cur.t);
@@ -1712,6 +1725,7 @@ function renderQuizTask(){
     if(answered)return;   // двойное касание — один ответ
     var p=parseAns($('#ansIn').value);
     if(p.value===null){showFeedback('info','Введи ответ — число. Попытка не потрачена.');return}
+    if(p.hadUnit){showFeedback('info','Запиши только число, без единиц. Попытка не потрачена.');return;}
     answered=true;
     var ok=near(p.value,task.answer),trap=null;
     if(!ok)for(var d=0;d<task.distract.length;d++){if(near(p.value,task.distract[d].v)){trap=task.distract[d];break}}

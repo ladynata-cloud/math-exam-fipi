@@ -5,6 +5,51 @@ const origin = 'https://mathexam.space';
 const mime = { '.gif': 'image/gif', '.png': 'image/png' };
 const policy = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:";
 
+// The classroom adapter normally records graph help even outside a room.
+// The download omits that adapter. Remember help against the native task
+// object so closing the panel cannot erase it or affect the next question.
+function trackGeometryHelp() {
+  const current = document.body.dataset.ogeGeometry === '17' ? () => CUR : () => TR.task;
+  const helped = new WeakSet();
+  Object.defineProperty(window, 'OgeGeometryHelpUsed', { get: () => helped.has(current()) });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button,a,[data-act],summary');
+    if (!button) return;
+    if ((button.id === 'courseHintToggle' && document.getElementById('courseHintPanel')?.hidden) ||
+        button.closest('#courseHintPanel')) {
+      const task = current();
+      if (task) helped.add(task);
+    }
+  }, true);
+}
+
+// These handlers live in the classroom adapters online. Preserve the personal
+// part in downloads, without the room transport, replay or shared-state code.
+// Refuse to guess new boundaries if an adapter is reorganized.
+function personalGeometry(pathname, board, read) {
+  const match = /^\/trainers\/oge-task(16|17|18|23|24|25)-/.exec(pathname);
+  if (!match) return '';
+  const task = Number(match[1]);
+  const proof = task >= 23;
+  if (board !== (proof ? '/trainers/oge-part2-geometry-board.js' : '/trainers/oge-geometry-board.js')) return '';
+  const source = read(board, 'utf8');
+  const boundaries = proof
+    ? ['function installPersonalPractice(){', '\n}\nconst clone=']
+    : ['  if (!active) {\n    const q = selector => doc.querySelector(selector);', '\n  }\n\n  // Assistance is sticky'];
+  const [open, close] = boundaries;
+  const start = source.indexOf(open), end = source.indexOf(close);
+  if (start < 0 || start !== source.lastIndexOf(open) || end < start || end !== source.lastIndexOf(close)) {
+    throw new Error(`Review personal geometry handlers in ${board}`);
+  }
+  const handlers = source.slice(start + open.length, end);
+  return `(function(root,doc){
+'use strict';
+const page=${task};
+const q=(s,host=doc)=>host.querySelector(s),qa=(s,host=doc)=>Array.from(host.querySelectorAll(s));
+${handlers}
+})(window,document);`;
+}
+
 export function exportStandalone(root, html, entry) {
   const source = new URL(entry.sourceHtml, origin);
   const inline = new Set(entry.inlineAssets);
@@ -67,10 +112,24 @@ export function exportStandalone(root, html, entry) {
       const src = attrs.match(/\s+src="([^"]+)"/i);
       if (!src) return tag;
       const key = asset(src[1]);
-      if (!key) return '';
+      if (!key) {
+        const personal = personalGeometry(source.pathname, new URL(src[1], source).pathname, read);
+        if (!personal) return '';
+        const help = ['/trainers/oge-task17-quadrilaterals.html', '/trainers/oge-task18-grid.html'].includes(source.pathname)
+          ? `<script data-offline-geometry-help>\n(${scriptText(trackGeometryHelp.toString())})();\n</script>\n`
+          : '';
+        return `${help}<script data-offline-geometry-personal>\n${scriptText(personal)}\n</script>`;
+      }
       if (/\s(?:async|type|integrity)\b/i.test(attrs)) throw new Error(`Unsupported script attributes: ${tag}`);
       const options = attrs.replace(src[0], '').replace(/\s+defer\b/i, '');
       const script = `<script data-inline-source="${key}"${options}>\n${scriptText(read(key, 'utf8'))}\n</script>`;
+      if (key === '/assets/oge-23-support.js' && entry.slug === 'oge-task23-geometry-calculations') {
+        // The old offline formatter is part of two persisted keys, for written
+        // drafts and for assisted conditions. Keep that exact wording while
+        // importing the current diagrams, grading and explanations unchanged.
+        if (/\sdefer\b/i.test(attrs)) throw new Error('Expected synchronous OGE 23 support');
+        return `<script>const offlineRhombText = SUBS.rhombAng.text;</script>\n${script}\n<script>SUBS.rhombAng.text = offlineRhombText;</script>`;
+      }
       if (withPractice && key === skillMap) {
         if (!/\sdefer\b/i.test(attrs)) throw new Error('Expected the deferred START skill map');
         embedStartPractice();

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проценты · Проверь себя | MathExam</title>
+<meta name="description" content="Задача о воде в баке для самостоятельного решения. Введите свой ответ и проверьте, от какого количества нужно считать проценты.">
+<link rel="canonical" href="https://mathexam.space/school-discovery/percent-check.html">
+<style>
+* {box-sizing:border-box}
+:root {--ink:#123c38;--green:#00675a;--rule:#b4d3c9;--paper:#fbfaf5}
+body {margin:0;color:var(--ink);background:var(--paper);font:17px/1.5 system-ui,sans-serif;
+  background-image:linear-gradient(#33796809 1px,transparent 1px),linear-gradient(90deg,#33796809 1px,transparent 1px);background-size:28px 28px}
+main,header {width:min(680px,calc(100% - 28px));margin:auto}
+a,summary {color:var(--green);font-weight:650;text-underline-offset:4px}
+header {display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:10px}
+header a {text-decoration:none;font:bold 22px Georgia,serif}
+header span {background:var(--green);display:inline-block;color:white;padding:2px 7px;border-radius:6px;transform:rotate(-5deg);box-shadow:1px 3px #f3b251}
+article {border-radius:22px;background:white;border:1px solid #d5e2db;box-shadow:0 6px 24px #143c3d0d;overflow:hidden}
+.task {background:linear-gradient(120deg,#0c5349,#073e3b);color:white;padding:clamp(18px,5vw,36px)}
+small {display:block;font-size:14px;font-weight:650;color:#ffda89;letter-spacing:.025em}
+h1 {font:700 clamp(29px,7vw,42px)/1.08 Georgia,serif;letter-spacing:-.025em;margin:12px 0 20px}
+h1:after {content:"";display:block;width:96px;height:4px;background:#ffca6d;border-radius:50%;margin-top:10px;transform:rotate(-2deg)}
+p {margin:8px 0}
+.task p {margin:0;font-size:clamp(17px,3vw,21px);text-wrap:pretty}
+.work {padding:clamp(16px,5vw,32px)}
+button,input {font:inherit;color:inherit;min-height:46px;border:1px solid var(--rule);border-radius:12px;background:white}
+button,summary {cursor:pointer;touch-action:manipulation;font-weight:650}
+button {font-size:16px;padding:9px 14px}
+button:hover {background:#e5f5ec}
+form button {background:var(--green);color:white;border-color:var(--green)}
+form button:hover {background:#084e46}
+#skidki,#club,#week,#water {scroll-margin-top:120px}
+.task>div:not(#water):not(:target),.task>div:target~#water {display:none}
+.route {margin:16px 0;padding:16px clamp(16px,5vw,32px);border:1px solid #c9ded6;background:#fff;border-radius:20px}
+.route h2 {font:700 23px/1.2 Georgia,serif;margin:0 0 8px}
+.route a {display:inline-flex;align-items:center;min-height:44px}
+.route .continue {display:flex;justify-content:space-between;gap:12px;background:#075d51;color:white;padding:11px 16px;border-radius:12px;text-decoration:none}
+.continue::after {content:"→"}
+.route p,footer {font-size:16px}
+.route nav {display:flex;gap:0 18px;flex-wrap:wrap}
+.route .later {border-top:1px solid #ccded7;padding-top:12px;margin-top:8px}
+.route .later a {min-height:0}
+.route button {margin:6px 0}
+#support {margin:12px 0 0}
+#support a {display:inline-block;padding:8px 0}
+.family {display:none}
+footer a {display:inline-flex;align-items:center;min-height:44px}
+.task p+p {margin-top:12px}
+#draftNote {font-size:14px;color:#49675c}
+@media screen {
+  main:not(:has(#skidki:target)) .after-discount,
+  main:not(:has(#club:target)) .after-club,
+  main:not(:has(#week:target)) .after-week,
+  main:has(#skidki:target,#club:target,#week:target) .after-water,
+  main:has(#week:target) .later {display:none}
+}
+#choices,.line {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#choices button {flex:1 1 65px;padding:8px 4px;box-shadow:0 3px #c8e1d9}
+label {display:block;margin:10px 0;font-weight:650}
+input {width:84px;min-width:0;flex:1;padding:7px 10px}
+.line span {margin-right:4px}
+summary,#again {padding:11px 0;min-height:44px}
+#again {background:none;color:var(--green);text-decoration:underline;text-underline-offset:4px;border:0}
+#message:not(:empty) {padding:12px 14px;background:#eef7f1;border-left:4px solid #34957b;border-radius:8px;margin:16px 0 2px}
+:focus-visible {outline:3px solid #b04e07;outline-offset:3px}
+.task :focus-visible {outline-color:#ffda89;outline-offset:6px}
+[hidden] {display:none!important}
+.on-paper {display:none}
+footer {margin:16px 0;font-size:15px}
+@media(max-width:360px){body {font-size:16px}header {padding:12px 0}button {font-size:15px;padding-inline:10px}}
+@media print {
+  body,article,.task {background:white;color:black;border:0;box-shadow:none}
+  article {overflow:visible}
+  .route,.work,button,footer,small,h1:after,header span {display:none!important}
+  header a {color:black}
+  .on-paper {display:block;height:9cm;border-bottom:1px solid #777}
+  .print-week .task>div:not(#week) {display:none!important}
+  .print-week .task>#week {display:block!important}
+  .print-week .family,main:has(#week:target) .family {display:block;color:black;break-inside:avoid}
+  .family p {padding-bottom:20px;border-bottom:1px solid #777}
+}
+</style>
+</head>
+<body>
+<header><a href="/" aria-label="На главную MathExam"><span>∑</span> MathExam</a><button type="button" id="print" hidden>Распечатать</button></header>
+<main>
+<article>
+  <div class="task">
+    <small>Проценты · Самостоятельная работа</small>
+    <div id="skidki">
+      <h1>Две скидки подряд</h1>
+      <p>Товар стоил 100 ₽. Цену снизили на 20 %, а затем ещё на 20 % от новой цены. Сколько процентов от начальной цены удалось сэкономить?</p>
+    </div>
+    <div id="club">
+      <h1>Сколько ребят осталось?</h1>
+      <p>В кружке было 24 человека. Весной их стало на 25 % больше. Осенью ушли 20 % от весеннего состава. Снова осталось 24 человека.</p>
+      <p>1. Сколько ребят в этой группе приняли за 100 % перед осенним уходом?</p>
+      <p>2. Саша считает, что осенью из каждой группы уйдёт по шесть ребят. Сколько останется в другой группе, если весной там было 35 ребят и осенью тоже ушли 20 %?</p>
+    </div>
+    <div id="week">
+      <h1>Возвращаем цену</h1>
+      <p>Рюкзак подешевел на 20 % и теперь стоит 800 ₽. На сколько процентов нужно повысить новую цену, чтобы вернуться к прежней?</p>
+      <p>Запиши первый ход без подсказки. Объясни, от какой суммы считаешь повышение. Проверь свой ответ, изменив цену в обе стороны.</p>
+    </div>
+    <div id="water">
+      <h1>Вода в баке</h1>
+      <p>В баке было 200 л воды. Сначала откачали 30 % всей воды, затем 25 % оставшейся. Сколько литров воды осталось в баке?</p>
+    </div>
+  </div>
+  <div class="on-paper">Решение</div>
+  <noscript><p>Реши задачу на бумаге. Для проверки ответа включи JavaScript.</p></noscript>
+  <div class="work" hidden>
+    <div id="choices" hidden>
+      <button type="button">40 %</button><button type="button">36 %</button><button type="button">64 %</button>
+    </div>
+    <form autocomplete="off">
+      <p id="draftNote" hidden>Твой черновик в этой вкладке. Можно продолжить.</p>
+      <p id="context" aria-live="polite"></p>
+      <label for="answer">Сколько литров осталось?</label>
+      <div class="line">
+        <input id="answer" maxlength="14" inputmode="decimal" placeholder="Ответ" aria-describedby="context unit">
+        <span id="unit">л</span><button>Проверить</button>
+      </div>
+    </form>
+    <p role="status" id="message"></p>
+    <details hidden>
+      <summary>Сверить решение</summary>
+      <div id="tankSteps">
+        <p>Сначала откачали 30 % от 200 л, то есть 60 л. Осталось 200 − 60 = 140 л.</p>
+        <p>Потом откачали четверть от 140 л. Это 140 : 4 = 35 л.</p>
+        <p>В баке осталось 140 − 35 = <b>105 л</b>.</p>
+      </div>
+      <div id="clubSteps" hidden>
+        <p>В первой группе весной было 24 + 6 = 30 ребят. Четверть от 24 и пятая часть от 30 равны шести.</p>
+        <p>Если весной было 35 ребят, то уйдёт пятая часть от 35, то есть 7. Останется <b>28 человек</b>. На пять ребят больше весной — на одного больше ушло осенью.</p>
+      </div>
+      <div id="weekSteps" hidden>
+        <p>После скидки за 800 ₽ продают рюкзак, и это 80 % прежней цены. Цена до скидки была 800 : 80 · 100 = 1 000 ₽.</p>
+        <p>Вернуть надо 200 ₽. Теперь за 100 % берём 800 ₽. Доля прибавки равна 200 : 800 · 100 % = <b>25 %</b>.</p>
+        <p>Проверка. Из 1 000 ₽ вычли пятую часть и получили 800 ₽. К 800 ₽ прибавили четверть и снова получили 1 000 ₽.</p>
+      </div>
+      <div id="priceSteps" hidden>
+        <p>После первой скидки цена стала 100 − 20 = 80 ₽.</p>
+        <p>Вторую скидку считаем от 80 ₽. Пятая часть этой суммы равна 16 ₽.</p>
+        <p>Заплатили 80 − 16 = 64 ₽. Сэкономили 20 + 16 = 36 ₽ из 100 ₽, то есть <b>36 %</b>.</p>
+      </div>
+    </details>
+    <p id="support" hidden><a href="/topics/procenty/#change">Разобрать пример и вернуться</a></p>
+    <button id="again" type="button" hidden>Заново</button>
+  </div>
+</article>
+<section class="route" aria-label="Продолжение занятия">
+  <div class="after-discount">
+    <h2>Теперь без ценников</h2>
+    <a class="continue" href="#water">Решить самому · Вода в баке</a>
+    <nav><a href="/#two-shops">К двум магазинам</a><a href="/trainers/oge-basics/percentages/percent-change.html#two-changes">ОГЭ · Два изменения</a></nav>
+  </div>
+  <div class="after-water">
+    <h2>А если число вернулось?</h2>
+    <a class="continue" href="#club">Проверить догадку про кружок</a>
+    <nav><a href="#skidki">К задаче про магазины</a><a href="/topics/procenty/#change">Повторить на примере</a></nav>
+  </div>
+  <div class="after-club">
+    <h2>Что изменилось?</h2>
+    <p>Почему в первой группе пришло и ушло одинаковое число ребят, хотя проценты разные? Как изменится число ушедших, если весной в первой группе будет на пять ребят больше?</p>
+    <nav><a href="#water">К задаче про воду</a><a href="/pedagogam/podskazki/#klass-6">Учителю · Урок и наблюдение</a></nav>
+  </div>
+  <div class="later">
+    <h2>Через 5–7 дней</h2>
+    <p>Сохрани в закладки <a href="#week">задачу про рюкзак</a> или отложи лист до следующего занятия. Попробуй решить без образца.</p>
+    <button type="button" id="printWeek" hidden>Распечатать на потом</button>
+  </div>
+  <div class="after-week">
+    <h2>Обсудите дома</h2>
+    <p>Где была трудность в первый раз? Что помогло тогда? Что сегодня получилось объяснить без помощи?</p>
+    <a class="continue" href="/topics/procenty/">Вернуться к теме</a>
+    <nav><a href="#club">К задаче про кружок</a><a href="/ege-baza/path/index.html#lesson=practice-percent-reverse">Старшим · Обратная задача ЕГЭ</a></nav>
+  </div>
+</section>
+<section class="family"><b>Мои наблюдения · Дата ____________</b><p>Где я затруднился в первый раз</p><p>Какой вопрос мне помог</p><p>Что через неделю я решил и объяснил сам</p></section>
+<footer><a href="/">← К выбору темы</a></footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const form=document.querySelector('form'), answer=el('answer'), solution=document.querySelector('details');
+const questions={
+  water:{
+    label:'Сколько литров осталось?',unit:'л',correct:105,
+    ok:'Верно! Объясни, от какого объёма ты считал 25 %.',
+    hints:{
+      110:'110 л — это 55 % от 200 л. Если ты сложил 30 % и 25 %, проверь, от какого объёма откачали вторую часть. В ответе нужны оставшиеся литры.',
+      90:'Так получится, если оба раза считать от 200 л. Сколько воды было в баке перед второй откачкой?',
+      140:'Столько осталось после первой откачки. Какую часть этой воды откачали потом?',
+      35:'Столько откачали во второй раз. Из какого объёма нужно вычесть эти 35 л?',
+      95:'Столько откачали за оба раза. Сколько осталось из первоначальных 200 л?'
+    },
+    hint:'Начни с первой откачки. Сколько литров останется, если из 200 л убрать 30 %?'
+  },
+  clubBase:{
+    label:'Сколько ребят в первой группе приняли за 100 % перед осенним уходом?',unit:'чел.',correct:30,next:'club',
+    ok:'Весной стало 30 ребят. Именно от этого числа считают, сколько ушло в первой группе.',
+    hints:{
+      28:'Похоже, ты уже считаешь вторую группу. Вернись к первой. Сколько ребят стало после весеннего набора?',
+      24:'24 — столько было до весеннего набора. Сколько человек добавилось весной?',
+      6:'Столько ребят пришло весной. Сколько всего стало в первой группе?',
+      35:'Это уже другая группа. Сначала прибавь к 24 четверть этого числа.'
+    },
+    hint:'Вспомни, что 25 % — четверть. На сколько человек выросла первая группа весной?'
+  },
+  club:{
+    label:'Сколько ребят осталось осенью во второй группе из 35 человек?',unit:'чел.',correct:28,
+    ok:'Верно! Сравни, сколько ушло в каждой группе. Почему получились разные числа?',
+    hints:{
+      7:'Это число ушедших. Сколько осталось из 35?',
+      29:'Из 35 вычли шесть. Составляют ли шесть человек пятую часть от 35?',
+      24:'Это итог первой группы. Сколько теперь составляет пятая часть от 35?',
+      35:'Это весенний состав. Какая доля ребят ушла осенью?'
+    },
+    hint:'Раздели 35 ребят на пять равных групп. Одна из них ушла. Сколько осталось?'
+  },
+  week:{
+    label:'На сколько процентов повысить цену?',unit:'%',correct:25,
+    ok:'Верно! Объясни, от какой цены считали скидку и от какой — повышение.',
+    hints:{
+      20:'Проверь свой ответ. Прибавь к 800 ₽ пятую часть. Если от полученной цены отнять 20 %, получится ли 800 ₽?',
+      200:'Если это прибавка в рублях, какую долю она составляет от нынешней цены?',
+      1000:'Если это цена до скидки, сколько рублей нужно прибавить к 800 ₽? Вырази прибавку в процентах от 800 ₽.',
+      80:'Это процент старой цены, который остался. Сколько рублей приходилось на 1 % старой цены?',
+      125:'Если ты выразил прежнюю цену в процентах от новой, сколько из них составляет прибавка?'
+    },
+    hint:'Какой процент прежней цены составляют 800 ₽ после скидки?'
+  },
+  base:{
+    label:'Сколько стоил товар перед второй скидкой?',unit:'₽',correct:80,
+    ok:'Верно, после первой скидки товар стоил 80 ₽.',next:'second',
+    hints:{
+      20:'Это размер первой скидки. Сколько осталось заплатить?',
+      64:'Это цена после обеих скидок. Вернись к первой.',
+      100:'Это начальная цена. Вычти первую скидку.'
+    },
+    hint:'В первый раз с каждых 100 ₽ сняли 20 ₽. Сколько осталось?'
+  },
+  second:{
+    label:'Сколько рублей составляют вторые 20 %?',unit:'₽',correct:16,
+    ok:'Верно. Первая скидка — 20 ₽, вторая — 16 ₽. Изначально товар стоил 100 ₽.',next:'total',
+    hints:{
+      20:'Столько сняли со 100 ₽. Как найти пятую часть от 80 ₽?',
+      64:'Это цена после скидки. Сколько рублей убрали из 80 ₽?'
+    },
+    hint:'20 % — пятая часть. Раздели цену после первой скидки на 5.'
+  },
+  total:{
+    label:'Сколько процентов от начальной цены сэкономили всего?',unit:'%',correct:36,
+    ok:'Верно! Сэкономили 36 ₽ из 100 ₽, то есть 36 %.',
+    hints:{
+      64:'Это доля оплаты. Сложи обе скидки в рублях.',
+      16:'Ты учёл только вторую скидку. Сколько составляют обе вместе?'
+    },
+    hint:'Сложи обе скидки в рублях. Какую часть от 100 ₽ составляет эта сумма?'
+  },
+  saved:{
+    label:'Сколько процентов удалось сэкономить?',unit:'%',correct:36,
+    ok:'Верно! Оплата и экономия вместе составляют 100 %.',
+    hints:{
+      64:'Это доля оплаты. Сколько процентов до 100 % не хватает?',
+      40:'Проверь, получится ли 100 %, если сложить 64 % и 40 %.'
+    },
+    hint:'Оплата и экономия вместе составляют 100 %. Вычти долю оплаты.'
+  }
+};
+const routes={
+  skidki:{steps:'priceSteps',keys:['base','second','total','saved']},
+  water:{steps:'tankSteps',keys:['water']},
+  club:{steps:'clubSteps',keys:['clubBase','club']},
+  week:{steps:'weekSteps',keys:['week']}
+};
+let current,route,key;
+const draftKey=()=> 'mathExam.percentSheet.v1.'+route;
+function storeDraft(){
+  // Only an unfinished numerical entry and its step, in this tab.
+  try{
+    if(!key){sessionStorage.removeItem(draftKey());return}
+    const value=/^[0-9., %₽лчелЛЧЕ]{0,14}$/.test(answer.value)?answer.value:'';
+    sessionStorage.setItem(draftKey(),JSON.stringify({key,value}));
+  }catch{}
+}
+function clearFeedback(){
+  el('message').textContent='';
+  el('support').hidden=true;
+  el('draftNote').hidden=true;
+  solution.hidden=true;
+  solution.open=false;
+}
+function ask(step,context){
+  key=step;
+  current=questions[key];
+  clearFeedback();
+  answer.value='';
+  el('choices').hidden=true;
+  el('context').textContent=context;
+  form.querySelector('label').textContent=current.label;
+  el('unit').textContent=current.unit;
+  form.hidden=false;
+}
+function start(restore=true){
+  const hash=location.hash.slice(1);
+  route=Object.hasOwn(routes,hash)?hash:'water';
+  const page=routes[route];
+  el(route).tabIndex=-1;
+  el('support').querySelector('a').href='/topics/procenty/?sheet='+route+'#change';
+  for(const entry of Object.values(routes))el(entry.steps).hidden=entry!==page;
+  const discounts=route==='skidki';
+  el('again').hidden=true;
+  el('choices').hidden=!discounts;
+  form.hidden=discounts;
+  key=null;
+  clearFeedback();
+  if(!discounts)ask(page.keys[0],'');
+  if(!restore)return;
+  try{
+    const draft=JSON.parse(sessionStorage.getItem(draftKey()));
+    if(!draft||!page.keys.includes(draft.key)||typeof draft.value!=='string'||draft.value.length>14)return;
+    const prev=page.keys.find(k=>questions[k].next===draft.key);
+    ask(draft.key,prev?questions[prev].ok:'');
+    answer.value=draft.value;
+    el('draftNote').hidden=false;
+    el('again').hidden=false;
+  }catch{}
+}
+el('choices').querySelectorAll('button').forEach((button,i)=>{
+  button.onclick=()=>{
+    if(i===2)ask('saved','64 % осталось заплатить. Вся первоначальная цена — 100 %.');
+    else ask('base',i===0?'40 % получится, если сложить проценты. Обе скидки считают от одной цены?':'Проверь свой ответ. От какой суммы считали вторые 20 %?');
+    el('again').hidden=false;
+    storeDraft();
+    answer.focus();
+  };
+});
+answer.oninput=()=>{clearFeedback();storeDraft()};
+form.onsubmit=e=>{
+  e.preventDefault();
+  let raw=answer.value.trim();
+  clearFeedback();
+  if(current.unit==='чел.')raw=raw.replace(/чел\.?$/iu,'').trimEnd();
+  else if(raw.toLowerCase().endsWith(current.unit))raw=raw.slice(0,-current.unit.length).trimEnd();
+  if(!/^\d+(?:[.,]\d+)?$/.test(raw)){
+    el('message').textContent='Введи число без единицы или с обозначением «'+current.unit+'».';
+    answer.select();
+    return;
+  }
+  answer.value=raw;
+  const value=Number(raw.replace(',','.'));
+  const correct=value===current.correct;
+  el('message').textContent=correct?current.ok:(current.hints[value]||current.hint);
+  if(correct && current.next){
+    ask(current.next,current.ok);
+    storeDraft();
+    answer.focus();
+    return;
+  }
+  solution.hidden=false;
+  el('again').hidden=false;
+  el('support').hidden=correct;
+  if(!correct)answer.select();
+  else try{sessionStorage.removeItem(draftKey())}catch{}
+};
+el('again').onclick=()=>{try{sessionStorage.removeItem(draftKey())}catch{}start(false);(form.hidden?el('choices').firstElementChild:answer).focus()};
+el('print').onclick=()=>{document.body.classList.remove('print-week');window.print()};
+el('print').hidden=false;
+el('printWeek').hidden=false;
+el('printWeek').onclick=()=>{
+  // Keep the current exercise and draft intact when closing the print dialog.
+  document.body.classList.add('print-week');
+  window.print();
+};
+window.addEventListener('afterprint',()=>document.body.classList.remove('print-week'));
+window.addEventListener('hashchange',()=>{
+  start();
+  el(route).focus({preventScroll:true});
+});
+start();
+document.querySelector('.work').hidden=false;
+</script>
+</body>
+</html>

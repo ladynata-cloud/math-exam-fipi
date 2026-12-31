@@ -134,6 +134,12 @@ select{max-width:100%;font-size:16px;min-width:0}
 .digits .chosen{background:#e2edff;border:1px solid #97b5e3}
 .digits .result{background:#e4f8f2;border-color:#9bd1c4}
 .digits .result b{color:#006454}
+.lab-link{display:flex;align-items:center;gap:12px;margin-top:auto;padding:10px 14px;border:1px solid #bad8cc;border-radius:13px;background:linear-gradient(105deg,#fff8ed,#e8f6ef);color:#102f3d;text-decoration:none;font-size:16px;line-height:1.3}
+.lab-link:hover,.lab-link:focus-visible{border-color:var(--green);color:var(--green)}
+.lab-link svg{width:48px;flex:none}
+.lab-link small{display:block;color:#196356;font-size:14px;font-weight:530;margin-top:3px}
+.lab-link::after{content:'→';margin-left:auto;color:var(--green);font-size:22px}
+@media(max-width:480px){.lab-link{gap:9px;padding:9px;font-size:15px}.lab-link small{font-size:13px}.lab-link svg{width:40px}.lab-link::after{display:none}}
 @media(max-width:939px){.digits{display:none}.shortcuts{display:none}}
 @media(max-width:420px){#nav select{font-size:13px}.wrap>.row{display:grid;grid-template-columns:1fr auto}#progressText{font-size:12px}}
 @media(max-width:360px){#progressText{display:none}.wrap>.row{display:block}}
@@ -453,15 +459,31 @@ function applyState(v){
 }
 window.RootsPythagorasBoard=Object.freeze({getState,applyState,validateState:validate});
 document.body.classList.toggle('embedded',embedded);
-if(!embedded){try{state=normalized(JSON.parse(localStorage.getItem(KEY)||'null'))||state}catch(_){}}
+let labNewTab=false;
+const labNotice='Сохранение отключено. Опыт откроется в новой вкладке. Для возврата оставь эту вкладку открытой.';
+if(!embedded){try{state=normalized(JSON.parse(localStorage.getItem(KEY)||'null'))||state}catch(_){labNewTab=true}}
 // Only a fresh session or a personal paper link chooses homework here.
 // A room snapshot (including one restored on reconnect) always takes precedence.
 if(!embedded&&homeworkLink&&state.active!==HW){state.active=HW;state.table=sheet(true)}
+// Enter the practice stage once. Keep the saved position in every module.
+if(!embedded&&!homeworkLink&&/(?:^|[?&])practice=pythagoras(?:&|$)/.test(location.search||'')){
+ if(state.active!==9){state.active=9;state.table=sheet(true)}
+ changed();
+ try{
+  const url=new URL(location.href);
+  url.searchParams.delete('practice');
+  history.replaceState(history.state,'',url);
+ }catch(_){}
+}
 const link=$('board');
 if(link&&location.protocol==='file:')link.href='https://mathexam.space/trainers/trainer-board.html?trainer=grade8-roots-pythagoras.html';
 function changed(){
  if(embedded){if(bridge)bridge.notifyStateChanged()}
- else{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}}
+ else{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){
+  labNewTab=true;
+  const lab=document.querySelector?.('.lab-link');
+  if(lab){lab.target='_blank';lab.rel='noopener';lab.querySelector('small').textContent=labNotice}
+ }}
 }
 function topOfPage(){window.scrollTo?.(0,0)}
 function update(move=false){changed();render();if(move)topOfPage()}
@@ -565,6 +587,15 @@ function diagram(f,solved){
 function render(){
  const i=state.active,m=modules[i],r=state.positions[i],count=m.tasks.length;
  const paper=i===HW;
+ const lab=embedded||paper?'':`<a class="lab-link" href="./pythagoras-lab.html"${labNewTab?' target="_blank" rel="noopener"':''}>
+  <svg viewBox="0 0 44 44" aria-hidden="true">
+   <path fill="#0a7169" d="M1 1h18L1 25zM43 43H25l18-24z"/>
+   <path fill="#102f3d" d="M43 1v18L19 1zM1 43V25l24 18z"/>
+   <path fill="#ed713c" stroke="white" stroke-width="1.5" d="M19 1l24 18-18 24L1 25z"/>
+   <path fill="none" stroke="white" stroke-width="1.6" d="M1 7h6V1M37 1v6h6M43 37h-6v6M7 43v-6H1"/>
+  </svg>
+  <span>Почему работает теорема Пифагора?<small>${labNewTab?labNotice:'Переложи четыре треугольника'}</small></span>
+ </a>`;
  const done=paper?answered(r):state.positions.slice(0,HW).reduce((n,x)=>n+answered(x),0);
  const limit=paper?count:total;
  if(link)link.href=(location.protocol==='file:'?'https://mathexam.space':'')+'/trainers/trainer-board.html?trainer=grade8-roots-pythagoras.html'+(paper?'%3Fhw%3D1':'');
@@ -590,7 +621,7 @@ function render(){
   const k=order.indexOf(i),next=order[(k+1)%order.length],n=r.results.filter(Boolean).length;
   main.innerHTML=`<section class="finish"><span class="step">Этап ${k+1} завершён</span><h2>${m.title}</h2><p>Без ошибок и подсказок в последнем решении — ${n} из ${count}.</p>
    <div class="actions">${r.results.map((ok,j)=>ok&&!paper?'':`<button data-review="${j}">${ok?'Разобрать':'Повторить'} № ${j+1}</button>`).join('')}</div>
-   <div class="actions"><button class="primary" id="advance">${modules[next].title} →</button><button id="repeat">Повторить этап</button></div></section>`;
+   <div class="actions"><button class="primary" id="advance">${modules[next].title} →</button><button id="repeat">Повторить этап</button></div>${lab}</section>`;
   $('advance').onclick=()=>activate(next);
   $('repeat').onclick=()=>{state.positions[i]=empty();for(const key of Object.keys(state.drafts))if(key.startsWith(i+'-'))delete state.drafts[key];activate(i)};
   main.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>pickTask(i,+b.dataset.review));
@@ -623,6 +654,7 @@ function render(){
     </div>
    </div>
    ${digits}
+   ${lab}
   </section>
   ${tab.open?tableHTML():''}
  </div>`;

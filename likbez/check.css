@@ -1,0 +1,72 @@
+main {width:min(640px,94%);margin:28px auto}
+.tools,.step {display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tools {margin:0 0 16px}
+.tools button {font-size:14px}
+.tools [aria-pressed=true] {background:var(--teal);color:white}
+h1 {font-size:26px}
+.sheet {border-radius:22px;background:white;box-shadow:0 10px 35px #15364809;border:1px solid var(--line);padding:24px 30px 16px}
+.eyebrow,#number {color:var(--teal)}
+h2 {margin:12px 0}
+#intro p,.help p {margin-bottom:14px}
+#intro .actions,#result .actions {margin-top:20px}
+#variant {text-align:center;margin-top:14px;font-size:12px;color:var(--muted)}
+#previous {font-size:14px;padding:0 0 0 8px;min-height:32px}
+progress {display:block;width:100%;height:6px;border:0;margin:8px 0;background:#e7eeed;border-radius:8px;overflow:hidden;accent-color:var(--teal)}
+progress::-webkit-progress-bar {background:#e7eeed}
+progress::-webkit-progress-value {background:var(--teal)}
+#problem {text-align:center;margin-top:24px}
+#note {font-size:15px}
+.line {display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap;font-weight:680;font-size:clamp(26px,4vw,38px);font-variant-numeric:tabular-nums;min-height:128px}
+.frac {display:inline-grid;vertical-align:middle;font-size:.82em;line-height:1.25}
+.frac span {min-width:1.05em}
+.frac span + span,#bottom {border-top:2px solid var(--ink)}
+.field {color:var(--ink);font:inherit;border:2px solid var(--line);padding:0 .23em;min-width:2.4em;min-height:1.5em;background:#f7fbfa}
+.field.active {background:var(--mint);border-color:var(--teal)}
+.field:empty:after {content:"?";opacity:.5}
+#fraction {display:grid;font-size:.8em;gap:6px;position:relative}
+#fraction:after {content:"";position:absolute;top:calc(50% - 1px);height:2px;left:0;right:0;background:var(--ink)}
+#bottom:not(.active) {border-color:var(--line)}
+#bottom.active {border-color:var(--teal)}
+#feedback {text-align:center;min-height:28px;color:#943d14;font-size:14px;font-weight:600}
+#pad {display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#pad button {font-size:21px;min-height:54px;padding:5px;box-shadow:0 2px 1px #133b440a}
+#pad button:not(.button) {background:#f6f9f8;color:var(--ink)}
+#pad button:active {transform:translateY(1px);background:#ccebe7;color:var(--ink)}
+#pad .button {grid-column:span 2;font-size:17px}
+details {margin-top:20px}
+summary {font-weight:650;color:var(--teal);cursor:pointer;min-height:40px}
+#result article {margin-top:14px;padding:14px 16px;border-radius:14px;background:#f2f6f6}
+#result article[data-state=gap] {background:#fff6e8}
+#result article h3 {font-size:18px;line-height:1.4;letter-spacing:0}
+#result article p,#status {margin:.45em 0;font-size:15px}
+#result .actions {gap:12px;font-size:14px}
+#result .button {margin-top:6px;font-size:15px}
+.board main {width:min(1040px,96%)}
+.board .line {font-size:clamp(32px,6vw,78px);min-height:3.4em}
+.board #note {font-size:22px}
+.board #pad {max-width:600px;margin:auto}
+.embed {background:white}
+.embed header,.embed .help {display:none}
+.embed main {width:min(600px,98%);margin:0 auto;padding:4px}
+.embed .sheet {border:0;padding:0;box-shadow:none}
+@media(max-width:580px),(max-height:710px) {
+  main {margin:12px auto}
+  .sheet {padding:12px 16px}
+  h1 {font-size:20px}
+  .tools {margin-bottom:10px}
+  .tools button {font-size:13px;padding:8px}
+  #problem {margin-top:16px}
+  .line {min-height:110px}
+  #note {font-size:14px}
+  #pad button {min-height:48px}
+  #variant {margin-top:8px}
+  #feedback {min-height:24px}
+  #result article {padding:12px}
+}
+@media(max-width:380px) {
+  .tools button {padding:6px;font-size:12px}
+  .line {font-size:22px}
+  .sheet {padding:12px}
+  .field {min-height:40px}
+  h1 {font-size:17px}
+}

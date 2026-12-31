@@ -99,7 +99,16 @@
     d.head.appendChild(relay);
   }
   tag.onload = forwardStudyEvents;
-  d.head.appendChild(tag);
+  // Keep the queue and click handlers available from the start. Only the
+  // public homepage waits for window.load before fetching the remote tag.
+  function attachTag() {
+    if (!tag.parentNode) d.head.appendChild(tag);
+  }
+  if (page === '/' && d.readyState !== 'complete') {
+    w.addEventListener('load', attachTag, {once: true});
+  } else {
+    attachTag();
+  }
   send(counter, 'init', {defer: true, webvisor: false, clickmap: false,
     trackLinks: false, trackHash: false, ecommerce: false, disableYtm: true});
   var referrer = '';
@@ -130,6 +139,33 @@
 
   function goal(name, placement, destination) {
     send(counter, 'reachGoal', name, {page: page, placement: placement, destination: destination});
+  }
+  // Only on the two public topic pages. The four-problem practice is
+  // inline. Opening the separate course is a link, not a confirmed attempt.
+  if (page === '/topics/procenty/' || page === '/topics/delenie-ugolkom/') {
+    var practice = d.getElementById('topic-lesson');
+    if (practice) {
+      var practiceEvents = Object.create(null);
+      var topic = page === '/topics/procenty/' ? 'percent' : 'division';
+      function practiceGoal(name) {
+        if (practiceEvents[name] || w.navigator.doNotTrack === '1' ||
+            w.doNotTrack === '1' || w.navigator.globalPrivacyControl === true) return;
+        practiceEvents[name] = true;
+        goal(name, 'topic_practice', topic);
+      }
+      practice.addEventListener('click', function (event) {
+        if (!event.isTrusted || !event.target.closest) return;
+        if (event.target.closest('a[data-full-practice]')) practiceGoal('site_practice_link');
+        if (!event.target.closest('a.tp-primary')) return;
+        practiceGoal('trainer_click');
+        if (!d.getElementById('tp-interactive').hidden &&
+            d.getElementById('tp-prompt').textContent) practiceGoal('trainer_ready');
+      });
+      practice.addEventListener('submit', function (event) {
+        if (event.isTrusted && event.target.id === 'tp-form' &&
+            d.getElementById('tp-answer').value.trim()) practiceGoal('trainer_try');
+      }, true);
+    }
   }
   if (page === '/lessons/') goal('lesson_page_view', 'page', 'lessons');
   if (page === cubeTopic) {

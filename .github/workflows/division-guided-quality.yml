@@ -4,9 +4,20 @@ on:
     paths:
       - 'trainers/long-division-stepwise.html'
       - 'trainers/long-division-entry.js'
+      - 'trainers/oge-basics/navigation-minimal.css'
+      - 'trainers/oge-basics/navigation-minimal.js'
+      - 'trainers/oge-basics/basics-help.css'
+      - 'trainers/oge-basics/basics-help.js'
+      - 'trainers/oge-basics/arithmetic-route.js'
+      - 'assets/oge-wayfinding.css'
+      - 'assets/oge-wayfinding.js'
+      - 'assets/oge-division-support.js'
       - 'downloads/trainers/long-division-stepwise/**'
       - 'downloads/trainers-manifest.json'
       - 'scripts/build-trainer-downloads.mjs'
+      - 'scripts/legacy-trainer-download.mjs'
+      - 'scripts/trainer-download-links.mjs'
+      - 'tools/public-navigator-preservation.cjs'
       - 'tools/division-search-entry*'
       - 'tools/decimal-divisor-entry*'
       - 'tools/arithmetic-url-contract*'
@@ -45,6 +56,7 @@ jobs:
           node-version: '24.21.0'
       - name: Exact arithmetic and unchanged classroom bank
         run: |
+          node scripts/build-trainer-downloads.mjs --check-inline --only=long-division-stepwise
           node --check trainers/long-division-entry.js
           node tools/division-guided.test.cjs
           node tools/division-progression.test.cjs

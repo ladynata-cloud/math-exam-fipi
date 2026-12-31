@@ -192,6 +192,8 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
 
 
 
+
+<link rel="canonical" href="https://mathexam.space/ege-profil/azbuka-metodov/">
 </head>
 <body>
   <header class="az-header"><div><a class="az-brand" href="/" target="_self" data-mathexam-home-link aria-label="На главную MathExam">MathExam</a><a href="/ege-profil/#profile-clock">Пещера сокровищ ЕГЭ</a></div></header>
@@ -350,6 +352,7 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
     {
       id: 'interval-signs', title: 'Знаки и метод интервалов', short: 'Метод интервалов', numbers: [16, 19],
       description: 'Отметь границы, проверь знаки и собери ответ с учётом ОДЗ.',
+      practiceAfterSkills: { label: 'Решить неравенство на числовой оси', href: '/ege-profil/trainers/interval-method.html#t3' },
       skills: {
         'mark-points': { title: 'Различаю нули и исключённые точки', numbers: [16, 19] },
         'test-sign': { title: 'Определяю знак между границами', numbers: [16, 19] },
@@ -1467,9 +1470,17 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
   }
 
   function routeContinuation(alphabet, current) {
-    if (!alphabet.route) return '';
+    if (!alphabet.route && !alphabet.practiceAfterSkills) return '';
     const ids = Object.keys(alphabet.skills);
-    const nextId = ids[ids.indexOf(current) + 1];
+    const index = ids.indexOf(current);
+    if (alphabet.practiceAfterSkills) {
+      const otherSkills = ids.slice(index + 1).concat(ids.slice(0, index));
+      const next = otherSkills.find(id => engine.question(store.read(keyFor(alphabet.id, id)), lessons[alphabet.id][id]));
+      const href = next ? linkTo(alphabet.id, next) : site + alphabet.practiceAfterSkills.href;
+      const label = next ? alphabet.skills[next].title : alphabet.practiceAfterSkills.label;
+      return '<a class="az-button primary" href="' + escape(href) + '">' + escape(label) + '</a>';
+    }
+    const nextId = ids[index + 1];
     const target = nextId ? linkTo(alphabet.id, nextId) : alphabet.next ?
       linkTo(alphabet.next) : examLink(alphabet.numbers[0]);
     const label = nextId ? 'Следующий шаг' : alphabet.next ? 'К методам решения задач с параметром' :
@@ -1681,6 +1692,11 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
   });
   addEventListener('pageshow', event => { if (event.persisted) render(); });
   render();
+  if (window.self === window.top && /^https?:$/.test(location.protocol) && location.pathname.startsWith('/ege-profil/azbuka-metodov/')) {
+    const practice = document.createElement('script');
+    practice.src = '/ege-profil/rehearsal/entry.js';
+    document.head.append(practice);
+  }
 })();
 
 </script>

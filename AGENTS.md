@@ -7,6 +7,8 @@ add local constraints, but they must not weaken this file.
 
 - [Current project status](docs/PROJECT_STATUS.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Дизайн и вау-эффект для 1–11 классов](docs/TRAINER_PRESENTATION_PRINCIPLES.md)
+- [Как проверить, что ученик понял идею](docs/MATHEXAM_LAB.md)
 - [Required right-angle marks for all geometry problems and formats](docs/GEOMETRY_DRAWINGS.md)
 - [Review policy](docs/REVIEW_POLICY.md)
 - [Standing publication authorization](docs/OWNER_RELEASE_AUTHORIZATION.md)
@@ -105,6 +107,15 @@ Without separate explicit owner authorization, do not use force operations,
 `reset`, `rebase`, admin override, or disabled TLS
 verification. Do not weaken tests, gates, or branch protection to obtain a
 passing result.
+
+## Приёмка тренажёров MathExam для 1–11 классов
+
+Для каждого нового, действующего или дорабатываемого тренажёра оценивайте
+дизайн и вау-эффект отдельно от обучения. До разработки опишите, как узнать
+MathExam на первом экране без логотипа, что ученик сделает и откроет,
+кому и почему захочет это показать. При приёмке воспроизведите
+опыт по прямой ссылке, приложите кадры или запись и обоснуйте оба решения.
+Проверка маршрута курса дополняет проверку каждого тренажёра.
 
 ## Подсказки во всех тренажёрах MathExam
 

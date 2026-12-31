@@ -344,7 +344,7 @@ function escape(value) {
 function page(id,title,description,body) {
   const url = 'https://mathexam.space' + base + (id ? id+'/' : '');
   const prefix = id ? '../' : './';
-  const styleVersion = id==='volumes'?15:!id||id==='berezanskaya'?14:id==='cuts'?13:['geometry','pogorelov'].includes(id) ? 12 :
+  const styleVersion = id==='polyhedra'?20:id==='spheres'?19:id==='rotation'?18:id==='angles'?17:id==='coordinates'?16:id==='volumes'?15:!id||id==='berezanskaya'?14:id==='cuts'?13:['geometry','pogorelov'].includes(id) ? 12 :
     !id||['larichev','larichev-ii','bridge','skanavi','pogorelov-space'].includes(id) ? 11 :
     id==='mistakes' ? 7 : 6;
   return `<!doctype html>
@@ -363,8 +363,8 @@ function page(id,title,description,body) {
 <meta property="og:locale" content="ru_RU">
 <meta name="theme-color" content="#fbf8ef">
 <link rel="stylesheet" href="${prefix}books.css?v=${styleVersion}">
-<script defer src="${prefix}practice.js?v=${!id||id==='volumes'||id==='cuts'?21:id==='berezanskaya'?19:['larichev','larichev-ii','bridge','skanavi','pogorelov-space','pogorelov','geometry'].includes(id)?17:id==='mistakes'?12:8}"></script>
-${id && !['mistakes','bridge','cuts','volumes'].includes(id)?`<script defer src="${prefix}explore.js?v=${id==='berezanskaya'?8:id==='pogorelov-space'?7:id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
+<script defer src="${prefix}practice.js?v=${!id||id==='polyhedra'?26:id==='spheres'||id==='rotation'?25:id==='angles'?23:id==='coordinates'?22:id==='volumes'||id==='cuts'?21:id==='berezanskaya'?19:['larichev','larichev-ii','bridge','skanavi','pogorelov-space','pogorelov','geometry'].includes(id)?17:id==='mistakes'?12:8}"></script>
+${id && !['mistakes','bridge',...spacePractices.keys()].includes(id)?`<script defer src="${prefix}explore.js?v=${id==='berezanskaya'?8:id==='pogorelov-space'?7:id==='larichev-ii'?6:id==='larichev'?5:4}"></script>`:''}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body data-course="${id}">
@@ -518,6 +518,12 @@ function topicAttribute(id,key){
 const plans = require('../soviet-math/courses/weeks.json');
 const cuts = require('./soviet-math-cuts.cjs');
 const volumes = require('./soviet-math-volumes.cjs');
+const coordinates = require('./soviet-math-coordinates.cjs');
+const angles = require('./soviet-math-angles.cjs');
+const rotation = require('./soviet-math-rotation.cjs');
+const spheres = require('./soviet-math-spheres.cjs');
+const polyhedra = require('./soviet-math-polyhedra.cjs');
+const spacePractices = new Map([['cuts',cuts],['volumes',volumes],['coordinates',coordinates],['angles',angles],['rotation',rotation],['spheres',spheres],['polyhedra',polyhedra]]);
 const bridge = require('./soviet-math-bridge.cjs');
 const groups = require('../soviet-math/courses/mistakes.json');
 const cases = new Map(Object.values(groups).flat().map(c=>[c.id,c.title]));
@@ -602,15 +608,20 @@ ${pictureDialog}
 
 function finder(){
   return `<section class="info finder" id="finder" hidden aria-labelledby="finder-title">
-<h2 id="finder-title">Поиск по ${ids.length} курсам и двум практикумам по стереометрии</h2>
+<h2 id="finder-title">Поиск по ${ids.length} курсам и семи практикумам по стереометрии</h2>
 <div class="find-tools"><label>Тема, страница или номер упражнения
 <input type="search" id="find-all" placeholder="Попова, 1937, с. 3 или № 4.036"></label>
 <label>Курс<select id="pick-book"><option value="">Все курсы</option>${ids.map(id=>
-    `<option value="${id}">${editions[id].label} · ${reference(id)}</option>`).join('')}<option value="cuts">Сечения и расстояния · Погорелов · 1982</option><option value="volumes">Объёмы и площади поверхностей · Погорелов · 1982</option></select></label></div>
+    `<option value="${id}">${editions[id].label} · ${reference(id)}</option>`).join('')}<option value="cuts">Сечения и расстояния · Погорелов · 1982</option><option value="volumes">Объёмы и площади поверхностей · Погорелов · 1982</option><option value="coordinates">Координаты и векторы в пространстве · Погорелов · 1982</option><option value="angles">Углы в пространстве · Погорелов · 1982</option><option value="rotation">Тела вращения · Погорелов · 1982</option><option value="spheres">Сфера и многогранники · Погорелов · 1982</option><option value="polyhedra">Призмы и пирамиды · Погорелов · 1982</option></select></label></div>
 <p role="status" id="find-count" hidden></p><div class="hits" hidden>
 ${ids.map(id=>data[id].map(l=>`<a class="hit" data-volume="${id}"${topicAttribute(id,l.id)} data-source="${escape(l.source)}" href="${id}/#${l.id}"><b>${editions[id].label} · ${reference(id)} · ${escape(l.title)}</b><small>${escape(l.source)}</small></a>`).join('\n')).join('\n')}
 ${cuts.hits(escape)}
 ${volumes.hits(escape)}
+${coordinates.hits(escape)}
+${angles.hits(escape)}
+${rotation.hits(escape)}
+${spheres.hits(escape)}
+${polyhedra.hits(escape)}
 </div><button type="button" class="secondary" id="all-hits" hidden>Показать все совпадения</button></section>`;
 }
 const arithmeticPrint='<a href="/downloads/soviet-math/MathExam-Berezanskaya.pdf">Тетрадь · PDF, 24 с.</a>'+
@@ -648,6 +659,31 @@ function shelf() {
 <section class="shelf" aria-label="Четыре курса по 18 уроков">${[...firstEditions,'pogorelov-space'].map(card).join('\n')}</section>
 <section class="shelf originals" aria-label="Основные курсы">${subjects.map(card).join('\n')}</section>
 ${finder()}
+<section class="info" id="rotation"><h2>Тела вращения</h2>
+<p>Как разрезать цилиндр, чтобы получить квадрат? На какой высоте площадь сечения конуса уменьшится вдвое? Разбери 12 задач из § 19 учебника Погорелова 1982 года. К каждой есть чертёж в три шага и три задачи для самостоятельной работы.</p>
+<div class="resources"><a class="button" href="rotation/">Открыть практикум о телах вращения</a>
+<a href="rotation/#axial-diagonal">От цилиндра к конусу</a><a href="rotation/#half-area">Радиус и площадь сечения</a><a href="rotation/#latitude">От параллели к двум сферам</a></div>
+</section>
+<section class="info" id="polyhedra"><h2>Призмы и пирамиды</h2>
+<p>Какой отрезок на чертеже нужен для решения? Научись отличать ребро от высоты, диагональ грани от диагонали тела, а апофему от бокового ребра. В § 18 Погорелова на страницах 234–237 мы выбрали 12 задач. После каждого разбора реши ещё три самостоятельно.</p>
+<div class="resources"><a class="button" href="polyhedra/">Открыть практикум о многогранниках</a>
+<a href="polyhedra/#tilted-height">Высота призмы</a><a href="polyhedra/#box-length">Параллелепипед</a><a href="polyhedra/#equal-edges">Пирамида</a></div>
+</section>
+<section class="info" id="spheres"><h2>Сфера и многогранники</h2>
+<p>Как восстановить центр сферы по точкам? Может ли он оказаться вне пирамиды? Выбери сечение для 12 задач из § 19 Погорелова (с. 251–252). Проверь построение по шагам и реши ещё 36 задач самостоятельно.</p>
+<div class="resources"><a class="button" href="spheres/">Открыть практикум о сфере</a>
+<a href="spheres/#equal-chords">Хорда и касание</a><a href="spheres/#twin-sections">Где центр сферы?</a><a href="spheres/#tetra-sphere">Призмы и пирамиды</a></div>
+</section>
+<section class="info" id="angles"><h2>Углы в пространстве</h2>
+<p>Как узнать угол наклона лестницы к полу? Где на чертеже пирамиды виден угол между гранью и основанием? Разбери 12 задач из §§ 17–18 учебника Погорелова 1982 года. В каждом занятии есть пошаговый чертёж и три задачи для самостоятельной работы.</p>
+<div class="resources"><a class="button" href="angles/">Открыть практикум об углах</a>
+<a href="angles/#slope-length">Наклонная и её проекция</a><a href="angles/#perpendicular-slopes">От двух наклонных к двум плоскостям</a><a href="angles/#plane-ratio">Линейный угол и грани</a></div>
+</section>
+<section class="info" id="coordinates"><h2>Координаты и векторы в пространстве</h2>
+<p>Как восстановить конец вектора? Как проверить по координатам, что прямые перпендикулярны? В каждом из 12 занятий сначала разбери задачу из § 17 «Геометрии» Погорелова, затем реши три новые задачи.</p>
+<div class="resources"><a class="button" href="coordinates/">Открыть практикум по координатам и векторам</a>
+<a href="coordinates/#axis-point">Точки и перемещения</a><a href="coordinates/#equal-vectors">Направление и длина вектора</a><a href="coordinates/#dot-zero">Угол и плоскость</a></div>
+</section>
 <section class="info" id="volumes"><h2>Объёмы и площади поверхностей</h2>
 <p>Как узнать массу метра трубы или площадь конической крыши? Восстанови размеры по чертежу и проверь единицы ответа. В §§ 20–21 «Геометрии» Погорелова мы выбрали 12 задач для разбора. Ещё 36 задач ты решишь самостоятельно.</p>
 <div class="resources"><a class="button" href="volumes/">Открыть практикум об объёмах и площадях</a>
@@ -678,13 +714,28 @@ ${weeklySection()}
 ${data[id].filter(l=>labs[id+'/'+l.id]).map(l=>`<a href="${id}/#${l.id}">${escape(labs[id+'/'+l.id].title)}</a>`).join('\n')}
 </div>`).join('\n')}</div></section>
 <section class="info" id="offline"><h2>Для печати и занятий без интернета</h2>
-<p>Скачай одну из тетрадей или весь комплект из четырнадцати курсов, четырёх практикумов и 31 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
-<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=26" download>Скачать комплект · ZIP</a></div>
+<p>Скачай одну из тетрадей или весь комплект из четырнадцати курсов, девяти практикумов и 41 PDF. Чтобы заниматься без интернета, распакуй архив и открой <b>index.html</b>.</p>
+<div class="resources"><a class="button" href="/downloads/soviet-math/MathExam-offline.zip?v=31" download>Скачать комплект · ZIP</a></div>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Ларичев · Часть I · Задачи и решения · PDF, 46 с.</a></div>
 <h3>Березанская · Арифметика · 1935</h3>
 <div class="resources">${arithmeticPrint}</div>
 <h3>Погорелов · Стереометрия · 1982</h3>
 <div class="resources">${spacePrint}</div>
+<h3>Тела вращения · Погорелов · 1982</h3>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Rotation.pdf">Листы заданий · PDF, 12 с.</a>
+<a href="/downloads/soviet-math/MathExam-Rotation-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
+<h3>Призмы и пирамиды · Погорелов · 1982</h3>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Polyhedra.pdf">Листы заданий · PDF, 12 с.</a>
+<a href="/downloads/soviet-math/MathExam-Polyhedra-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
+<h3>Сфера и многогранники · Погорелов · 1982</h3>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Spheres.pdf">Листы заданий · PDF, 12 с.</a>
+<a href="/downloads/soviet-math/MathExam-Spheres-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
+<h3>Углы в пространстве · Погорелов · 1982</h3>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Angles.pdf">Листы заданий · PDF, 12 с.</a>
+<a href="/downloads/soviet-math/MathExam-Angles-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
+<h3>Координаты и векторы в пространстве · Погорелов · 1982</h3>
+<div class="resources"><a href="/downloads/soviet-math/MathExam-Coordinates.pdf">Листы заданий · PDF, 12 с.</a>
+<a href="/downloads/soviet-math/MathExam-Coordinates-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
 <h3>Объёмы и площади поверхностей · Погорелов · 1982</h3>
 <div class="resources"><a href="/downloads/soviet-math/MathExam-Volumes.pdf">Листы заданий · PDF, 12 с.</a>
 <a href="/downloads/soviet-math/MathExam-Volumes-solutions.pdf">Решения и разбор ошибок · PDF, 12 с.</a></div>
@@ -793,7 +844,7 @@ ${exampleModel(id,l)}`}
 ${review?`<section class="reason"><h3>Объясни в тетради</h3><p>${escape(l.argument[0])}</p>
 <details><summary>Сравнить рассуждения</summary><p>${escape(l.argument[1])}</p></details></section>`:''}
 ${related.length?`<section class="related"><h3>Маршрут по книгам</h3>${related.map(t=>trailLinks(t,id+'/'+l.id)).join('')}</section>`:''}
-${extensionLink(id,l.id)}<div class="resources">${id==='skanavi' && cases.has(l.id)?`<a href="../mistakes/#${l.id}">Найди первую ошибку · ${escape(cases.get(l.id))}</a>`:''}${bridge.related(id,l.id,escape)}${cuts.related(id,l.id,escape)}${volumes.related(id,l.id,escape)}${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
+${extensionLink(id,l.id)}<div class="resources">${id==='skanavi' && cases.has(l.id)?`<a href="../mistakes/#${l.id}">Найди первую ошибку · ${escape(cases.get(l.id))}</a>`:''}${bridge.related(id,l.id,escape)}${Array.from(spacePractices.values(),practice=>practice.related(id,l.id,escape)).join('')}${weeklyLinks(id,l.id)}${companion(id,l.id)}${before}${l.drill?`<a href="/soviet-math/#${l.drill}">Дополнительный тренажёр и видео →</a>`:''}
 <button type="button" class="print" hidden>Распечатать занятие</button></div>
 <nav class="pager" aria-label="Соседние занятия">
 <a href="#${back?back.id:'program'}">← ${back?back.position:'Оглавление'}</a>
@@ -857,7 +908,7 @@ ${group.map(l=>`<a${topicAttribute(id,l.id)} data-source="${l.review?'':escape(l
 <div class="actions"><a class="button" id="start" href="#${panels[0].id}">Начать курс →</a>${short?'<a class="secondary" href="#base">К программе</a>':'<a class="secondary" href="#advanced">К практикуму</a>'}
 ${e.links.map(([title,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`).join('')}</div></div></div>
 ${id==='pogorelov'?'<div class="resources print-links"><a href="../pogorelov-space/">Продолжить · Стереометрия · 9–10 классы →</a></div>':''}
-${id==='berezanskaya'?`<div class="resources print-links">${arithmeticPrint}</div>`:''}${id==='pogorelov-space'?`<div class="resources print-links">${spacePrint}<a href="../cuts/">Сечения и расстояния · 12 новых разборов →</a><a href="../volumes/">Объёмы и площади поверхностей · 12 разборов →</a><a href="../pogorelov/">К планиметрии · 6–8 классы</a></div>`:''}
+${id==='berezanskaya'?`<div class="resources print-links">${arithmeticPrint}</div>`:''}${id==='pogorelov-space'?`<div class="resources print-links">${spacePrint}<a href="../cuts/">Сечения и расстояния · 12 новых разборов →</a><a href="../volumes/">Объёмы и площади поверхностей · 12 разборов →</a><a href="../coordinates/">Координаты и векторы в пространстве · 12 разборов →</a><a href="../angles/">Углы в пространстве · 12 разборов →</a><a href="../rotation/">Тела вращения · 12 разборов →</a><a href="../spheres/">Сфера и многогранники · 12 разборов →</a><a href="../polyhedra/">Призмы и пирамиды · 12 разборов →</a><a href="../pogorelov/">К планиметрии · 6–8 классы</a></div>`:''}
 ${id==='larichev-ii'?`<div class="resources print-links">${secondPrint}<a href="../larichev/">К части I · 1958</a></div>`:''}
 ${id==='larichev'?'<div class="resources print-links"><a href="../larichev-ii/">Продолжить · Часть II · 8–10 классы →</a><a href="/downloads/soviet-math/MathExam-Larichev-1958.pdf">Тетрадь с решениями · PDF, 46 с.</a></div>':newest.includes(id)?`<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-54-uroka.pdf#page=${1+newest.indexOf(id)*37}">Занятия и решения · PDF</a><a href="/downloads/soviet-math/MathExam-1964-1967-1987.pdf#page=${6+newest.indexOf(id)*3}">План курса и проверочные · PDF</a></div>`:id==='skanavi'?'<div class="resources print-links"><a href="/downloads/soviet-math/MathExam-Skanavi-1978.pdf">Страницы условий и ответов к 36 задачам · PDF</a></div>':''}
 ${id==='skanavi'?'<div class="resources print-links"><a href="../mistakes/">Найди первую ошибку · 18 разборов к сборнику</a></div>':''}${placement(id)}
@@ -889,9 +940,9 @@ function mistakes(){
     page,task,escape,reference,getLesson,cover,editions,pictureDialog
   });
 }
-if (require.main===module) for (const id of ['',...ids,'mistakes','bridge','cuts','volumes']) {
+if (require.main===module) for (const id of ['',...ids,'mistakes','bridge',...spacePractices.keys()]) {
   const dir=path.join(root,id);
-  const html=['cuts','volumes'].includes(id)?(id==='cuts'?cuts:volumes).render({page,task,escape,getLesson,pictureDialog}):id==='bridge'?workshop():id==='mistakes'?mistakes():id?course(id):shelf();
+  const html=spacePractices.has(id)?spacePractices.get(id).render({page,task,escape,getLesson,pictureDialog,spacePractices}):id==='bridge'?workshop():id==='mistakes'?mistakes():id?course(id):shelf();
   const file=path.join(dir,'index.html');
   if(process.argv.includes('--check')) {
     if(fs.readFileSync(file,'utf8')!==html)throw Error('Stale '+id+'/index.html');

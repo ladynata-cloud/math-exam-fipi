@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Цены за 18, 19 и 20 мячей. Из-за скидки у поставщика А заказ 20 мячей стоит на 170 рублей меньше, чем 18 мячей у Б.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <polygon points="404,14 562,14 562,173 404,173" stroke="#006456" stroke-width="2" fill="#b6e5d9"/>
+    <text x="27" y="47" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Мячей</text>
+    <text x="27" y="104" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">А, руб.</text>
+    <text x="27" y="156" text-anchor="start" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">Б, руб.</text>
+    <text x="181" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">18</text>
+    <text x="181" y="105" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">8640</text>
+    <text x="181" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#123337">8370</text>
+    <text x="332" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">19</text>
+    <text x="332" y="105" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">9120</text>
+    <text x="332" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">8835</text>
+    <text x="483" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#123337">20</text>
+    <text x="483" y="105" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#006456">8200</text>
+    <text x="483" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="400" fill="#123337">9300</text>
+    <polyline points="27,66 561,66" stroke="#006456" stroke-width="2" fill="none"/>
+    <polyline points="27,121 561,121" stroke="#006456" stroke-width="1.5" fill="none"/>
+    <text x="300" y="221" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#a33c1e">Экономия   8370 − 8200 = 170 руб.</text>
+  </g>
+</svg>

@@ -383,10 +383,106 @@ function restoreCalculusWording(lessons) {
   assert.equal(edits, 11);
 }
 
+// Restore only the four appended questions, the new retry prompts and the
+// previous wording. All original IDs, task prompts, step keys and finals
+// remain in place for every historical assertion below.
+function restoreParameterEdition(lessons) {
+  const group = lessons.filter(l => l.id.startsWith('param-'));
+  assert.equal(group.length, 6);
+  for (const l of group) {
+    assert.equal(l.tasks.length, 6);
+    for (const t of l.tasks) {
+      for (const s of t.steps) {
+        assert.ok(typeof s.revisit === 'string' && s.revisit.trim().length > 0);
+        delete s.revisit;
+      }
+      if (l.id !== 'param-system') continue;
+      const R = t.meta.R;
+      assert.deepEqual(t.steps.slice(3).map(s=>s.answers), [[2*R*R], [0], [R*R], [-R-1]]);
+      t.steps.splice(3, 4);
+      t.steps[0].prompt = 'Сколько значений x даёт один корень t = |x| > 0?';
+      t.steps[0].hint = 'Отметьте на оси все точки на расстоянии t от нуля. Проверьте, все ли возможные знаки x вы учли.';
+      t.steps[0].explanation = 'Каждый положительный t даёт две точки системы.';
+      t.steps[1].prompt = `При t = 0 необходимо a² = ${R*R}. Какое отрицательное значение a является кандидатом?`;
+      t.steps[1].explanation = `Проверяем a = −${R} и a = ${R}.`;
+      t.steps[2].hint = 'Ищем t > 0. Разделите 2t(t − ' + R + ') = 0 на 2t и решите оставшееся уравнение.';
+      t.steps[2].explanation = `t = 0 даёт одну точку, t = ${R} — две: всего три.`;
+      t.finalHints = [`Для нечётного числа точек нужен x = 0. Какая из возможностей a = ±${R} даёт ещё и положительный корень по t = |x|?`,
+        'Найдите, сколько различных положительных корней может иметь квадратное уравнение по t = |x|. Сколько точек даёт каждый такой корень?'];
+      t.solution = [
+        `Положим t = |x| ≥ 0. Тогда t² + (t + a)² = ${R*R}, то есть 2t² + 2at + a² − ${R*R} = 0.`,
+        `Для трёх точек необходим t = 0, значит a = ±${R}. При a = ${R} вторым корнем будет −${R}, он недопустим; остаётся одна точка.`,
+        `При a = −${R} корни t = 0 и t = ${R}. Получаем (0; −${R}), (${R}; 0), (−${R}; 0): ровно три точки.`,
+        `Квадратное уравнение даёт не более двух положительных t, то есть не более четырёх точек. При a = −6·${R}/5 оба корня положительны и различны: a² < 2R², a < 0, a² > R². Поэтому максимум четыре достижим.`
+      ];
+    }
+  }
+  const system = group.find(l=>l.id === 'param-system');
+  system.title = 'Система с |x|: считать точки, а не корни замены';
+  system.goal = 'Различать число неотрицательных корней замены и число решений исходной системы.';
+  system.theory = [
+    'После замены t = |x| нужно сохранить t ≥ 0.',
+    'Корень t &gt; 0 даёт два значения x: ±t. Корень t = 0 даёт только одно.',
+    'Для нечётного числа точек системы сначала проверьте возможность t = 0; затем считайте остальные допустимые корни.'
+  ];
+}
+
 // Preserve the exact pre-guidance banks from #1094. The new seals include all
 // fields and all extra conditions. Restore the earlier vectors before undoing literal copy changes.
 function beforeCourseGuidance() {
   const banks = plain([start, partTwo, require('../ege-profil/part-two/content-finance.js')]);
+  // №15. Seal the entire current Part Two bank before undoing only the
+  // 36 follow-up blocks, six revised prompts and four appended explanations.
+  assert.equal(digest(banks[1]), '15f791a930c9bbca548ad65fb94a2e0b03ab54bb2d0c65e1ad554d78bad73108');
+  {
+    const tasks = banks[1].filter(l => l.exam === 16).flatMap(l => l.tasks);
+    assert.equal(tasks.length, 36);
+    const prompts = [], explanations = [];
+    for (const task of tasks) {
+      assert.match(task.id, /^p16-(?:repeated-root|exponential-interval|fixed-log|variable-base|radical-inequality|cancelled-hole)-[1-6]$/);
+      assert.deepEqual(Object.keys(task.followup), ['retry', 'fields']);
+      assert.equal(task.followup.retry.length, task.steps.length);
+      assert.equal(task.followup.fields.length, task.final.length);
+      delete task.followup;
+      if (!task.id.startsWith('p16-variable-base-')) continue;
+      const step = task.steps[2];
+      const match = /^При 0 < (.+?) < 1 и допустимом аргументе какой знак нужен между аргументом \((.+?)\) и основанием \(\1\)\? Совместимость условий проверим отдельно\.$/.exec(step.prompt);
+      assert(match, task.id);
+      step.prompt = `В случае 0 < ${match[1]} < 1 какой знак нужен между аргументом (${match[2]}) и основанием (${match[1]})?`;
+      prompts.push(task.id);
+      if (/[1236]$/.test(task.id)) {
+        const suffix = ' Теперь проверим, совместимы ли условия на основание и аргумент.';
+        assert(step.explanation.endsWith(suffix), task.id);
+        step.explanation = step.explanation.slice(0, -suffix.length);
+        explanations.push(task.id);
+      }
+    }
+    assert.equal(prompts.length, 6);
+    assert.equal(explanations.length, 4);
+  }
+
+  assert.equal(digest(banks[1]), '0592094acdc492b1129472143558b30ba317ef29c39dd7721b35354ef490c428');
+  restoreParameterEdition(banks[1]);
+  // The new geometry explanations precede the historical inverse for plane geometry.
+  // Check the whole bank and permit only the 46 text edits, never answer keys or task IDs.
+  assert.equal(digest(banks[1]), '21bf0ee0f477b1d9d4567fa09f5fa543cb2238cab6cbcff35267802adc284a75');
+  const stereoCopy = require('./fixtures/profile14-before-proof-20261227.json');
+  assert.equal(stereoCopy.length, 46);
+  const fields = new Set();
+  for (const [[id, ...keys], oldText] of stereoCopy) {
+    const lesson = banks[1].find(row => row.id === id);
+    assert.equal(lesson.exam, 15);
+    const field = keys.join('.');
+    assert.match(field, /^(?:theory[.][0-9]+|tasks[.][0-9]+[.](?:prompt|solution[.][0-9]+|steps[.][0-9]+[.]prompt|finalHints[.][0-9]+))$/);
+    const row = keys.slice(0, -1).reduce((obj, key) => obj[key], lesson);
+    const key = keys.at(-1);
+    assert.equal(typeof row[key], 'string');
+    assert.equal(typeof oldText, 'string');
+    assert.notEqual(row[key], oldText);
+    row[key] = oldText;
+    fields.add(id + '/' + field);
+  }
+  assert.equal(fields.size, 46);
   // Check every field of the new edition before restoring the old wording and drawings.
   assert.equal(digest(banks[1]), '47fa4c49b516a4309e286fd01618fecfe0830d42b93bc4e9dbe02bd32117c500');
   restorePlaneEdition(banks[1]);
@@ -555,8 +651,72 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
     'ege-profil/start/checks.js': 'cf2db7ec857df82b6aa5a2097a827f96f2da6e2c0e9a56f79c8087664715f242',
     'ege-profil/start/state.js': '62705a036b6e9c1b27b9a930dcfcf6ccb8676331a72d4509f0b7029fe03165ff',
     'ege-profil/exam/bank.js': '305b6bf3477df7c7c238f2b5885c177a144b2e7753d589c1357db8819fa377b8',
-    'ege-profil/exam/variant.html': '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d'
+    'ege-profil/exam/variant.html': '4e97ede1c18d91de60fd48b4f92841305a3755616bcab28d9cbf8347674fabf4'
   };
+  // The task 15 update is limited to the following line spans. Seal both
+  // current files and each changed block before replaying the old lines.
+  // The original hashes and the independent task 19 inverse remain mandatory.
+  const source15 = require('./fixtures/profile15-exam-previous.json');
+  assert.deepEqual(Object.keys(source15), ['bank.js', 'variant.html']);
+  const hash15 = text => crypto.createHash('sha256').update(text).digest('hex');
+  const previous15 = {};
+  for (const [file, {current, edits}] of Object.entries(source15)) {
+    const name = 'ege-profil/exam/' + file;
+    const source = fs.readFileSync(path.join(root, name), 'utf8');
+    assert.equal(hash15(source), current, name + ' current version');
+    const lines = source.split(/(?<=\n)/);
+    let at = 0, prior = '';
+    for (const [start, end, seal, oldLines] of edits) {
+      assert(at <= start && start <= end && end <= lines.length);
+      assert.equal(hash15(lines.slice(start, end).join('')), seal, name + ' line ' + (start + 1));
+      prior += lines.slice(at, start).join('') + oldLines.join('');
+      at = end;
+    }
+    previous15[name] = prior + lines.slice(at).join('');
+  }
+  // Each current file and its full predecessor are sealed independently.
+  // Restore only the reviewed №17 hunks, from the end of the file upwards.
+  // Each hunk is [first line, line count in the new text, original lines].
+  // Hash both sides before running the pre-existing №19 preservation check.
+  const prior17=(file,digest,edits)=>{
+    const current=previous15[file];
+    assert.equal(crypto.createHash('sha256').update(current).digest('hex'),digest,file+' with the plane geometry update');
+    const lines=current.split('\n');
+    for(const [first,count,before] of edits)lines.splice(first-1,count,...before);
+    const previous=lines.join('\n');
+    assert.equal(crypto.createHash('sha256').update(previous).digest('hex'),files[file],file+' before the plane geometry update');
+    files[file]=digest;
+    return previous;
+  };
+  prior17('ege-profil/exam/bank.js','195c38604909e7cc26431564d277131ff2a86120971d0c5e11d04f45ce43e31f',[
+    [165, 33, ["          theory: \"Пункт а) — обычно подобие по двум углам или свойство окружности: назовите равные углы и обоснуйте, почему они равны (вписанные на одну дугу, касательная и хорда, накрест лежащие). Пункт б): коэффициент подобия k для отрезков и k² для площадей. Чертёж по линейке с обозначениями из условия — часть решения.\",", "          prototypes: \"Прототипы: доказательство и вычисление в окружностях, треугольниках и четырёхугольниках.\",", "          make() {", "            const p=pick([[9,16,12],[4,9,6],[16,25,20]]);", "            return longTask(`Высота прямоугольного треугольника, проведённая к гипотенузе, делит гипотенузу на отрезки ${p[0]} и ${p[1]}. Найдите длину этой высоты.`, \"Используйте свойство: квадрат высоты к гипотенузе равен произведению её проекций.\",", "              [`Обозначим высоту h, а отрезки гипотенузы p = ${p[0]} и q = ${p[1]}.`,`Из подобия треугольников следует h² = pq.`,`h² = ${p[0]}·${p[1]} = ${p[0]*p[1]}.`,`Так как h > 0, получаем h = ${p[2]}.`],", "              `Ответ: ${p[2]}.`);"]]
+  ]);
+  const beforeVariant17=prior17('ege-profil/exam/variant.html','eecf9f4fbf3cb2bab2e05f9528913fbe6f246f53ca4d0ad1e7c5fcad49f339f3',[
+    [548, 1, []],
+    [519, 1, ["            $(\"#feedback\").innerHTML = `<strong>Вариант завершён: зачтено ${variantSolved} из 19 тренировочных заданий. №19 здесь представлен фрагментом.</strong> Для нового варианта нажмите кнопку режима ещё раз.`;"]],
+    [509, 4, []],
+    [478, 19, []],
+    [422, 2, ["      const scoreText = (module, s) => module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;"]],
+    [411, 1, ["          const pool = modules.filter(module => !mastered(module.id));"]],
+    [395, 3, ["        $(\"#feedback\").textContent = module.detailed"]],
+    [380, 3, ["        $(\"#topic-score\").textContent = module.detailed ? `${s.points} баллов за ${s.attempts} попыток` : `${s.correct} верных из ${s.attempts}`;"]],
+    [356, 11, ["        $(\"#topic-group\").innerHTML = `${module.group} · №${module.id}<span class=\"badge\">${module.id === 19 ? \"фрагмент · самооценка 0–2\" : module.detailed ? \"самооценка 0–2\" : \"автопроверка\"}</span>`;", "        $(\"#topic-title\").textContent = module.title;"]],
+    [339, 1, ["        $(\"#mastered-label\").textContent = `${count} из 19`;"]],
+    [328, 1, []],
+    [297, 1, []],
+    [284, 1, []],
+    [274, 1, ["  <script src=\"bank.js\"></script>"]],
+    [257, 1, []],
+    [198, 3, ["        <div class=\"progress-label\"><span>Освоено линий</span><strong id=\"mastered-label\">0 из 19</strong></div>", "        <progress id=\"course-progress\" max=\"19\" value=\"0\">0 из 19</progress>"]]
+  ]);
+  // Verify the exact pre-№19 edition as well.
+  const priorVariant = beforeVariant17
+    .replace('(module.id === 19 ? "фрагмент освоен" : "освоено")', '"освоено"')
+    .replace('module.id === 19 ? "фрагмент · самооценка 0–2" : ', '')
+    .replace(/module\.id === 19 \? "В вопросе о возможности [^"]+" : /, '')
+    .replace(/        if \(module\.id === 19\) \{\n          const full = [^]*?\n        \}\n/, '')
+    .replace('зачтено ${variantSolved} из 19 тренировочных заданий. №19 здесь представлен фрагментом.', 'полностью решено ${variantSolved} из 19 заданий.');
+  assert.equal(crypto.createHash('sha256').update(priorVariant).digest('hex'), '5e434dd78f68e58425998d00375b7c79bcbef14c77086f1bc01f8e246709d34d');
   // Pin all four generations byte for byte. The files loop below checks
   // the entire current file, including the new ordering and history logic.
   // Undo only those edits and verify the full previously reviewed file too.
@@ -603,7 +763,7 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
     .replaceAll('...condition(t),', '').replace('...condition(t,s),', '')
     .replace('...condition(t,source?.taskId===taskId?source:null),', '');
   assert.equal(crypto.createHash('sha256').update(legacyState).digest('hex'), '3ebfbbd56d01d0a710e253acbc086c3a9a6b0a59d2302ee3ae8904dce29d2bac');
-  for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
+  for (const [file, expected] of Object.entries(files)) assert.equal(crypto.createHash('sha256').update(previous15[file] ?? fs.readFileSync(path.join(root, file))).digest('hex'), expected, file);
 });
 
 test('H02 all canonical routes show their number and real lessons without writing progress', async () => {

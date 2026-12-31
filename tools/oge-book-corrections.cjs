@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
+const {restoreBookSchool} = require('./oge-school-preservation.cjs');
 
 // The 2026-10-31 book audit reproduced these two mathematical defects through
 // the learner UI. Historical preservation gates retain their original hashes:
@@ -97,7 +98,31 @@ function restoreAreaBankBytes(source) {
   return source.slice(0, start) + inverseFragments(line, areaFields) + source.slice(end);
 }
 
+// The diagnostic revision changes one inline script and three CSS rules.
+// Reject every unknown byte, restore reviewed line ranges, then apply the older
+// entry migration. Both original archive hashes and current hashes remain pinned.
+function restoreDiagnosticPercent(source, tag) {
+  const receipt = require('node:fs').readFileSync(require.resolve('./fixtures/diagnostic-retry-inverse.json'));
+  const hash = data => createHash('sha256').update(data).digest('hex');
+  assert.equal(hash(receipt), '0791c184fff11209d4c8c93dd33d9c4ce91632535bad19b2e43a553b228a6510', 'reviewed diagnostic inverse');
+  const {before,after,reverseLines} = JSON.parse(receipt)[tag];
+  const open = '<' + tag + '>', close = '</' + tag + '>';
+  const bare = tag === 'script' && !source.includes(open);
+  if (!bare) assert.equal(source.split(open).length, 2, 'one reviewed inline ' + tag);
+  const start = bare ? 0 : source.indexOf(open) + open.length;
+  const end = bare ? source.length : source.indexOf(close, start);
+  assert(end > start);
+  const body = source.slice(start, end);
+  assert.equal(hash(body), after, 'exact reviewed percentage ' + tag);
+  const lines = body.match(/[^\n]*\n|[^\n]+$/g);
+  for (const [from,to,old] of reverseLines.reverse()) lines.splice(from,to-from,old);
+  const restored = lines.join('');
+  assert.equal(hash(restored), before, 'percentage predecessor ' + tag);
+  return source.slice(0,start) + restored + source.slice(end);
+}
+
 function restorePercentPartScript(source) {
+  source = restoreDiagnosticPercent(source, 'script');
   const fragments = [
       ['if(task.partIntro)state.partIntroDone=true;', ''],
       [`  const entryParams=new URLSearchParams(location.search);
@@ -148,13 +173,143 @@ function restoreAppendZeroParser(source) {
   return source.slice(0, start) + before + source.slice(end);
 }
 
+// Inverse only inside the common-denominator generator. Reject repeated or
+// modified fragments. All other code still has to match the historical hash.
+function restoreDenominatorParser(source) {
+  const marker = 'definitions["fraction-common-denominator"]=function(seed){';
+  assert.equal(source.split(marker).length, 2, 'one denominator definition');
+  const start = source.indexOf(marker);
+  const end = source.indexOf('\ndefinitions[', start);
+  assert(end > start);
+  let definition = source.slice(start, end);
+  for (const {before, after} of [
+    {before: "    const s=normalize(raw);\n    if(!s) return null;\n",
+     after: "    const s=String(raw??'').trim().replace(/\\s*\\/\\s*/g,'/').replace(',','.').replace('\u2212','-');\n    if(!s||s.length>32) return null;\n"},
+    {before: "      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n",
+     after: "      let [n,d]=s.split('/').map(Number);if(!d||!Number.isSafeInteger(n)||!Number.isSafeInteger(d))return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n"},
+    {before: "      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;\n",
+     after: "      return p.type==='rat'?p.d===1&&p.n===answer:p.v===answer;\n"},
+  ]) {
+    assert.equal(definition.split(after).length, 2, 'one exact denominator parser correction');
+    definition = definition.replace(after, () => before);
+  }
+  return source.slice(0, start) + definition + source.slice(end);
+}
+
+function restoreDiagnosticBank(source) {
+  const marker = 'definitions["percentages/percent-of-number-and-whole"]';
+  const current = marker + '=function(seed){';
+  const legacy = marker + '.v1=function(seed){';
+  assert.equal(source.split(current).length, 2, 'one current percentage definition');
+  assert.equal(source.split(legacy).length, 2, 'one archived percentage definition');
+  const start = source.indexOf(current), next = source.indexOf(legacy);
+  const end = source.indexOf('\ndefinitions[', next) + 1;
+  assert(start < next && next < end);
+  const original = source.slice(next,end).replace(legacy,current);
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  assert.equal(hash(source.slice(start,next)), 'b5d302b324271084d8ab22795dc79ecd3b8984e3f55aa70a159e7fcb37c33a4f');
+  assert.equal(hash(original), '3a9a49180b6d192aae31f75c2d98df16484e54a73ed04a0166ad2a4468b945b0');
+  return source.slice(0,start) + original + source.slice(end);
+}
+
+// learning-remediation-bank.cjs copies the generator portion of each page.
+// Only the first change to each division or multiplication generator and
+// the first 13 proportion changes fall inside those extraction boundaries.
+// Never substitute globally: the same parser occurs in the older route 24.
+function litresBankEdits() {
+  const receipts = require('./fixtures/oge-litres-native-edits.json');
+  const ids = [
+    'decimal-division-natural', 'decimal-divisor-shift', 'long-division-from-simple-to-decimals',
+    'long-division-mixed-checkpoint', 'long-division-one-digit', 'long-division-quotient-digit',
+    'long-division-two-digit', 'long-division-with-remainder', 'long-division-zero-in-quotient',
+    'multiplication-meaning'
+  ].map(name => 'multiplication-division/' + name).concat('percentages/proportion');
+  return ids.map(id => {
+    const count = id === 'percentages/proportion' ? 13 : 1;
+    const changes = receipts['trainers/oge-basics/' + id + '.html'].changes.slice(0, count);
+    assert.equal(changes.length, count, id);
+    return {marker: 'definitions["' + id + '"]=function(seed){', changes};
+  });
+}
+
+function restoreSchoolBank(live) {
+  live = restoreBookSchool('trainers/oge-basics/learning-bank.js', live);
+  const hash = text => createHash('sha256').update(text).digest('hex');
+  const priorHash = 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846';
+  if (hash(live) === priorHash) return live;
+  assert.equal(hash(live), '8f259d7385c4a147236e3b591c03146bf1fc114db21fc6d27b08536724559f4d',
+    'reviewed live bank: exact live bank of the unified course');
+  const prior = restoreDenominatorParser(live);
+  assert.equal(hash(prior), priorHash, 'recover the bank on main');
+  return prior;
+}
+
+// Invert only the reviewed directional feedback for the older content hashes.
+const percentFeedback = Object.freeze({
+  "trainers/oge-basics/percentages/percent-change.html": [
+    {
+      "before": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя прибавлять как рубли. Сначала найдите '+p+'% от '+n+', и уже это число '+(up?'прибавляйте.':'вычитайте.')},",
+      "after": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя '+(up?'прибавлять':'вычитать')+' как рубли. Сначала найдите '+p+'% от '+n+', и уже это число '+(up?'прибавляйте.':'вычитайте.')},"
+    }
+  ],
+  "trainers/oge-basics/percentages/percent-final-checkpoint.html": [
+    {
+      "before": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя прибавлять как рубли: '+p+'% от '+n+' — это '+fmt(n*p/100)+'.'}],",
+      "after": "         {v:r2(up?n+p:n-p),msg:'Проценты нельзя '+(up?'прибавлять':'вычитать')+' как рубли. Сначала найдите '+p+'% от '+n+', затем '+(up?'прибавьте к':'вычтите из')+' исходной цены найденную сумму.'}],"
+    },
+    {
+      "before": "  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте':'Вычтите')+' найденное к '+n+'.',",
+      "after": "  hint1:''+p+'% от '+n+' = '+fmt(n*p/100)+'.',hint2:(up?'Прибавьте найденное к':'Вычтите найденное из')+' '+n+'.',"
+    }
+  ]
+});
+function restorePercentFeedback(file, source) {
+  const changes = file === 'trainers/oge-basics/learning-bank.js'
+    ? Object.values(percentFeedback).flat()
+    : percentFeedback[file] || [];
+  for (const {before, after} of changes) {
+    assert.equal(source.split(after).length, 2, 'one exact directional percent fragment in ' + file);
+    assert.equal(source.includes(before), false, 'obsolete percent feedback in ' + file);
+    source = source.replace(after, () => before);
+  }
+  return source;
+}
+
+function restoreLitresBank(live) {
+  live = restoreSchoolBank(restorePercentFeedback('trainers/oge-basics/learning-bank.js', live));
+  let source = live;
+  for (const {marker, changes} of litresBankEdits()) {
+    assert.equal(source.split(marker).length, 2, 'one ' + marker);
+    const start = source.indexOf(marker);
+    const end = source.indexOf('\ndefinitions[', start + marker.length);
+    assert(end > start, 'missing next definition after ' + marker);
+    let definition = source.slice(start, end);
+    for (const {before, after} of changes) {
+      assert(after && after !== before);
+      assert.equal(definition.split(after).length, 2, 'one reviewed fragment in ' + marker);
+      definition = definition.replace(after, () => before);
+    }
+    source = source.slice(0,start) + definition + source.slice(end);
+  }
+  const hash = text => createHash('sha256').update(text).digest('hex');
+  assert.equal(hash(live), 'd93f751bcaa2fd1c21bcb240c2301b4f1a75f1f60327b533fb37c57f174b1846', 'reviewed live bank');
+  assert.equal(hash(source), 'd618ee66c4d2fdfc83e13abb81a653177bae3940a4c6cde697c8278691440f49', 'pre-Litres bank');
+  return source;
+}
+
 function restoreHistoricalBytes(file, source) {
   const permitted = file === 'trainers/oge-basics/learning-bank.js'
     ? ['negativeComparison', 'percentDecrease']
     : file === 'trainers/oge-basics/percentages/percent-change.html'
       ? ['percentDecrease'] : [];
-  let restored = String(source);
+  let restored = restoreBookSchool(file, String(source));
+  if (file === 'trainers/oge-basics/learning-bank.js') restored = restoreDiagnosticBank(restored);
+  if (file === 'trainers/oge-basics/learning-contracts.js') restored = inverseFragments(restored, [
+    {before: ' const varied=contentId===ESTIMATE', after: " const percentPart=contentId==='percentages/percent-of-number-and-whole';\n const varied=percentPart||contentId===ESTIMATE"},
+    {before: '  source=bank[contentId](seed);', after: '  const generate=percentPart&&generatorVersion===1?bank[contentId].v1:bank[contentId];\n  source=generate(seed);'}
+  ]);
   if (file === 'trainers/oge-basics/percentages/percent-of-number-and-whole.html') {
+    restored = restoreDiagnosticPercent(restored, 'style');
     const include = '<script defer src="percent-part-entry.js"></script>';
     assert.equal(restored.split(include).length, 2, 'one exact first-task script include');
     restored = restorePercentPartScript(restored.replace(include, ''));
@@ -170,4 +325,4 @@ function restoreHistoricalBytes(file, source) {
   return restored;
 }
 
-module.exports = {corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};
+module.exports = {restorePercentFeedback, restoreSchoolBank, litresBankEdits, restoreLitresBank, corrections, fractionMeaningCorrections, restoreFractionMeaningBytes, restoreHistoricalBytes, restorePercentPartScript};

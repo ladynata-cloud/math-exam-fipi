@@ -1,6 +1,6 @@
 {
   "stage": "8",
-  "updated": "2026-12-17",
+  "updated": "2026-12-28",
   "notes": "Этап 8 добавляет курс «Делимость, остатки и инварианты» и 186 карточек «Сечения с нуля».",
   "trainers": [
     {
@@ -151,6 +151,9 @@
       "downloadHtml": "/downloads/trainers/long-division-stepwise/long-division-stepwise.html",
       "prompt": "/downloads/trainers/long-division-stepwise/long-division-stepwise-deepseek-prompt.md",
       "package": "/downloads/trainers/long-division-stepwise/long-division-stepwise-package.zip",
+      "independentDownloads": [
+        "zero-in-quotient-student.zip"
+      ],
       "inlineAssets": [
         "/trainers/oge-basics/multiplication-division/division-guided.css",
         "/trainers/oge-basics/multiplication-division/decimal-shift.css",
@@ -797,9 +800,17 @@
         "/ege-profil/part-two/numbers-proof.css",
         "/ege-profil/part-two/numbers-proof-data.js",
         "/ege-profil/part-two/numbers-proof-labs.js",
+        "/ege-profil/part-two/numbers-papers.js",
         "/ege-profil/part-two/numbers-proof.js",
         "/ege-profil/part-two/numbers-bounds.js",
+        "/ege-profil/part-two/numbers-coach.js",
+        "/ege-profil/part-two/numbers-first.css",
+        "/ege-profil/part-two/numbers-first.js",
         "/ege-profil/part-two/numbers-workshop.js",
+        "/ege-profil/part-two/numbers-route.css",
+        "/ege-profil/part-two/numbers-route.js",
+        "/ege-profil/part-two/plane-route.js",
+        "/ege-profil/part-two/plane-proof.js",
         "/ege-profil/part-two/app.js",
         "/ege-profil/part-two/radical-substitution.css",
         "/ege-profil/part-two/radical-substitution-data.js",
@@ -1183,6 +1194,8 @@
         "/trainers/task19-reference/equilateral-triangle.png",
         "/trainers/task19-reference/sine-cosine.png",
         "/trainers/task19-reference/pythagoras.png",
+        "/trainers/task19-reference/trig-values.png",
+        "/trainers/task19-reference/polygon-angles.png",
         "/trainers/task19-reference/triangle-area.png",
         "/trainers/task19-reference/fipi-oge-2027-page-05.png",
         "/trainers/task19-reference/fipi-oge-2027-page-06.png"
@@ -1242,6 +1255,7 @@
       "offlineImages": [
         "/trainers/task19-reference/pythagoras.png",
         "/trainers/task19-reference/polygon-angles.png",
+        "/trainers/task19-reference/triangle-area.png",
         "/trainers/task19-reference/parallelogram-area.png",
         "/trainers/task19-reference/rhombus-area.png",
         "/trainers/task19-reference/trapezoid-area.png",
@@ -1550,7 +1564,8 @@
         "/trainers/task19-textbook-data.js",
         "/trainers/task19-reference.js",
         "/trainers/oge-course-reference.js",
-        "/trainers/oge-course-proof.js"
+        "/trainers/oge-course-proof.js",
+        "/assets/oge-23-support.js"
       ],
       "offlineOmitAssets": [
         "/trainers/board-bridge.js",

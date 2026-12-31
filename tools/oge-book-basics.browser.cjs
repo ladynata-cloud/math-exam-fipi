@@ -226,6 +226,12 @@ async function solvePercent(host) {
     throw new OracleUnsupported(p);
   }
   if(/неизвестный член пропорции/.test(p))answer=solveProportion(p);
+  else if(/^После повышения цены на [\d,.]+% товар стоит [\d,.]+ ₽\. Сколько рублей он стоил до повышения\?$/.test(p)){
+    // Both values come from the rendered question. The new price is (100 + rise)% of the old one.
+    const [rise,newPrice]=ns;
+    answer=newPrice*100/(100+rise);
+  }
+  else if(/^Сегодня книга стоит [\d,.]+ ₽\. Это 100% вчерашней цены\. Сколько рублей книга стоила вчера\?$/.test(p))answer=ns[0];
   else if(/сначала/.test(p)&&/затем/.test(p)){
     const m=p.match(/Число\s+([\d,.]+)\s+сначала\s+(увеличили|уменьшили)\s+на\s+([\d,.]+)%.*затем результат\s+(увеличили|уменьшили)\s+на\s+([\d,.]+)%/);
     if(!m)throw new OracleUnsupported(p);answer=number(m[1])*(1+(m[2]==='увеличили'?1:-1)*number(m[3])/100)*(1+(m[4]==='увеличили'?1:-1)*number(m[5])/100);

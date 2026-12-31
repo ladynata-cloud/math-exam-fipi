@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Теперь P по другую сторону касательной AB. Параллельная ей прямая PK пересекает продолжение OA за A. Катет OK складывается из длин двух радиусов.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="105" cy="91.2" r="74.8" stroke="#006456" stroke-width="2.8" fill="#eef6f3"/>
+    <circle cx="241" cy="193.2" r="27.2" stroke="#006456" stroke-width="2.8" fill="#eef6f3"/>
+    <polyline points="17,166 304,166" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="105,91.2 105,166" stroke="#34468b" stroke-width="3" fill="none"/>
+    <polyline points="241,193.2 241,166" stroke="#34468b" stroke-width="3" fill="none"/>
+    <polyline points="105,91.2 241,193.2" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="105,155 116,155 116,166" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="230,166 230,177 241,177" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="105,166 105,193.2 241,193.2 258,193.2" stroke="#a33c1e" stroke-width="2.6" fill="none" stroke-dasharray="7 6"/>
+    <polyline points="250,193.2 250,184.2 241,184.2" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <polyline points="105,183.2 115,183.2 115,193.2" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <text x="83" y="204.2" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#a33c1e">K</text>
+    <circle cx="105" cy="91.2" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <circle cx="241" cy="193.2" r="3.5" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="86" y="84.2" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">O</text>
+    <text x="286" y="201.2" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">P</text>
+    <text x="83" y="157" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A</text>
+    <text x="249" y="154" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">B</text>
+    <text x="442" y="48" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="22" font-weight="700" fill="#123337">A между O и K</text>
+    <text x="442" y="97" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="700" fill="#a33c1e">OK = 11 + 4 = 15</text>
+    <text x="442" y="147" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">PK² = OP² − OK²</text>
+    <text x="442" y="199" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">AB = PK = 20</text>
+  </g>
+</svg>

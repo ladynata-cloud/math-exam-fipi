@@ -106,6 +106,117 @@ function init(){
  });
  decorate();
 }
+// The native loader restores solved answers and handles the single reset.
+// Keep unfinished calculations and non-credit drafts in this tab only.
+function installDrafts(){
+ if(doc.body?.dataset.practicalPage!=='tires'||typeof global.render!=='function')return;
+ const shared=new URLSearchParams(global.location.search).get('board')==='1'||global.parent!==global;
+ if(shared){global.loadStore=()=>({});global.saveStore=()=>{};}
+ const drafts=new Map(),cache='mathExam.tires.drafts.v1';
+ if(!shared){
+  try{for(const [id,value]of JSON.parse(global.sessionStorage.getItem(cache)||'[]'))drafts.set(id,value);}catch(_){}
+  global.addEventListener('pagehide',()=>{try{global.sessionStorage.setItem(cache,JSON.stringify([...drafts]));}catch(_){}});
+ }
+ const nativeRender=global.render,nativeMode=global.applyMode,nativeMark=global.markStepDone,nativeVariant=global.loadVariant;
+ const progress=make('p','tvl-result');progress.setAttribute('role','status');
+ const reset=q('#reset-btn');
+ q('.variant-bar').append(progress);
+ function result(){
+  const n=prog.solvedSteps.slice(2).filter(Boolean).length;
+  const table=prog.solvedSteps[1]?'Таблица заполнена.':'';
+  const marking=prog.solvedSteps[0]?'Маркировка разобрана.':'';
+  const mode=state.mode==='teacher'?'Учитель. Решения доступны в подсказках. Для ответа вернись в тренировку.':state.mode==='learn'?'Обучение. Открой подсказку и выбери разбор по шагам.':'Тренировка.';
+  text(progress,[mode,'Верно '+n+' из 5.',marking,table].filter(Boolean).join(' '));
+ }
+ let changing=false;
+ function record(e){
+  const field=e.target;
+  // Removing the focused row can fire change after the next code is active.
+  if(changing||!field.isConnected)return;
+  if(!VD||state.mode==='teacher'||!field.matches('#master-table .calc-cell,.substep[data-pd-main] input')||field.hasAttribute('data-teacher-filled'))return;
+  const values=drafts.get(VD.v.code)||{};
+  const k=field.dataset.sub||field.dataset.tire+':'+field.dataset.cell;
+  if(field.dataset.sub&&field.closest('.substep.done')){delete values[k];return;}
+  if(!field.dataset.sub&&prog.solvedSteps[1]){delete values[k];return;}
+  values[k]={value:/^[0-9.,+\s-]{0,48}$/.test(field.value)?field.value:'',done:field.classList.contains('correct')};
+  drafts.set(VD.v.code,values);
+ }
+ for(const name of ['input','focusout','change'])doc.addEventListener(name,record);
+ doc.addEventListener('keydown',e=>{if(e.key==='Enter')queueMicrotask(()=>record(e));});
+ function restore(){
+  const values=drafts.get(VD.v.code)||{};
+  for(const [id,cfg] of Object.entries(CHECKS)){
+   if(!cfg.isFinal)continue;
+   const row=doc.getElementById(id),input=q('.substep-input',row);
+   if(!prog.solvedSteps[cfg.stepIdx])input.value=String(values[id]?.value||'');
+  }
+  let n=0;
+  const cells=qa('#master-table .calc-cell');
+  for(const cell of cells){
+   const key=cell.dataset.tire+':'+cell.dataset.cell,saved=values[key];
+   const expected=cellSpec(VD.byId[cell.dataset.tire],cell.dataset.cell).correct;
+   if(prog.solvedSteps[1]||(saved?.done&&parseNum(saved.value)===expected)){
+    cell.removeAttribute('data-teacher-filled');cell.classList.add('correct');cell.disabled=true;
+    cell.value=fmt(expected);n++;
+   }else if(state.mode!=='teacher')cell.value=String(saved?.value||'');
+  }
+  text(q('#table-progress'),'Заполнено '+n+' из '+cells.length+' ячеек.');
+  result();
+ }
+ global.render=function(){
+  nativeRender();
+  if(!shared){
+   for(const field of qa('#variant-select,#master-table .calc-cell,.step-section input'))field.autocomplete='off';
+  }
+  restore();
+ };
+ global.loadVariant=function(idx,reset=false){
+  // Back and Forward should open this entry's worksheet, not another tab's
+  // last selection. The native selector keeps explicit author links first.
+  if(!shared&&!VD){
+   const saved=global.history.state?.mathExamTireVariant;
+   if(VARIANTS.some(v=>v.code===saved))idx=initialVariantIndex({selectedCode:saved},global.location.search);
+  }
+  if(reset){
+   drafts.delete(VARIANTS[idx].code);
+   for(const toggle of qa('.step-section .pd-toggle[aria-expanded="true"]'))toggle.click();
+  }
+  changing=true;
+  try{nativeVariant(idx,reset);}finally{changing=false;}
+  if(!shared)try{
+   const entry=global.history.state;
+   if(entry===null||Object.getPrototypeOf(entry)===Object.prototype){
+    global.history.replaceState({...entry,mathExamTireVariant:VD.v.code},'');
+   }
+  }catch(_){}
+ };
+ global.applyMode=function(){
+  const teacher=state.mode==='teacher';nativeMode();
+  for(const field of qa('.step-section .substep-input,.step-section .substep-check-btn,.step-section .quiz-opt')){
+   if(teacher&&!field.disabled){field.disabled=true;field.dataset.tvlTeacher='1';}
+   if(!teacher&&field.dataset.tvlTeacher){if(!field.closest('.substep.done'))field.disabled=false;delete field.dataset.tvlTeacher;}
+  }
+  if(!teacher){
+   const values=drafts.get(VD.v.code)||{};
+   for(const cell of qa('#master-table .calc-cell:not(.correct)')){
+    cell.disabled=false;
+    const saved=values[cell.dataset.tire+':'+cell.dataset.cell];
+    if(saved)cell.value=String(saved.value||'');
+   }
+  }
+  if(reset)reset.disabled=teacher;result();
+ };
+ global.markStepDone=function(idx){
+  nativeMark(idx);
+  const values=drafts.get(VD.v.code);
+  if(values)for(const k of Object.keys(values)){
+   if((idx===1&&k.includes(':'))||CHECKS[k]?.stepIdx===idx)delete values[k];
+  }
+  result();
+ };
+
+}
+if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',installDrafts);else installDrafts();
 global.TireVariantLayout={decorate};
 if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',()=>global.setTimeout(init,0));else init();
 })(window);

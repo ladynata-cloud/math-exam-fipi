@@ -59,7 +59,30 @@ for (const item of catalogue) {
     const inArzhenikovGuide=filename==='topics/metod-arzhenikova/index.html';
     const inTeacherWorkshop=filename==='pedagogam/index.html';
     if (inTeacherWorkshop) await page.locator('header.md-head #maxexam-public-assistant .launcher').waitFor({state:'visible'});
-    const flow=inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
+    // The three area lessons put the navigator in their header, beside
+    // progress. Use the existing, stricter course-header checks at every size.
+    const inAreaLesson=['area-basics','area-parallelogram','area-triangle','area-trapezoid','pythagoras','heron']
+      .some(id=>filename==='geometry-course/atlas/'+id+'.html');
+    // The survey lessons use the course header too. A short window opens
+    // at the figure. Check that entry screen before going up to the header.
+    const inSimilarityLesson=['similarity','similarity-signs','midline','centers','projections','similarity-measure','trig-right']
+      .some(id=>filename==='geometry-course/atlas/'+id+'.html');
+    if(inSimilarityLesson){
+      await page.locator('header.topbar > #maxexam-public-assistant .launcher').waitFor({state:'visible'});
+      const entry=await page.evaluate(()=>{
+        const bounds=selector=>document.querySelector(selector).getBoundingClientRect();
+        const diagram=bounds('[data-experience] .research-figure');
+        const prediction=bounds('[data-experience] .research-predict button');
+        const header=bounds('header.topbar');
+        return {diagram:diagram.top>=-1&&diagram.bottom<=innerHeight+1,
+          prediction:prediction.top>=0&&prediction.bottom<=innerHeight+1&&prediction.height>=44,
+          headerAbove:header.top+scrollY>=-1&&header.bottom<=diagram.top,
+          fits:document.documentElement.scrollWidth<=innerWidth+1};
+      });
+      assert.deepEqual(entry,{diagram:true,prediction:true,headerAbove:true,fits:true},filename+' opens at a usable diagram and prediction');
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+    }
+    const flow=inSimilarityLesson||inAreaLesson||inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
     const box=await launcher.boundingBox();
     assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width&&box.y+box.height<=viewport.height);
     const book=await host.getAttribute('data-oge-inline');
@@ -90,6 +113,28 @@ for (const item of catalogue) {
       });
       return box;
     }
+    if(filename==='index.html' && viewport.width<=760){
+      // On the small home screen the fixed control covered puzzle answers.
+      // Require a full touch target in the brand row, clear of links and inputs.
+      assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),'static');
+      assert.ok(box.width>=44 && box.width<=56 && box.height>=44 && box.height<=56);
+      assert.ok(await host.evaluate(el=>{
+        const header=el.closest('header.site-header');
+        const brand=header?.querySelector('.logo');
+        const puzzle=document.getElementById('mxq-riddle');
+        if(!brand || !puzzle) return false;
+        const b=el.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+        const logo=brand.getBoundingClientRect();
+        const midY=b.top+b.height/2;
+        if(midY<logo.top || midY>logo.bottom || b.bottom>puzzle.getBoundingClientRect().top) return false;
+        if(document.elementFromPoint(b.left+b.width/2,midY)!==el) return false;
+        return [...header.querySelectorAll('a,button')].every(item=>{
+          const r=item.getBoundingClientRect();
+          return !r.width || !r.height || r.left>=b.right || r.right<=b.left || r.bottom<=b.top || r.top>=b.bottom;
+        });
+      }),'Home navigator has its own touch target beside the brand and above the puzzle');
+      return box;
+    }
     if(!flow){
       assert.ok(box.x>viewport.width/2&&box.y>viewport.height/2);
       assert.equal(await launcher.evaluate(e=>getComputedStyle(e).position),'fixed');
@@ -110,7 +155,26 @@ for (const item of catalogue) {
     }));
     assert.equal(label.text,'Навигатор');assert.equal(label.clip,'none');
     assert.ok(label.width>60&&label.font>=15&&box.width>=100&&box.height>=44,'Scoped launcher keeps a readable label and accessible target');
-    const targets=page.locator(inTeacherWorkshop
+    if(inAreaLesson){
+      assert.equal(await host.evaluate(el=>{
+        const r=el.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+        return el.parentElement.matches('header.topbar nav.toplinks') &&
+          document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+      }),true,'The area navigator has its own accessible target in the lesson header');
+    }
+    if(inSimilarityLesson){
+      assert.equal(await host.evaluate(el=>{
+        const r=el.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+        const row=el.parentElement.getBoundingClientRect();
+        return el.parentElement.matches('header.topbar')&&r.top>=row.top&&r.bottom<=row.bottom&&
+          document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+      }),true,'The survey navigator is directly tappable in the header, outside the collapsible menu');
+    }
+    const targets=page.locator(inSimilarityLesson
+      ?'.brand,.toplinks a,.sm-menu,#export-progress,.sm-share,.sm-beacon,.sm-points a,.stage-nav button,.research-figure,.research-predict select,.research-predict button,.sm-bottom a,#answer,#answer-form button'
+      :inAreaLesson
+      ?'.toplinks a,.as-menu summary,#export-progress,.as-share,.as-topics a,.stage-nav button,.research-figure,.research-predict select,.research-predict button,.as-play,.as-sliders input,#observation,#answer,#answer-form button,.atx-input,.atx-check,.as-next'
+      :inTeacherWorkshop
       ?'.md-head .work-label,.workshop-school h1,.work-search input,.md-feature a,.work-map a,.md-code-link,.md-topics button,.md-example,.md-question,#md-hint,.md-press button'
       :inArzhenikovGuide
       ?'main h1,main h2,main .topic-byline,main .topic-actions a,main .practice-panel,#practice .topic-card a,#discoveries a,#offline a'
@@ -160,8 +224,16 @@ for (const item of catalogue) {
         assert.equal(await host.count(), 1);
         assert.match(await launcher.innerText(), /Навигатор/);
         assert.equal(await panel.isVisible(), false);
+        if (filename === 'index.html') {
+          assert.equal(await host.getAttribute('data-nosnippet'), '');
+          assert.equal(await host.locator('.launcher-label').getAttribute('data-nosnippet'), '');
+          assert.equal(await panel.getAttribute('data-nosnippet'), '');
+          assert.equal(await panel.textContent(), '');
+          assert.equal(await host.locator('textarea').count(), 0);
+        }
         const box = await assertLauncherLayout(page,filename,viewport);
-        assert.equal(await launcher.getAttribute('aria-label'), 'Открыть навигатор по MathExam');
+        assert.equal(await launcher.getAttribute('aria-label'), filename === 'index.html'
+          ? 'Навигатор. Найти тему или учебник' : 'Открыть навигатор по MathExam');
         if (filename === 'index.html') await page.screenshot({ path: path.join(out, `home-${viewport.width}.png`) });
         await launcher.click();
         await panel.waitFor({state:'visible'});
@@ -177,6 +249,12 @@ for (const item of catalogue) {
         await input.press('Escape');
         assert.equal(await panel.isVisible(), false);
         await launcher.click();
+        if (filename === 'index.html') {
+          assert.equal(await panel.getAttribute('aria-labelledby'), 'maxexam-public-title');
+          assert.equal(await panel.locator('#maxexam-public-title').count(), 1);
+          assert.equal(await panel.locator('.visitor').count(), 2);
+          assert.equal(await input.evaluate(el => el.getRootNode().activeElement === el), true);
+        }
         await host.locator('.clear').click();
         assert.equal(await host.locator('.visitor').count(), 0);
         await input.fill('Где найти графики ОГЭ?');

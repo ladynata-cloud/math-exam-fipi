@@ -8356,6 +8356,47 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
   };
 }());
 
+// Run before the lesson normalizes the query. Only an exact public launch
+// from the plan can add a link. No account, task or return URL is recorded.
+(function () {
+  'use strict';
+  const plan = '/#learning-journey';
+  const nav = window.navigation;
+  const menu = document.querySelector('[data-skill-navigation]');
+  if (!menu || window.top !== window || !nav?.currentEntry || !/^https?:$/.test(location.protocol) ||
+      window.MathExamBookEdition || history.state?.ogeSkillsNoTransfer ||
+      document.referrer !== location.origin + '/' ||
+      !['/oge/skills/?topic=n6', '/oge/skills/?topic=n9'].some(path => location.href === location.origin + path)) return;
+  const previous = nav.entries()[nav.currentEntry.index - 1];
+  if (!previous || previous.sameDocument || previous.url !== location.origin + plan) return;
+
+  // On reload a different launch might already have lost its extra parameters.
+  // As on the rest of the site, remember only the public plan marker.
+  const entry = nav.currentEntry;
+  try {
+    const state = entry.getState();
+    if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') {
+      if (!state?.mathExamReturn?.plan) return;
+    } else if (!state) {
+      nav.updateCurrentEntry({state:{mathExamReturn:{plan:true}}});
+    }
+  } catch (_) { return; }
+
+  const link = document.createElement('a');
+  link.href = plan;
+  link.textContent = '← К плану занятий';
+  link.setAttribute('data-plan-return','');
+  link.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.shiftKey || event.altKey || event.metaKey) return;
+    const target = nav.entries().find(item => item.key === previous.key &&
+      item.url === location.origin + plan && item.index < nav.currentEntry.index);
+    if (!target) return;
+    event.preventDefault();
+    nav.traverseTo(target.key).finished.catch(() => location.assign(plan));
+  });
+  menu.prepend(link);
+})();
+
 (function () {
   "use strict";
   function evaluate(source, variables) {
@@ -8601,7 +8642,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
     }).join("");
   }
   // syncLocation normalizes the URL after the first render.
-  var percentEntryAllowed=(function(){
+  var publicPracticeAllowed=(function(){
     if(window.self!==window.top||!/^https?:$/.test(window.location?.protocol))return false;
     var params=new URLSearchParams(window.location.search);
     return !['board','learning','embed','embedded','room','groupLesson','practice','exam','teacher'].some(function(k){return params.has(k);})
@@ -8609,7 +8650,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
   })();
   function percentSupport(t){
     if(!['n4-percent-base','n4-discount','n4-successive-percent','n4-original-price','n21-mixture'].includes(t.skillId)
-        || !percentEntryAllowed)return "";
+        || !publicPracticeAllowed)return "";
     var args=new URLSearchParams({from:"oge-skills",topic:state.topic});
     if(routeEntry(state.activeRun))args.set("route",state.activeRun);
     else if(state.mode==="creative")args.set("mode","creative");
@@ -8617,6 +8658,20 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
     return '<div class="support-links">'+supportLinksHTML([{
       label:"Просто проценты с нуля · что принять за 100%?",
       href:"/trainers/prosto-procenty-6.html?"+args.toString()
+    }])+'</div>';
+  }
+  // A detour opens separately so the starting task and its draft survive
+  // even when the browser refuses storage. Do not forward the entry query.
+  var baseDivisionAllowed=publicPracticeAllowed&&!window.MathExamBookEdition&&
+    /^\/oge\/skills\/(?:index\.html)?$/.test(window.location.pathname)&&
+    Array.from(new URLSearchParams(window.location.search)).every(function(pair){
+      return pair[0]==="mode"?["quick","creative"].includes(pair[1]):["topic","edition","map","route"].includes(pair[0]);
+    });
+  function baseDivisionHTML(){
+    if(!baseDivisionAllowed||state.topic!=="base"||state.mode!=="quick"||state.activeRun)return "";
+    return '<div class="support-links">'+supportLinksHTML([{
+      label:"Деление десятичных дробей · сдвиг запятой",newTab:true,
+      href:bookHref("/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html?skillReturnMode=tab")
     }])+'</div>';
   }
   function sourceLinksHTML(top){
@@ -9254,7 +9309,7 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
       return '<option value="'+esc(q.id)+'"'+(q.id===state.topic?" selected":"")+'>'+esc(q.title)+'</option>';
     }).join("")+'</select></div><div class="heading"><h1>'+esc(top.title)+'</h1></div>'+
     (state.backStack.length?'<button type="button" class="ghost return-link cursor-interaction" data-action="return">Вернуться к прежнему заданию</button>':"")+
-    '<div class="stage">'+content+'</div><details class="topic-about"><summary>Что разберём в этой теме</summary><p class="goal">'+esc(top.goal)+'</p>'+(top.writtenWorkNote?'<p class="written-work-note">'+esc(top.writtenWorkNote)+'</p>':"")+'</details>'+sourceLinksHTML(top)+
+    baseDivisionHTML()+'<div class="stage">'+content+'</div><details class="topic-about"><summary>Что разберём в этой теме</summary><p class="goal">'+esc(top.goal)+'</p>'+(top.writtenWorkNote?'<p class="written-work-note">'+esc(top.writtenWorkNote)+'</p>':"")+'</details>'+sourceLinksHTML(top)+
     '<nav class="modes" aria-label="Как заниматься"><button type="button" class="cursor-interaction" data-action="mode" data-mode="quick" aria-pressed="'+(!current&&state.mode==="quick")+'">Потренироваться</button><button type="button" class="cursor-interaction" data-action="mode" data-mode="creative" aria-pressed="'+(!current&&state.mode==="creative")+'">Разобраться в теме</button></nav>'+
     '<button type="button" class="ghost map-toggle cursor-interaction" data-action="map" aria-expanded="'+state.map+'">'+(state.map?"Свернуть карту навыков":"Открыть карту навыков")+'</button>'+(state.map?mapHTML():"")+seriesPickerHTML()+
     reviewsHTML()+'<footer class="footer"><span>'+(storageAvailable?"Ответы и подсказки сохраняются в этом браузере. В кабинет они не передаются.":"Ответы и подсказки доступны в этой открытой вкладке.")+'</span></footer>'+teacherHTML();
@@ -10431,6 +10486,39 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
  const aside=document.createElement('aside');aside.id='ege-return';aside.setAttribute('aria-label','Вернуться в курс ЕГЭ');aside.style='padding:14px 18px;margin:0 auto 12px;max-width:1100px;background:#eef5e9;border:1px solid #bbcdb3;border-radius:12px;font:16px/1.5 system-ui;color:#203e34';
  const link=document.createElement('a');link.href=url.href;link.textContent='← Вернуться к той же задаче ЕГЭ';link.style='display:inline-block;padding:10px 3px;color:#17674e;font-weight:700';
  const text=document.createElement('p');text.textContent='Потренируй нужное действие и вернись к сохранённому шагу. Этот тренажёр не выставляет зачёт за исходную задачу.';text.style.margin='4px 0';aside.append(link,text);document.body.prepend(aside);
+})();
+
+// The same exercise can also be opened directly. Carry the original lesson
+// only when a learner has just opened this particular extension from the book.
+(function(){
+  'use strict';
+  if(self!==top||!/^https?:$/.test(location.protocol)||history.state?.ogeSkillsNoTransfer)return;
+  const query=new URLSearchParams(location.search);
+  const route=query.get('route');
+  const pair={
+    'task:n5-q-paper-cutting':['07','n5'],
+    'task:n6-q-actions':['52','n6'],
+    'task:n9-q-linear':['d04','n9']
+  }[route];
+  if(!Array.isArray(pair)||query.get('topic')!==pair[1]||
+     [...query.keys()].some(k=>!['route','topic','edition'].includes(k)))return;
+  const edition=query.get('edition')==='79'?'79':'75';
+  let source=null;
+  try{
+    const a=JSON.parse(localStorage.getItem('mathexam.oge.book.practice.v1.school.2.extra'));
+    if(a?.k===pair[0]&&a.edition===edition&&Date.now()>=a.time&&Date.now()-a.time<90000){
+      source=a;
+      history.replaceState({...history.state,ogeSkillsBook:a},'');
+    }else source=history.state?.ogeSkillsBook;
+  }catch{return;}
+  if(!source||source.k!==pair[0]||source.edition!==edition)return;
+  const home=document.querySelector('[data-skill-navigation]');
+  if(!home)return;
+  const a=document.createElement('a');
+  a.textContent='К проверке по книге';
+  a.href='/books/oge-practice/?edition='+edition+'&t='+pair[0]+'&school=check';
+  if(/^(?:\d\d|d\d\d|roots)$/.test(source.back))a.href+='&backTo='+source.back+(source.backScreen==='check'?'&backScreen=check':'');
+  a.setAttribute('data-book-return',pair[0]);a.style.minHeight='44px';home.prepend(a);
 })();
 
 </script>

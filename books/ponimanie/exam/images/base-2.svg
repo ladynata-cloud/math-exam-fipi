@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 248" role="img" aria-labelledby="desc">
+  <desc id="desc">Четверть оборота секундной стрелки занимает 15 секунд. Одна целая и четверть минуты дают 75 секунд.</desc>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="130" cy="124" r="85" stroke="#123337" stroke-width="3" fill="#ffffff"/>
+    <polygon points="130,124 130,39 132.97,39.05 135.93,39.21 138.88,39.47 141.83,39.83 144.76,40.29 147.67,40.86 150.56,41.52 153.43,42.29 156.27,43.16 159.07,44.13 161.84,45.19 164.57,46.35 167.26,47.6 169.91,48.95 172.5,50.39 175.04,51.92 177.53,53.53 179.96,55.23 182.33,57.02 184.64,58.89 186.88,60.83 189.05,62.86 191.14,64.95 193.17,67.12 195.11,69.36 196.98,71.67 198.77,74.04 200.47,76.47 202.08,78.96 203.61,81.5 205.05,84.09 206.4,86.74 207.65,89.43 208.81,92.16 209.87,94.93 210.84,97.73 211.71,100.57 212.48,103.44 213.14,106.33 213.71,109.24 214.17,112.17 214.53,115.12 214.79,118.07 214.95,121.03 215,124" stroke="none" stroke-width="0" fill="#b6e5d9"/>
+    <polyline points="215,124 214.95,121.03 214.79,118.07 214.53,115.12 214.17,112.17 213.71,109.24 213.14,106.33 212.48,103.44 211.71,100.57 210.84,97.73 209.87,94.93 208.81,92.16 207.65,89.43 206.4,86.74 205.05,84.09 203.61,81.5 202.08,78.96 200.47,76.47 198.77,74.04 196.98,71.67 195.11,69.36 193.17,67.12 191.14,64.95 189.05,62.86 186.88,60.83 184.64,58.89 182.33,57.02 179.96,55.23 177.53,53.53 175.04,51.92 172.5,50.39 169.91,48.95 167.26,47.6 164.57,46.35 161.84,45.19 159.07,44.13 156.27,43.16 153.43,42.29 150.56,41.52 147.67,40.86 144.76,40.29 141.83,39.83 138.88,39.47 135.93,39.21 132.97,39.05 130,39" stroke="#006456" stroke-width="5" fill="none"/>
+    <polyline points="130,52 130,39" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="138.26,45.43 138.88,39.47" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="146.43,46.73 147.67,40.86" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="154.41,48.87 156.27,43.16" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="162.13,51.83 164.57,46.35" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="166,61.65 172.5,50.39" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="176.44,60.09 179.96,55.23" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="182.86,65.29 186.88,60.83" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="188.71,71.14 193.17,67.12" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="193.91,77.56 198.77,74.04" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="192.35,88 203.61,81.5" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="202.17,91.87 207.65,89.43" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="205.13,99.59 210.84,97.73" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="207.27,107.57 213.14,106.33" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="208.57,115.74 214.53,115.12" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="202,124 215,124" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="208.57,132.26 214.53,132.88" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="207.27,140.43 213.14,141.67" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="205.13,148.41 210.84,150.27" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="202.17,156.13 207.65,158.57" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="192.35,160 203.61,166.5" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="193.91,170.44 198.77,173.96" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="188.71,176.86 193.17,180.88" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="182.86,182.71 186.88,187.17" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="176.44,187.91 179.96,192.77" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="166,186.35 172.5,197.61" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="162.13,196.17 164.57,201.65" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="154.41,199.13 156.27,204.84" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="146.43,201.27 147.67,207.14" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="138.26,202.57 138.88,208.53" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="130,196 130,209" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="121.74,202.57 121.12,208.53" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="113.57,201.27 112.33,207.14" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="105.59,199.13 103.73,204.84" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="97.87,196.17 95.43,201.65" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="94,186.35 87.5,197.61" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="83.56,187.91 80.04,192.77" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="77.14,182.71 73.12,187.17" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="71.29,176.86 66.83,180.88" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="66.09,170.44 61.23,173.96" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="67.65,160 56.39,166.5" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="57.83,156.13 52.35,158.57" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="54.87,148.41 49.16,150.27" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="52.73,140.43 46.86,141.67" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="51.43,132.26 45.47,132.88" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="58,124 45,124" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="51.43,115.74 45.47,115.12" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="52.73,107.57 46.86,106.33" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="54.87,99.59 49.16,97.73" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="57.83,91.87 52.35,89.43" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="67.65,88 56.39,81.5" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="66.09,77.56 61.23,74.04" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="71.29,71.14 66.83,67.12" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="77.14,65.29 73.12,60.83" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="83.56,60.09 80.04,55.23" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="94,61.65 87.5,50.39" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="97.87,51.83 95.43,46.35" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="105.59,48.87 103.73,43.16" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="113.57,46.73 112.33,40.86" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="121.74,45.43 121.12,39.47" stroke="#123337" stroke-width="1.5" fill="none"/>
+    <polyline points="130,124 130,39" stroke="#123337" stroke-width="3" fill="none"/>
+    <polyline points="130,124 203,124" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="193.24,129.08 203,124 193.24,118.92" stroke="#006456" stroke-width="4" fill="none"/>
+    <polyline points="130,111 143,111 143,124" stroke="#123337" stroke-width="2.3" fill="none"/>
+    <circle cx="130" cy="124" r="3" stroke="#123337" stroke-width="3" fill="#123337"/>
+    <text x="130" y="28" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#123337">0</text>
+    <text x="240" y="132" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#123337">15</text>
+    <text x="130" y="236" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#123337">30</text>
+    <text x="26" y="132" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" font-weight="700" fill="#123337">45</text>
+    <text x="426" y="55" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="26" font-weight="700" fill="#123337">1 мин = 60 с</text>
+    <text x="426" y="110" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="23" font-weight="400" fill="#123337">0,25 мин = 1/4 мин</text>
+    <text x="426" y="148" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#006456">60 с / 4 = 15 с</text>
+    <polyline points="286,171 565,171" stroke="#006456" stroke-width="2" fill="none"/>
+    <text x="426" y="210" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="25" font-weight="700" fill="#a33c1e">1 мин 15 с = 75 с</text>
+  </g>
+</svg>

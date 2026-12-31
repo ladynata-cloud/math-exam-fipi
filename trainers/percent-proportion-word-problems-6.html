@@ -75,7 +75,8 @@ nav .check-task{border-color:#6089a0}
 <footer>
   <a href="/" target="_self" data-mathexam-home-link>← На главную</a>
   <a href="/courses/vilenkin-6/#program">К темам 6 класса</a>
-  <a href="/trainers/proportions-percent-route-6.html">Повторить основы</a>
+  <a href="/trainers/proportions-percent-route-6.html?from=word-problems" id="repeat-basics">Повторить основы</a>
+  <a href="/trainers/oge-course/#math-literacy-title" id="return-to-oge" hidden>К базовым навыкам ОГЭ</a>
   <button type="button" id="reset">Начать заново</button>
 </footer>
 </main>
@@ -1165,7 +1166,49 @@ $("reset").onclick = () => {
   }
 };
 
+// Store just this unfinished field or set of fields in the current tab.
+const helpDraftKey = 'mathexam-word-percent-help-draft-v1';
+const fromOge = ['?from=oge-course','?from=word-help-oge'].includes(location.search) ||
+  document.referrer.split('#')[0] === location.origin + '/trainers/oge-course/';
+const basicsLink = $("repeat-basics");
+if (fromOge) {
+  $("return-to-oge").hidden = false;
+  basicsLink.href = '/trainers/proportions-percent-route-6.html?from=word-problems-oge';
+}
+basicsLink.addEventListener('click', event => {
+  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const form = $("form");
+  if (!form) return;
+  try {
+    const fields = [...form.querySelectorAll('input')].filter(input => input.type === 'text').map(input => [input.id, input.value]);
+    sessionStorage.setItem(helpDraftKey, JSON.stringify({
+      task: state.task, step: state.steps[state.task], fields, selection: [...selected]
+    }));
+  } catch (_) {
+    // Opening the reference in a separate tab keeps the current draft available.
+    basicsLink.target = '_blank';
+    basicsLink.rel = 'noopener';
+  }
+});
 draw();
+if (['?from=word-help','?from=word-help-oge'].includes(location.search)) {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(helpDraftKey));
+    sessionStorage.removeItem(helpDraftKey);
+    if (draft?.task === state.task && draft.step === state.steps[state.task] && $("form")) {
+      for (const [id, value] of draft.fields) {
+        const input = $(id);
+        if (typeof value === 'string' && input?.type === 'text' && $("form").contains(input)) {
+          input.value = value;
+        }
+      }
+      for (const index of draft.selection) {
+        const choice = $("form").querySelector('[data-term="' + Number(index) + '"]');
+        if (choice && !selected.has(index)) choice.click();
+      }
+    }
+  } catch (_) { /* A missing draft leaves the normal exercise in place. */ }
+}
 </script>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>

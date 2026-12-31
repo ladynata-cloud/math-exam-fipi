@@ -96,6 +96,25 @@ systems:[
 };
 let mod='quad', idx={linear:0,quad:0,graph:0,special:0,systems:0}, selectedChoice=null, selectedZones=[false,false,false], checked=false, solution=false, hintOpen=false, revealedSteps=0;
 const sessionStates={};
+const assistedKey='mathExam.oge13.assisted.v1';
+const assistedTasks=new Set();
+function readAssistedTasks(){
+ if(window.OgeCourseSharedMode)return;
+ try{
+  const values=JSON.parse(localStorage.getItem(assistedKey)||'[]');
+  if(Array.isArray(values))for(const value of values){
+   if(typeof value!=='string')continue;
+   const match=/^(linear|quad|graph|special|systems):(\d+)$/.exec(value);
+   if(match&&Number(match[2])<DATA[match[1]].length)assistedTasks.add(value);
+  }
+ }catch{}
+}
+function markAssisted(){
+ if(window.OgeCourseSharedMode)return;
+ readAssistedTasks();
+ assistedTasks.add(mod+':'+idx[mod]);
+ try{localStorage.setItem(assistedKey,JSON.stringify([...assistedTasks]));}catch{}
+}
 const labCache=new Map();
 const $=id=>document.getElementById(id);function make(tag,a){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in a)e.setAttribute(k,a[k]);return e}function setMsg(t,c='info'){$('msg').innerHTML=t;$('msg').className='msg '+c}function signText(s){return s==='gt'?'> 0':s==='gte'?'≥ 0':s==='lt'?'< 0':'≤ 0'}function strict(s){return s==='gt'||s==='lt'}function correctZones(t){if(t.a&&t.a<0){return (t.sign==='gt'||t.sign==='gte')?[false,true,false]:[true,false,true]}return (t.sign==='gt'||t.sign==='gte')?[true,false,true]:[false,true,false]}function zlab(i,t){if(i===0)return `(−∞; ${t.l1}${strict(t.sign)?')':']'}`;if(i===1)return `${strict(t.sign)?'(':'['}${t.l1}; ${t.l2}${strict(t.sign)?')':']'}`;return `${strict(t.sign)?'(':'['}${t.l2}; +∞)`}function answerText(t,z=selectedZones){let p=[];z.forEach((v,i)=>{if(v)p.push(zlab(i,t))});return p.length?p.join(' ∪ '):'—'}
 function loadStats(){if(window.OgeCourseSharedMode)return{solved:0,correct:0,streak:0,bestStreak:0,history:[]};try{let d=JSON.parse(localStorage.getItem(KEY)||'{}');return d[TOPIC]||{solved:0,correct:0,streak:0,bestStreak:0,history:[]}}catch{return{solved:0,correct:0,streak:0,bestStreak:0,history:[]}}}function saveStats(s){if(window.OgeCourseSharedMode)return;let d={};try{d=JSON.parse(localStorage.getItem(KEY)||'{}')}catch{}d[TOPIC]=s;localStorage.setItem(KEY,JSON.stringify(d))}function rec(ok){let s=loadStats();s.solved++;if(ok){s.correct++;s.streak++;s.bestStreak=Math.max(s.bestStreak||0,s.streak)}else s.streak=0;s.history=[ok?1:0,...(s.history||[])].slice(0,10);saveStats(s);renderStats()}function resetStats(){if(window.OgeCourseSharedMode)return;if(confirm('Сбросить статистику?')){let d=JSON.parse(localStorage.getItem(KEY)||'{}');d[TOPIC]={solved:0,correct:0,streak:0,bestStreak:0,history:[]};localStorage.setItem(KEY,JSON.stringify(d));renderStats()}}function renderStats(){const s=loadStats();$('solved').textContent=s.solved||0;$('correct').textContent=s.correct||0;$('streak').textContent=s.streak||0}
@@ -160,11 +179,42 @@ function renderNavigation(){
  const picker=$('taskPicker');if(!picker.options.length)MODS.forEach(([m,n])=>DATA[m].forEach((_,i)=>{const option=document.createElement('option');option.value=m+':'+i;option.textContent=n+' — '+(i+1)+' из '+DATA[m].length;picker.appendChild(option)}));picker.value=mod+':'+idx[mod];
 }
 function renderAll(){renderTabs();renderPanel();renderNavigation();renderStats()}
+function incorrectFeedback(t){
+ const fallback='Пока не сходится. Можно изменить ответ или открыть подсказку.';
+ if(mod==='linear'){
+  const source=T13L.source(t);
+  if(!source)return fallback;
+  const onLeft=choice=>choice.startsWith('(−∞; ');
+  const edge=choice=>onLeft(choice)?choice.split('; ')[1].slice(0,-1):choice.slice(1,choice.indexOf(';'));
+  if(edge(selectedChoice)!==edge(t.ans)||onLeft(selectedChoice)===onLeft(t.ans))return fallback;
+  const limit=T13L.number(source.boundary);
+  const probe=onLeft(selectedChoice)?Math.ceil(limit)-1:Math.floor(limit)+1;
+  const reason=T13L.number(source.a)<0?'Если после переноса x влево делишь на отрицательное число, знак меняется. ':'';
+  return 'Граница найдена верно, но луч направлен в другую сторону. '+reason+
+    'Подставь x = '+T13L.fmt(probe)+' из выбранного луча в исходное неравенство.';
+ }
+ if(mod==='quad'){
+  const expected=correctZones(t);
+  const outside=selectedZones[0]&&!selectedZones[1]&&selectedZones[2];
+  const inside=!selectedZones[0]&&selectedZones[1]&&!selectedZones[2];
+  if(outside&&expected[1]){
+   const probe=T13L.div(T13L.add(T13L.q(t.l1),T13L.q(t.l2)),T13L.q(2));
+   return 'Ты выбрал два внешних промежутка. Проверь знак выражения между корнями, например при x = '+T13L.html(probe)+'.';
+  }
+  if(inside&&!expected[1]){
+   const probe=Math.floor(t.r2)+1;
+   return 'Ты выбрал только средний промежуток. Проверь знак выражения за правым корнем при x = '+T13L.fmt(probe)+'.';
+  }
+ }
+ return fallback;
+}
 function checkAnswer(){
  if(checked||solution)return;
  if(mod!=='quad'&&selectedChoice===null||mod==='quad'&&!selectedZones.some(Boolean)){setMsg('Сначала выбери ответ.','info');return;}
  const t=current(),ok=mod==='quad'?selectedZones.every((v,i)=>v===correctZones(t)[i]):selectedChoice===t.ans;
- checked=ok;if(!ok||!revealedSteps)rec(ok);setMsg(ok?(revealedSteps?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):'Пока не сходится. Можно изменить ответ или открыть подсказку.',ok?'ok':'err');renderAll();
+ readAssistedTasks();
+ const assisted=revealedSteps>0||assistedTasks.has(mod+':'+idx[mod]);
+ checked=ok;if(!ok||!assisted)rec(ok);setMsg(ok?(assisted?'Верно! Решено с пошаговым объяснением. Для самостоятельной проверки выбери другое задание.':'Верно!'):incorrectFeedback(t),ok?'ok':'err');renderAll();
 }
 function workedSteps(family,t,index){
  const n=value=>String(value).replace('-','−').replace('.',',');
@@ -214,8 +264,8 @@ function renderWorkedSteps(){
  plan.slice(0,revealedSteps).forEach((text,i)=>{const section=document.createElement('section');section.className='hintBox';section.innerHTML='<h4>Шаг '+(i+1)+' из '+plan.length+'</h4><p>'+mathHtml(text)+'</p>';host.append(section);});
  const next=$('task13NextStep');next.disabled=revealedSteps>=plan.length;next.textContent=next.disabled?'Все шаги открыты':revealedSteps?'Следующий шаг ('+(revealedSteps+1)+' из '+plan.length+')':'Начать разбор';
 }
-function revealWorkedStep(){revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}
-function showSolution(){const t=current();solution=true;checked=true;hintOpen=true;if(mod==='quad'){selectedZones=correctZones(t).slice();setMsg('Ответ: '+mathHtml(answerText(t)),'warn')}else{selectedChoice=t.ans;setMsg('Ответ: '+mathHtml(t.ans),'warn')}renderAll();}
+function revealWorkedStep(){markAssisted();revealedSteps=Math.min(workedSteps(mod,current(),idx[mod]).length,revealedSteps+1);renderWorkedSteps();}
+function showSolution(){markAssisted();const t=current();solution=true;checked=true;hintOpen=true;if(mod==='quad'){selectedZones=correctZones(t).slice();setMsg('Ответ: '+mathHtml(answerText(t)),'warn')}else{selectedChoice=t.ans;setMsg('Ответ: '+mathHtml(t.ans),'warn')}renderAll();}
 function toggleHint(){hintOpen=!hintOpen;renderAll()}
 function returnToTask(){hintOpen=false;renderAll();$('hintToggle').focus();}
 function startNewRound(){for(const key of Object.keys(sessionStates))delete sessionStates[key];labCache.clear();for(const [key]of MODS)idx[key]=0;resetState();renderAll();$('settings').open=false;$('taskHeading').focus({preventScroll:true});$('taskHeading').scrollIntoView?.({block:'start',behavior:'auto'});}

@@ -1,0 +1,492 @@
+/* Public home only. The topic picker and its bookmarked viewer keep their IDs. */
+.math-home {
+  --ocean:#0e393c; --leaf:#00675c; --line:#cbded6;
+  --display:Georgia,"Times New Roman",serif;
+  --text:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  background:#f9f9f4; color:var(--ocean); font:16px/1.5 var(--text);
+}
+.math-home a:focus-visible,.math-home button:focus-visible,.math-home summary:focus-visible {
+  outline:3px solid #ae4614;outline-offset:3px
+}
+.math-home :where(a,button,summary,input,select) {scroll-margin-block:100px}
+.math-home [hidden] {display:none!important}
+.math-home .site-header .site-nav a[href="/lessons/"] {
+  background:#e6f4ea;padding:9px 14px;border-radius:10px;color:#055950;font-weight:650
+}
+.math-home[data-mx-school="home"] > .site-header .site-nav {column-gap:clamp(12px,2.1vw,32px)}
+.math-home .site-header .site-nav a {font-size:15px}
+.math-home .site-header .container {flex-wrap:wrap}
+.math-home #home-picker {padding-block:clamp(26px,3.5vw,46px) 22px}
+.math-home #vybor .mx-school-roles {
+  display:flex;align-items:center;flex-wrap:wrap;gap:0 20px;margin:6px 0 0;
+  font:550 14px/1.35 var(--text)
+}
+.math-home #vybor .mx-school-roles a {
+  display:inline-flex;align-items:center;color:#225d59;min-height:44px;
+  text-underline-offset:3px;text-decoration:underline;text-decoration-color:#8dafaa
+}
+.math-home #vybor .mx-school-roles a+a {margin-left:0}
+.math-home #vybor .mx-school-roles a+a::before {display:none}
+.math-home #vybor .mx-school-roles a.mx-web-course {
+  background:none;flex-direction:row;gap:7px;padding:0;text-decoration:none
+}
+.math-home #vybor .mx-web-course span+span {
+  font:inherit;text-decoration:underline;text-decoration-color:#8dafaa;text-underline-offset:3px
+}
+.math-home #vybor .mx-web-course span:first-child {
+  font-size:12px;background:#e6f2ea;padding:3px 6px;border-radius:5px
+}
+.math-home #vybor .mx-school-roles a:hover,
+.math-home #vybor .mx-web-course:hover span+span {text-decoration-color:currentColor}
+@media (max-width:760px) {
+  .math-home #vybor .mx-school-roles {justify-content:space-between;gap:0 8px;margin:2px 0 0}
+  .math-home #vybor .mx-school-roles a {font-size:14px}
+  .math-home #vybor .mx-school-roles a.mx-web-course {gap:5px}
+  .math-home #mission .container:has(.mission-principles[hidden]) {gap:0}
+}
+@media (max-width:365px) {
+  .math-home #vybor .mx-school-roles a.mx-web-course {flex-direction:column;gap:0;align-items:flex-start}
+  .math-home #vybor .mx-web-course span:first-child {padding:0;background:none}
+}
+.math-home #vybor .picker-introduction {align-items:center;gap:clamp(22px,4vw,58px)}
+.math-home .home-picker .picker-sample {
+  position:relative;isolation:isolate;overflow:hidden;border:1px solid #b6d6c9;border-radius:22px;
+  background:linear-gradient(110deg,#e4f5e9,#edf7f0);padding:clamp(20px,2vw,28px)
+}
+.math-home .picker-sample::after {
+  content:"";position:absolute;inset:0 0 auto auto;z-index:-1;width:45%;height:150px;
+  background:linear-gradient(#519e8d27 1px,transparent 1px),linear-gradient(90deg,#519e8d27 1px,transparent 1px);
+  background-size:17px 17px;mask-image:linear-gradient(220deg,#000,transparent 70%)
+}
+.math-home .picker-sample .picker-next-demo {font-weight:650;color:#07584e;padding-bottom:0}
+.math-home .find-class {display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:#3e6361}
+.find-class span {font-size:15px;margin-right:4px}
+.find-class a,.exam-pick a,.related-reading a,.route-invite {
+  color:#00574d;background:#fff;border:1px solid var(--line);text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;padding:8px 14px
+}
+.find-class a {min-width:44px;font-weight:650;font-size:16px;padding:6px 10px}
+.math-home .find-class a:hover,.fast-courses a:hover,.exam-pick a:hover,.related-reading a:hover,.route-invite:hover {background:#e5f2ed;border-color:#478977}
+.math-home .home-picker .choices {margin-top:28px;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.math-home #vybor .picker-card {min-height:104px;padding:14px 16px;gap:13px}
+.math-home .home-picker .choices .picker-card .card-title {font-size:22px}
+.math-home #vybor .card-note {font:15px/1.35 var(--text)}
+.math-home #vybor .picker-more {display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;justify-content:flex-start;padding:0;margin:14px 0 0}
+.math-home #vybor .picker-more a {font-size:15px;min-height:44px;display:flex;align-items:center;color:#165953;text-underline-offset:4px}
+.math-home #vybor .picker-more a:first-child {background:var(--leaf);color:#fff;border-radius:11px;padding:10px 18px;font-weight:650;text-decoration:none}
+.math-home #vybor .picker-more a:first-child:hover,.math-home .book-lesson:hover {background:#004b41}
+.exam-pick,.related-reading {display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.exam-pick a {background:#075e57;color:white;font-weight:650}
+.exam-pick a:hover {color:#064e45}
+.route-invite {display:grid;justify-content:start;gap:5px;margin:16px 0;padding:18px;background:#fff3de;border-color:#e4cfac}
+.route-invite span {color:#475b57}
+.math-home #learning-journey {background:#eaf2ed;padding:32px 0;scroll-margin-top:84px}
+.math-home :is(.sj,.discoveries,.meet) h2 {
+  margin:0;color:var(--ocean);font:700 clamp(27px,2.65vw,38px)/1.15 var(--display);letter-spacing:-.02em
+}
+.math-home .sj .journey-lead {margin:8px 0 16px;color:#3d5e5e}
+.math-home .sj-controls {gap:16px;margin:0 0 14px}
+.math-home .sj-controls label {color:#254d4e;font-size:15px}
+.math-home .sj-controls select {font-size:16px;border-color:#9ebbb3;border-radius:10px;padding:10px}
+.math-home .sj-columns {margin:0;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start}
+.math-home .sj-card {padding:20px;border-color:var(--line);border-radius:15px}
+.math-home .sj h3 {font:700 22px/1.2 var(--display);margin:0 0 8px;color:var(--ocean)}
+.math-home .sj p,.math-home .sj ul {margin-block:6px}
+.math-home .sj a {color:#035e54;text-underline-offset:3px}
+.math-home .sj :is(#sj-resources,#sj-before) {display:flex;flex-wrap:wrap;gap:2px 18px;padding:0;list-style:none}
+.math-home .sj li {margin:0}
+.math-home .sj :is(#sj-resources a,#sj-target a) {display:inline-flex;align-items:center;min-height:42px;font-size:15px}
+.math-home .sj #sj-resources li:first-child a {font-weight:700}
+.math-home .sj button {border-color:#a4c3b8;color:#09574c;border-radius:10px}
+.math-home .sj :is(.check-choice,button[type="submit"]) {background:#066359;color:white;padding-inline:18px;margin:6px 0 0;font-weight:650}
+.math-home .sj :is(.check-choice,button[type="submit"]):hover {background:#004c41}
+.math-home .sj .check-choice[aria-expanded="true"] {background:#eef6f1;color:#15403c}
+.math-home #sj-plan {min-width:0}
+.math-home #sj-probe {display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.math-home .sj #sj-probe fieldset {margin:0;border-color:#c0d5cc;padding:8px;overflow-wrap:anywhere;min-width:0}
+.math-home #sj-probe label:hover {background:#edf8f1;border-radius:6px}
+.math-home #sj-probe input {accent-color:var(--leaf)}
+.math-home #sj-probe button {justify-self:start;grid-column:1/-1}
+.math-home #sj-probe button:disabled {opacity:.65}
+.math-home .sj #sj-check {margin-top:12px}
+.math-home .sj summary {font-weight:650;color:#00584c}
+.math-home .sj .sj-note {color:#4c6362;font-size:14px}
+.math-home .sj #sj-map button {border:0;padding:6px 10px}
+.math-home .sj #sj-before-wrap {margin:12px 0}
+.math-home .sj .home-directions {padding:0;margin-top:22px}
+.math-home .sj #where-to-start {font:700 18px/1.3 var(--text);margin:0 0 10px}
+.fast-courses {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fast-courses #sj-fallback {display:contents}
+.math-home .fast-courses h3 {margin:0;font:inherit}
+.math-home .fast-courses a {
+  display:flex;align-items:center;justify-content:space-between;gap:4px;font:600 15px/1.3 var(--text);
+  min-height:48px;background:#fff;border:1px solid var(--line);border-radius:10px;text-decoration:none;padding:10px 14px
+}
+.fast-courses a::after {content:"→";color:var(--leaf)}
+.math-home .fast-courses a:hover {background:#f6fffa;border-color:var(--leaf)}
+.math-home .discoveries {padding-block:36px}
+.discover-title {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin-bottom:18px}
+.discover-title a {display:flex;align-items:center;min-height:44px;font-weight:650;color:var(--leaf)}
+.discover-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.discover-grid a {
+  display:flex;align-items:center;gap:16px;border-radius:16px;color:var(--ocean);padding:18px;
+  background:#e4f3ed;text-decoration:none;min-height:132px;border:1px solid transparent
+}
+.discover-grid a:nth-child(2) {background:#fff0d9}
+.discover-grid a:nth-child(3) {background:#e9eefb}
+.discover-grid a:hover {border-color:var(--leaf)}
+.discover-grid small,.discover-grid strong {display:block}
+.discover-grid strong {font:700 21px/1.18 var(--display)}
+.discover-grid small {font-size:13px;margin-bottom:6px;color:#365351}
+.discover-grid svg {width:30%;max-width:98px;flex:none}
+.math-home .lesson-entry {padding-block:4px 36px}
+.meet {display:grid;grid-template-columns:150px 1fr;align-items:center;gap:28px;background:#fff;padding:28px;border-radius:20px;border:1px solid var(--line)}
+.meet img {display:block;max-width:100%;height:auto;border-radius:50%;object-fit:cover}
+.meet .eyeline {color:var(--leaf);font-weight:650;font-size:15px;margin:0 0 6px}
+.meet p {margin:9px 0;max-width:80ch}
+.math-home .meet h2 {font-size:clamp(26px,2.4vw,32px)}
+.meet .actions {margin:16px 0 0;align-items:center;gap:4px 22px}
+.meet .actions a {display:inline-flex;align-items:center;min-height:44px;color:var(--leaf);font-weight:600;font-size:15px}
+.meet .actions .book-lesson {color:white;background:var(--leaf);padding:10px 16px;border-radius:10px;text-decoration:none}
+.math-home #mission {background:#103a40;padding-block:24px;color:white}
+.math-home #mission-title {font:700 21px/1.25 var(--display);margin:0;color:inherit}
+.math-home #mission .mission-principles:not([hidden]) {display:grid;list-style:none;gap:12px 22px;margin:0;padding:0}
+.math-home .site-footer {padding:26px 0 88px;margin:0;border:0;background:#fff}
+.math-home .site-footer .school-foot {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.math-home .school-foot h2 {font-size:17px;color:var(--ocean)}
+.math-home .school-foot a,.math-home .foot-news a {display:block;width:fit-content;padding:5px 0;color:#235957;text-underline-offset:3px;font-size:15px}
+.social,.math-home .site-footer .foot-news {display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.math-home .site-footer .foot-news {padding-top:14px;border-top:1px solid var(--line);margin-top:18px}
+.foot-news a:last-child {margin-left:auto}
+@media(max-width:980px) {
+  .discover-grid a {flex-direction:column;align-items:start}
+  .discover-grid svg {width:80px}
+  .math-home #vybor .picker-card {padding:12px;gap:10px}
+  .math-home .home-picker .choices .picker-card .card-title {font-size:19px}
+  .math-home #vybor .card-note {font-size:14px}
+  .math-home .sj #sj-probe {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px) {
+  .math-home #home-picker {padding-block:18px 12px}
+  .math-home .site-header {position:static}
+  .math-home #vybor .picker-introduction {gap:12px}
+  .math-home #vybor .picker-more {gap:2px 18px;justify-content:center;margin-top:8px}
+  .math-home #vybor .picker-more a {font-size:14px}
+  .math-home #vybor .picker-card {min-height:76px;padding:10px;gap:7px}
+  .math-home #vybor .choices {grid-template-columns:repeat(2,minmax(0,1fr));margin:6px 0 0}
+  .math-home #vybor .choices .picker-card .card-title {font:650 16px/1.18 var(--text);letter-spacing:-.03em}
+  .math-home #vybor .choices .picker-card .card-note {display:none}
+  .math-home #vybor .picker-sample {padding:17px}
+  .math-home #vybor .picker-sample h2 {font-size:22px}
+  .math-home #vybor .find-class {gap:5px}
+  .math-home .find-class a {font-size:15px;min-width:40px;flex:1;padding-inline:5px}
+  .math-home .mx-find {margin:12px 0}
+  .math-home .sj-columns,.math-home .sj-controls {grid-template-columns:minmax(0,1fr);gap:12px}
+  .math-home #learning-journey,.math-home .discoveries {padding-block:24px}
+  .math-home .sj-card {padding:15px}
+  .math-home .sj-plan {padding-block:12px}
+  .math-home .sj #sj-resources {gap:0 14px}
+  .math-home .sj #sj-resources a {min-height:38px}
+  .fast-courses {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .math-home .fast-courses a {font-size:14px;padding:8px;min-height:52px}
+  .discover-title {margin-bottom:9px}
+  .discover-grid {grid-template-columns:1fr;gap:10px}
+  .discover-grid a {flex-direction:row;align-items:center;min-height:100px;padding:12px 16px}
+  .discover-grid svg {width:25%}
+  .discover-grid strong {font-size:20px}
+  .meet {grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px;padding:18px}
+  .meet>div {display:contents}
+  .meet :is(p,.actions,#jan-ege-2027) {grid-column:1/-1;margin:0}
+  .meet img {grid-column:1;grid-row:1}
+  .meet h2 {grid-column:2;grid-row:1}
+  .math-home .meet h2 {font-size:22px}
+  .meet .actions {margin:0}
+  .math-home .site-footer .school-foot {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .math-home .school-foot a,.math-home .foot-news a {min-height:40px;display:flex;align-items:center}
+  .math-home .school-foot>div:last-child {grid-column:1/-1}
+}
+@media(max-width:385px) {
+  .math-home .find-class span {position:absolute;clip-path:inset(50%)}
+  .math-home .find-class a {min-width:36px}
+  .math-home #vybor .choices .picker-card .card-title {font-size:15px}
+  .math-home .site-footer .school-foot {column-gap:12px}
+}
+.math-home .find-class a:last-child {flex:0 0 auto;min-width:58px;white-space:nowrap}
+.math-home #vybor .choices .picker-card::after {content:"→";font:500 21px/1 var(--text)}
+.math-home .home-picker .choices > li,.math-home .picker-card > span {min-width:0;overflow-wrap:anywhere}
+.math-home .home-picker .choices .symbol {flex-shrink:0;white-space:nowrap}
+.math-home .site-header .site-nav {white-space:normal;max-width:100%;flex-wrap:wrap}
+.math-home #mission .container {gap:18px}
+.math-home #mission .mission-principles {grid-template-columns:repeat(2,minmax(0,1fr))}
+.math-home .sj .fast-courses #sj-fallback {display:contents}
+@media(max-width:760px) {
+  .math-home .choices .picker-card {display:grid;align-content:start}
+  .math-home #vybor .choices .picker-card::after {display:none}
+  .math-home .site-header .site-nav a {white-space:normal}
+  .math-home .site-header .site-nav a[href="/lessons/"] {padding:4px 7px}
+  .math-home #mission .mission-principles {grid-template-columns:1fr}
+  .math-home #vybor .picker-sample h2 {padding-right:25px}
+}
+@media(max-width:435px) {
+  .math-home #vybor .choices .picker-card {grid-template-columns:minmax(0,1fr)}
+  .math-home .site-header:has(.mx-menu-toggle) .site-nav a {font-size:14px}
+  .math-home #vybor .symbol {justify-self:start}
+}
+@media(max-width:760px) {
+  .math-home[data-mx-school="home"] .site-header .mx-menu-toggle[aria-expanded="false"] + .site-nav a[href="/lessons/"] {
+    display:flex;min-height:40px;background:transparent;padding-inline:0
+  }
+}
+
+/* Live school navigation. The unenhanced course links keep their layout. */
+.math-home .plan-on-request .home-directions {margin-top:0}
+.math-home #sj-planner {margin-bottom:24px}
+.math-home #sj-planner .plan-back {
+  display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600
+}
+.math-home .sj .fast-courses.grouped {display:block}
+.math-home .sj .fast-courses.grouped #sj-fallback {display:grid;gap:6px}
+.math-home .grouped .course-row {
+  display:flex;flex-wrap:wrap;gap:0 23px;align-items:center;min-width:0
+}
+.math-home .grouped .course-row + .course-row {padding-top:6px;border-top:1px solid #bed5cb}
+.math-home .grouped .course-row > strong {width:168px;font:700 16px/1.35 var(--text)}
+.math-home .grouped .course-row a {
+  min-height:44px;padding:6px 0;text-decoration:underline;text-underline-offset:4px;
+  text-decoration-color:#79a49b;background:none;border:none;border-radius:0
+}
+.math-home .grouped .course-row a:hover {color:#00332d;text-decoration-color:currentColor}
+.math-home .grouped .course-row a::after {display:none}
+.math-home #learning-journey:has(.grouped) #where-to-start {
+  position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px
+}
+.math-home #vybor .picker-more a {max-width:100%;overflow-wrap:anywhere}
+.math-home .school-foot>div {min-width:0;overflow-wrap:anywhere}
+.math-home #other-courses .mx-web-course {font-weight:650}
+.math-home .school-foot .social {gap:0 16px}
+@media(max-width:1000px) {
+  .math-home .grouped .course-row {gap:0 18px}
+  .math-home .grouped .course-row > strong {width:100%;padding-top:8px}
+}
+@media(max-width:760px) {
+  .math-home .grouped .course-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+  .math-home .grouped .course-row > strong,.math-home .grouped .course-row > a[href="/oge/variants/2027/"] {grid-column:1/-1}
+  .math-home .grouped .course-row a {justify-content:start;overflow-wrap:anywhere}
+  .math-home .site-footer .school-foot {grid-template-columns:1fr}
+  .math-home .site-footer .school-foot>div:last-child {grid-column:1/-1}
+  .math-home .school-foot h2 {margin-bottom:4px}
+}
+
+/* A paper surface for the school entrance. Keep the viewer and lessons independent. */
+body.math-home {
+  background-color:#fbfaf5;
+  background-image:linear-gradient(to bottom,transparent 0,#fbfaf5 670px),
+    linear-gradient(#3379680a 1px,transparent 1px),linear-gradient(90deg,#3379680a 1px,transparent 1px);
+  background-size:100% 100%,32px 32px,32px 32px;
+}
+.math-home > .site-header {border-bottom-color:#dce5dc}
+.math-home > .site-header .logo {gap:12px;letter-spacing:-.035em}
+.math-home > .site-header .logo-mark {
+  background:#07584c;color:white;border-radius:6px 10px 8px 6px;
+  box-shadow:2px 2px 0 white,3px 4px 0 #e8a33a;transform:rotate(-5deg)
+}
+.math-home > .site-header .site-nav a[href="/lessons/"] {color:#134e47;background:#dff2e8}
+.math-home > .site-header .site-nav a[href="/lessons/"]:hover {background:#c4eadd}
+.math-home #vybor .picker-kicker {color:#086455;line-height:1.5}
+.math-home #home-title {
+  position:relative;width:fit-content;color:#123c38;letter-spacing:-.045em;
+  line-height:1.1;text-wrap:balance;margin-block:12px 0
+}
+.math-home #home-title::after {
+  content:"";position:absolute;right:2%;bottom:-.19em;width:39%;height:.21em;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 13' preserveAspectRatio='none'%3E%3Cpath d='M2 9Q100 -6 207 5Q211 7 205 8Q119 4 5 13Z' fill='%23f4ae36'/%3E%3C/svg%3E") center/100% 100% no-repeat
+}
+.math-home #vybor .picker-intro {margin-top:20px;color:#46615d}
+.math-home #vybor .mx-find-bar {
+  border:1px solid #83b6ab;border-radius:16px;background:#fff;
+  box-shadow:0 3px 0 #dcece4,0 8px 20px #11473709
+}
+.math-home #vybor .mx-find-bar:focus-within {border-color:#006155;box-shadow:0 0 0 3px #84d6c4}
+.math-home #vybor .mx-find-bar .mx-go {background:#00675a;border-radius:11px}
+.math-home #vybor .mx-find-bar .mx-go:hover {background:#06453b}
+.math-home #vybor .find-class {margin-top:17px}
+.math-home #vybor .find-class a {
+  border-color:#bfd8ce;box-shadow:0 2px 0 #dfeae2;font-variant-numeric:tabular-nums
+}
+.math-home #vybor .find-class a:hover {background:#daefe4;border-color:#448d7e}
+.math-home #vybor .mx-school-roles a {text-decoration-thickness:1px;text-underline-offset:4px}
+
+/* The riddle works as a small chalkboard. Figures with their own ink retain a light backing. */
+.math-home #mxq-riddle {
+  color:#fcfcf5;background:linear-gradient(115deg,#0f514a,#073f3c);
+  border:1px solid #063b35;border-radius:24px;
+  box-shadow:inset 0 1px 0 #ffffff26,0 4px 0 #052f2b,0 12px 24px -12px #184b4059
+}
+.math-home #mxq-riddle::after {
+  inset:0;width:auto;height:auto;border-radius:inherit;
+  background-image:linear-gradient(#bcf9e91c 1px,transparent 1px),linear-gradient(90deg,#bcf9e91c 1px,transparent 1px);
+  background-size:23px 23px;mask-image:linear-gradient(215deg,black,transparent 82%)
+}
+.math-home #mxq-riddle :is(button,input):not(.plain) {color:#103d38}
+.math-home #mxq-riddle :is(.plain,.feet a,.hint summary) {color:#dbfff2}
+.math-home #mxq-riddle .feet {border-color:#c0f1df45;margin-top:15px}
+.math-home #mxq-riddle #mxq-pick {color:#ffda89}
+.math-home #mxq-riddle #mxq-pick::before {
+  content:"";width:16px;height:18px;background:currentColor;
+  clip-path:polygon(50% 0,64% 35%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 35%)
+}
+.math-home #mxq-riddle .seq {background:#f6fbf5;padding-block:10px;border-radius:12px;flex-wrap:wrap;gap:4px}
+.math-home #mxq-riddle .fig {background:#f6fbf5;border-radius:12px;padding:5px;box-sizing:border-box}
+.math-home #mxq-riddle .fig:has(> path[stroke="#de883a"]) {background:none;padding:0}
+.math-home #mxq-riddle .fig > g[stroke="#317266"] {stroke:#96dcc2}
+.math-home #mxq-riddle .fig > text[fill="#0e393c"] {fill:#fffdf1}
+.math-home #mxq-riddle .fig > path[stroke="#de883a"] {stroke:#ffc565}
+.math-home #mxq-riddle .fig g > path[fill="#087365"] {stroke:#a1e4c6}
+.math-home #mxq-riddle .answers {gap:10px}
+.math-home #mxq-riddle .answers button {
+  background:#f8fff9;border-color:#d3ece1;box-shadow:0 3px 0 #83ae9b
+}
+.math-home #mxq-riddle :is(.answers button:hover,.primary:not(.plain)) {
+  background:#ffd17c;border-color:#f7cb70;box-shadow:0 3px 0 #bd8432
+}
+.math-home #mxq-riddle .primary:not(.plain):hover {background:#ffe4ac}
+.math-home #mxq-riddle .answers button:active {box-shadow:none}
+.math-home #mxq-riddle :is(.msg,.math em) {color:#ffda90;border-color:#ffcd77}
+.math-home #mxq-riddle .math strong {color:#a8f6d9}
+.math-home #mxq-riddle input[type=range] {accent-color:#ffce75}
+.math-home #mxq-riddle :focus-visible {outline-color:#ffdb95}
+.math-home #mxq-riddle #mxq-topicsList :focus-visible {outline-color:#984407}
+.math-home .mx-home-puzzles :is(.feet a,.foot-link)::after {
+  content:"";display:inline-block;width:12px;height:12px;flex:none;
+  background:linear-gradient(currentColor 0 0) top right/10px 2px no-repeat,
+    linear-gradient(currentColor 0 0) top right/2px 10px no-repeat,
+    linear-gradient(135deg,transparent 43%,currentColor 44% 56%,transparent 57%)
+}
+
+/* Topic illustrations are decorative. Titles and full links stay in the HTML. */
+.math-home #vybor .choices {gap:16px;margin-top:34px}
+.math-home #vybor .choices .picker-card {
+  position:relative;background:#fff;border-color:#d7e4db;border-radius:18px;
+  gap:14px;padding:15px 16px;box-shadow:0 3px 0 #194c3c0a,0 6px 18px #164d3905
+}
+.math-home #vybor .choices .picker-card:hover {
+  background:#fffefa;border-color:#579a86;box-shadow:0 4px 0 #afd8ca
+}
+.math-home #vybor .choices .picker-card::after {font-size:19px;color:#41746a}
+.math-home #vybor .choices .symbol {
+  background:var(--drawing) center/contain no-repeat;
+  color:transparent;font-size:0;width:64px;height:64px;min-width:0;flex:none
+}
+.math-home #vybor .choices .fraction {visibility:hidden}
+.math-home #home-picker .picker-topic .picker-title {
+  display:flex;gap:.35em;align-items:center;line-height:1.12;letter-spacing:-.035em;
+  font-size:clamp(30px,4.2vw,54px)
+}
+.math-home #home-picker .picker-topic .picker-title::before {
+  content:"";width:1.28em;height:1.28em;flex:none;background:var(--drawing) center/contain no-repeat
+}
+.math-home #home-picker .picker-topic :is(.picker-lesson,.mx-recommend) {
+  border-radius:16px;box-shadow:0 3px 0 #153b370a
+}
+.math-home #home-picker .picker-topic .picker-lesson:hover {border-color:#51957f}
+.math-home .discoveries .mx-home-puzzles .lab {box-shadow:0 4px 0 #153b3710}
+.math-home .lesson-entry .meet {
+  border-radius:24px;border-color:#d2e5da;
+  background:linear-gradient(105deg,#eff8ee,#fff 56%);box-shadow:0 4px 0 #153b370a
+}
+.math-home .lesson-entry .meet img {box-shadow:0 0 0 5px white,0 0 0 6px #c1ddcf}
+.math-home #mission {background:#0b4641}
+.math-home #mission .mission-principles li {border-color:#ffca71}
+.math-home .school-foot a:hover {text-decoration-thickness:2px}
+@media(min-width:761px) and (max-width:880px) {
+  .math-home[data-mx-school="home"] > .site-header .container {column-gap:12px}
+  .math-home[data-mx-school="home"] > .site-header .site-nav {
+    display:grid;grid-template-columns:repeat(3,auto);gap:0 22px;justify-items:start
+  }
+  .math-home[data-mx-school="home"] > .site-header .site-nav a {font-size:14px;padding-block:7px}
+  .math-home[data-mx-school="home"] > .site-header .site-nav a[href="/lessons/"] {padding-inline:8px;margin-left:-8px}
+}
+@media(min-width:1100px) {
+  .math-home #vybor .choices .picker-card {min-height:115px}
+}
+@media(max-width:1099px) {
+  .math-home #vybor .choices {gap:11px}
+  .math-home #vybor .choices .picker-card {padding:12px;gap:10px}
+  .math-home #vybor .choices .symbol {width:49px;height:49px}
+}
+@media(min-width:761px) and (max-width:970px) {
+  .math-home #vybor .choices .picker-card::after {display:none}
+  .math-home #vybor .choices .symbol {width:42px;height:42px}
+}
+@media(max-width:760px) {
+  .math-home #vybor .picker-kicker {font-size:13px;letter-spacing:-.015em;text-wrap:balance}
+  .math-home #home-title {margin-top:7px}
+  .math-home #vybor .picker-intro {margin-top:15px;line-height:1.4}
+  .math-home #vybor .choices {margin-top:14px;gap:10px}
+  .math-home #vybor .choices .picker-card {min-height:78px;padding:12px;gap:8px}
+  .math-home #vybor .choices .symbol {width:43px;height:43px}
+  .math-home #mxq-riddle {border-radius:19px}
+  .math-home #mxq-riddle .feet {flex-wrap:wrap;column-gap:12px;padding-right:30px}
+  .math-home #mxq-riddle .feet a {min-width:0}
+  .math-home #mxq-riddle .answers {gap:7px}
+}
+@media(max-width:370px) {
+  .math-home #mxq-riddle #mxq-pick::before {display:none}
+  .math-home #vybor .choices .picker-card {padding:10px;gap:6px}
+}
+.math-home .mx-home-extras .percent-practice {
+  display:flex;gap:4px 20px;flex-wrap:wrap
+}
+.math-home .percent-practice a {
+  display:inline-flex;align-items:center;min-height:44px;color:#006354;
+  font-weight:650;text-underline-offset:4px
+}
+/* A 320px window with a classic scrollbar can have only 303px of usable width. */
+@media screen and (max-width:340px) {
+  .math-home[data-mx-school="home"] > .site-header .container {column-gap:8px;padding-inline:10px}
+  .math-home[data-mx-school="home"] .site-header .mx-menu-toggle[aria-expanded="false"] + .site-nav {column-gap:7px}
+}
+@media screen and (max-width:389px) {
+  .math-home #home-title {font-size:clamp(25px,8.2vw,32px)}
+  .math-home #mxq-riddle h2 {font-size:clamp(19px,6.2vw,24px)}
+}
+/* Keep the three answer buttons in view without reducing touch targets. */
+@media screen and (max-width:760px) and (max-height:780px) {
+  .math-home #home-picker {padding-top:10px}
+  .math-home #vybor .picker-intro:has(+ .mx-find) {display:none}
+  .math-home #vybor .mx-find {margin:16px 0 0}
+  .math-home #vybor .find-class {margin-top:10px}
+}
+@media screen and (max-width:760px) and (max-height:699px) {
+  .math-home #vybor .picker-kicker {display:none}
+  .math-home #home-title {margin-top:0}
+}
+@media screen and (max-width:760px) {
+  /* Leave room only when the navigator floats outside the header. */
+  .math-home:has(> #maxexam-public-assistant) #mxq-play .answers {margin-right:40px}
+  .math-home:has(> #maxexam-public-assistant) #mxq-play .answers button {padding-inline:3px}
+  .math-home:has(> #maxexam-public-assistant) #mxq-riddle .feet {padding-right:38px}
+}
+@media(forced-colors:active) {
+  .math-home #vybor .choices .symbol {background:none;color:LinkText;font-size:14px}
+  .math-home #vybor .choices .fraction {visibility:visible}
+  .math-home #home-picker .picker-topic .picker-title::before {display:none}
+}
+.math-home #vybor .fraction-tone, .math-home #fraction-title {
+  --drawing:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='39' r='35' fill='%23e6edff'/%3E%3Cg transform='translate(4 4) scale(.95)' fill='none' stroke='%23314b80' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-10 36 36)'%3E%3Cpath fill='%239cb6ff' d='M34 11a23 23 0 1 0 23 23H34Z'/%3E%3Cpath d='M34 34H11m23 0v23'/%3E%3Cpath fill='%23ffe5a8' d='M40 5a27 27 0 0 1 23 23H40Z'/%3E%3Cpath stroke='%23fff' d='M18 28q2-7 10-10'/%3E%3Cpath d='M51 9l2-4m8 14 5-2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+}
+.math-home #vybor .count-tone, .math-home #count-title {
+  --drawing:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='39' r='35' fill='%23dcf4ec'/%3E%3Cg transform='translate(4 4) scale(.95)' fill='none' stroke='%2318564f' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(12 36 36)'%3E%3Crect x='15' y='9' width='41' height='54' rx='7' fill='%2356b69f'/%3E%3Crect x='15' y='6' width='41' height='53' rx='7' fill='%238aded0'/%3E%3Crect x='20' y='12' width='31' height='13' rx='2.5' fill='%23f9ffed'/%3E%3Cpath d='M43 16h4v5h-4zm-7 0h3v5h-3z' stroke-width='1.5'/%3E%3Cpath d='M22 33h7m-3.5-3.5v7M22 45l6 6m0-6-6 6M33 33h6M33 48h6'/%3E%3Crect x='43' y='30' width='8' height='22' rx='3' fill='%23ffcf78'/%3E%3Cpath d='M45 39h4m-4 4h4' stroke-width='1.6'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+}
+.math-home #vybor .equation-tone, .math-home #equation-title {
+  --drawing:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='39' r='35' fill='%23efe7ff'/%3E%3Cg transform='translate(4 4) scale(.95)' fill='none' stroke='%23563d7e' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(-9 35 35)'%3E%3Crect x='9' y='12' width='50' height='46' rx='6' fill='%23bea4f2'/%3E%3Crect x='12' y='8' width='50' height='46' rx='6' fill='%23f7f2ff'/%3E%3Cpath d='M13 21h48M24 5v9M50 5v9'/%3E%3Cpath d='M19 32l9 11m0-11-9 11m15-8h8m-8 5h8m5-8c0-6 10-6 10 0 0 5-6 4-6 9' stroke-width='3'/%3E%3Ccircle cx='51' cy='46' r='1.7' fill='%23563d7e' stroke='none'/%3E%3C/g%3E%3Cpath d='M8 50l2.5 6L17 59l-6.5 2L8 67l-2-6-5-2 5-3Z' fill='%23ffd881' stroke-width='1.6'/%3E%3C/g%3E%3C/svg%3E")
+}
+.math-home #vybor .percent-tone, .math-home #percent-title {
+  --drawing:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='39' r='35' fill='%23fff0d4'/%3E%3Cg transform='translate(4 4) scale(.95)' fill='none' stroke='%2383420d' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(10 36 36)'%3E%3Cpath d='M39 12H19a5 5 0 0 0-5 5v22l25 24a5 5 0 0 0 7 0l18-18a5 5 0 0 0 0-7Z' fill='%23e59844'/%3E%3Cpath d='M37 10H15a5 5 0 0 0-5 5v22l25 24a5 5 0 0 0 7 0l19-19a5 5 0 0 0 0-7Z' fill='%23ffcc77'/%3E%3Ccircle cx='19' cy='19' r='4' fill='%23fff6db'/%3E%3Cpath d='M19 19C9 21-3 5 5 3q9-3 12 9'/%3E%3Ccircle cx='29' cy='31' r='4.8' fill='%23fff7eb'/%3E%3Ccircle cx='45' cy='43' r='4.8' fill='%23fff7eb'/%3E%3Cpath d='M44 27 30 48' stroke-width='3.4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+}
+.math-home #vybor .geometry-tone, .math-home #geometry-title {
+  --drawing:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='39' r='35' fill='%23e1f3ff'/%3E%3Cg transform='translate(4 4) scale(.95)' fill='none' stroke='%23205478' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(7 36 36)'%3E%3Cpath d='M10 10v51h55Z' fill='%238fcef8'/%3E%3Cpath d='M20 33v18h19Z' fill='%23f9fdff'/%3E%3Cpath d='M10 22h5m-5 8h3m-3 8h5m-5 8h3m-3 8h5m10 7v-5m8 5v-3m8 3v-5m8 5v-3'/%3E%3C/g%3E%3Cg transform='rotate(29 43 28)'%3E%3Cpath d='M39 10q0-4 5-4t5 4v31l-5 11-5-11Z' fill='%23ffcf70'/%3E%3Cpath d='M39 41h10m-10-27h10m-5 0v27M42 48h4'/%3E%3Cpath d='M39 14v-4q0-4 5-4t5 4v4Z' fill='%23ff9582'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")
+}
+.math-home #vybor .exam-tone, .math-home #exam-title {
+  --drawing:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 76 76'%3E%3Ccircle cx='38' cy='39' r='35' fill='%23fce5e9'/%3E%3Cg transform='translate(4 4) scale(.95)' fill='none' stroke='%23783c50' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='rotate(9 36 35)'%3E%3Crect x='14' y='9' width='43' height='54' rx='5' fill='%23f4aeba'/%3E%3Crect x='19' y='14' width='33' height='44' rx='1' fill='%23fff9f4'/%3E%3Cpath d='M26 18v-8h5a5 5 0 0 1 10 0h5v8Z' fill='%23ffda82'/%3E%3Cpath d='M24 27l2.5 3 5-6m-7.5 15 2.5 3 5-6m4-8h11m-11 12h9M24 51h8'/%3E%3C/g%3E%3Cpath d='M53 38l4.6 8.7 9.8 1.5-7.1 6.9 1.7 9.6-9-4.5-8.9 4.5 1.7-9.6-7-6.9 9.7-1.5Z' fill='%23ffd475'/%3E%3C/g%3E%3C/svg%3E")
+}

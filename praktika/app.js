@@ -122,6 +122,9 @@ function home(){
   main.innerHTML='<section class="hero"><div><div class="eyebrow">5–11 классы · ОГЭ и ЕГЭ</div><h1>Практикум по математике</h1><p>1 600 задач и 269 мини-уроков. Выбери тему, навык или автора учебника.</p></div>'+
     btn(lastItem?resume(last):query(routes[0].skills[0].keys[0]),lastItem?'Продолжить занятие →':'Попробовать задачу →')+'</section>'+
     (lastItem?'<div class="row"><span class="muted">Остановились на теме «'+esc(lastItem.r.title)+'». Самостоятельно решено задач — '+done+'.</span>'+(retry.length?btn(query(retry[0]),'Повторить · '+retry.length):'')+'</div>':'')+
+    (local ? '<section class="practice-start" aria-label="С чего начать подготовку">'+
+      '<a href="/geometry-memory/?track=p"><strong>Геометрия по памяти →</strong><small>К ОГЭ №19 · вспомни теорему по чертежу и проверь себя.</small></a>'+
+      '<a href="/exam-lab/"><strong>Как найти первый ход →</strong><small>ОГЭ и ЕГЭ · выбери идею и попробуй её в новой задаче.</small></a></section>' : '')+
     '<div class="filters"><input type="search" id="find" aria-label="Тема, навык или учебник" placeholder="Дроби, Мерзляк, Виленкин…" maxlength="85"><select id="grade" aria-label="Класс"><option value="">Все классы</option>'+[5,6,7,8,9,10,11].map(n=>'<option value="'+n+'">'+n+' класс</option>').join('')+'</select>'+
     '<select class="private" id="book" aria-label="Учебник"><option value="">Все учебники</option>'+
     [...new Set(Object.values(companions).map(v=>v[0]))].sort((a,b)=>a.localeCompare(b,'ru')).map(n=>'<option>'+esc(n)+'</option>').join('')+'</select>'+button('reset','Сбросить')+'</div>'+
