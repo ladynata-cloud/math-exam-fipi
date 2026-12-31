@@ -362,10 +362,13 @@
       scene.rightAngles=[{vertex:'B',a:'C',b:H},{vertex:H,a:'D',b:'B'}];
       // Keep measurements apart on the renderer's 360 × 230 drawing, even
       // when the shorter base is only 2 cm and the longer is 16 cm.
-      const d=D[0],h=B[1],scale=Math.min(296/d,100/h);
-      scene.labels[0].at=[d/2,-27/scale];
-      scene.labels[1].at=[d/2,h+42/scale];
-      scene.labels[2].at=[B[0]+34/scale,h/2-7/scale];
+      scene.pointOffsets={B:[-24,-8],C:[24,-8]};
+      const d=D[0],h=B[1],scale=Math.min(296/d,87/h);
+      const shortTop=(scene.points.C[0]-B[0])*scale<65;
+      const inset=shortTop?Math.max(7,32-h*scale/2):7;
+      scene.labels[0].at=[d/2,-42/scale];
+      scene.labels[1].at=[d/2,h+40/scale];
+      scene.labels[2].at=[B[0]+34/scale,h/2-inset/scale];
       scene.labels[2].text='h='+fmt(h);
     }
     return GeoProofDiagrams.render(scene,{kind:'practice',id,step:opts.step,title:task.question});
