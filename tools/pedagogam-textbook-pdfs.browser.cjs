@@ -150,11 +150,18 @@ async function main() {
         await checkState({ book }, `book ${book} at ${width}`);
         assert(await page.locator('#catalog .pack:visible').count() > 0,
           `Book has no packs: ${book}`);
-        for (const g of [5,6,7,8,9,10,11]) {
-          await page.locator('#grade').selectOption({label: `${g} класс`});
-          await checkState({book, grade: `${g} класс`}, `book/grade ${book} / ${g} at ${width}`);
+      }
+      for (const g of [5, 6, 7, 8, 9, 10, 11]) {
+        const grade = `${g} класс`;
+        await page.locator('#grade').selectOption({ label: grade });
+        const available = await page.locator('#book option').evaluateAll(options =>
+          options.map(option => option.value).filter(Boolean).sort());
+        const compatible = books.filter(book => expectedIds({ book, grade }).length > 0);
+        assert.deepEqual(available, compatible, `Only compatible editions for ${grade} at ${width}`);
+        for (const book of compatible) {
+          await page.locator('#book').selectOption({ label: book });
+          await checkState({ book, grade }, `book/grade ${book} / ${g} at ${width}`);
         }
-        await page.locator('#grade').selectOption('');
       }
 
       await clearFilters();
