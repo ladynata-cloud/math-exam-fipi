@@ -190,13 +190,13 @@ async function checkDetours(browser,origin,width){
       async function checkLesson(goal, content) {
         await content.waitFor({state:'visible'});
         if (goal === 'base') {
-          assert.equal(await page.title(), 'Площадь: единичный квадрат и разрезание · MathExam');
+          assert.equal(await page.title(), 'Площадь прямоугольника и квадрата — формулы и пример · 8 класс · MathExam');
           await page.locator('[data-topic="area-basics"] .research-figure svg').waitFor({state:'visible'});
         }
       }
       for(const [goal,href,content] of [
         ['school','/geometry-course/textbook/#atanasyan-7-9-main-1-part-1',page.locator('h1').filter({hasText:/К задаче №1/})],
-        ['base','/geometry-course/atlas/area-basics.html',page.locator('h1').filter({hasText:'Площадь 8 класс · Глава VII'})],
+        ['base','/geometry-course/atlas/area-basics.html',page.locator('h1').filter({hasText:'Площадь прямоугольника и квадрата 8 класс · Глава VII'})],
         ['profile','/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1',page.locator('dialog[data-profile-skill-dialog][open]').getByText('Раздели сторону в заданном отношении',{exact:true})]
       ]){
         await page.locator('#sj-goal').selectOption(goal);

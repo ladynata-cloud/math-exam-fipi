@@ -141,6 +141,28 @@ def area_cards():
  return sorted(cards)
 
 
+search_entries=json.loads(Path(__file__).with_name('lesson_search.json').read_text())
+unit_ids={u['id'] for u in units}
+for key,entry in search_entries.items():
+ if key not in unit_ids or entry['link'] not in unit_ids-{key}:
+  raise ValueError('Invalid lesson search link for '+key)
+
+
+def lesson_heading(unit):
+ return search_entries.get(unit['id'],{}).get('heading',unit['title'])
+
+
+def lesson_note(entry):
+ # Native disclosure keeps the worked example available offline and out of the first prediction.
+ return ('<details class="lesson-example"><summary>'+E(entry['question'])+'</summary>'
+         '<p>'+E(entry['task'])+'</p>'
+         '<details><summary>Сверить рассуждение</summary><p>'+E(entry['rule'])+'</p>'
+         '<p>'+E(entry['example'])+'</p></details>'
+         '<p><strong>А если изменить условие?</strong> '+E(entry['transfer'])+'</p>'
+         '<details><summary>Проверить себя</summary><p>'+E(entry['check'])+'</p></details>'
+         '<a href="'+E(entry['link'])+'.html">'+E(entry['label'])+'</a></details>')
+
+
 def area_lesson(lesson):
  # Use the same state machine and proof dependencies. Only these six
  # standalone documents need the additional displays and a demo-only store.
@@ -164,8 +186,10 @@ for u in units:
  if target and u['id'] != target: continue
  source='; '.join('п. '+str(s['point'])+' «'+s['title']+'», с. '+str(s['page']) for s in u['source'])
  prereq=''.join('<a href="'+x+'.html">'+E(next(z['title'] for z in units if z['id']==x))+'</a>' for x in u['requires']) or '<p>Можно начинать без предыдущих уроков.</p>'
- sidebar='<aside class="panel sidebar"><p class="eyebrow">Путь к пониманию</p><h3>Если есть пробел</h3>'+prereq+'<p>Открой нужную тему, затем вернись кнопкой браузера: текущий шаг сохраняется.</p>'+(helptext if u['id']!='angles' else '')+'<details><summary>Связь с учебником</summary><p>'+E(source)+'</p><p>Разборы и числовые варианты авторские. Это не сборник решений всех упражнений.</p></details><a href="../legacy7.html">Ранее созданные тренажёры 7 класса</a></aside>'
- body='<div class="lesson-head"><p class="eyebrow">'+str(u['grade'])+' класс · глава '+str(u['chapter'])+'</p><h1>'+E(u['title'])+'</h1><span class="pill">Двигаем → строим → объясняем</span></div><nav class="stage-nav" aria-label="Этапы урока"></nav><div class="layout"><section class="panel" id="lesson"></section>'+sidebar+'</div>'
+ entry=search_entries.get(u['id'])
+ note=lesson_note(entry) if entry else ''
+ sidebar='<aside class="panel sidebar">'+note+'<p class="eyebrow">Путь к пониманию</p><h3>Если есть пробел</h3>'+prereq+'<p>Открой нужную тему, затем вернись кнопкой браузера: текущий шаг сохраняется.</p>'+(helptext if u['id']!='angles' else '')+'<details><summary>Связь с учебником</summary><p>'+E(source)+'</p><p>Разборы и числовые варианты авторские. Это не сборник решений всех упражнений.</p></details><a href="../legacy7.html">Ранее созданные тренажёры 7 класса</a></aside>'
+ body='<div class="lesson-head"><p class="eyebrow">'+str(u['grade'])+' класс · глава '+str(u['chapter'])+'</p><h1>'+E(lesson_heading(u))+'</h1><span class="pill">Двигаем → строим → объясняем</span></div><nav class="stage-nav" aria-label="Этапы урока"></nav><div class="layout"><section class="panel" id="lesson"></section>'+sidebar+'</div>'
  investigation=goals[u['goal']]
  if u['id']=='angles':
   investigation='У угла ACB вершина C. Потяни A вдоль луча CA, затем поверни луч. В каком случае изменился угол? Запиши, почему ∠ACB можно назвать ∠BCA.'
@@ -224,7 +248,17 @@ for u in units:
   hook="if(['independent','attempts','hints'].includes(k)){"
   if scripts.count(hook)!=1:raise ValueError('Review the chapter VIII simultaneous attempt guard')
   scripts=scripts.replace(hook,hook+"if(k==='independent'&&local.currentTaskKey===remote.currentTaskKey&&(remote.assisted||remote.checked||remote.repeatedTask))continue;")
- page=shell(u['title'],body,scripts,True)
+ title=u['title']
+ if entry:
+  title=entry['title']+' · '+str(u['grade'])+' класс'
+  if u['id'] in area_units:
+   # The studio rebuilds the heading as a chapter link. Keep the original h1 text.
+   anchor='href="#chapter">Площадь <span>'
+   if scripts.count(anchor)!=1: raise ValueError('Area studio heading changed')
+   scripts=scripts.replace(anchor, """href="#chapter">'+bar.querySelector('h1').innerHTML+' <span>""")
+ page=shell(title,body,scripts,True)
+ if entry:
+  page=page.replace('</title>','</title><meta name="description" content="'+E(entry['description'])+'">',1)
  if u['id'] in similarity_units:
   licence=(ROOT/'learning/vendor/qrcode-generator.LICENSE.txt').read_text().replace('*/','* /')
   qr_source=(ROOT/'learning/qr.js').read_text().replace('</script','<\\/script')
@@ -233,7 +267,7 @@ for u in units:
   page=page.replace('</style>',(A/'sim-study.css').read_text()+'</style>',1)
  if u['id'] in area_units:
   page=page.replace('</style>',(A/'area-studio.css').read_text()+(A/'area-chapter.css').read_text()+'</style>',1)
- if u['id']=='area-triangle':
+ if u['id'] in ('area-triangle','area-parallelogram'):
   page=page.replace('</style>','@media(max-width:420px){.lesson-head h1{font-size:clamp(25px,7vw,30px);overflow-wrap:anywhere}}</style>',1)
  if u['id']=='angles':
   page=page.replace('</style>',(A/'angle-notation.css').read_text()+'</style>',1)
@@ -248,7 +282,11 @@ for chapter,title in enumerate(c['chapters'],1):
  body+='<section class="chapter"><div class="chapter-head"><span class="chapter-number">ГЛАВА '+str(chapter).zfill(2)+'</span><h2>'+E(title)+'</h2></div><div class="cards">'
  for u in [u for u in units if u['chapter']==chapter]:
   description = 'Найди вершину и стороны на рисунке, затем назови тот же угол в обратном порядке.' if u['id']=='angles' else research[u['id']]['action'].split('. ')[0]+'.'
-  pts=', '.join(map(str,u['points']));body+='<article class="card course-card" data-id="'+u['id']+'"><span class="eyebrow">'+str(u['grade'])+' класс · п. '+pts+'</span><h3><a href="atlas/'+u['id']+'.html">'+E(u['title'])+'</a></h3><p>' +E(description)+'</p><div class="card-bottom"><span class="status">Можно начать</span><a href="atlas/'+u['id']+'.html" aria-label="Открыть '+E(u['title'])+'">Открыть →</a></div></article>'
+  if u['id'] in search_entries:
+   description=description.rstrip('.')+'.'
+   if u['title'] not in lesson_heading(u):
+    description=u['title']+'. '+description
+  pts=', '.join(map(str,u['points']));body+='<article class="card course-card" data-id="'+u['id']+'"><span class="eyebrow">'+str(u['grade'])+' класс · п. '+pts+'</span><h3><a href="atlas/'+u['id']+'.html">'+E(lesson_heading(u))+'</a></h3><p>' +E(description)+'</p><div class="card-bottom"><span class="status">Можно начать</span><a href="atlas/'+u['id']+'.html" aria-label="Открыть '+E(lesson_heading(u))+'">Открыть →</a></div></article>'
  body+='</div></section>'
 body+='<section class="panel"><h2>Перенести свою работу</h2><p>Скачай прогресс в верхнем меню. На другом устройстве выбери этот файл. В нём также сохраняются наблюдения и письменные доказательства.</p><label>Загрузить файл прогресса<input id="import-progress" type="file" accept=".json,application/json"></label><p id="import-result" role="status"></p><details><summary>Ещё 70 тренажёров: наложения, перегибы, построения</summary><div class="legacy-list">'+''.join('<a href="'+x['href']+'">'+E(x['title'])+'</a>' for x in legacy)+'</div></details><details><summary>Как повторять и работать с группой</summary><p>Первый проход: догадка → построение → разбор. Через день: новая задача без подсказки. Через неделю: объяснение без карточек и изменение чертежа. Учитель собирает файлы прогресса и читает письменные работы в отдельной панели.</p><a href="teacher-atlas.html">Открыть панель учителя</a></details></section>'
 # Keep the existing public entry's reviewed SEO metadata in its generated source.
