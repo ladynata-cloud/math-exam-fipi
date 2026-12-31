@@ -40,6 +40,7 @@
 #atlas-entrance .ab-model input[type=range] {flex:1;min-width:50px;width:0;height:44px;accent-color:var(--sea);margin:0;padding:0;cursor:pointer}
 #atlas-entrance .ab-model .level b {font-variant-numeric:tabular-nums;min-width:72px}
 #atlas-entrance .ab-model .level button {padding:6px 5px}
+#atlas-entrance .ab-model output + .group {margin-top:8px}
 #atlas-entrance .ab-model .group button {flex:auto;padding:8px}
 #atlas-entrance .ab-model .deck {display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));gap:9px;margin-top:6px}
 #atlas-entrance .ab-model .deck button {font:700 25px Georgia,serif;min-height:58px;position:relative;padding:0;box-shadow:0 3px #b9d1c9}
@@ -117,7 +118,7 @@
   #atlas-entrance .ab-model .deck {gap:5px;margin-top:1px}
   #atlas-entrance .ab-model .deck button {min-height:44px}
   #atlas-entrance .ab-model output {font-size:15px;margin-top:7px;padding:5px 8px}
-  #atlas-entrance .ab-model .drawing svg {max-height:178px;margin-top:3px}
+  #atlas-entrance .ab-model .drawing svg {max-height:168px;margin-top:3px}
 }
 @media print{
   body:has(#atlas-entrance:not([hidden]) .at-page:not([hidden]) .pw:not([hidden]) .ab-root),

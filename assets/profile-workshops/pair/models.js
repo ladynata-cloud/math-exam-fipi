@@ -268,8 +268,8 @@ function mountGraph(holder, task, i) {
 
 function mountAreas(holder, task) {
   const names = ['ABO','BCO','CDO','DAO'];
-  holder.innerHTML = `<label class="range">Сдвиг AB<input type="range" min="-1" max="1" step="0.05" value="-0.25"></label>
-    <div class="group" role="group" aria-label="Выделить треугольник">${names.map(button).join('')}</div>${drawing}${reading}`;
+  holder.innerHTML = `<label class="range">Сдвиг AB<input type="range" min="-1" max="1" step="0.05" value="-0.25"></label>${drawing}${reading}
+    <div class="group" role="group" aria-label="Выделить треугольник">${names.map(button).join('')}</div>`;
   const slider = holder.querySelector('input'), buttons = holder.querySelectorAll('.group button');
   let part = '';
   function draw() {
@@ -278,8 +278,9 @@ function mountAreas(holder, task) {
     slider.setAttribute('aria-valuetext','Середина AB '+position+' CD');
     holder.querySelector('.drawing').innerHTML = trapezoid(task,s,part);
     buttons.forEach((b,j) => b.setAttribute('aria-pressed',names[j]===part));
-    holder.querySelector('output').textContent = (part ? 'Выделен '+part+'. ' : 'Выбери треугольник. ') +
-      'Длины оснований и высота постоянны. Изменились ли площади?';
+    holder.querySelector('output').textContent = part ?
+      'Выделен '+part+'. От чего зависит его площадь?' :
+      'Основания и высота те же. Что стало с площадями?';
   }
   slider.addEventListener('input',draw);
   buttons.forEach((b,j) => b.addEventListener('click', () => {
