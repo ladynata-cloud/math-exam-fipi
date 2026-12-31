@@ -40,15 +40,14 @@ header [data-mathexam-home-link]{display:inline-flex;min-height:44px;align-items
  header button{font-size:15px;padding-inline:10px}
  h1{margin:8px 0;font-size:clamp(28px,6.5vw,38px)}
  #level{margin-top:8px}
- .path-picker{display:grid;grid-template-columns:1fr 1.25fr 1.1fr;gap:6px;margin:10px 0 4px}
- .path-picker button{text-align:center;font-size:15px;padding:9px 5px}
+ .path-picker{gap:6px;margin:10px 0 4px}
+ .path-picker button{flex:1 1 max-content;text-align:center;font-size:15px;padding:9px 5px}
  #intro{display:none}
  .work {gap:8px}
  .visual{padding:10px}
  .stage{font-size:16px}
  .visual svg{max-height:220px}
  .legend{line-height:1.35}
- header{flex-wrap:nowrap}
  #level{font-size:14px}
  .range-label{font-size:16px}
  .panel h2{font-size:18px}
@@ -62,7 +61,6 @@ header [data-mathexam-home-link]{display:inline-flex;min-height:44px;align-items
  #transfer-list .task-switch{gap:6px}
  #transfer-list .task-switch button{flex:1;padding:8px}
  #transfer-list .question{line-height:1.4}
- .path-picker:has(#choose-transfer[hidden]){grid-template-columns:1fr 1fr}
  .stage{margin-bottom:9px}
  .panel{padding:14px}
  .panel h2{margin-bottom:6px}
@@ -72,6 +70,9 @@ header [data-mathexam-home-link]{display:inline-flex;min-height:44px;align-items
  .answer-row input{width:min(100%,165px)}
 }
 @media(max-width:380px){header button{font-size:14px}header a{font-size:16px}#visual .ball{width:34px;height:34px}}
+main{overflow-wrap:anywhere}
+main button{max-width:100%;overflow-wrap:anywhere}
+#controls :is(input,button){scroll-margin-block:48px}
 @media(max-width:380px){
  header:has(#maxexam-public-assistant){gap:4px}
  header:has(#maxexam-public-assistant) #restart{font-size:14px;padding:6px 7px}
