@@ -2230,14 +2230,16 @@
       "placement": "before-head-close"
     },
     "pedagogam/materialy/lineynye-uravneniya/index.html": {
-      "beforeSha256": "3489295fd37da882cbdc40c74c769bb66fb539e2408a2b3b21764d9a9e97f252",
-      "afterSha256": "423050e284a9a9feca8525534dd0ae4d62a2267073a546c111b67ef2b423dd33",
-      "placement": "before-head-close"
+      "beforeSha256": "50ddae52ca33a02146ddf55b4299e673c0c4df458e18a7e2ddf9839b086890a3",
+      "afterSha256": "b3c2588e1876933b7a2d32a9363dbde376cfefe91b032d5f3a30cc2cb1185894",
+      "placement": "before-head-close",
+      "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
     },
     "pedagogam/materialy/obyknovennye-drobi/index.html": {
-      "beforeSha256": "0d6ee727634e10d989b26f593e2b9074a35d7ddce2570335a8a9cf668624ddc9",
-      "afterSha256": "f60e4b90b0231814c76f842af4f94bf8d3c9f48cf5d27c8061c20b2b35572c5a",
-      "placement": "before-head-close"
+      "beforeSha256": "75b5fd44ed7501df7f7f1589c19fdc276793c5525b1f3dae0494fe4ea5635c86",
+      "afterSha256": "c655fae357e3c23e0336cf38456c0269dc0e6007f8c1f95586e0db810ea3d187",
+      "placement": "before-head-close",
+      "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
     },
     "pedagogam/materialy/procenty/index.html": {
       "beforeSha256": "5bf5b697dc48d50b909b21b0af7079cf9d02ce70b61c1e21b0b1fb3604cd4699",
@@ -2246,9 +2248,10 @@
       "sourceSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d"
     },
     "pedagogam/materialy/ravenstvo-treugolnikov/index.html": {
-      "beforeSha256": "8cbe6b1f95e6b881f0680f28c579d5f799950e6ca2f3520c796a95a740eedc85",
-      "afterSha256": "52bd34049114053c84074ca61a0e5c47ab503cd6df56418bd7f535726ade4152",
-      "placement": "before-head-close"
+      "beforeSha256": "0642a9be45a1c3179e9d8dda7517dbdc1783dbaebd4ddbd54e0a98149df25ae6",
+      "afterSha256": "f65ad984c9a1cc826df7e476bba28cc392f28e715bcc470c6382580ef0f4569a",
+      "placement": "before-head-close",
+      "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
     },
     "pedagogam/pomoshchniki-dlya-ucheby-i-chteniya/index.html": {
       "beforeSha256": "a843c2d56e6c06914dd97d26556678e566c3820a587c792304cf2ba1467a375b",
@@ -12121,6 +12124,51 @@
         "sourceSha": "e8f705273f5283f886139720cc243505a55f2387"
       },
       "reason": "Add links to the teacher edition for three exam books.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa",
+      "task": "docs/tasks/TEACHER_FIRST_ATTEMPT.md",
+      "changedPaths": [
+        "pedagogam/materialy/lineynye-uravneniya/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "3489295fd37da882cbdc40c74c769bb66fb539e2408a2b3b21764d9a9e97f252",
+        "afterSha256": "423050e284a9a9feca8525534dd0ae4d62a2267073a546c111b67ef2b423dd33",
+        "placement": "before-head-close"
+      },
+      "reason": "Update the teacher worksheet and its grading notes.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa",
+      "task": "docs/tasks/TEACHER_FIRST_ATTEMPT.md",
+      "changedPaths": [
+        "pedagogam/materialy/obyknovennye-drobi/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0d6ee727634e10d989b26f593e2b9074a35d7ddce2570335a8a9cf668624ddc9",
+        "afterSha256": "f60e4b90b0231814c76f842af4f94bf8d3c9f48cf5d27c8061c20b2b35572c5a",
+        "placement": "before-head-close"
+      },
+      "reason": "Update the teacher worksheet and its grading notes.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa",
+      "task": "docs/tasks/TEACHER_FIRST_ATTEMPT.md",
+      "changedPaths": [
+        "pedagogam/materialy/ravenstvo-treugolnikov/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8cbe6b1f95e6b881f0680f28c579d5f799950e6ca2f3520c796a95a740eedc85",
+        "afterSha256": "52bd34049114053c84074ca61a0e5c47ab503cd6df56418bd7f535726ade4152",
+        "placement": "before-head-close"
+      },
+      "reason": "Update the teacher worksheet and its grading notes.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],
