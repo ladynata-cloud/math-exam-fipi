@@ -459,12 +459,12 @@
     addEventListener('popstate', () => { grade.value = ''; book.value = ''; search.value = ''; restoreURL(); refresh(false); });
   }
   refresh();
-  if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
-    sections.forEach(addSheetPreview);
-  }
   window.MathExamTeacherNumbering = Object.freeze({ registry, getContexts, refresh });
   for (const action of document.querySelectorAll('button[data-numbered-role],button[data-numbered-archive],button[data-numbered-pack]')) {
     action.disabled = false;
+  }
+  if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    sections.forEach(addSheetPreview);
   }
   if (status) { status.hidden = true; status.setAttribute('aria-busy', 'false'); }
   document.documentElement.dataset.workNumberingReady = 'true';

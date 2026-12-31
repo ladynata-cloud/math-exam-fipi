@@ -15,7 +15,7 @@ const out = process.env.ARTIFACT_DIR;
 async function fit(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
 }
-async function classroom(page) {
+async function classroom(page, assignedTopic) {
   await page.locator('html[data-view-mode="class"] .mx-classbar').waitFor();
   await fit(page);
   // This also checks links in the book and school navigation shadow roots.
@@ -24,6 +24,12 @@ async function classroom(page) {
     const url = new URL(link);
     assert.equal(url.origin, origin);
     assert.equal(url.searchParams.get('wl'), '1', link);
+    // This lesson links to its own practice section within the OGE catalogue.
+    if (assignedTopic === '/oge/geometry/task-15-external-angle.html') {
+      assert.equal(url.href, origin + assignedTopic + '?wl=1#practiceSection');
+      assert.equal(await page.locator('#practiceSection').count(),1);
+      continue;
+    }
     assert.doesNotMatch(url.pathname, /^\/(?:$|lessons\/|pedagogam\/|books\/|oge\/|learning\/)/);
   }
   assert.equal(await page.locator('[data-class-share]:visible, #maxexam-public-assistant .launcher:visible').count(), 0);
@@ -125,7 +131,8 @@ async function check(browser) {
     assert.equal(topic,share);
     assert.equal(hidden,false);
     await pupil.goto(origin + share + '?wl=1');
-    await classroom(pupil);
+    assert.equal(new URL(pupil.url()).pathname,topic);
+    await classroom(pupil,topic);
   }
   await tab.goto(teacher+'raboty/');
   assert.equal(await tab.locator('.preview-button').count(),290);
