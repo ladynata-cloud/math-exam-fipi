@@ -54,7 +54,8 @@ for (const [url,label] of [['/oge/','ОГЭ'],['/ege-baza/','ЕГЭ'],['/ege-pro
 }
 const schoolFooter = [
   ['Ученикам', ['/novinki/', '/praktika/', '/topics/', '/trainers/oge-basics/', '/books/', '/books/oge-links.html']],
-  ['Учителям', ['/kollegam/', '/school-discovery/', '/school-discovery/atlas/', '/topics/metod-arzhenikova/',
+  ['Учителям', ['/pedagogam/konstruktor/', '/pedagogam/konstruktor/#site',
+    '/kollegam/', '/school-discovery/', '/school-discovery/atlas/', '/topics/metod-arzhenikova/',
     '/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey', '/laboratory/']],
   ['О школе', ['/lessons/demos/', '/partners/', '/privacy/']]
 ];
@@ -64,6 +65,10 @@ schoolFooter.forEach(([label,urls],i)=>{
   assert.equal(groups[i].querySelector('h2').textContent.trim(),label);
   assert.deepEqual([...groups[i].querySelectorAll(':scope > a[href^="/"]')].map(a=>a.getAttribute('href')),urls);
 });
+const editor = doc('pedagogam/konstruktor/index.html');
+assert.equal(editor.querySelector('link[rel="canonical"]').href, 'https://mathexam.space/pedagogam/konstruktor/');
+assert.equal(editor.querySelectorAll('section#site').length, 1, 'Teacher footer reaches the class website builder');
+assert.equal(editor.querySelectorAll('section#edit').length, 1, 'The exercise editor remains available');
 assert.equal(groups[0].querySelector('a[href="/books/oge-links.html"]').textContent.trim(),'Курс молодого ОГЭшника');
 for (const href of ['/lessons/', '/lessons/#examples', '/lessons/#contact']) {
   assert(invitation.querySelector('a[href="' + href + '"]'), 'Lesson invitation entry: ' + href);

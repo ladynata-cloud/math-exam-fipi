@@ -109,3 +109,16 @@
   .atlas-tools .work-map a {gap:4px 10px;grid-template-columns:40px minmax(0,1fr) 18px}
   .atlas-tools .work-map span {font-size:1.1rem}
 }
+
+.workshop-school .make-start {
+  display:flex;align-items:center;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;
+  padding:clamp(14px,2vw,26px);margin-bottom:26px;border-radius:14px;background:#e6f2ec;
+  border-left:5px solid #00685b;overflow-wrap:anywhere
+}
+.make-start div:first-child {flex:1 1 21rem}
+.make-start div+div {display:grid;gap:3px;max-width:100%;text-align:center}
+.workshop-school .make-start h2 {margin:0 0 8px;font-size:clamp(1.45rem,2.4vw,2rem)}
+.make-start p {margin:0;color:var(--work-quiet);max-width:60ch}
+.make-start a {padding:10px 8px;min-height:44px;color:#00584f;font-weight:700}
+.make-start .make-main {background:#00685b;color:white;border-radius:9px;padding:12px 16px;text-decoration:none}
+.make-start .make-main:hover {background:#004e46}
