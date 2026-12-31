@@ -703,6 +703,13 @@ function app(){
  function focusPair(target,first,last,context){
   target.focus({preventScroll:true});
   revealPair(target,first,last,context);
+  // A browser can still adjust scroll anchoring after a focused button
+  // appears. Measure the final layout only if the same pair is still active.
+  if(typeof window!=="undefined")window.requestAnimationFrame(()=>{
+   if(document.activeElement===target&&first.getClientRects().length&&last.getClientRects().length){
+    revealPair(target,first,last,context);
+   }
+  });
  }
  function watchField(field,question,reply,context){
   const reposition=()=>{

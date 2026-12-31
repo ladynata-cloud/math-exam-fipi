@@ -465,7 +465,22 @@ async function run(browser,width,height) {
   await solve('5/2');
   assert.equal(await $('#visual svg circle').count(),1);
   assert.match(await $('#visual svg').getAttribute('aria-label'),/Касательная/);
-  await solve('3');
+  if(width===320){
+    // The correct explanation and its Next button should fit even after
+    // a hint, a change of usable height and a keyboard submission.
+    await page.setViewportSize({width,height:320});
+    await $('#hint').press('Enter');
+    await enter($('#answer'),'3');
+    assert(await page.evaluate(async()=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const button=document.getElementById('next-step');
+      return document.activeElement===button&&button.getBoundingClientRect().bottom<=innerHeight+1&&
+        document.getElementById('feedback').getBoundingClientRect().top>=-1;
+    }),'derivative feedback or next button is outside the short viewport');
+    await page.keyboard.press('Enter');
+    assert(await $('#summary').isVisible());
+    await page.setViewportSize({width,height});
+  }else await solve('3');
   await open('section','&start=practice');
   for(const [i,row] of [[0,[3,'1/2',1,9]],[1,[3,'1/2',7,9]]]){
     if(i){await click('#next-example');await click('#show-model')}
@@ -487,7 +502,7 @@ async function run(browser,width,height) {
   }
   await fits();
   assert.deepEqual(problems,[]);
-  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing, fast switch');
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing, fast switch, short viewport');
   await context.close();
 }
 (async()=>{
