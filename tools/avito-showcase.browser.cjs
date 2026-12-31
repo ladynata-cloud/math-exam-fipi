@@ -268,6 +268,15 @@ async function nativeDetails(page) {
     assert.equal(await detail.getAttribute('open'), null, selector + ': Space closes native details');
   }
 }
+async function checkNewStudentRates(block) {
+  assert(await block.isVisible(), 'the price summary is visible');
+  const text = (await block.innerText()).replace(/\s+/g, ' ');
+  assert.match(text, /Цены для новых учеников за 55 минут/);
+  assert.match(text, /Индивидуально — 2 500 ₽/);
+  assert.match(text, /Мини-группа до 4 человек — 1 000 ₽ с ученика/);
+  assert.match(text, /Прежние договорённости сохраняются/);
+  assert.doesNotMatch(text, /(?:1 ?600|800) ₽/);
+}
 async function responsiveCase(browser, width) {
   const context = await createContext(browser, width);
   const page = await context.newPage();
@@ -284,14 +293,20 @@ async function responsiveCase(browser, width) {
     assert.equal(await firstPart.getAttribute('href'), '/exam-lab/rescue.html?from=lessons');
     assert(await profile.getByRole('link', {name:/Вторая часть.*второй угол/}).isVisible());
     assert.equal(await page.locator('#exam-samples').isVisible(), false);
+    await checkNewStudentRates(page.locator('.entry-profile'));
     await fits(page, 'profile campaign ' + width);
     await page.goto(base + '/lessons/', {waitUntil:'load'});
     await inViewport(page, '#hero-title', 'initial heading');
     await inViewport(page, '.hero-subjects', 'grades and exam offer');
     await inViewport(page, '.hero .button[href="#contact"]', 'initial booking action');
     assert.equal(await page.locator('.hero .hero-author img').evaluate(img => img.complete && img.naturalWidth > 0), true);
-    assert.match(await page.locator('.hero-prices').innerText(), /1\s600.*55 минут/s);
-    assert.match(await page.locator('.hero-prices').innerText(), /до 4 человек.*800/s);
+    await checkNewStudentRates(page.locator('.hero-prices'));
+    const formats = page.locator('#formats');
+    assert.match(await formats.locator('.section-heading').innerText(), /для новых учеников.*остаётся прежней/is);
+    const rates = await formats.locator('.lesson-rate').allInnerTexts();
+    assert.deepEqual(rates.map(text => text.replace(/\s+/g, ' ')), [
+      '2 500 ₽ за 55 минут', '1 000 ₽ с ученика за 55 минут'
+    ]);
     assert.equal(await page.locator('.showcase-nav a[href="#exam-samples"]').count(), 1);
     await page.locator('.hero .button[href="#exam-samples"]').click();
     await inViewport(page, '#exam-samples', 'examples by school grade', true);
@@ -478,6 +493,7 @@ async function keyboardAndNoJs(browser) {
     const page = await context.newPage();
     try {
       await page.goto(base + '/lessons/');
+      await checkNewStudentRates(page.locator('.hero-prices'));
       await page.keyboard.press('Tab');
       assert.equal(await page.evaluate(() => document.activeElement.className), 'skip-link');
       await inViewport(page, '.skip-link', 'keyboard skip link');
@@ -528,6 +544,7 @@ async function homepageEntry(browser, width) {
   try {
     await page.goto(base + '/', {waitUntil:'load'});
     await fits(page, 'homepage ' + width);
+    await checkNewStudentRates(page.locator('.lesson-entry'));
     assert.match(await page.locator('.home-picker .picker-kicker').innerText(), /5–11 классы.*Бесплатно/i);
     assert.equal(await page.locator('.home-directions article').count(),7);
     // The school header introduced in #1099 collapses its course links on

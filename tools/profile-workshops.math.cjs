@@ -112,3 +112,57 @@ test('№19 — maximum, minimum sum with 25, and intersection of all maximum se
   assert.deepEqual(chains.forced, [3, 4, 5, 6, 15, 16, 17, 18]);
   assert.equal(b, String(chains.forced.length));
 });
+
+test('19Г — independently count maximum sets and all forbidden edges', () => {
+  const task = require('../assets/profile-workshops/19.js').lesson.bridge;
+  const edges = [];
+  for (let i = 1; i <= 18; i++) for (let j = i+1; j <= 18; j++)
+    if ([17, 21].includes(i+j)) edges.push((1 << (i-1)) | (1 << (j-1)));
+  assert.equal(edges.length, 16);
+  let best = 0, winners = [];
+  for (let mask = 0; mask < 2**18; mask++) {
+    if (edges.some(e => (mask & e) === e)) continue;
+    const set = Array.from({length:18}, (_, i) => i+1).filter(i => mask & (1 << (i-1)));
+    if (set.length > best) { best = set.length; winners = []; }
+    if (set.length === best) winners.push(set);
+  }
+  assert.equal(task.answer, String(best));
+  assert.deepEqual(winners, [[1,2,5,6,9,10,13,14,17,18]]);
+});
+
+test('К-42 — include the right endpoint, compare exact radicals without rounding', () => {
+  const {checkAnswer} = require('../assets/profile-workshops/workshop.js');
+  const task = require('../assets/profile-workshops/18.js').lesson.bridge;
+  const xs = roots(-4, 2, [-1,1]);
+  assert.deepEqual(xs, [2-Math.sqrt(3),1,3,2+Math.sqrt(3)]);
+  assert.deepEqual(xs.flatMap(x => [x-.01,x,x+.01]).map(t => xs.filter(r => r <= t).length),
+    [0,1,1,1,2,2,2,3,3,3,4,4]);
+  for (const v of ['[3; 2 + √3)', 'a ∈ [3; 2+sqrt(3))', '3 <= а < 2 + √(3)', '√3 + 2 > a ≥ 3'])
+    assert.ok(checkAnswer(task,v)[0], v);
+  for (const v of ['[3;2+√3]', '(3;2+√3)', '[3;2+√2)', '[3;3.73)', '[3;2+sqrt(3)', 'а≥3', '[3;2+√3) text', '3 ≤ a ≤ 2+√3', 'a=3≤a<2+√3', 'a∈3≤a<2+√3'])
+    assert.equal(checkAnswer(task,v)[0],false,v);
+});
+
+test('Follow-up reasoning is separate from each written answer', () => {
+  for (const n of [19,18,14,17]) {
+    const {lesson} = require('../assets/profile-workshops/'+n+'.js');
+    const {checkAnswer} = require('../assets/profile-workshops/workshop.js');
+    assert.equal(!!lesson.bridge, n===19 || n===18);
+    const critique = n===14 ? lesson.independent : lesson.transfer;
+    assert.ok(critique.diagnosis.explanation.length>=3);
+    for (const task of [lesson.independent,lesson.bridge,lesson.transfer].filter(Boolean)) {
+      assert.ok(task.prompt.endsWith('?'));
+      assert.ok(checkAnswer(task,task.answer)[0]);
+      for (const [value,help] of Object.entries(task.mistakes))
+        assert.deepEqual(checkAnswer(task,value),[false,help]);
+      for (const q of task.checkpoint || []) {
+        assert.ok(task.checkpointTitle && q.hint && q.options[q.correct]);
+        assert.equal(q.options.length,q.feedback.length);
+      }
+    }
+  }
+  const {transfer} = require('../assets/profile-workshops/17.js').lesson;
+  const selected = transfer.checkpoint.map(q => q.options[q.correct]);
+  assert.deepEqual(selected.slice(0,2), ['1/4','1/9 и 1/3']);
+  assert.match(selected[2],/из M к NB/);
+});

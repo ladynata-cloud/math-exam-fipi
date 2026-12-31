@@ -298,6 +298,24 @@
 #atlas-entrance .pw-deck button {padding:6px;min-height:60px;font:700 23px Georgia,serif;box-shadow:0 3px #c5dcd6}
 #atlas-entrance .pw-deck .pw-conflict[aria-pressed=true] {background:#9e4211;border-color:#833008;box-shadow:0 3px #733209}
 #atlas-entrance .pw button:is(.pw-clear,.pw-retry) {background:none;border:none;text-decoration:underline;color:var(--at-sea);padding-inline:0}
+#atlas-entrance .pw .pw-chain-deck button {min-height:46px}
+#atlas-entrance .pw .pw-chain-deck button:disabled {cursor:default;box-shadow:none}
+#atlas-entrance .pw .pw-boundary-plot + .pw-controls button {flex:0 0 44px}
+#atlas-entrance .pw .pw-boundary-plot + .pw-controls button:disabled {opacity:.55;cursor:default}
+#atlas-entrance .pw [data-chain] {color:var(--at-sea);font-variant-numeric:tabular-nums}
+#atlas-entrance .pw .pw-lab {border-top:1px solid var(--at-rule)}
+#atlas-entrance .pw .pw-lab > summary {padding-block:14px}
+#atlas-entrance .pw .pw-follow:not(:empty) {border-bottom:1px solid var(--at-rule);margin-block:12px}
+#atlas-entrance .pw .pw-follow ol {padding-left:1.7em}
+#atlas-entrance .pw .pw-follow li {margin-block:8px}
+#atlas-entrance .pw .pw-follow li::marker {font-weight:700;color:#934215}
+#atlas-entrance .pw .pw-extension .pw-question {margin-block:18px}
+#atlas-entrance .pw .pw-first .pw-before {font-size:15px;color:#465f70}
+#atlas-entrance .pw .pw-draft {white-space:pre-wrap;padding:12px;background:#f3f6f4;max-height:15em;overflow:auto}
+#atlas-entrance .pw .pw-prompt p {padding-left:12px;border-left:3px solid var(--at-sea)}
+@media(min-width:421px) {
+  #atlas-entrance .pw .pw-chain-deck {grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 #atlas-entrance .pw-steps {margin-bottom:20px}
 #atlas-entrance .pw-steps button {padding:6px}
 #atlas-entrance .pw-steps button.pw-done::after {content:"✓"}
@@ -330,6 +348,7 @@
   #atlas-entrance .pw-columns {display:block}
   #atlas-entrance .pw-action {margin-top:22px;scroll-margin-top:12px}
   #atlas-entrance .pw-stages {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:12px 0 19px}
+  #atlas-entrance .pw-stages a:nth-child(5) {grid-column:1/-1}
   #atlas-entrance .pw-stages a {font-size:15px;padding:10px 0}
   #atlas-entrance .pw :is(.pw-feedback,.pw-steps) {scroll-margin-top:12px}
   #atlas-part-10-11 .pw {scroll-margin-top:6px}
@@ -342,7 +361,7 @@
   #atlas-entrance .pw-deck button {min-height:48px}
 }
 @media print{
-  #atlas-part-10-11 :is(.ap-lessons,.ap-workshop,.pw-head,.pw-links,.pw-stages,.pw-bottom,.pw-action,.pw-recall,.pw [data-stage="try"] .pw-pad) {display:none!important}
+  #atlas-part-10-11 :is(.ap-lessons,.ap-workshop,.pw-head,.pw-links,.pw-stages,.pw-bottom,.pw-action,.pw-lab,.pw-recall,.pw [data-stage="try"] .pw-pad) {display:none!important}
   #atlas-entrance .pw-columns {display:block}
   #atlas-entrance .pw-source {break-inside:avoid}
 }
