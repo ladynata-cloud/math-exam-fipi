@@ -95,6 +95,11 @@ async function run(browser,width,height) {
     assert.equal(await probe.locator('h2').innerText(),task.prompt);
     assert.equal(await input.inputValue(),'');
     await enter(input,'1/0');
+    if(topic==='probability'){
+      const reply=await probe.locator('.feedback').innerText();
+      assert.match(reply,/точную дробь.*Знаменатель/);
+      assert.doesNotMatch(reply,/запятую/);
+    }
     assert.equal(await probe.locator('.note').innerText(),'');
     const repeated=String(cases[2].answer);
     await enter(input,repeated);

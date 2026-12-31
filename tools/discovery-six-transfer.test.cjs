@@ -170,6 +170,11 @@ test('six changed conditions distinguish a repeated result from a new calculatio
       assert.deepEqual(keys.filter(other => matchesExact(other, key)), [key]);
     }
   }
+  const derivative = bank.derivative[2].change;
+  const [a, b] = givens(derivative.why);
+  const m = givens(derivative.prompt)[0];
+  assert.ok(checks.derivative.solve([m, a]) < 0 && checks.derivative.solve([m, b]) > 0);
+  assert.equal(checks.derivative.solve([m, -1.25]), 0);
   const chance = bank.probability[2].change;
   const accepts = raw => matchesExact(quantity(raw, '', true).value, chance.answer);
   assert.match(chance.prompt, /Один синий шар.*точной дробью/);
