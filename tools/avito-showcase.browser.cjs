@@ -593,7 +593,7 @@ async function homepageEntry(browser, width) {
     await fits(page, 'homepage ' + width);
     await checkNewStudentRates(page.locator('.lesson-entry'));
     assert.match(await page.locator('.home-picker .picker-kicker').innerText(), /5–11 классы.*Бесплатно/i);
-    assert.equal(await page.locator('.home-directions article').count(),7);
+    assert.equal(await page.locator('.home-directions article').count(),8);
     // The school header introduced in #1099 collapses its course links on
     // phones. The actual direction cards must remain visible even before opening it.
     const menu = page.locator('header .mx-menu-toggle');
@@ -628,6 +628,9 @@ async function homepageEntry(browser, width) {
     assert.equal(await vprCard.locator('h3').innerText(), 'Подготовка к ВПР');
     assert.equal(await vprCard.locator('a.go[href="/vpr/"]').count(), 1);
     assert(await vprCard.locator('a.go[href="/vpr/"]').isVisible(), 'the VPR course catalogue is reachable from its card');
+    const mckoLink = page.locator('.home-directions article:has(a[href="/vpr/"]) + article h3 a.go[href="/mcko/"]');
+    assert.equal(await mckoLink.innerText(), 'Подготовка к МЦКО');
+    assert(await mckoLink.isVisible(), 'MCKO remains visible next to VPR');
     assert.equal(await page.locator('script[src*="oge-home"],script[src*="three.min.js"]').count(),0);
     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
     await inViewport(page, '#atlas-part-5-6 .at-meta', 'homepage mathematics offer');
