@@ -1,7 +1,7 @@
 'use strict';
 function core(){
  const fmt=n=>String(Number(n.toFixed(6))).replace('.',',').replace('-', '−');
- const eq=(k,b)=>`y = ${k===0?'':k===1?'x':k===-1?'−x':fmt(k)+'x'}${b===0?(k===0?'0':''):k===0?fmt(b):b>0?' + '+b:' − '+Math.abs(b)}`;
+ const eq=(k,b)=>`y = ${k===0?'':k===1?'x':k===-1?'−x':fmt(k)+'x'}${b===0?(k===0?'0':''):k===0?fmt(b):b>0?' + '+fmt(b):' − '+fmt(Math.abs(b))}`;
  const gcd=(a,b)=>b?gcd(b,a%b):a;
  const frac=(a,b)=>{const g=gcd(a,b);return [a/g,b/g]};
  const v=Array.from({length:8},(_,i)=>[i&1,(i>>1)&1,(i>>2)&1]);
@@ -32,11 +32,32 @@ function core(){
      [d]:"Это размер скидки в процентах. Запиши сумму оплаты в рублях.",
      [100-d]:"Это доля оплаты в процентах. Сколько рублей приходится на эту долю?"})];
  }},
- graph:{title:"Линейная функция",level:"7–9 класс",intro:"Измени наклон и высоту прямой. Найди смысл коэффициентов k и b.",link:"/trainers/oge-task22-functions-graphs.html",linkLabel:"Сложные графики ОГЭ №22",cases:[[-1,2],[2,-1],[-2,1],[1,-3],[3,0],[-3,2],[0,3],[2,2],[-1,-2],[1,0]],problem:([k,b])=>`Прямая проходит через (0; ${fmt(b)}) и (1; ${fmt(k+b)}). Восстанови её наклон и предскажи следующую точку.`,steps:([k,b])=>[
- st("Чему равен y при x = 0?",b,"Подставь x = 0: произведение kx станет нулём.","b — ордината пересечения с вертикальной осью."),
- st("Найди k: на сколько изменится y за один шаг вправо? Сохрани знак.",k,"Вычти ординату первой точки из ординаты второй.","k — изменение y при одном шаге вправо."),
- st("Проверь формулу: чему равен y при x = 1?",k+b,`Умножь ${fmt(k)} на 1 и прибавь ${fmt(b)}.`,`Подставили x = 1 в ${eq(k,b)} и получили ординату второй точки.`),
- st("Чему равен y при x = 2?",2*k+b,`Умножь ${fmt(k)} на 2 и прибавь ${fmt(b)}.`,"Две точки позволяют проверить построение прямой.")]},
+ graph:{title:"Линейная функция",level:"7–9 класс",intro:"Сравни, как меняется y за один и за несколько шагов по x.",link:"/trainers/oge-task22-functions-graphs.html",linkLabel:"Сложные графики ОГЭ №22",
+ cases:[[-1,2,0,3],[2,-1,-1,3],[-2,1,-1,1],[1,-3,-1,3],[3,0,-1,1],[-3,2,-1,1],[0,3,-2,1],[2,2,-2,1],[-1,-2,-1,3],[1,0,-2,1],[.5,1,-2,3],[-1.5,1,-2,3]],
+ problem:([k,b,x1,x2])=>`Прямая проходит через точки A (${fmt(x1)}; ${fmt(k*x1+b)}) и B (${fmt(x2)}; ${fmt(k*x2+b)}). Найди y при x = 2.`,
+ steps:([k,b,x1,x2])=>{
+  const y1=k*x1+b,y2=k*x2+b,dx=x2-x1,dy=y2-y1,target=2*k+b;
+  const subtrahend=n=>n<0?`(${fmt(n)})`:fmt(n);
+  return [
+   st("На сколько единиц вырос x при движении от A к B?",dx,
+    `Из абсциссы B вычти абсциссу A. Вычисли ${fmt(x2)} − ${subtrahend(x1)}.`,
+    `По горизонтали прошли ${fmt(x2)} − ${subtrahend(x1)} = ${dx}.`,
+    {[-dx]:"Мы идём от A к B вправо. Проверь порядок вычитания."}),
+   st("На сколько изменился y от A до B? Учти знак.",dy,
+    `Начни с ординаты точки B. Вычти из неё ординату точки A, то есть ${fmt(y1)}.`,
+    `Изменение по вертикали равно ${fmt(y2)} − ${subtrahend(y1)} = ${fmt(dy)}.`,
+    dy===0?{[y1]:"Это высота обеих точек. Как она изменилась?"}:{[-dy]:"Сравни высоту B с высотой A. При движении вниз изменение отрицательное, вверх — положительное."}),
+   st("Чему равен наклон k — изменение y за одну единицу вправо?",k,
+    `Изменение x равно ${dx}. Раздели изменение y на это число.`,
+    `За одну единицу вправо y меняется на ${fmt(dy)} / ${dx} = ${fmt(k)}.`,
+    dy===0?{[b]:"Это высота горизонтальной прямой. Меняется ли y при движении вправо?"}:
+     {[dy]:"Это изменение за весь путь от A до B. Сколько единиц по x в этом пути?",[-k]:"Проверь знак наклона. При движении вправо прямая растёт или убывает?"}),
+   st("Чему равен y при x = 2?",target,
+    `От A до x = 2 изменение x равно ${2-x1}. Умножь его на k и прибавь результат к ${fmt(y1)}.`,
+    `От A значение x увеличилось на ${2-x1}. Прибавили к ${fmt(y1)} число ${fmt(k*(2-x1))} и получили ${fmt(target)}. Уравнение прямой — ${eq(k,b)}.`,
+    k===0?{0:"Нулевой наклон означает постоянную высоту. На какой высоте лежит A?"}:
+     {[y2]:"Это ордината точки B. Сравни её абсциссу с 2 и определи направление движения."})];
+ }},
  pythagoras:{title:"Теорема Пифагора",level:"8–9 класс",intro:"Сравни площади квадратов, построенных на сторонах прямоугольного треугольника.",link:"/trainers/oge-task15-triangles.html",linkLabel:"Треугольники ОГЭ №15",cases:[[3,4,5,0],[6,8,10,0],[5,12,13,0],[9,12,15,1],[8,15,17,1],[7,24,25,1],[12,16,20,0],[16,30,34,1]],problem:([a,b,c,m])=>m?`Гипотенуза равна ${c} см, один катет — ${a} см. Найди второй катет.`:`Катеты прямоугольного треугольника равны ${a} см и ${b} см. Найди гипотенузу.`,steps:([a,b,c,m])=>[
  st(`Найди площадь квадрата на катете длиной ${a} см.`,a*a,`Умножь ${a} на ${a}.`,"Площадь квадрата равна квадрату длины стороны.",{[a]:"Это длина катета. Сколько квадратных сантиметров в квадрате на нём?"}),
  m?st(`Найди площадь квадрата на гипотенузе длиной ${c} см.`,c*c,`Умножь ${c} на ${c}.`,"Площадь квадрата на гипотенузе равна сумме площадей квадратов на катетах."):
@@ -46,11 +67,16 @@ function core(){
    st("Найди площадь квадрата на гипотенузе.",c*c,`Сложи ${a*a} и ${b*b}.`,"На гипотенузе получаем сумму обеих площадей.",
     {[b*b-a*a]:"Разность меньше площади квадрата на большем катете. Какая сторона самая длинная?"}),
  st("Найди длину неизвестной стороны.",m?b:c,`Какое положительное число при возведении в квадрат даёт ${m?b*b:c*c}?`,`Площадь квадрата равна ${m?b*b:c*c} см², его сторона — ${m?b:c} см.`,{[m?b*b:c*c]:"Это площадь квадрата. Извлеки квадратный корень, чтобы найти длину."})]},
- probability:{title:"Вероятность и случайный опыт",level:"7–11 класс",intro:"Вытягивай шар и возвращай его в мешок. Сравни частоту с теоретической вероятностью.",link:"/trainers/oge-task10-probability.html",linkLabel:"Вероятность ОГЭ №10",cases:[[3,2],[2,6],[4,6],[7,3],[1,4],[6,2],[5,5],[8,2],[3,7],[9,1]],problem:([g,o])=>`В мешке ${g} зелёных и ${o} оранжевых шаров. Случайно достают один шар.`,steps:([g,o])=>[
- st("Сколько всего равновозможных исходов (шаров)?",g+o,`Сложи ${g} и ${o}.`,"Каждый шар — один равновозможный исход."),
- st("Сколько исходов благоприятствуют появлению зелёного шара?",g,"Посчитай только зелёные шары.",`Подходят ${g} из ${g+o} шаров. В исходной дроби запиши эти количества, затем попробуй сократить её.`),
- st("Запиши вероятность зелёного шара дробью (например 1/2) или десятичным числом.",g/(g+o),`Раздели ${g} на ${g+o}.`,`${g}/${g+o}${frac(g,g+o)[0]===g?"":" = "+frac(g,g+o).join("/")} = ${fmt(g/(g+o))}. При сокращении дроби вероятность не меняется.`,{[o/(g+o)]:"Это вероятность оранжевого шара."}),
- st("Какова вероятность оранжевого шара? Дробь или десятичное число.",o/(g+o),`Вычти вероятность зелёного из 1 или раздели ${o} на ${g+o}.`,"Вероятности двух противоположных событий в сумме равны 1.")]},
+ probability:{title:"Вероятность и случайный опыт",level:"7–11 класс",intro:"Вытягивай шар и возвращай его в мешок. Сравни частоту с теоретической вероятностью.",link:"/trainers/oge-task10-probability.html",linkLabel:"Вероятность ОГЭ №10",cases:[[3,2],[2,6],[4,6],[7,3],[1,4],[6,2],[5,5],[8,2],[3,7],[9,1]],
+ problem:([g,o])=>`В мешке ${g} зелёных и ${o} оранжевых шаров. Вытягивают один шар. У каждого шара одинаковый шанс.`,
+ steps:([g,o])=>[
+  st("Сколько равновозможных исходов, если различать каждый шар?",g+o,`Сложи ${g} и ${o}.`,"Каждому шару соответствует один исход.",{2:"Цветов два. Сколько отдельных шаров можно достать?"}),
+  st("Сколько исходов благоприятствуют появлению зелёного шара?",g,"Посчитай только зелёные шары.",`Подходят ${g} из ${g+o} шаров. В исходной дроби запиши эти количества, затем попробуй сократить её.`,{[g+o]:"Это все шары. Сколько из них зелёных?"}),
+  st("Какова вероятность зелёного шара? Запиши дробью, десятичным числом или в процентах.",g/(g+o),`Раздели ${g} на ${g+o}.`,`${g}/${g+o}${frac(g,g+o)[0]===g?"":" = "+frac(g,g+o).join("/")} = ${fmt(g/(g+o))}. При сокращении дроби вероятность не меняется.`,
+   {...(g===o?{}:{[o/(g+o)]:"Проверь, какие шары попали в числитель. Нужны только зелёные."}),[g]:"Это количество зелёных шаров. Какую долю всех шаров они составляют?"}),
+  st("Какова вероятность оранжевого шара? Можно записать в процентах или дробью.",o/(g+o),`Сравни число оранжевых шаров с общим количеством ${g+o}.`,
+   g===o?"Оба цвета представлены поровну, шансы одинаковы.":"Шар может быть только одного из двух цветов. Вероятности этих событий в сумме равны 1.",
+   g===o?{}:{[g/(g+o)]:"Это доля зелёных шаров. Какая часть приходится на оставшиеся шары?"})]},
  derivative:{title:"От секущей к касательной",level:"10–11 класс",intro:"Приближай вторую точку к первой. Наблюдай, к чему стремится наклон секущей.",link:"/ege-profil/trainers/derivative-t8.html",linkLabel:"Производная, ЕГЭ профиль",cases:[[1],[2],[-1],[-2],[0],[3],[-3],[1.5],[-1.5]],problem:([a])=>`Функция f(x) = x². Точка A имеет абсциссу ${fmt(a)}. Найди f′(${fmt(a)}).`,steps:([a])=>[
  st("Найди ординату A, то есть f(a).",a*a,`Возведи ${fmt(a)} в квадрат.`,"A лежит на параболе."),
  st("Возьмём B при x = a + 1. Найди её ординату.",(a+1)**2,`Возведи ${fmt(a+1)} в квадрат.`,"B тоже лежит на параболе."),
@@ -94,12 +120,21 @@ function core(){
  }
  // A bare number uses the unit displayed beside the field. When a unit
  // is explicitly written it must agree, even if the numeric part is right.
- function quantity(text,unit){
+ function quantity(text,unit,probability=false){
   const raw=String(text).trim();
-  const suffix=unit && raw.match(/(₽|руб\.?|%|с?м(?:²|\^2|2)?)$/iu);
+  // maxlength cuts pasted numbers before the submit handler can see them.
+  // Check the intact entry instead. Even a 45-character decimal percent
+  // expands to a rational shorter than parseExact's 100-character limit.
+  if(raw.length>45)return {value:"",formatError:"Запись слишком длинная. Введи число или дробь до 45 знаков."};
+  // Keep percentage input rational. Never compare rounded decimal strings.
+  if(probability&&raw.endsWith("%")){
+   const number=parseExact(raw.slice(0,-1));
+   if(number)return {value:number[0]+"/"+(number[1]*100n)};
+  }
+  const suffix=unit && raw.match(/(₽|руб\.?|%|мин\.?|шт\.?|с?м(?:²|\^2|2)?)$/iu);
   if(!suffix)return {value:raw};
-  const given=suffix[1].toLowerCase().replace(/руб\.?/u,"₽").replace(/\^?2$/u,"²");
-  const measure={"%":"доля в процентах","₽":"сумма в рублях","см":"длина в сантиметрах","см²":"площадь в квадратных сантиметрах","м":"длина в метрах"};
+  const given=suffix[1].toLowerCase().replace(/руб\.?/u,"₽").replace(/^мин\.$/u,"мин").replace(/^шт$/u,"шт.").replace(/\^?2$/u,"²");
+  const measure={"мин":"длительность в минутах","шт.":"запись количества шаров","%":"доля в процентах","₽":"сумма в рублях","см":"длина в сантиметрах","см²":"площадь в квадратных сантиметрах","м":"длина в метрах"};
   return {value:raw.slice(0,suffix.index).trim(),unitError:given!==unit?`Здесь нужна ${measure[unit]}. Проверь единицу измерения.`:""};
  }
  return {fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse,matchesExact,quantity};
@@ -234,12 +269,110 @@ function app(){
    elem("p","identity","a² + b² = c²"));
   panel.append(details);
  }
+ function lineGraph(discover){
+  const [goalK,goalB,ax,bx]=first();
+  const k=discover?state.k:goalK,b=discover?state.b:goalB;
+  const ready=k===goalK&&b===goalB;
+  const x1=discover?0:ax,x2=discover&&!ready?1:bx;
+  const y1=k*x1+b,y2=k*x2+b;
+  const step=discover&&state.wide?2:1;
+  const name=(letter,x,y)=>`${letter} (${fmt(x)}; ${fmt(y)})`;
+  const A=name("A",x1,y1),B=name("B",x2,y2);
+  const p=svg("0 0 364 276"),X=x=>186+x*36/step,Y=y=>132-y*18;
+  p.setAttribute("class","slope");
+  p.setAttribute("aria-label",`Прямая через ${A} и ${B}. Шаг сетки по x — ${step}, по вертикали — одна единица.`);
+  const clip=add(add(p,"defs"),"clipPath",{id:"plot-clip"});
+  add(clip,"rect",{x:X(-4*step),y:Y(6),width:288,height:216});
+  const grid=(n,cls)=>({class:cls,stroke:n?"#c0d1c9":"#466458","stroke-width":n?1:2.2});
+  for(let i=-4;i<=4;i++){
+   const u=i*step;
+   add(p,"line",{...grid(i,i?"grid-x":"grid-x axis-y"),x1:X(u),x2:X(u),y1:Y(6),y2:Y(-6)});
+   boxtext(p,X(u),268,fmt(u),"#374f46",17);
+  }
+  for(let i=-6;i<=6;i++){
+   add(p,"line",{...grid(i,i?"grid-y":"grid-y axis-x"),x1:X(-4*step),x2:X(4*step),y1:Y(i),y2:Y(i)});
+   if(i%2===0)boxtext(p,19,Y(i)+6,fmt(i),"#374f46",18);
+  }
+  boxtext(p,347,Y(0)+6,"x");boxtext(p,X(0),16,"y");
+  const g=add(p,"g",{"clip-path":"url(#plot-clip)"});
+  add(g,"line",{class:"function-line",x1:X(-4*step),x2:X(4*step),y1:Y(-4*step*k+b),y2:Y(4*step*k+b),stroke:"#205d47","stroke-width":3.6});
+  if(k!==0){
+   add(g,"path",{d:`M${X(x1)} ${Y(y1)} H${X(x2)} V${Y(y2)}`,fill:"none",stroke:"#ab4b25","stroke-width":3,"stroke-dasharray":"6 4"});
+   // Two inner strokes mark the right angle of the coordinate increments.
+   const arm=Math.min(9,Math.abs(Y(y1)-Y(y2))*.38);
+   add(g,"path",{d:`M${X(x2)-arm} ${Y(y1)} v${-Math.sign(k)*arm} h${arm}`,fill:"none",stroke:"#893e24","stroke-width":1.8});
+  }
+  for(const [x,y,sign,label] of [[x1,y1,-1,A],[x2,y2,1,B]]){
+   add(p,"circle",{cx:X(x),cy:Y(y),r:6,fill:sign<0?"#174b38":"#a84724",stroke:"white","stroke-width":1.5,"aria-label":label});
+   const text=boxtext(p,X(x)+sign*15,Math.max(38,Math.min(235,Y(y)+6+sign*(k<0?-12:12))),label[0],"#173d32",19);
+   text.setAttribute("stroke","#edf2e9");text.setAttribute("stroke-width",4);text.setAttribute("paint-order","stroke");
+  }
+  if(!discover){legend(`${A}   ·   ${B}`);return}
+  legend(`${eq(k,b)}   ·   Шаг по x — ${step}`);
+  const change=`От ${A} до ${B} изменение x равно ${x2-x1}, а изменение y равно ${fmt(y2-y1)}. За единицу вправо y меняется на ${fmt(k)}.`;
+  msg(change+(step===2?" На экране тот же путь по x стал вдвое короче. Наклон k не изменился.":""));
+  setReady(ready);
+ }
+ function chanceResults(panel){
+  const {samples}=state;
+  if(!samples.length)return;
+  const [green,orange]=first(),percent=100*green/(green+orange);
+  panel.append(elem("h3","series-title","Серии с возвращением"),
+   elem("p","series-key",`Черта — вероятность зелёного (${fmt(percent)} %). Полоска — частота в серии. Для каждой длины показано до двух последних серий.`));
+  const results=elem("ol","sample-results");
+  for(const {n,count} of samples){
+   // All offered batch sizes give an exact percentage with at most two decimals.
+   const rate=count*100/n;
+   const row=elem("li","",`${n} опытов: ${count} зелёных, ${n-count} оранжевых (${fmt(rate)}% зелёных)`);
+   const track=elem("div","trial-track"),bar=elem("div","trial-fill"),marker=elem("span","trial-mark");
+   track.setAttribute("aria-hidden","true");bar.style.width=rate+"%";marker.style.left=percent+"%";
+   track.append(bar,marker);row.append(track);results.append(row);
+  }
+  panel.append(results);
+  if(samples.filter(s=>s.n===20).length<2)return;
+  const choices=elem("div","actions"),result=elem("div","trial-reply");
+  result.setAttribute("role","status");
+  function check(index){
+   state.prediction=index;
+   for(const [i,b] of Array.from(choices.children).entries())b.setAttribute("aria-pressed",String(index===i));
+   result.replaceChildren(elem("strong","",index===1?"Верно, обязательного сближения нет.":"Частота может оказаться и ближе, и дальше."),
+    elem("p","","Условный пример, отдельно от твоих серий. Пусть в 20 опытах зелёный выпал 11 раз. Частота 55 %, до 60 % не хватает 5 процентных пунктов."),
+    elem("p","","В 200 опытах могли выпасть 108 зелёных. Это 54 %, разница уже 6 пунктов. При 110 зелёных частота осталась бы 55 %, а при 118 стала бы 59 %, всего в одном пункте от 60 %."),
+    elem("p","","В длинных сериях большие отклонения менее вероятны. Гарантии для каждой серии нет. После возвращения шара состав мешка тот же."));
+  }
+  for(const [i,label] of ["Да, обязательно","Может быть дальше"].entries()){
+   const b=button(label,()=>check(i),"secondary");b.setAttribute("aria-pressed","false");choices.append(b);
+  }
+  panel.append(elem("p","trial-question","Обязательно ли частота в 200 опытах будет ближе к 60 %, чем в 20?"),choices,result);
+  if(state.prediction!==undefined)check(state.prediction);
+ }
+ function chanceObservation(green,orange){
+  const {draws,samples}=state,total=green+orange;
+  const short=samples.filter(s=>s.n===20);
+  const chance=`Шанс зелёного при следующем вытягивании — ${green}/${total} (${fmt(100*green/total)} %).`;
+  if(!draws&&!samples.length)return "Вытяни шар. Перед каждым новым опытом возвращаем его и перемешиваем шары.";
+  const last=samples[samples.length-1];
+  const note=state.batch?
+   `В последней серии ${last.count} зелёных из ${last.n} (${fmt(100*last.count/last.n)} %).`:
+   `Последний шар — ${state.last}. Его вернули. По одному выпало ${state.green} зелёных из ${draws}.`;
+  let next;
+  if(!draws)next="Теперь вытяни один шар.";
+  else if(!short.length)next="Запусти серию из 20 опытов.";
+  else if(short.length===1)next="Запусти ещё одну серию из 20 опытов.";
+  else{
+   const [a,b]=short.map(s=>s.count*5);
+   const comparison=a===b?`В обеих сериях по 20 частота совпала — ${a} %.`:`В двух сериях по 20 получились ${a} % и ${b} %.`;
+   next=comparison+" Обязательно ли более длинная серия даст частоту ближе к вероятности?";
+  }
+  return `${note} ${chance} ${next}`;
+ }
  function investigate(){
   const panel=$("investigation");
   panel.replaceChildren();
   const [price,discount]=first();
   if(topic==="percent" && state.pct===discount)priceExperiment(panel,price,discount);
   if(topic==="pythagoras" && state.move)areaProof(panel);
+  if(topic==="probability")chanceResults(panel);
   panel.hidden=!panel.children.length;
  }
  function draw(){
@@ -252,13 +385,7 @@ function app(){
    legend(discover?`Скидка ${d}% (оранжевый). Платим ${100-d}% (зелёный).`:"Оранжевым выделена скидка, зелёным — оплата.");
    if(discover){msg(`Скидка ${fmt(a*d/100)} ₽. Платим ${fmt(a*(100-d)/100)} ₽.`);setReady(d===b)}
   }else if(topic==="graph"){
-   const k=discover?state.k:a,bb=discover?state.b:b,p=svg("0 0 400 350"),x=n=>200+n*23,y=n=>175-n*23;
-   const defs=add(p,"defs"),clip=add(defs,"clipPath",{id:"plot-clip"});add(clip,"rect",{x:38,y:14,width:324,height:322});
-   for(let n=-7;n<=7;n++){add(p,"line",{x1:x(n),x2:x(n),y1:14,y2:336,stroke:n===0?"#506b61":"#d6e1d9","stroke-width":n===0?2:1});add(p,"line",{x1:38,x2:362,y1:y(n),y2:y(n),stroke:n===0?"#506b61":"#d6e1d9","stroke-width":n===0?2:1});if(n&&n%2===0){boxtext(p,x(n),y(0)+15,String(n),"#52635c",11);boxtext(p,x(0)-13,y(n)+4,String(n),"#52635c",11)}}
-   const g=add(p,"g",{"clip-path":"url(#plot-clip)"});add(g,"line",{x1:x(-7),x2:x(7),y1:y(-7*k+bb),y2:y(7*k+bb),stroke:"#24684f","stroke-width":3});
-   add(g,"path",{d:`M${x(0)} ${y(bb)} H${x(1)} V${y(k+bb)}`,fill:"none",stroke:"#b65b39","stroke-width":2.5,"stroke-dasharray":"5 3"});
-   for(const xx of [0,1])add(g,"circle",{cx:x(xx),cy:y(k*xx+bb),r:5,fill:xx?"#b65b39":"#24684f"});
-   boxtext(p,375,169,"x");boxtext(p,210,12,"y");legend(eq(k,bb));if(discover){msg(`При x = 0: y = ${fmt(bb)}. При движении на 1 вправо y изменяется на ${fmt(k)}.`);setReady(k===a&&bb===b)}
+   lineGraph(discover);
   }else if(topic==="pythagoras"){
    const p=svg("0 0 410 340"),scale=220/(a+b+c),A=[80+a*scale,145],B=[80+a*scale,145-a*scale],C=[80+(a+b)*scale,145];
    const pts=z=>z.map(q=>q.join(",")).join(" "),sq3=[A,B,[B[0]-a*scale,B[1]],[A[0]-a*scale,A[1]]],sq4=[A,C,[C[0],C[1]+b*scale],[A[0],A[1]+b*scale]],sq5=[B,C,[C[0]+a*scale,C[1]-b*scale],[B[0]+a*scale,B[1]-b*scale]];
@@ -292,14 +419,23 @@ function app(){
     msg(state.move?"Все клетки поместились точно. Мы проверили один треугольник. А если катеты другие?":"Нажми «Сложить площади», чтобы сравнить их с площадью большого квадрата.");setReady(state.move)
    }else legend("Знак ? обозначает неизвестную сторону.");
   }else if(topic==="probability"){
-   const bag=elem("div","bag");for(let i=0;i<a+b;i++){const ball=elem("span",i<a?"ball green":"ball orange",String(i+1));bag.append(ball)}viz.append(bag);legend(`${a} зелёных, ${b} оранжевых. Все шары равновозможны.`);
-   if(discover){const total=state.draws,green=state.green;const stats=elem("div","stats");stats.append(elem("span","",`По одному: ${total}`),elem("span","",`Зелёных: ${green}`),elem("span","",`Оранжевых: ${total-green}`));viz.append(stats);if(state.samples.length){
-     viz.append(elem("p","series-title","Отдельные серии с возвращением"));
-     const results=elem("ul","sample-results");
-     for(const {n,count} of state.samples)results.append(elem("li","",`${n} опытов: ${count} зелёных, ${n-count} оранжевых (${fmt(Math.round(1000*count/n)/10)}% зелёных)`));
-     viz.append(results);
+   const bag=elem("div","bag");
+   for(let i=0;i<a+b;i++)bag.append(elem("span",i<a?"ball green":"ball orange",String(i+1)));
+   bag.setAttribute("aria-hidden","true");viz.append(bag);
+   legend(`${a} зелёных, ${b} оранжевых. У всех шаров равные шансы.`);
+   if(discover){
+    const {draws,green}=state;
+    const stats=elem("div","stats");
+    stats.append(elem("span","",`По одному: ${draws}`),elem("span","",`Зелёных: ${green}`),elem("span","",`Оранжевых: ${draws-green}`));
+    viz.append(stats);
+    if(draws){
+     const track=elem("div","single-track"),part=elem("div","single-green");
+     track.setAttribute("aria-hidden","true");part.style.width=100*green/draws+"%";track.append(part);viz.append(track);
+     legend(`Частота зелёного по одному — ${green}/${draws}`);
     }
-    if(total){const bar=elem("div","area-strip"),one=elem("div","area-a",`${green}`),two=elem("div","area-b",`${total-green}`);one.style.flex=String(green);two.style.flex=String(total-green);one.hidden=!green;two.hidden=total===green;bar.append(one,two);viz.append(bar);msg(`Последний шар: ${state.last}. Вернули в мешок. Частота: ${green} из ${total} (≈ ${fmt(Math.round(1000*green/total)/10)}%). Вероятность: ${a} из ${a+b} (${fmt(a/(a+b)*100)}%). Частота не обязана совпадать с вероятностью.`)}else msg("Начни опыт: вытягивай по одному шару.");if(state.seriesMessage)msg(state.seriesMessage);setReady(total>0 && state.samples.filter(sample=>sample.n===20).length>=2)}
+    msg(chanceObservation(a,b));
+    setReady(draws>0&&state.samples.filter(s=>s.n===20).length>=2);
+   }
   }else if(topic==="derivative"){
    const h=discover?state.h:1,bb=a+h;
    const visibleY=Math.max(6,a*a+1,bb*bb+1);
@@ -362,7 +498,13 @@ function app(){
  function buildControls(){
   controls.replaceChildren();
   if(topic==="percent"){range("Скидка, %",0,100,1,state.pct,n=>{state.pct=n;state.forecast=undefined;draw()});}
-  if(topic==="graph"){range("k =", -3,3,1,state.k,n=>{state.k=n;draw()});range("b =", -3,3,1,state.b,n=>{state.b=n;draw()});}
+  if(topic==="graph"){
+   range("k =",-3,3,.5,state.k,n=>{state.k=n;draw()});
+   range("b =",-3,3,1,state.b,n=>{state.b=n;draw()});
+   const label=()=>state.wide?"Вернуть шаг оси x":"Удвоить шаг оси x";
+   const changeScale=button(label(),()=>{state.wide=!state.wide;changeScale.textContent=label();draw();focusVisible(changeScale)},"secondary");
+   changeScale.id="x-scale";controls.append(changeScale);
+  }
   if(topic==="pythagoras"){
    const label=()=>state.move?"Вернуть клетки":"Сложить площади";
    const move=button(label(),()=>{state.move=!state.move;move.textContent=label();draw()});
@@ -371,20 +513,21 @@ function app(){
   if(topic==="probability"){
    const [green,orange]=first();
    const drawGreen=()=>Math.random()*(green+orange)<green;
-   controls.append(button("Вытянуть шар",()=>{
+   const single=button("Вытянуть шар",()=>{
     const found=drawGreen();state.green+=Number(found);state.draws++;
-    state.seriesMessage="";state.last=found?"зелёный":"оранжевый";draw();
-   }));
-   for(const n of [20,200,2000])controls.append(button(`${n} опытов`,()=>{
-    let count=0;for(let i=0;i<n;i++)count+=Number(drawGreen());
-    const older=state.samples.filter(sample=>sample.n===n);
-    if(older.length>=2)state.samples.splice(state.samples.indexOf(older[0]),1);
-    state.samples.push({n,count});state.samples.sort((a,b)=>a.n-b.n);
-    state.seriesMessage=`В новой серии ${count} зелёных из ${n}. Вероятность зелёного равна ${green}/${green+orange}. `+
-     (!state.draws?"Теперь вытяни один шар.":state.samples.filter(s=>s.n===20).length<2?
-      "Сравни две серии по 20 опытов.":"Обязательно ли более длинная серия даёт частоту ближе к этой дроби?");
-    draw();
-   },"secondary"));
+    state.batch=false;state.last=found?"зелёный":"оранжевый";draw();focusVisible(single);
+   });
+   controls.append(single);
+   for(const n of [20,200,2000]){
+    const run=button(`${n} опытов`,()=>{
+     let count=0;for(let i=0;i<n;i++)count+=Number(drawGreen());
+     const older=state.samples.filter(sample=>sample.n===n);
+     if(older.length>=2)state.samples.splice(state.samples.indexOf(older[0]),1);
+     state.samples.push({n,count});state.batch=true;
+     draw();focusVisible(run);
+    },"secondary");
+    controls.append(run);
+   }
   }
   if(topic==="derivative"){
    const setH=n=>{state.h=n;draw()};
@@ -472,6 +615,7 @@ function app(){
  }
  function stepUnit(){
   if(topic==="percent")return si===2?"%":"₽";
+  if(topic==="probability"&&si<2)return "шт.";
   if(topic==="pythagoras")return si===3?"см":"см²";
   return "";
  }
@@ -492,9 +636,9 @@ function app(){
  input.oninput=()=>{if(!passed){feedback.textContent="";feedback.className="feedback"}};
  form.onsubmit=e=>{
   e.preventDefault();if(passed)return;
-  const {value,unitError}=quantity(input.value,stepUnit()),step=cfg.steps(first())[si];
+  const {value,unitError,formatError}=quantity(input.value,stepUnit(),topic==="probability"&&si>=2),step=cfg.steps(first())[si];
   if(!Number.isFinite(parse(value))){
-   feedback.textContent=stepUnit()?"Введи число. Единица измерения уже стоит рядом с полем.":"Введи число. Для дроби можно использовать запись 3/5.";
+   feedback.textContent=formatError||(stepUnit()?"Введи число. Единица измерения уже стоит рядом с полем.":"Введи число. Для записи дроби раздели числитель и знаменатель знаком «/».");
    feedback.className="feedback error";return;
   }
   attempts++;

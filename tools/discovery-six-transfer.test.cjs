@@ -33,13 +33,17 @@ const examples = {
     { unit: '', solve: ([x1, y1, x2, y2, x]) => y1 + (x - x1) * (y2 - y1) / (x2 - x1),
       errors: [-2, -6, 7, -1] },
     { unit: 'мин', solve: ([t1, v1, t2, v2, v]) => t1 + (v1 - v) * (t2 - t1) / (v1 - v2),
-      errors: [3, 6, 4, 12] }
+      errors: [(20 - 14) / 4, (32 - 14) / 4, (32 - 20) / (7 - 4), 7 + (7 - 4)] },
+    { unit: '', solve: ([x1, y1, x2, y2, x]) => ((x2 - x) * y1 + (x - x1) * y2) / (x2 - x1),
+      errors: [(8 - 4) / 2, (-4 - 8) / 8, 8 + 3 * 12 / 8, 8 - 3 * 12] }
   ],
   probability: [
     { unit: '', solve: ([r, b, w]) => (r + b) / (r + b + w),
       errors: [11 / 20, 4 / 20, 5 / 20, 9, 45] },
     { unit: 'шт.', solve: ([green, n, d]) => green * (d - n) / n,
-      errors: [6 * 8 / 3, 8 - 3, 6 / 3, 8] }
+      errors: [9 * 8 / 3, 8 - 3, 9 / 3, 8] },
+    { unit: '', solve: ([yellow, blue]) => yellow / (yellow + blue),
+      errors: [9 / 20, (20 - 9) / 20, 13 / 20, 1 / 2] }
   ],
   derivative: [
     { unit: '', solve: ([a, b]) => (b ** 2 - a ** 2) / (b - a),
@@ -60,12 +64,12 @@ const examples = {
   ]
 };
 
-test('six topics, fourteen different prompts and 57 targeted incorrect answers', () => {
+test('six topics, sixteen different prompts and 65 targeted incorrect answers', () => {
   assert.deepEqual(Object.keys(bank).sort(), Object.keys(examples).sort());
   const tasks = Object.values(bank).flat();
-  assert.equal(tasks.length, 14);
-  assert.equal(new Set(tasks.map(t => t.prompt)).size, 14);
-  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 57);
+  assert.equal(tasks.length, 16);
+  assert.equal(new Set(tasks.map(t => t.prompt)).size, 16);
+  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 65);
 });
 
 for (const [topic, tasks] of Object.entries(examples)) {
@@ -117,7 +121,7 @@ function checkSteps(topic, data, answers) {
     }
   }
   for (const fresh of bank[topic]) {
-    assert.notEqual(fresh.answer, answers.at(-1), 'Repeated final answer: ' + fresh.prompt);
+    assert.ok(!answers.includes(fresh.answer), label + ' repeats a transfer key: ' + fresh.prompt);
   }
 }
 
@@ -151,6 +155,56 @@ test('pythagoras — derive the missing side from the two given sides in every c
     checkSteps('pythagoras', data, [first, second, area, length]);
   }
   assert.deepEqual(branches, new Set([true, false]));
+});
+
+test('graph — recover each slope and target from the two printed points', () => {
+  const { cases, problem } = config.graph;
+  assert.equal(cases.length, 12);
+  const runs = new Set(), directions = new Set();
+  let fractional = false;
+  for (const data of cases) {
+    const [k, b, x1, x2] = data;
+    const prompt = problem(data);
+    const [left, y1, right, y2, target] = givens(prompt);
+    assert.deepEqual([left, right, target], [x1, x2, 2], prompt);
+    assert.ok(left < right && target !== left && target !== right, prompt);
+    const dx = right - left, dy = y2 - y1, slope = dy / dx;
+    assert.equal(slope, k, prompt);
+    assert.equal(y1 - slope * left, b, prompt);
+    checkSteps('graph', data, [dx, dy, slope, y2 + (target - right) * slope]);
+    runs.add(dx);
+    directions.add(Math.sign(dy));
+    if (!Number.isInteger(slope)) fractional = true;
+  }
+  assert.ok(runs.size > 1, 'the distance between the two given abscissas must vary');
+  assert.deepEqual(directions, new Set([-1, 0, 1]));
+  assert.ok(fractional, 'include a non-integral slope');
+});
+
+test('probability — count outcomes and accept exact fractions, including equal groups', () => {
+  const { cases, problem } = config.probability;
+  assert.equal(cases.length, 10);
+  const balances = new Set();
+  for (const data of cases) {
+    const [g, o] = givens(problem(data));
+    assert.deepEqual([g, o], data);
+    const total = g + o;
+    const answers = [total, g, g / total, o / total];
+    checkSteps('probability', data, answers);
+    assert.ok(matchesExact(g + '/' + total, answers[2]));
+    assert.ok(matchesExact(o + '/' + total, answers[3]));
+    balances.add(Math.sign(g - o));
+  }
+  assert.deepEqual(balances, new Set([-1, 0, 1]));
+});
+
+test('probability — observed frequency differs from the next draw with replacement', () => {
+  const task = bank.probability[2];
+  const [yellow, blue, draws, hits] = givens(task.prompt);
+  assert.deepEqual([yellow, blue, draws, hits], [7, 13, 20, 9]);
+  assert.ok(matchesExact(yellow + '/' + (yellow + blue), task.answer));
+  assert.equal(matchesExact(hits + '/' + draws, task.answer), false);
+  assert.ok(task.errors[hits / draws]);
 });
 
 test('two favourable outcomes out of eight remain two even when 2/8 reduces to 1/4', () => {
@@ -195,4 +249,21 @@ test('the next triangle requires a different final length in either direction', 
   const {cases,steps} = config.pythagoras;
   const answers = cases.map(data => steps(data).at(-1).a);
   assert.equal(new Set(answers).size, answers.length);
+});
+
+test('only probabilities accept percent notation as a fraction, with no rounding', () => {
+  const {quantity} = require('../trainers/discovery-workshop.js');
+  const probability = raw => quantity(raw,'',true).value;
+  for (const raw of ['0,45','45 %','45,0%','90/2%','9/20']) {
+    assert.ok(matchesExact(probability(raw),0.45),raw);
+  }
+  for (const raw of ['45','45%%','45 % %','45/0%','44,99999999999999999999%','45,0000000000000000001 %']) {
+    assert.ok(!matchesExact(probability(raw),0.45),raw);
+  }
+  assert.ok(!matchesExact(quantity('45%','').value,0.45));
+  assert.ok(matchesExact(quantity('45%','%').value,45));
+  assert.ok(quantity('45%','шт.').unitError);
+  assert.ok(quantity('8,5 шт.','мин').unitError);
+  assert.ok(matchesExact(probability('45,'+'0'.repeat(41)+'%'),0.45));
+  assert.ok(quantity('45,'+'0'.repeat(42)+'%','',true).formatError);
 });

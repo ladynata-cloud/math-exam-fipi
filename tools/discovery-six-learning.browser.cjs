@@ -314,8 +314,92 @@ async function run(browser,width,height) {
     assert.match(await $('#transfer-message-2').innerText(),/после подсказки/);
     await fits();
   }
+  // The physical run halves when each grid cell is worth two x units.
+  // The points, equation and entry into practice must remain the same.
+  await open('graph');
+  await $('#controls input').first().fill('-1');
+  await $('#controls input').last().fill('2');
+  const points=()=>$('#visual svg circle').evaluateAll(list=>list.map(p=>[p.getAttribute('aria-label'),Number(p.getAttribute('cx'))]));
+  const before=await points();
+  await $('#x-scale').press('Enter');
+  const after=await points();
+  assert.deepEqual(before.map(p=>p[0]),after.map(p=>p[0]));
+  assert(before[1][1]>before[0][1]);
+  assert.equal(before[1][1]-before[0][1],2*(after[1][1]-after[0][1]));
+  assert.match(await $('#visual').innerText(),/Шаг по x — 2/);
+  await fits();
+  if(folder)await page.screenshot({path:path.join(folder,'graph-'+width+'-scale.png'),fullPage:true});
+  await click('#choose-transfer');await click('#choose-discovery');
+  assert.deepEqual(await points(),after);
+  await click('#to-practice');
+  assert.doesNotMatch(await $('#visual').innerText(),/y\s*=/);
+  for(const v of [3,-3,-1,0])await solve(v);
+  await open('graph','&start=practice');
+  await solve(4);await solve(8);
+  await enter($('#answer'),8);
+  assert.match(await $('#feedback').innerText(),/за весь путь/);
+  assert(await $('#next-step').isHidden());
+  await solve(2);await solve(3);
+  await click('#choose-transfer');
+  for(const [i,wrong,correct] of [[1,10,'8,5 мин'],[2,2,'7/2']]){
+    await $('.task-switch button').nth(i).press('Enter');
+    await enter($('#result-'+i),wrong);
+    assert.equal(await $('#transfer-message-'+i).innerText(),bank.graph[i].errors[wrong]);
+    await enter($('#result-'+i),correct);
+    assert.match(await $('#transfer-message-'+i).innerText(),/исправил/);
+  }
+  await open('probability');
+  const controls=$('#controls button');
+  for(const i of [1,1,0])await controls.nth(i).press('Enter');
+  assert.deepEqual(await $('.trial-mark').evaluateAll(list=>list.map(m=>m.style.left)),['60%','60%']);
+  const reply=$('.trial-reply');
+  assert.equal(await reply.innerText(),'');
+  await $('#investigation button').first().press('Enter');
+  const counterexample=await reply.innerText();
+  assert.match(counterexample,/Условный пример[\s\S]*108.*54 %.*110.*55 %.*118.*59 %/);
+  await fits();
+  if(folder)await page.screenshot({path:path.join(folder,'probability-'+width+'-series.png'),fullPage:true});
+  await click('#choose-transfer');await click('#choose-discovery');
+  assert.equal(await reply.innerText(),counterexample);
+  await controls.last().press('Enter');
+  assert.equal(await $('.sample-results li').count(),0);
+  assert(await $('#to-practice').isDisabled());
+  // A wrong percentage is a numeric attempt, just like a wrong fraction.
+  for(const [i,wrong,correct] of [[0,'55 %','45 %'],[2,'45%','35 %'],[2,'34,999999999999999999999 %','7/20'],[2,'1/0','35%']]){
+    await open('probability');await click('#choose-transfer');
+    await $('.task-switch button').nth(i).press('Enter');
+    await enter($('#result-'+i),wrong);
+    assert(await $('#transfer-'+i+' .result').isHidden());
+    if(wrong==='45%')assert.match(await $('#transfer-message-'+i).innerText(),/частота/);
+    await enter($('#result-'+i),correct);
+    assert.match(await $('#transfer-message-'+i).innerText(),wrong==='1/0'?/с первой попытки/:/исправил/);
+    if(wrong!=='1/0')assert((await $('#transfer-'+i+' .note').innerText()).includes(wrong));
+  }
+  // Native maxlength used to truncate the last digit or the wrong unit.
+  await open('probability','&start=practice');
+  const tooLong='8,'+'0'.repeat(45)+'1';
+  await enter($('#answer'),tooLong);
+  assert.equal(await $('#answer').inputValue(),tooLong);
+  assert.match(await $('#feedback').innerText(),/слишком длинная/);
+  assert(await $('#next-step').isHidden());
+  await solve('8 шт.');await solve(2);
+  await enter($('#answer'),'0,25'+'0'.repeat(32)+'1');
+  assert(await $('#next-step').isHidden());
+  await solve('25 %');await solve('75%');
+  for(const [i,raw,correct] of [[0,'0,45'+'0'.repeat(32)+'1','45%'],[1,'15'+' '.repeat(35)+'%','15 шт.']]){
+    await open('probability');await click('#choose-transfer');
+    await $('.task-switch button').nth(i).press('Enter');
+    const field=$('#result-'+i);
+    await enter(field,raw);
+    assert.equal(await field.inputValue(),raw);
+    assert(await $('#transfer-'+i+' .result').isHidden());
+    if(i===1)assert.match(await $('#transfer-message-1').innerText(),/единицу/);
+    await fits();
+    await enter(field,correct);
+    assert.match(await $('#transfer-message-'+i).innerText(),/исправил/);
+  }
   assert.deepEqual(problems,[]);
-  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof');
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers');
   await context.close();
 }
 (async()=>{
