@@ -135,6 +135,7 @@ export function checkAnswer(task, raw) {
   if (!x) return [false, range ?
     'Запиши один промежуток, например [0; 3), или неравенство вида 0 ≤ a < 3.' :
     'Введи одно число или дробь со знаком / и ненулевым знаменателем.'];
+  if (task.guidance) return [false, task.guidance];
   return [false, range ? 'Проверь обе границы по отдельности. Сколько решений получается на каждой из них?' :
     'Ответ пока не совпал. Проверь, какую величину нужно найти. Ниже можно открыть подсказку.'];
 }
@@ -363,8 +364,8 @@ export function createWorkshop(data, n, url, course) {
       <a data-practice class="pq-link" href="${url('quick')}">Короткая задача →</a>
     </header>
     <h2 tabindex="-1">${lesson.title}</h2>
-    <button type="button" class="pw-plan" aria-expanded="false" aria-controls="pw-goal-${n} pw-stages-${n}">
-      <span>Опыт · 1 из ${stages.length}</span><span>Этапы занятия</span>
+    <button type="button" class="pw-plan" aria-expanded="false" aria-controls="pw-goal-${n} pw-stages-${n} pw-pair-${n}">
+      <span>Опыт · 1 из ${stages.length}</span><span>Этапы и А/Б</span>
     </button>
     <p class="pw-goal" id="pw-goal-${n}">${lesson.goal}</p>
     <nav class="pw-stages" id="pw-stages-${n}" aria-label="Этапы занятия">
@@ -372,6 +373,13 @@ export function createWorkshop(data, n, url, course) {
         `<a data-practice href="${url(id)}"><span>${i+1}</span> ${label}</a>`).join('')}
     </nav>
     <div class="pw-body"></div>
+    <nav class="ab-entry" id="pw-pair-${n}" aria-label="Практикум А и Б">
+      <div><strong>Практикум А и Б</strong>
+        <small>${{19:'От суммы к разности',18:'Два корня или один?',14:'Та же диагональ, другая грань',17:'От одной площади ко всей трапеции'}[n]}</small>
+      </div>
+      <a data-practice href="${url('pair-a')}" aria-label="Практикум № ${n}, вариант А">Вариант А</a>
+      <a data-practice href="${url('pair-b')}" aria-label="Практикум № ${n}, вариант Б">Вариант Б</a>
+    </nav>
     <small class="pq-credit">Профильный ЕГЭ · Авторские задачи MathExam</small>
     <nav class="pw-links" aria-label="Продолжить в курсе">
       <h3>Ещё задачи № ${n}</h3>
@@ -433,15 +441,27 @@ export function createWorkshop(data, n, url, course) {
   }
   const menu = root.querySelector('.pw-stages');
   const plan = root.querySelector('.pw-plan');
+  const pair = root.querySelector('.ab-entry');
+  const compact = matchMedia('screen and (max-width:760px)');
+  function placePair() {
+    const collapsed = compact.matches && root.classList.contains('pw-experiment') &&
+      plan.getAttribute('aria-expanded') !== 'true';
+    // Never detach a focused link when the viewport changes.
+    if (pair.contains(document.activeElement)) return;
+    if (collapsed || !root.classList.contains('pw-experiment')) body.after(pair);
+    else menu.after(pair);
+  }
   plan.addEventListener('click', () => {
     plan.setAttribute('aria-expanded', String(plan.getAttribute('aria-expanded') !== 'true'));
+    placePair();
   });
   const link = root.querySelector('.pq-link');
   // Keep the focused stage reachable when rotating a phone or zooming a page.
-  matchMedia('screen and (max-width:760px)').addEventListener('change', ({matches}) => {
+  compact.addEventListener('change', ({matches}) => {
     if (!root.classList.contains('pw-experiment')) return;
-    if (matches && menu.contains(document.activeElement)) plan.setAttribute('aria-expanded', 'true');
+    if (matches && (menu.contains(document.activeElement) || pair.contains(document.activeElement))) plan.setAttribute('aria-expanded', 'true');
     if (!matches && document.activeElement === plan) tabs[0].focus();
+    placePair();
   });
   let previous = 'try';
   function show(stage) {
@@ -455,6 +475,7 @@ export function createWorkshop(data, n, url, course) {
     root.querySelector('.pw-goal').hidden = short;
     if (short) body.after(menu);
     else body.before(menu);
+    placePair();
     if (!screens.has(stage)) screens.set(stage, build(stage));
     tabs.forEach((tab,i) => tab.setAttribute('aria-current', stages[i][0] === stage ? 'step' : 'false'));
     body.replaceChildren(screens.get(stage));
