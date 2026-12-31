@@ -62,6 +62,15 @@
   else root.addEventListener('DOMContentLoaded',start,{once:true});
 })(window);
 
+// Load the same masthead used by standalone pages.
+(function () {
+  if (self !== top || document.querySelector('script[data-mx-site-return]')) return;
+  const script = document.createElement('script');
+  script.dataset.mxSiteReturn = '';
+  script.src = '/learning/site-return.js';
+  document.head.append(script);
+})();
+
 /* Frozen course pages share their HTML with printed and offline editions.
    Mount classroom controls only on the public site, outside those editions. */
 (function () {
