@@ -1,8 +1,3 @@
-# 31 декабря 2026 — полевые измерения в главе VIII
-
-- Глава [«Подобные треугольники» №1396](https://github.com/ladynata-cloud/math-exam-fipi/pull/1396) опубликована [сборкой d26a881f](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52971545930). Проверены страницы, упражнения и пакет.
-- [Второе измерение у маяка](tasks/ATANASYAN_FIELD_CHECK.md) проверяется отдельно. Результат выпуска фиксируется в PR и журнале Pages.
-
 # 31 декабря 2026 — практикум внутри четырёх занятий
 
 - В [№1399](https://github.com/ladynata-cloud/math-exam-fipi/pull/1399) исправлена видимость отклика опыта. [Pages опубликовал f6f3989c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). На сайте сверены одиннадцать файлов, проверены опыты, короткие задачи и двенадцать переходов с возвратом.
@@ -24,6 +19,11 @@
 - [Исправление №1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) прошло [публикацию af3c38a7](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52934545710). При быстрой смене подсказки ответом в №14 отметка о помощи сохраняется.
 - [Четыре прямых входа и короткие задачи](tasks/2026-12-31-profile-first-move.md) вошли в [№1394](https://github.com/ladynata-cloud/math-exam-fipi/pull/1394). Отдельную сборку сменила [публикация 8aae22e2](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52944932935) с теми же файлами занятий. На сайте сверены десять файлов, проверены задачи и 12 переходов в полный курс с возвратом. [Показ и типичные ошибки](reports/profile-first-move/README.md).
 - После [публикации 32b1f51c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52948354424) повторён вход с телефона. На 320 × 568 кнопка доступна, но при выборе новой грани и сдвиге основания весь рисунок остаётся ниже экрана. [Видимость отклика](tasks/2026-12-31-profile-mobile-feedback.md) проверяется отдельно. [Снимки и измерения](reports/profile-mobile-feedback/README.md).
+
+# 31 декабря 2026 — полевые измерения в главе VIII
+
+- Глава [«Подобные треугольники» №1396](https://github.com/ladynata-cloud/math-exam-fipi/pull/1396) опубликована [сборкой d26a881f](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52971545930). Проверены страницы, упражнения и пакет.
+- [Второе измерение у маяка](tasks/ATANASYAN_FIELD_CHECK.md) проверяется отдельно. [Кадры и расчёты](reports/atanasyan-field-check/README.md). Результат выпуска фиксируется в PR и журнале Pages.
 
 # 31 декабря 2026 — подобные треугольники, 8 класс
 
