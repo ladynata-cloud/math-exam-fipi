@@ -340,7 +340,18 @@ def prediction(page, expected_cd):
     for selector in (".sm-givens",".sm-hint",".sm-feedback"):
         expect(loc(selector)).not_to_contain_text(leak)
     visible = chart.locator("text").all_text_contents()
+    assert "D" not in visible
     assert visible.count(str(expected_cd)) <= (1 if expected_cd in (12,36) else 0)
+
+
+def drag_station_left(page):
+    page.locator(".sm-chart").evaluate("e=>e.scrollIntoView({block:'center'})")
+    x,y = page.locator("[data-station] circle").first.evaluate(
+        "e=>{let r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
+    page.mouse.move(x,y)
+    page.mouse.down()
+    page.mouse.move(x-80,y,steps=6)
+    page.mouse.up()
 
 
 def fieldwork(page, atlas):
@@ -348,18 +359,24 @@ def fieldwork(page, atlas):
     page.set_viewport_size({"width":360,"height":740})
     station = loc(".sm-station input")
     reply = loc("input[name=distance]")
-    for name, mistake, value, start, lengths in (
-        ("final",16,48,2,(32,24,16,12)), ("bay",36,1260,1,(36,24,20,9))
+    for name, mistake, value, start, target, new_ab, lengths in (
+        ("final",16,48,2,1,40,(32,24,16,12)), ("bay",36,1260,1,3,56,(36,24,20,9))
     ):
         page.goto(atlas+"similarity.html#"+name)
         expect(loc(".sm-pager [aria-current]")).to_have_attribute("href","#"+name)
         assert page.evaluate("document.activeElement.getBoundingClientRect().bottom<=innerHeight")
-        for selector in (".sm-question h2",".sm-station input"):
-            expect(loc(selector)).to_be_in_viewport(ratio=1)
-        expect(station).to_have_value(str(start))
+        expect(loc(".sm-question h2")).to_be_in_viewport(ratio=1)
+        expect(reply).to_be_in_viewport(ratio=1)
+        expect(loc(".sm-station")).to_be_hidden()
+        expect(loc("[data-move]")).to_be_hidden()
+        drag_station_left(page)
+        expect(loc(".sm-givens")).to_contain_text("CD = "+str(lengths[start]))
         answer(page,mistake,False)
         expect(loc(".sm-feedback")).to_be_in_viewport(ratio=0.99)
+        mistake_text = loc(".sm-feedback").text_content()
         loc("[data-help]").tap()
+        expect(loc(".sm-feedback")).to_be_hidden()
+        expect(loc(".sm-feedback")).to_have_text(mistake_text)
         expect(loc(".sm-hint")).to_be_in_viewport(ratio=0.99)
         if name=="bay":
             for term in ("36 м","AC","площадь"):
@@ -367,32 +384,51 @@ def fieldwork(page, atlas):
             expect(loc("[data-base]").first).to_be_visible()
             reply.fill("1")
             expect(loc("[data-base]").first).to_be_visible()
+            expect(loc(".sm-hint")).to_be_visible()
             expect(loc(".sm-hint")).to_contain_text("42")
         loc(".sm-field textarea").fill(NOTE)
         answer(page,value)
+        expect(loc(".sm-good")).to_be_visible()
         expect(loc(".sm-good")).to_contain_text("Передвинь")
+        expect(loc(".sm-station")).to_be_hidden()
         loc(".sm-calculation summary").press("Enter")
-        loc(".sm-chart").evaluate("e=>e.scrollIntoView({block:'center'})")
-        x,y = loc("[data-station] circle").first.evaluate(
-            "e=>{let r=e.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
-        page.mouse.move(x,y)
-        page.mouse.down()
-        page.mouse.move(x-80,y,steps=6)
-        page.mouse.up()
-        expect(station).to_have_value("0")
+        loc("[data-move]").tap()
+        expect(loc(".sm-station")).to_be_hidden()
+        drag_station_left(page)
+        expect(loc(".sm-givens")).to_contain_text("AB = "+str(new_ab))
         expect(reply).to_have_value("")
         expect(loc(".sm-hint")).to_be_hidden()
-        prediction(page,lengths[0])
+        prediction(page,lengths[target])
         loc(".sm-response [type=submit]").tap()
         expect(loc(".sm-error")).not_to_be_empty()
         answer(page,value,False)
         answer(page,lengths[start],False)
+        expect(loc(".sm-chart [data-trial]")).to_be_visible()
+        expect(loc(".sm-chart [data-ray]")).to_be_visible()
+        expect(loc(".sm-station")).to_be_hidden()
+        prediction(page,lengths[target])
         loc("[data-help]").tap()
         expect(loc(".sm-hint")).to_be_in_viewport(ratio=0.99)
-        prediction(page,lengths[0])
+        expect(loc(".sm-feedback")).to_be_hidden()
+        prediction(page,lengths[target])
+        loc("[data-return]").press("Enter")
+        expect(reply).to_have_value(str(value))
+        expect(loc(".sm-hint")).to_be_hidden()
+        loc("[data-move]").press("Enter")
+        expect(reply).to_have_value(str(lengths[start]))
         page.reload()
         expect(reply).to_have_value(str(lengths[start]))
         expect(loc(".sm-error")).not_to_be_empty()
+        expect(loc(".sm-station")).to_be_hidden()
+        prediction(page,lengths[target])
+        answer(page,lengths[target])
+        expect(loc(".sm-good")).to_be_visible()
+        expect(station).to_be_visible()
+        expect(station).to_have_value(str(target))
+        expect(loc(".sm-chart [data-trial]")).to_have_count(0)
+        assert "D" in loc(".sm-chart svg text").all_text_contents()
+        drag_station_left(page)
+        expect(station).to_have_value("0")
         for pos,cd in enumerate(lengths):
             if pos:
                 station.press("ArrowRight")
@@ -400,11 +436,13 @@ def fieldwork(page, atlas):
             expect(loc(".sm-calculation div")).to_be_hidden()
             if pos==start:
                 expect(reply).to_have_value(str(value))
+            elif pos==target:
+                expect(reply).to_have_value(str(cd))
             else:
-                if pos:
-                    expect(reply).to_have_value("")
+                expect(reply).to_have_value("")
                 prediction(page,cd)
                 answer(page,cd)
+            if pos!=start:
                 expect(loc(".sm-chart svg")).to_contain_text(str(cd))
             expect(loc(".sm-good")).to_contain_text("Верно")
             loc(".sm-calculation summary").press("Enter")
@@ -427,7 +465,9 @@ def fieldwork(page, atlas):
             station.press("ArrowRight")
         expect(reply).to_have_value(str(value))
         reply.fill("0")
+        expect(station).to_be_visible()
         station.press("ArrowLeft")
+        expect(station).to_have_value(str(start-1))
         expect(reply).not_to_have_accessible_name(re.compile(r"\bCD\b"))
         expect(loc(".sm-good")).to_have_count(0)
         if name=="bay":
@@ -466,11 +506,13 @@ def legacy_fieldwork(page, atlas):
     expect(loc(".sm-field textarea")).to_have_value(NOTE)
     expect(loc("input[name=distance]")).to_have_value("48")
     expect(loc(".sm-good")).to_contain_text("Передвинь")
-    loc("[data-left]").tap()
+    expect(loc(".sm-station")).to_be_hidden()
+    loc("[data-move]").tap()
     expect(loc("input[name=distance]")).to_have_value("")
     expect(loc(".sm-good")).to_have_count(0)
     prediction(page,24)
     answer(page,48,False)
+    expect(loc(".sm-station")).to_be_hidden()
     answer(page,24)
     loc("[data-left]").press("Enter")
     expect(loc(".sm-station input")).to_be_focused()
@@ -515,8 +557,10 @@ def demo(page,atlas):
             page.keyboard.press("Escape")
             answer(page,{"final":48,"bay":1260,"cape":20}[name])
             if name!="cape":
-                loc("[data-left]").tap()
-                answer(page,24 if name=="final" else 36)
+                expect(loc(".sm-station")).to_be_hidden()
+                loc("[data-move]").tap()
+                answer(page,24 if name=="final" else 9)
+                expect(loc(".sm-station input")).to_be_visible()
             loc(".sm-field textarea").fill(NOTE)
         assert page.evaluate("journal")==[]
     page.goto(atlas+"similarity.html?demo=1&board=1#chapter")

@@ -107,6 +107,7 @@ test('Coastal surveys and cape: lengths, perpendiculars, collinearity and invari
    assert.doesNotMatch(svg,/NaN|Infinity|undefined/);
    assert.match(svg,/h13v13M[\d.]+ [\d.]+v13h13/);
    assert.equal(svg.includes('>?</text>'),!solved);
+   if(site===2)assert.match(svg,/data-cape transform="translate[^"]+rotate\(-31\)/);
    if(site===2&&!solved)assert.doesNotMatch(svg,/>20<|AL\s*=\s*20\b/);
   }
  }
@@ -128,6 +129,26 @@ test('A CD prediction hides the reading, places a miss at its true distance and 
   assert.doesNotMatch(solved,/data-trial/);
   assert.deepEqual(readings(solved),[...known,m.cd].sort());
   assert.ok(solved.includes('CD = '+m.cd+' м'));
+ }
+});
+test('The miss ray follows the submitted mark through B, not the true D',()=>{
+ const m=lighthouse.survey(0,1);
+ const svg=lighthouse.chart(m,{predict:true,guess:16});
+ assert.match(svg,/data-trial transform="translate\(332,308\)"/);
+ assert.ok(svg.includes('d="M332,308L92,116"')); // AL would measure 32, not 48.
+ assert.ok(!svg.includes('cx="332" cy="340"'));
+ assert.doesNotMatch(svg,/>D<|>24<|CD\s*=\s*24/);
+ for(const site of [0,1])for(let i=0;i<4;i++){
+  const sample=lighthouse.survey(site,i);
+  for(const guess of [1,7,11.25,17,38,1260,1e75]){
+   const view=lighthouse.chart(sample,{predict:true,guess});
+   const ray=/class="sm-sight" d="M([0-9.,-]+)L([0-9.,-]+)"/.exec(view);
+   assert.ok(ray);
+   const u=ray[1].split(',').map(Number),v=ray[2].split(',').map(Number);
+   close(area([u,sample.B,v]),0);
+   assert.doesNotMatch(view,/NaN|Infinity/);
+   assert.ok(!view.includes('cx="'+sample.D[0]+'" cy="'+sample.D[1]+'"'));
+  }
  }
 });
 test('Input never treats blanks, non-finite numbers or a missing choice as a valid attempt',()=>{

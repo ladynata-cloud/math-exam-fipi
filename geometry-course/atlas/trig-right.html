@@ -216,6 +216,14 @@ body.sm-lesson{
 .sm-station [data-right]{grid-area:2/4}
 .sm-station button{border:1px solid #7896a8;background:#25465b;color:white;border-radius:50%;padding:0;width:44px;flex:none;font-size:1.25rem}
 .sm-station button:disabled{opacity:.48}
+.sm-field [data-move],.sm-field [data-return]{margin-top:10px;white-space:normal}
+.sm-field .sm-response input.sm-accepted{border-color:var(--teal)}
+.sm-lesson .sm-field input.sm-accepted:focus-visible{outline-color:var(--teal)}
+.sm-field .sm-chart:has(+[hidden]){touch-action:auto}
+@media(prefers-reduced-motion:no-preference){
+ .sm-field .sm-sight{stroke-dasharray:1;animation:sm-aim .55s ease-out both}
+}
+@keyframes sm-aim{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .sm-light{animation:sm-beacon 4s ease-in-out 1 alternate;transform-origin:0 -31px}
 @keyframes sm-beacon{0%{transform:rotate(-6deg);opacity:.55}100%{transform:rotate(12deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.sm-light{animation:none}}
@@ -338,6 +346,14 @@ body.sm-lesson{
    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
  }
  .sm-lesson:has(.sm-field) .sm-sites{margin:2px 0}
+}
+@media screen and (max-width:420px) and (max-height:630px) and (orientation:portrait){
+ /* The chart repeats all three values. Keep their live text for assistive technology. */
+ .sm-field .sm-copy .sm-givens{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .sm-field .sm-instrument{font-size:12px;padding-block:0 2px}
+ .sm-field .sm-question{padding-block:6px 3px}
+ .sm-field .sm-copy p.sm-direct{margin-block:4px}
+ .sm-lesson:not(.sm-project) .sm-field .sm-chart{max-width:288px}
 }
 @media print{
  .sm-lesson .sm-sharelinks,.sm-points,.sm-pager,.sm-sharing,.sm-lesson .sm-buttons{display:none}
@@ -6227,7 +6243,85 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       <circle cy="-31" r="26" fill="url(#sm-glow)"/>
     </g>`;
   }
+  // The trial line runs from the pupil's mark through B. Only its visible
+  // portion is drawn. A wrong attempt must never plot the true D.
+  function sightLine(m,guess,h,solved){
+    const {A,B,C,D,L,ab,bc}=m;
+    const [x,y]=A;
+    if(solved)return `<path class="sm-sight" d="M${D}L${L}" pathLength="1" stroke="${mint}" stroke-width="4" fill="none"/>`;
+    if(!Number.isFinite(guess)||guess<=0)return '';
+    const miss='#ffa48b',height=guess*ab/bc;
+    const start=Math.min(4*guess,h-y),end=Math.min(4*height,y);
+    const from=[B[0]+start*bc/guess,y+start],to=[B[0]-end*bc/guess,y-end];
+    const hit=height*4<=y-8,mark=y+4*guess<h-10;
+    return `<g data-ray>
+       ${hit?`<path d="M${A}L${B}L${to}Z" fill="${miss}" fill-opacity=".08" stroke="${miss}" stroke-dasharray="5 6" stroke-width="2"/>`:''}
+       <path class="sm-sight" d="M${from}L${to}" pathLength="1" stroke="${miss}" stroke-width="3.5" fill="none"/>
+       ${hit?pin([x,to[1]],miss,6):''}
+       ${mark?`<g data-trial transform="translate(${C[0]},${y+4*guess})"><path d="M-8-8L8 8M8-8L-8 8" stroke="${miss}" stroke-width="5"/></g>`:''}
+       </g>`;
+  }
+  // Keep the survey in metres. Rotate the whole construction, including
+  // its angle marks, and use the same transform for the upright labels.
+  function capeChart(m,opts={}){
+    const {A,B,C,D,L,ab,bc,cd,distance}=m;
+    const theta=-31, rad=theta*Math.PI/180, c=Math.cos(rad),s=Math.sin(rad);
+    const point=([x,y])=>[109+c*(x-A[0])-s*(y-A[1]),241+s*(x-A[0])+c*(y-A[1])];
+    const name=(p,dx,dy,t,color=chalk)=>{
+      const [x,y]=point(p);
+      return label(x+dx,y+dy,t,color,24);
+    };
+    const middle=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+    const alpha=Math.atan2(distance,ab),bx=B[0],y=B[1];
+    const arc=sign=>{
+      const r=sign*25;
+      return `M${bx+r} ${y}A25 25 0 0 1 ${bx+r*Math.cos(alpha)} ${y+r*Math.sin(alpha)}`;
+    };
+    const shore=`M${point([A[0]-155,y])}L${point(C)}Q341 100 369 108L391 123 389 135 402 141 409 176 396 194 404 203 390 231 364 246 343 244 321 265Q258 266 232 370`;
+    const caption=`Прямой участок берега идёт от A через B к C вверх направо. AL и CD перпендикулярны AC. Из D маяк L виден через B. AB = ${ab} м, BC = ${bc} м, CD = ${cd} м.`+
+      (opts.solved?' AL = '+distance+' м.':'');
+    return `<svg viewBox="0 0 448 360" role="img" aria-label="${caption}" stroke-linecap="round" stroke-linejoin="round" font-family="system-ui, sans-serif">
+      <defs>
+        <linearGradient id="sm-strait" x2="0" y2="1"><stop stop-color="#0a223b"/><stop offset="1" stop-color="#136582"/></linearGradient>
+        <linearGradient id="sm-lamp"><stop stop-color="#ffdc8a" stop-opacity=".68"/><stop offset="1" stop-color="#ffdc8a" stop-opacity="0"/></linearGradient>
+        <radialGradient id="sm-glow"><stop stop-color="#ffea92"/><stop offset="1" stop-color="#ffda70" stop-opacity="0"/></radialGradient>
+        <pattern id="sm-ripples" width="104" height="48" patternUnits="userSpaceOnUse" fill="none" stroke="#7be2ea" stroke-opacity=".20" stroke-width="1.5">
+          <path d="M8 13q10-4 20 0t20 0m14 22q7-3 14 0t14 0"/>
+        </pattern>
+      </defs>
+      <rect width="448" height="360" fill="url(#sm-strait)"/>
+      <rect width="448" height="360" fill="url(#sm-ripples)"/>
+      <g fill="none" stroke="#69d8cf"><path d="${shore}" opacity=".12" stroke-width="40"/><path d="${shore}" opacity=".28" stroke-width="14"/></g>
+      <path d="${shore}H-30Z" fill="#2d604f" stroke="#c4d6b5" stroke-width="3"/>
+      <path d="M-8 340Q90 296 143 276T301 201L340 166 368 175 375 204 351 231 304 239Q244 262 202 370H-8Z" fill="#214a43"/>
+      <g fill="none" stroke="#a4d4b1" opacity=".32" stroke-width="1.7">
+        <path d="M11 356Q119 289 180 307T244 277Q265 229 307 228T362 196"/>
+        <path d="M61 368Q119 311 159 325T216 308M140 362Q171 339 189 351"/>
+        <path d="M225 205Q260 196 278 172T345 127Q365 129 376 145"/>
+      </g>
+      <g transform="translate(251 52) rotate(-12)">
+        <path d="M-67 11L-25 2M-68-11L-25-2M-46 1H-27" fill="none" stroke="#a4e5ed" stroke-width="2" opacity=".55"/>
+        <path d="M-24-8Q9-12 26 0Q9 12-24 8Z" fill="#fef8de"/>
+        <path d="M-19-6H7L13 0 7 6H-19Z" fill="#db7046"/><path d="M-5-6H5L8 0 5 6H-5Z" fill="#315776"/>
+      </g>
+      <path d="M333 302q10-6 17 2q7-7 16-4m14-24q7-4 12 2q5-5 12-3m-88 50q6-4 11 1q4-5 10-3" fill="none" stroke="#c9ece6" stroke-width="2.6"/>
+      ${beacon(point(L))}
+      <g data-cape transform="translate(109 241) rotate(${theta}) translate(${-A[0]} ${-A[1]})">
+        <path d="M${L}L${A}L${B}Z" fill="${mint}" fill-opacity=".16" stroke="${mint}" stroke-width="3.4"/>
+        <path d="M${D}L${C}L${B}Z" fill="${sun}" fill-opacity=".23" stroke="${sun}" stroke-width="3.4"/>
+        <path d="M${A}H${C[0]}" stroke="${chalk}" stroke-width="3"/>
+        <path d="M${A[0]} ${y-13}h13v13M${C[0]-13} ${y}v13h13" stroke="${chalk}" stroke-width="2.4" fill="none"/>
+        <path d="${arc(-1)}${arc(1)}" stroke="${sun}" stroke-width="2.8" fill="none"/>
+        ${pin(A,chalk)}${pin(C,chalk)}${pin(D,sun)}${pin(L,mint)}${pin(B,sun,7)}
+      </g>
+      ${name(A,-7,31,'A')}${name(B,1,-22,'B',sun)}${name(C,1,-16,'C')}${name(D,11,29,'D',sun)}${name(L,-30,-8,'L',mint)}
+      ${name(middle(A,L),-25,15,opts.solved?distance:'?',mint)}${name(middle(A,B),12,29,ab)}
+      ${name(middle(B,C),-14,-13,bc)}${name(middle(C,D),25,-4,cd,sun)}
+    </svg>`;
+  }
+
   function chart(m,opts={}){
+    if(m.site===2)return capeChart(m,opts);
     const {site,A,B,C,D,L,ab,bc,cd,distance}=m;
     const [x,y]=A, bx=B[0],cx=C[0],ly=L[1],dy=D[1], h=site===0?414:398;
     const alpha=Math.atan2(distance,ab);
@@ -6238,18 +6332,12 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     const {predict,solved,guess,base}=opts;
     const hidden=predict&&!solved;
     const trial=hidden&&Number.isFinite(guess)&&guess>0;
-    const shown=trial&&y+4*guess<h-10;
     const caption='Вид сверху. A, B и C лежат на берегу. AL и CD перпендикулярны AC. Из D маяк L виден через B. '+
       'AB = '+ab+' м, BC = '+bc+' м, '+(hidden?'найди CD.':'CD = '+cd+' м.')+
       (solved||predict?' AL = '+distance+' м.':'')+
       (base?' Выделено основание AC.':'')+(trial?' Твоя отметка '+(guess<cd?'ближе к C, чем нужно.':'дальше от C, чем нужно.'):'');
-    // Until a prediction, display the perpendicular, without the intersection.
-    // If a trial misses, put the cross at the submitted distance, never clamp it.
     const ruler=hidden?
-      `<path d="M${C}V${h-12}" stroke="${sun}" stroke-width="3" stroke-dasharray="6 7"/>
-       ${trial?`<path d="M${B}L${D}" stroke="${mint}" stroke-width="3"/>${pin(D,mint)}`:''}
-       ${shown?`<g data-trial transform="translate(${cx},${y+4*guess})"><path d="M-8-8L8 8M8-8L-8 8" stroke="#ff9e82" stroke-width="5"/></g>`:''}
-       ${label(cx+42,y+75,'CD?',sun)}`:
+      `<path d="M${C}V${h-12}" stroke="${sun}" stroke-width="3" stroke-dasharray="6 7"/>`:
       `<path d="M${D}L${C}L${B}Z" fill="${sun}" fill-opacity=".22" stroke="${sun}" stroke-width="3"/>
        ${pin(D,sun)}${label(cx-8,dy+27,'D',sun)}${label(cx+29,(dy+y)/2+9,cd,sun)}`;
     const highlight=base?`<g data-base fill="none" stroke-width="7"><path d="M${A}H${bx}" stroke="${mint}"/><path d="M${B}H${cx}" stroke="${sun}"/>${pin(B,sun,9)}</g>`:'';
@@ -6266,7 +6354,8 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       ${bay(y)}${beacon(L)}
       ${site===1?`<path d="M${L}L${C}L${A}Z" fill="${mint}" fill-opacity=".15" stroke="${mint}" stroke-width="2" stroke-dasharray="6 5"/>`:''}
       <path d="M${L}L${A}L${B}Z" fill="${mint}" fill-opacity=".16" stroke="${mint}" stroke-width="3"/>
-      ${ruler}${shore}${highlight}${marks}${arc(-1)}${hidden&&!trial?'':arc(1)}
+      ${ruler}${shore}${highlight}${marks}${arc(-1)}${hidden?'':arc(1)}
+      ${predict?sightLine(m,guess,h,solved):''}
       ${pin(A,chalk)}${pin(C,chalk)}${pin(L,mint)}
       <g data-station><circle cx="${bx}" cy="${y}" r="15" fill="${sun}" opacity=".22"/>${pin(B,sun,8)}</g>
       ${label(x-24,y+19,'A')}${label(cx+19,y-12,'C')}
@@ -6287,10 +6376,20 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     v.passed=!!(v.passed&&v.tried&&v.checkedAt>0&&v.checkedAt<=plan.stations.length&&
       SimRecords.response({answer:firstAnswer},v.answer)?.right);
     v.confirmed=false;
+    const sighting=i=>journal.open('sighting.'+site+'.'+i,{answer:'',tried:false,help:false});
+    // Exploration follows a checked prediction. Merely seeing the first
+    // answer, including on an older release, never unlocks the slider.
+    let free=!cape&&plan.stations.some((_,i)=>{
+      const saved=sighting(i).state;
+      return saved.tried&&SimRecords.response({answer:survey(site,i).cd},saved.answer)?.right;
+    });
+    function target(){
+      const normal=area?3:1;
+      return v.checkedAt===normal+1?0:normal;
+    }
     let entry;
     function select(){
-      entry=v.passed&&v.checkedAt!==v.station+1?
-        journal.open('sighting.'+site+'.'+v.station,{answer:'',tried:false,help:false}):record;
+      entry=v.passed&&v.checkedAt!==v.station+1?sighting(v.station):record;
     }
     select();
     const predict=()=>entry!==record;
@@ -6321,6 +6420,8 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
             <button type="button" data-help aria-expanded="false" aria-controls="sm-field-hint">Подсказка</button></div>
           </form>
           <div class="sm-feedback" role="status"></div>
+          <button type="button" data-move class="primary" hidden></button>
+          <button type="button" data-return hidden>← К первому замеру</button>
           <div class="sm-hint" id="sm-field-hint" hidden></div>
           <div class="sm-warning" role="alert"></div>
           <details class="sm-calculation"><summary>Сверить расчёт</summary><div></div></details>
@@ -6338,10 +6439,16 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       </div>`;
     const q=s=>host.querySelector(s), range=q('input[type=range]'), map=q('figure');
     const answer=q('input[name=distance]'), message=q('.sm-feedback'), hint=q('.sm-hint');
+    const advance=q('[data-move]'),back=q('[data-return]');
     const solution=q('.sm-calculation'), tangent=q('.sm-notes details');
     const warn=()=>{q('.sm-warning').textContent=record.warning||entry.warning;};
     const save=(target=entry)=>{target.save();warn();};
-    const result=(s,ok=false)=>{message.className='sm-feedback '+(ok?'sm-good':'sm-error');message.textContent=s;};
+    function result(s,ok=false){
+      message.hidden=!hint.hidden&&!ok;
+      message.className='sm-feedback '+(ok?'sm-good':'sm-error');
+      message.textContent=s;
+      answer.classList.toggle('sm-accepted',ok);
+    }
     function explain(m){
       q('.sm-calculation div').innerHTML=solution.open?
         `<p>Углы при A и C прямые, а ∠ABL и ∠CBD вертикальные. По двум углам △LAB ∼ △DCB.</p>`+
@@ -6357,7 +6464,7 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       const n=sub.value;
       if(sub.right){
         if(cape)return result('Верно. Объясни, почему расстояние до маяка меньше CD. Запиши пропорцию ниже.',true);
-        if(predict())return result('Верно. Из новой точки D маяк виден через B. '+(area?'Площадь осталась той же.':'Расстояние AL не изменилось.')+' Почему?',true);
+        if(predict())return result('Верно. Луч попал в маяк! '+(area?'Площадь осталась той же.':'Расстояние AL не изменилось.')+' Передвигай B и сравнивай замеры.',true);
         return result('Верно. Передвинь B и предскажи, где теперь должна стоять точка D.',true);
       }
       if(n<=0)return result('Здесь нужна положительная величина. Проверь знак и число.');
@@ -6365,9 +6472,13 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
         const old=survey(site,v.checkedAt-1);
         if(area&&n===m.area)return result('Это площадь в м². Теперь ищем длину CD в метрах. Какая сторона ей соответствует?');
         const off=m.C[1]+4*n>=(area?398:414)-10;
-        const position=off?'Твоя отметка за краем плана.':n<m.cd?'Крестик ближе к C, чем нужно.':'Крестик дальше от C, чем нужно.';
+        const height=n*m.ab/m.bc;
+        const position=off?'Твоя отметка за краем плана.':
+          Number.isInteger(height)&&height*4<m.A[1]-8?
+          `Луч пересёк прямую AL в ${height} м от берега. Маяк в ${m.distance} м.`:
+          n<m.cd?'Луч пересекает AL ближе к берегу, чем маяк.':'Луч проходит дальше маяка.';
         const cue=n===old.cd?'Это прежняя длина CD. ':n===m.distance?'Это длина AL. ':'';
-        return result(cue+position+' Сравни BC с AB. Как изменится CD по сравнению с AL?');
+        return result(cue+position+' Куда сдвинуть отметку относительно C?');
       }
       if(area&&n===m.distance)return result('36 м — длина. Нужна площадь в м². Из каких отрезков состоит всё основание AC?');
       if(area&&n===m.area*2)return result('Это площадь прямоугольника со сторонами AC и AL. Какую его часть занимает треугольник?');
@@ -6380,11 +6491,12 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     }
     function clue(m,sub){
       if(sub?.right)return cape?'Назови равные углы и запиши вершины двух треугольников в соответствующем порядке.':
-        predict()?'Сравни два положения. Сдвинулись ли точки A, C и L?':'Передвинь B на один шаг и сравни прежнее и новое значения BC.';
+        predict()?'Сравни два положения. Сдвинулись ли точки A, C и L?':'Сравни прежнее и новое значения BC после переноса B.';
       if(predict())return `От AL переходим к CD. Для такого же перехода от AB к BC на что нужно умножить ${m.ab}, чтобы получить ${m.bc}?`;
       if(area&&sub?.value===m.distance)return `Сложи длины выделенных отрезков AB и BC. Сумма ${m.ab} + ${m.bc} даст длину основания AC.`;
       if(area&&sub?.value===m.area*2)return 'Проведи через L прямую, параллельную AC. Дострой прямоугольник и посмотри, как диагональ LC делит его.';
       if(area&&sub?.value===m.ab*m.distance/2)return `Дополни основание длиной ${m.ab} м отрезком BC. Высота AL останется прежней.`;
+      if(sub&&cape)return 'Сопоставь стороны в пропорции AL/CD = AB/BC. Оставь 24/36 дробью и сократи её до умножения на 30.';
       if(sub)return m.ab===m.bc?'Здесь AB и BC равны. Сравни AL и CD. Как это поможет определить высоту LAC?':
         `BC соответствует AB. На что умножить ${m.bc}, чтобы получить ${m.ab}? Примени тот же множитель к длине CD.`;
       return 'Найди два прямых угла и вертикальные углы при B. Какие стороны лежат напротив этих вертикальных углов?';
@@ -6397,6 +6509,10 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       const base=area&&!second&&!hint.hidden&&lastHint?.value===m.distance;
       const solved=!!sub?.right;
       map.innerHTML=chart(m,{predict:second,solved,guess:sub?.value,base});
+      q('.sm-station').hidden=!free;
+      advance.hidden=!v.passed||second||cape||free;
+      if(!advance.hidden)advance.textContent='Передвинуть B до AB = '+plan.stations[target()]+' м →';
+      back.hidden=!second||free;
       range.value=m.step;
       range.setAttribute('aria-valuetext','AB равно '+m.ab+' метров');
       const ab='AB = '+m.ab+' м';
@@ -6409,9 +6525,10 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       const givens=`AB = ${m.ab} м · BC = ${m.bc} м · `+
         (second?`AL = ${m.distance} м`:`CD = ${m.cd} м`);
       if(q('.sm-givens').textContent!==givens)q('.sm-givens').textContent=givens;
-      q('.sm-direct').textContent=second?'Из D на перпендикуляре к берегу в точке C нужно видеть маяк через B.':
-        cape?'Прямые AL и CD перпендикулярны берегу AC. Из D маяк L виден через B.':
-        'Двигай B. Точка D смещается так, чтобы из неё маяк был виден через B.'+(area?' LC — пунктир.':'');
+      q('.sm-direct').textContent=second?
+        'B сместилась. Найди точку D на перпендикуляре через C, из которой маяк виден через B.':
+        area?'Из D маяк L виден через B. LC отмечено пунктиром.':
+        'AL и CD перпендикулярны AC. Из D маяк L виден через B.';
       q('.sm-response label span').textContent=second?'Длина CD, м':area?'Площадь LAC, м²':'Расстояние AL, м';
       if(answer.value!==row.answer)answer.value=row.answer;
       hint.textContent=hint.hidden?'':clue(m,lastHint);
@@ -6419,7 +6536,8 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       q('[data-help]').textContent=hint.hidden?'Подсказка':'Скрыть';
       explain(m);feedback(m,sub);warn();
     }
-    function move(step){
+    function move(step,button=false){
+      if(!button&&!free)return;
       if(step===v.station||step<0||step>=plan.stations.length)return;
       const focus=document.activeElement;
       v.station=step;
@@ -6427,11 +6545,17 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
       hint.hidden=true;
       solution.open=tangent.open=false;
       select();draw();save(record);
+      if(button){
+        q('h2').focus({preventScroll:true});
+        q('.sm-field').scrollIntoView({block:'start',behavior:'instant'});
+      }
       if((focus===q('[data-left]')||focus===q('[data-right]'))&&focus.disabled)range.focus({preventScroll:true});
     }
+    advance.onclick=()=>move(target(),true);
+    back.onclick=()=>move(v.checkedAt-1,true);
     let drag=null;
     map.onpointerdown=e=>{
-      if(cape)return;
+      if(!free)return;
       const svg=q('figure svg'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
       if(Math.hypot(p.x-model().B[0],p.y-model().B[1])>32)return;
       map.setPointerCapture(e.pointerId);drag=e.pointerId;
@@ -6465,10 +6589,12 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     q('form').onsubmit=e=>{
       e.preventDefault();edit();
       const sub=check();
-      if(!sub){result('Введи число или дробь в указанных единицах.');reveal(message);return;}
+      hint.hidden=true;
+      if(!sub){draw();result('Введи число или дробь в указанных единицах.');reveal(message);return;}
       entry.state.tried=true;
       if(!predict()&&sub.right){v.checkedAt=v.station+1;v.passed=true;}
-      draw();save();reveal(message);
+      if(predict()&&sub.right)free=true;
+      draw();save();reveal(advance.hidden?message:advance);
     };
     q('[data-help]').onclick=()=>{
       hint.hidden=!hint.hidden;

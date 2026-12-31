@@ -178,6 +178,14 @@ body.sm-lesson{
 .sm-station [data-right]{grid-area:2/4}
 .sm-station button{border:1px solid #7896a8;background:#25465b;color:white;border-radius:50%;padding:0;width:44px;flex:none;font-size:1.25rem}
 .sm-station button:disabled{opacity:.48}
+.sm-field [data-move],.sm-field [data-return]{margin-top:10px;white-space:normal}
+.sm-field .sm-response input.sm-accepted{border-color:var(--teal)}
+.sm-lesson .sm-field input.sm-accepted:focus-visible{outline-color:var(--teal)}
+.sm-field .sm-chart:has(+[hidden]){touch-action:auto}
+@media(prefers-reduced-motion:no-preference){
+ .sm-field .sm-sight{stroke-dasharray:1;animation:sm-aim .55s ease-out both}
+}
+@keyframes sm-aim{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .sm-light{animation:sm-beacon 4s ease-in-out 1 alternate;transform-origin:0 -31px}
 @keyframes sm-beacon{0%{transform:rotate(-6deg);opacity:.55}100%{transform:rotate(12deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.sm-light{animation:none}}
@@ -300,6 +308,14 @@ body.sm-lesson{
    position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden
  }
  .sm-lesson:has(.sm-field) .sm-sites{margin:2px 0}
+}
+@media screen and (max-width:420px) and (max-height:630px) and (orientation:portrait){
+ /* The chart repeats all three values. Keep their live text for assistive technology. */
+ .sm-field .sm-copy .sm-givens{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .sm-field .sm-instrument{font-size:12px;padding-block:0 2px}
+ .sm-field .sm-question{padding-block:6px 3px}
+ .sm-field .sm-copy p.sm-direct{margin-block:4px}
+ .sm-lesson:not(.sm-project) .sm-field .sm-chart{max-width:288px}
 }
 @media print{
  .sm-lesson .sm-sharelinks,.sm-points,.sm-pager,.sm-sharing,.sm-lesson .sm-buttons{display:none}
