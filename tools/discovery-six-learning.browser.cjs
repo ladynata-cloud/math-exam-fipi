@@ -32,7 +32,7 @@ async function run(browser,width,height) {
   const fits=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal scroll');
   const enter=async(input,value)=>{await input.fill(String(value));await input.press('Enter')};
   const click=async selector=>$(selector).click();
-  let count=0,wrong=0;
+  let count=0,wrong=0,changes=0,changeErrors=0;
   for (const [topic,cases] of Object.entries(bank)) {
     await open(topic);
     await click('#choose-transfer');
@@ -82,10 +82,45 @@ async function run(browser,width,height) {
       const box=$('#transfer-'+i);
       await enter(box.locator('input'),String(task.answer).replace('.',','));
       assert.match(await box.locator('.feedback').innerText(),/с первой попытки без подсказки/);
-      await box.locator('.result button').press('Enter');
+      await box.locator('.result .next-task').press('Enter');
       assert(await $('#transfer-'+((i+1)%cases.length)).isVisible());
     }
+    // The optional follow-up can be solved without opening the explanation.
+    const task=cases[2].change,probe=$('#transfer-3'),input=$('#result-3');
+    assert.equal(await $('.task-switch button').count(),3);
+    await $('.task-switch button').nth(2).press('Enter');
+    assert(await $('#transfer-2 .explain').isHidden());
+    await $('#transfer-2 .try-change').press('Enter');
+    assert.equal(await $('.task-switch button').count(),4);
+    assert.equal(await probe.locator('h2').innerText(),task.prompt);
+    assert.equal(await input.inputValue(),'');
+    await enter(input,'1/0');
+    assert.equal(await probe.locator('.note').innerText(),'');
+    const repeated=String(cases[2].answer);
+    await enter(input,repeated);
+    assert(await probe.locator('.result').isHidden());
+    assert((await probe.locator('.note').innerText()).includes(repeated));
+    for (const [value,reply] of Object.entries(task.errors)) {
+      await enter(input,value.replace('.',','));
+      assert.equal(await probe.locator('.feedback').innerText(),reply);
+      assert(await probe.locator('.result').isHidden());
+      changeErrors++;
+    }
+    await enter(input,topic==='probability'?'14/38':String(task.answer).replace('-', '−'));
+    assert.match(await probe.locator('.feedback').innerText(),/исправил/);
+    assert.equal(await probe.locator('.result p').first().innerText(),task.why);
+    await probe.locator('.next-task').press('Enter');
+    assert(await $('#transfer-2').isVisible());
+    await $('#transfer-2 .try-change').press('Enter');
+    assert.equal(await $('.task-switch button').count(),4);
+    assert(!await input.isEditable());
+    assert((await probe.locator('.note').innerText()).includes(repeated));
+    await probe.locator('summary').press('Enter');
+    assert.equal(await probe.locator('.explain').innerText(),task.explain);
+    await fits();
+    changes++;
   }
+  assert.deepEqual([count,wrong,changes,changeErrors],[18,74,6,26]);
   await open('percent');
   await click('#restart');
   await click('#choose-transfer');
@@ -502,7 +537,7 @@ async function run(browser,width,height) {
   }
   await fits();
   assert.deepEqual(problems,[]);
-  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing, fast switch, short viewport');
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing, fast switch, short viewport,',changes,'changed conditions,',changeErrors,'additional error checks');
   await context.close();
 }
 (async()=>{

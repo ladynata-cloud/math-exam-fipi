@@ -641,6 +641,7 @@ function app(){
  // The step form stays mounted. Leaving it for the model does not erase
  // the draft, a locked answer, prior help, or the first-attempt status.
  let paused=null;
+ const focusedPairs=new WeakMap();
  const independent=typeof MathExamTransfer==="function" ?
    MathExamTransfer({topic,host:$("transfer-list"),matchesExact,parse,quantity,onSupport:notePausedHelp,focusPair,watchField}) : null;
  function notePausedHelp(){
@@ -701,6 +702,12 @@ function app(){
   if(Math.abs(delta)>.5)window.scrollBy({top:delta,behavior:"instant"});
  }
  function focusPair(target,first,last,context){
+  if(!focusedPairs.has(target)||target.tagName!=="INPUT"){
+   focusedPairs.set(target,()=>{
+    const end=target.tagName==="SUMMARY"&&!target.parentElement.open?target:last;
+    if(first.getClientRects().length&&end.getClientRects().length)revealPair(target,first,end,context);
+   });
+  }
   target.focus({preventScroll:true});
   revealPair(target,first,last,context);
   // A browser can still adjust scroll anchoring after a focused button
@@ -718,7 +725,22 @@ function app(){
    else revealPair(field,question,field,context);
   };
   field.addEventListener?.("focus",()=>requestAnimationFrame(reposition));
-  if(typeof window!=="undefined")window.visualViewport?.addEventListener("resize",reposition);
+  focusedPairs.set(field,reposition);
+ }
+ // When a phone turns or a keyboard opens, read the current focus at
+ // paint time. Old hidden tasks must never scroll a newer one into view.
+ if(typeof window!=="undefined"){
+  let pending=false;
+  const resized=()=>{
+   if(pending)return;
+   pending=true;
+   window.requestAnimationFrame(()=>{
+    pending=false;
+    focusedPairs.get(document.activeElement)?.();
+   });
+  };
+  window.addEventListener("resize",resized);
+  window.visualViewport?.addEventListener("resize",resized);
  }
  watchField(input,q,feedback,prompt);
  function startDiscovery(){

@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const bank = require('../trainers/discovery-workshop-transfer.js');
-const { config, parse, matchesExact } = require('../trainers/discovery-workshop.js');
+const { config, parse, matchesExact, quantity } = require('../trainers/discovery-workshop.js');
 
 // Keep the arithmetic independent of the production answer keys. Read the
 // givens from each prompt so a changed exercise cannot keep a stale key.
@@ -43,7 +43,7 @@ const examples = {
     { unit: 'шт.', solve: ([green, n, d]) => green * (d - n) / n,
       errors: [9 * 8 / 3, 8 - 3, 9 / 3, 8] },
     { unit: '', solve: ([yellow, blue]) => yellow / (yellow + blue),
-      errors: [9 / 20, (20 - 9) / 20, 13 / 20, 1 / 2] }
+      errors: [7 / 40, 18 / 40, (40 - 18) / 40, 13 / 20, 1 / 2] }
   ],
   derivative: [
     { unit: '', solve: ([a, b]) => (b ** 2 - a ** 2) / (b - a),
@@ -83,12 +83,12 @@ const examples = {
   ]
 };
 
-test('six topics, eighteen different prompts and 73 targeted incorrect answers', () => {
+test('six topics, eighteen different prompts and 74 targeted incorrect answers', () => {
   assert.deepEqual(Object.keys(bank).sort(), Object.keys(examples).sort());
   const tasks = Object.values(bank).flat();
   assert.equal(tasks.length, 18);
   assert.equal(new Set(tasks.map(t => t.prompt)).size, 18);
-  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 73);
+  assert.equal(tasks.reduce((n, t) => n + Object.keys(t.errors).length, 0), 74);
 });
 
 for (const [topic, tasks] of Object.entries(examples)) {
@@ -129,6 +129,54 @@ for (const [topic, tasks] of Object.entries(examples)) {
   });
 }
 
+test('six changed conditions distinguish a repeated result from a new calculation', () => {
+  const changed = Object.values(bank).map(tasks => tasks[2].change);
+  assert.equal(changed.length, 6);
+  const prompts = [...Object.values(bank).flat(), ...changed].map(t => t.prompt);
+  assert.equal(new Set(prompts).size, 24);
+  const checks = {
+    percent: { data: [434, 38], solve: ([check, d]) => check * d / (100 - d),
+      errors: [806, 434 * 38 / 100, 700, 7] },
+    pythagoras: { data: [20, 21, 33], solve: ([a, b, previous]) => {
+      assert.ok(Math.abs(a - b) < previous && previous < a + b);
+      return Math.hypot(a, b) - previous;
+    }, errors: [4, 7, 29, 20 + 21 - 33] },
+    graph: { data: [-7, 8, 1, -4, 0], solve: ([x1, y1, x2, y2, x]) =>
+      y2 + (x - x2) * (y2 - y1) / (x2 - x1), errors: [3.5, -1.5, -5.5, 2] },
+    probability: { data: [7, 13], solve: ([y, b]) => y + '/' + (y + b - 1),
+      errors: ['7/20', '6/19', '12/19', '7/12', 0.3684] },
+    derivative: { data: [2.5, -1.5], solve: examples.derivative[2].solve,
+      errors: [6.5, (-1.5) ** 2 + 2.5, -1.5, -3, 0.5] },
+    section: { data: [0, 6, 5], solve: ([min, side, t]) => {
+      // Only the three edges adjacent to the origin meet this plane.
+      assert.ok(min === 0 && t > 0 && t < side);
+      return (12 - 3) * side;
+    }, errors: [7.5, 3 * 6, 9, 12 * 6] }
+  };
+  for (const [topic, { data, solve, errors }] of Object.entries(checks)) {
+    const base = bank[topic][2], task = base.change;
+    assert.deepEqual(givens(task.prompt), data);
+    assert.equal(task.answer, solve(data));
+    assert.equal(task.unit, base.unit);
+    for (const field of ['start', 'hint', 'why', 'explain']) assert.match(task[field], /\S/);
+    assert.match(task.why, /^[^?]+\?$/u);
+    const keys = Object.keys(task.errors);
+    assert.deepEqual(keys.sort(), errors.map(String).sort());
+    assert.ok(keys.some(key => matchesExact(key, base.answer)));
+    for (const old of bank[topic]) assert.ok(!matchesExact(String(old.answer), task.answer));
+    for (const key of keys) {
+      assert.match(task.errors[key], /\S/);
+      assert.ok(!matchesExact(key, task.answer));
+      assert.deepEqual(keys.filter(other => matchesExact(other, key)), [key]);
+    }
+  }
+  const chance = bank.probability[2].change;
+  const accepts = raw => matchesExact(quantity(raw, '', true).value, chance.answer);
+  assert.match(chance.prompt, /Один синий шар.*точной дробью/);
+  for (const raw of ['7/19', '14/38', '700/19 %', '700/19 процентов']) assert.ok(accepts(raw));
+  for (const raw of ['7/20', '36,84 %', '0,3684', String(7 / 19)]) assert.ok(!accepts(raw));
+});
+
 function checkSteps(topic, data, answers) {
   const steps = config[topic].steps(data);
   const label = topic + ' ' + data.join(', ');
@@ -139,8 +187,8 @@ function checkSteps(topic, data, answers) {
         label + ' step ' + (i + 1) + ' treats its own answer as an error: ' + key);
     }
   }
-  for (const fresh of bank[topic]) {
-    assert.ok(!answers.includes(fresh.answer), label + ' repeats a transfer key: ' + fresh.prompt);
+  for (const fresh of [...bank[topic], bank[topic][2].change]) {
+    assert.ok(!answers.some(a => matchesExact(String(a), fresh.answer)), label + ' repeats a transfer key: ' + fresh.prompt);
   }
 }
 
@@ -220,7 +268,10 @@ test('probability — count outcomes and accept exact fractions, including equal
 test('probability — observed frequency differs from the next draw with replacement', () => {
   const task = bank.probability[2];
   const [yellow, blue, draws, hits] = givens(task.prompt);
-  assert.deepEqual([yellow, blue, draws, hits], [7, 13, 20, 9]);
+  assert.deepEqual([yellow, blue, draws, hits], [7, 13, 40, 18]);
+  assert.notEqual(yellow + blue, draws);
+  assert.ok(task.errors[yellow / draws]);
+  assert.ok(!matchesExact(yellow + '/' + draws, task.answer));
   assert.ok(matchesExact(yellow + '/' + (yellow + blue), task.answer));
   assert.equal(matchesExact(hits + '/' + draws, task.answer), false);
   assert.ok(task.errors[hits / draws]);
