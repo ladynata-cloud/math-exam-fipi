@@ -3,7 +3,7 @@ export const lesson = {
   title: 'Одна диагональ, разные углы',
   goal: 'Научимся строить проекцию отрезка, доказывать выбор угла и находить по этому углу длину ребра.',
   experiment: {
-    intro: 'В прямоугольном параллелепипеде проведена оранжевая диагональ AC₁. Предскажи, с какой гранью она образует больший угол. Переключай грани и сравни треугольники в масштабе.',
+    intro: 'С какой гранью прямоугольного параллелепипеда диагональ AC₁ образует больший угол?',
     ask: 'С какой плоскостью диагональ AC₁ образует больший угол?',
     options: ['С боковой гранью ADD₁A₁', 'С основанием ABCD', 'Углы равны'],
     correct: 1,
@@ -333,10 +333,11 @@ export function mountExperiment(root) {
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.face === face)));
     toggle.setAttribute('aria-pressed', String(flat));
     view.innerHTML = flat ? triangle(face) : box(face, true);
+    const foot = face === 'base' ? 'C' : 'D₁';
     status.textContent = (face === 'base'
-      ? 'C₁ попадает в C. Проекция — AC. Длина перпендикуляра CC₁ равна 12.'
-      : 'C₁ попадает в D₁. Проекция — AD₁. Длина перпендикуляра D₁C₁ равна 4.') +
-      (flat ? ' Дуга при A отмечает угол наклона.' : ' Положение A не меняется.');
+      ? 'Проекция AC₁ — AC. Длина перпендикуляра CC₁ равна 12.'
+      : 'Проекция AC₁ — AD₁. Длина перпендикуляра D₁C₁ равна 4.') +
+      (flat ? ' Дуга при A отмечает угол наклона.' : ` A на месте, C₁ переходит в ${foot}.`);
   }
   buttons.forEach(b => b.addEventListener('click', () => { face = b.dataset.face; draw(); }));
   toggle.addEventListener('click', () => { flat = !flat; draw(); });
