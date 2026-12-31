@@ -56,6 +56,10 @@ assumptions and model suggestions.
   course route where applicable. Follow the [design standard](../TRAINER_PRESENTATION_PRINCIPLES.md).
 - [ ] Specify the new independent task and record a separate
   [learning assessment](../MATHEXAM_LAB.md).
+- [ ] Plan for [translation](../../AGENTS.md#готовность-тренажёров-к-переводу)
+  in new trainers and the parts being reworked. Identify the Russian messages,
+  their parameters and the learning intent to preserve. Describe how to swap
+  test text during an attempt and check layout, state and grading.
 
 ## Checks and gates
 

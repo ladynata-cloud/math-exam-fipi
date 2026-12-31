@@ -68,6 +68,9 @@ Remove unused provenance fields when external review is not required.
 - [ ] For trainers, record separate design and [learning](https://github.com/ladynata-cloud/math-exam-fipi/blob/main/docs/MATHEXAM_LAB.md)
       verdicts with evidence. Check the course route where applicable.
 - [ ] For trainer changes, open hints in context, including a typical wrong answer. Record the task, step, learner input and useful next action. Fix irrelevant prompts before release.
+- [ ] For new or reworked trainer content, check [translation readiness](https://github.com/ladynata-cloud/math-exam-fipi/blob/main/AGENTS.md#готовность-тренажёров-к-переводу).
+      List changed message keys that need translation review. Record the test
+      text swap, narrow-screen layout, preserved attempt and grading, and any gaps.
 - [ ] Relevant checks and `git diff --check` pass.
 - [ ] Failures and not-run checks are reported explicitly.
 - [ ] No force, reset, rebase, admin override, or disabled TLS was used without
