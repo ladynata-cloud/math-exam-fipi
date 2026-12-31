@@ -45,7 +45,11 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'t
     assert.equal(await logCard.locator('h3').innerText(),'№ 16. Логарифмы и степени');
     assert.equal(await logCard.locator('.actions a[href="./log-powers/"]').count(),1);
     assert(await logLink.isVisible(),'logarithm lesson is visible');
-    const originalCards=catalogCards.filter({hasNot:logLink});
+    const mckoLink=page.locator('a[href="/mcko/"]');
+    const mckoCard=catalogCards.filter({has:mckoLink});
+    assert.equal(await mckoCard.count(),1);
+    assert(await mckoCard.locator('.actions a[href="/mcko/"]').isVisible());
+    const originalCards=catalogCards.filter({hasNot:mckoLink}).filter({hasNot:logLink});
     assert.equal(await originalCards.count(),66,'all previous catalogue entries remain');
     const retainedCards=originalCards.filter({hasNot:percentLink});
     assert.equal(await retainedCards.count(),65,'all earlier catalogue entries remain');
@@ -60,7 +64,7 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'t
     assert.equal(await previousCards.filter({hasNot:page.locator(grade5Links.join(','))}).count(),61);
     for(const selector of grade5Links) assert.equal(await previousCards.locator(selector).count(),1);
     assert.equal(await previousCards.count(),63,'all retained catalogue cards remain');
-    assert.equal(await catalogCards.count(),67);
+    assert.equal(await catalogCards.count(),68);
     assert.equal(await catalogCards.locator('a[href$="/long-division.html"]').count(),0,'retired notebook trainer is absent');
     assert.equal(await arzhenikovCard.count(),1,'one new Arzhenikov catalogue card');
     assert.equal(await arzhenikovCard.locator('h3').innerText(),'Арифметика по мотивам Арженикова');
