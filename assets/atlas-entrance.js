@@ -26,12 +26,11 @@
      ['△','Фигуры на сетке','ОГЭ №18 · длины и площади','/trainers/oge-task18-grid.html'],
      ['25','Доказательство','ОГЭ №25 · первый ход','/exam-lab/oge25.html'],
      ['↗','Все задания ОГЭ','Выбрать тему или вариант','/oge/']],
-    [['ƒ′','Производная','От секущей к касательной','/?discovery=derivative#school-discovery'],
-     ['◇','Сечения куба','Построить шестиугольное сечение','/?discovery=section3d#school-discovery'],
-     ['P','Вероятность','ЕГЭ №5 · независимые события','/ege-profil/start/index.html#practice/prob-independent/guided'],
-     ['→','Векторы в пространстве','ЕГЭ №14 · координаты','/ege-profil/space-methods/'],
-     ['△','Базовый ЕГЭ','Задачи по диаграммам','/ege-baza/path/index.html#lesson=practice-chart'],
-     ['↗','Профильный ЕГЭ','Задания и тренировки','/ege-profil/']],
+    [['Σ','Весь профильный ЕГЭ','Курс, варианты и карта заданий','/ege-profil/'],
+     ['✎','Тетрадь второй части','№ 13–19 · 30 задач с проверкой шага','/books/ege/profile-notebook.html'],
+     ['19','Лаборатория чисел','От опыта с карточками к доказательству','/books/ege/profile-19.html'],
+     ['ƒ','Алгебра и начала анализа','10–11 классы · Нелин и Лазарев','/school/nelin/'],
+     ['◇','Стереометрия','Научись читать объёмный чертёж','/stereo-course/guide/']],
     [['50','50 тренажёров','Образцы и запросы к ИИ','/pedagogam/50-trenazherov/'],
      week,
      ['‹›','Курс веб-кодинга','Создать и изменить тренажёр','/pedagogam/deepseek/'],
@@ -135,6 +134,7 @@
     const [,,grade,subject,title]=row;
     const [prompt,action,,input,example]=tasks[i];
     return `<section class="at-page" id="${panel(i)}" role="tabpanel" aria-labelledby="${tab(i)}" hidden>
+      ${i===2 ? '<p class="at-profile-error" hidden>Примеры не загрузились. <a href="/ege-profil/#course-catalog">Открыть задания № 1–19 в курсе</a></p>' : ''}
       <article>
         <p class="at-meta">${grade} <span>/</span> ${subject}</p>
         <h2>${title}</h2>
@@ -161,11 +161,20 @@
         </div>`}
       </article>
       <aside class="at-aside">
-        <h2>${i===3?'Подготовить занятие':'Что сейчас трудно?'}</h2>
+        <h2>${i===3?'Подготовить занятие':i===2?'Курсы и практика':'Что сейчас трудно?'}</h2>
         ${routes[i].map(([symbol,name,caption,href])=>`<a class="at-topic" href="${href}">
           <span aria-hidden="true" class="at-symbol">${symbol}</span>
           <span>${name}<small>${caption}</small></span><span aria-hidden="true">→</span>
         </a>`).join('')}
+        ${i===2 ? `<nav class="at-more" aria-label="Ещё для 10–11 классов">
+          <a href="/ege-profil/trigonometry/">Тригонометрия</a>
+          <a href="/?discovery=derivative#school-discovery">Производная</a>
+          <a href="/?discovery=section3d#school-discovery">Сечения куба</a>
+          <a href="/ege-profil/space-methods/">Векторы в пространстве</a>
+          <a href="/ege-profil/start/index.html#practice/prob-independent/guided">Вероятность</a>
+          <a href="/courses/#class-10-11">Учебники</a>
+          <a href="/ege-baza/path/index.html#lesson=practice-chart">Базовый ЕГЭ</a>
+        </nav>` : ''}
       </aside>
     </section>`;
   }
@@ -238,6 +247,14 @@
     answer.addEventListener('input',()=>{note.textContent='';more.hidden=true;});
   });
 
+  // Keep the original activity usable if the extra examples cannot load.
+  let profile;
+  function showProfile() {
+    if (profile) return;
+    profile = import('./atlas-profile.js').then(module => module.mount(pages[2])).catch(() => {
+      pages[2].querySelector('.at-profile-error').hidden = false;
+    });
+  }
   const fromHash=()=>ages.findIndex(([id])=>location.hash==='#'+id);
   function select(i,remember=false) {
     tabs.forEach((button,j)=>{
@@ -245,6 +262,7 @@
       button.tabIndex=i===j?0:-1;
       pages[j].hidden=i!==j;
     });
+    if(i===2)showProfile();
     if(remember){
       try{localStorage.setItem(key,ages[i][0]);}catch{/* The current tab still works. */}
       if(fromHash()>=0 || location.hash==='#two-shops' || location.hash==='#mxq-riddle'){
