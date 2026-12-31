@@ -1,3 +1,8 @@
+# 31 декабря 2026 — площади в 8 классе
+
+- Перед работой проверены выпуски [стандарта для 1–11 классов](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52793600051), [практикума Пифагора](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52801048340) и [счёта без калькулятора](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52805193766). Сборка Pages для базы `6eb5b86c` успешна.
+- [Глава VII, § 2](tasks/ATANASYAN_AREA_8.md) связывает три действующих урока атласа с задачами учебника. Статус выпуска и проверка сайта фиксируются в PR.
+
 # 30 декабря 2026 — счёт без калькулятора
 
 - Перед началом работы сверена [публикация Pages](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52777907779) для основной ветки после [выпуска №1379](https://github.com/ladynata-cloud/math-exam-fipi/pull/1379), коммит `175899ea`.
