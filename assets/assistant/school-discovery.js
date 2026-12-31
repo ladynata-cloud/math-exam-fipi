@@ -57,7 +57,7 @@
     const more = node('details', 'mx-hub-more');
     const summary = node('summary', '', 'Ещё');
     const group = node('div', 'mx-hub-links');
-    for (const [url, title] of [['/topics/', 'Разборы тем'], ['/vpr/', 'ВПР']]) {
+    for (const [url, title] of [['/topics/', 'Разборы тем'], ['/vpr/', 'ВПР'], ['/mcko/', 'МЦКО']]) {
       if (existing.has(url)) continue;
       const a = node('a','',title);
       a.href = url;
@@ -66,6 +66,12 @@
     group.append(...existing.values());
     more.append(summary,group);
     if (page === 'vpr') {
+      const hero = one('.vpr-hero');
+      if (hero && !hero.querySelector('a[href="/mcko/"]')) {
+        const link = node('a', '', 'МЦКО по математике · 4–11 классы →');
+        link.href = '/mcko/';
+        hero.append(link);
+      }
       nav.closest('header').classList.add('site-header');
       nav.parentElement.classList.add('container');
       nav.classList.add('site-nav');

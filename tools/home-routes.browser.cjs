@@ -67,7 +67,7 @@ async function run(browser,width) {
     assert.equal(await p.locator('#oge-models').count(),1);
     assert.match(await p.locator('#exam-title').innerText(),/ВПР/);
     assert.deepEqual(await p.locator('.exam-pick a').evaluateAll(a=>a.map(x=>x.pathname)),
-      ['/vpr/','/oge/','/ege-baza/','/ege-profil/']);
+      ['/vpr/','/mcko/','/oge/','/ege-baza/','/ege-profil/']);
     await click('#ekzameny .picker-back');
     const planner=p.locator('#vybor a[href="#learning-journey"]');
     assert.equal(await p.locator('#sj-details').isVisible(),false);
