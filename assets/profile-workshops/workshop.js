@@ -236,24 +236,25 @@ function written(screen, task, data, stage) {
     used.add(label);
     assisted.textContent = 'Помощь на этом этапе — ' + [...used].join(', ') + '.';
   }
-  // Optional challenges are attached on demand. Opening a question is not an answer.
-  follow.addEventListener('toggle', event => {
-    if (!event.target.open) return;
-    if (event.target.matches('.pw-tip')) noteHelp('подсказка к дополнительному вопросу');
-    if (event.target.matches('.pw-notebook details')) noteHelp('разбор чужой записи');
-  }, true);
-  function track(section, label) {
-    section.addEventListener('toggle', () => {
-      if (!section.open) return;
-      noteHelp(label);
-      if (section === solution) offerPractice();
-    });
-  }
-  track(column.querySelector('.pw-prompt'), 'вопрос без подсказки');
-  tips.forEach(tip => track(tip, 'подсказки'));
-  track(solution, 'разбор решения');
-  track(column.querySelector('.pw-check'), 'вопросы для самопроверки');
-  if (lab) track(lab, 'опыт');
+  // A second answer may close a hint in the same turn. Native toggle events
+  // coalesce, but the insertion of the open attribute is still recorded.
+  const labels = new Map([
+    [column.querySelector('.pw-prompt'), 'вопрос без подсказки'],
+    ...tips.map(tip => [tip, 'подсказки']),
+    [solution, 'разбор решения'],
+    [column.querySelector('.pw-check'), 'вопросы для самопроверки']
+  ]);
+  if (lab) labels.set(lab, 'опыт');
+  const openings = new MutationObserver(records => {
+    for (const {target, oldValue} of records) {
+      if (oldValue !== null || !target.matches('details')) continue;
+      if (labels.has(target)) noteHelp(labels.get(target));
+      else if (target.matches('.pw-extension .pw-tip')) noteHelp('подсказка к дополнительному вопросу');
+      else if (target.matches('.pw-notebook details')) noteHelp('разбор чужой записи');
+      if (target === solution && solution.open) offerPractice();
+    }
+  });
+  openings.observe(screen, {subtree:true, attributeFilter:['open'], attributeOldValue:true});
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (input.value.trim()) preserveFirst();

@@ -70,6 +70,7 @@ async function check(browser, width) {
   };
   const open = async sel => {
     const summary = q(sel+' > summary');
+    await summary.waitFor();
     await summary.press('Enter');
     await q(sel+'[open]').waitFor();
   };
@@ -180,6 +181,19 @@ async function check(browser, width) {
       }
       if(task.checkpoint) {
         await open('.pw-extension');
+        // The next answer can close a hint before the browser dispatches toggle.
+        const firstBox=q('.pw-extension .pw-question').first();
+        await firstBox.waitFor();
+        assert.doesNotMatch(await q('.pw-assisted').innerText(),/подсказка к дополнительному/);
+        const wrong=task.checkpoint[0].correct===0?1:0;
+        await firstBox.evaluate((box,index)=>{
+          const choice=box.querySelectorAll('button')[index];
+          choice.click();
+          box.querySelector('summary').click();
+          choice.click();
+        },wrong);
+        assert.match(await q('.pw-assisted').innerText(),/подсказка к дополнительному/);
+        assert.equal(await firstBox.locator('details[open]').count(),0);
         for(const [i,item] of task.checkpoint.entries()) {
           const box=q('.pw-extension .pw-question').nth(i);
           await box.waitFor();
@@ -195,6 +209,7 @@ async function check(browser, width) {
           assert.equal(await box.locator('.pw-right').count(),1);
         }
         await q('.pw-assisted').filter({hasText:'подсказка к дополнительному'}).waitFor();
+        assert.equal((await q('.pw-assisted').innerText()).split('подсказка к дополнительному').length,2);
         await q('textarea').fill('Добавляю доказательство');
         assert.equal(await q('.pw-extension .pw-right').count(),task.checkpoint.length);
         await fits(n+'-'+stage+'-check');
@@ -217,6 +232,12 @@ async function check(browser, width) {
       }
       await q('.pw-retry').click();
       assert.equal(await q('.pw-notebook,.pw-extension,details[open],.pw-right').count(),0);
+      await panel.evaluate(el=>{
+        el.querySelector('.pw-model > summary').click();
+        el.querySelector('.pw-retry').click();
+      });
+      assert.equal(await q('.pw-follow details,details[open]').count(),0);
+      assert.match(await q('.pw-assisted').innerText(),/разбор решения/);
       await open('.pw-model');
       await q('.pw-follow details').first().waitFor();
       assert(!page.url().includes('запись'));
