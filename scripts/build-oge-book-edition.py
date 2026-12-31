@@ -645,17 +645,34 @@ PREVIOUS_RATES_LINE = '      <p><b>1\xa0600\xa0₽</b> за 55 минут инд
 PUBLIC_FIRST_LESSON_SHA = "2bf362eeabe558e1a32273f554826694039c9642a28e5e35658abde17398e05d"
 PUBLIC_FIRST_LESSON_VERSION = "20261231lesson"
 PUBLIC_PROOF_HOME_SHA = "f16b2a4ef52b1b00d2c9e6a99404d19f23f407d99dc302b3e8b21f12d152587c"
-PUBLIC_RIBBON_HOME_SHA = "9338f620ae2fd5c835cf09a1b1520c578e1410f2253c9a8aaaca7f2f664bfa17"
+PUBLIC_AUTHOR_HOME_SHA = "b1778b4a9d36e0d6d34641d2e8cc0baf41838eaca0c2bf8e9c6acdb4f5b82221"
+PUBLIC_AUTHOR_LINKS = (
+    '      <a href="/pedagogam/konstruktor/">Конструктор тренажёров без кода</a>\n'
+    '      <a href="/pedagogam/konstruktor/#site">Собрать сайт для класса</a>\n'
+)
+PUBLIC_RIBBON_HOME_SHA = "51844d5aeed30ce13bd590868efc333185c0da2743b49f6755f67c09c5e5c920"
 
 
 def _undo_home_ribbon(text):
-    # Only the public JS cache key changed since #1399. Authenticate both pages.
+    # Only the public JS cache key changed since #1401. Authenticate both pages.
     if sha(text.encode()) != PUBLIC_RIBBON_HOME_SHA:
         return text
     previous = text.replace("/assets/atlas-entrance.js?v=20261231ribbon",
+                            "/assets/atlas-entrance.js?v=20261231author", 1)
+    if sha(previous.encode()) != PUBLIC_AUTHOR_HOME_SHA:
+        raise ValueError("Public school journey changed; ribbon did not restore #1401 home")
+    return previous
+
+
+def _undo_home_author(text):
+    # #1401 added both teacher links and changed the JS key in the same page.
+    if sha(text.encode()) != PUBLIC_AUTHOR_HOME_SHA:
+        return text
+    previous = text.replace("/assets/atlas-entrance.js?v=20261231author",
                             "/assets/atlas-entrance.js?v=20261231lesson", 1)
+    previous = previous.replace(PUBLIC_AUTHOR_LINKS, "", 1)
     if sha(previous.encode()) != PUBLIC_PROOF_HOME_SHA:
-        raise ValueError("Public school journey changed; ribbon did not restore #1399 home")
+        raise ValueError("Public school journey changed; author did not restore #1399 home")
     return previous
 
 
@@ -671,7 +688,9 @@ def _undo_home_proof(text):
 
 
 def _undo_home_lesson(text):
-    text = _undo_home_proof(_undo_home_ribbon(text))
+    text = _undo_home_ribbon(text)
+    text = _undo_home_author(text)
+    text = _undo_home_proof(text)
     if sha(text.encode()) != PUBLIC_FIRST_LESSON_SHA:
         return text
     for asset, version in (

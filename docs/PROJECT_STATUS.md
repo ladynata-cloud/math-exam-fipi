@@ -2,7 +2,7 @@
 
 - [Первая задача на главной №1397](https://github.com/ladynata-cloud/math-exam-fipi/pull/1397) опубликована [сборкой 32b1f51c](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52948354424). Содержимое 14 публичных адресов сверено с коммитом. Проверены оба маршрута с главной и работа на узком экране.
 - Успешны также публикации [пособия №1398](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52950185360) и [мобильных пояснений ЕГЭ №1399](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52952051873). Новую ссылку на стили из №1399 не распознавал генератор фиксированных изданий. В следующей задаче проверено точное восстановление предыдущих версий главной без изменения книг.
-- [Выбор действия в задачах на дроби](tasks/FRACTION_STORIES.md) проходит отдельную проверку. Сведения о выпуске и проверке сайта будут в PR.
+- В [сборку 9d08f4cd](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52959010384) вошли новый вход в ЕГЭ и конструктор для учителей. [Выбор действия в задачах на дроби](tasks/FRACTION_STORIES.md) проходит повторную проверку на этой базе в [№1403](https://github.com/ladynata-cloud/math-exam-fipi/pull/1403).
 
 # 31 декабря 2026 — первая задача на главной
 
