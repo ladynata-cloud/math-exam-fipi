@@ -12,6 +12,8 @@
     if (!a.matches('a[href]') || a.hasAttribute('download') || a.getAttribute('href')?.startsWith('#')) return;
     let url;
     try { url = new URL(a.href); } catch { return; }
+    // The classroom dialog already supplies a clean link identical to its QR.
+    if (url.searchParams.get('wl') === '1' && a.closest('.mx-issue')) return;
     if (url.origin !== location.origin || url.searchParams.get('clean') === '1' ||
         !/^\/(ege-profil|ege-baza|trainers|books|exam-lab|geometry-memory|stereo-course)\//.test(url.pathname)) return;
     url.searchParams.set('clean', '1');

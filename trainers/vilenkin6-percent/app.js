@@ -27,6 +27,8 @@
       $('previous').disabled=idx===0;$('next').disabled=idx===C.tasks.length-1;$('repeat').hidden=!p.complete;
       if($('notes').value!==p.notes)$('notes').value=p.notes;
       if($('rules').open!==state.rulesOpen)$('rules').open=state.rulesOpen;
+      document.querySelector('[data-class-share]').dataset.classShare =
+        '/trainers/vilenkin6-percent/?task=' + encodeURIComponent(task.id);
       $('open-board').href='../trainer-board.html?trainer='+encodeURIComponent('/trainers/vilenkin6-percent/index.html?task='+encodeURIComponent(task.id));
     }
     function act(action,value){if(applying)return;state=C.change(state,action,value);render();notify();}

@@ -84,10 +84,19 @@
   const plots = '/trainers/oge-1-5-trainers/';
   const map = pathname === plots + 'practice-1-5-map.html';
   const signs = pathname === '/trainers/oge-basics/negative-add-subtract.html';
-  if (!signs && !/^\/ege-profil\/(?:start|part-two|azbuka-metodov)\/(?:index\.html)?$/.test(pathname) &&
+  const params = new URLSearchParams(search);
+  const explicit = params.get('wl') === '1' || params.get('mode') === 'class';
+  // Extra practice from the teacher's collection, only for a direct class link.
+  const workshop = explicit && (
+    /^\/trainers\/oge-basics\/(?:(?:multiplication-division|percentages)\/)?[a-z0-9-]+\.html$/.test(pathname) ||
+    /^\/trainers\/(?:grade6-no[dk]|desyatichnye-drobi-level-1|motion-grade6\/river-lab|like-terms-trainer|equations-builder|linear-inequalities-stepwise|inequalities-number-line-reader|quadratic-inequalities-visual|grade8-(?:square-roots|roots-pythagoras)|geometry-area-repair|formuly-sokrashchennogo-umnozheniya-trainer)\.html$/.test(pathname) ||
+    pathname === '/oge/geometry/task-15-external-angle.html' ||
+    /^\/ege-baza\/(?:work-rate|topics\/upakovki-okruglenie)\/(?:index\.html)?$/.test(pathname)
+  );
+  if (document.querySelector('script[src*="/classroom.js"]')) return;
+  if (!signs && !workshop && !/^\/ege-profil\/(?:start|part-two|azbuka-metodov)\/(?:index\.html)?$/.test(pathname) &&
       !/^\/trainers\/(?:delenie-ugolkom|umnozhenie-stolbikom|obyknovennye-drobi|otricatelnye-chisla|tablica-umnozheniya)-trainer\.html$/.test(pathname) &&
       !/^\/trainers\/oge-1-5-trainers\/(?:practice-1-5-[a-z0-9-]+|percent-table-trainer)\.html$/.test(pathname)) return;
-  const params = new URLSearchParams(search);
   // Two practical trainers install ?v=N before this deferred script runs.
   // Keep the variant and recover only explicit classroom flags on the same page.
   if (pathname === plots + 'practice-1-5-land-plots.html' || pathname === plots + 'practice-1-5-tariffs.html') {
@@ -103,7 +112,14 @@
   if (['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))) return;
   const lesson = params.get('wl') === '1' || params.get('mode') === 'class';
   if (!lesson && !map && !signs) return;
-  if (lesson) document.documentElement.dataset.viewMode = 'class';
+  if (lesson) {
+    document.documentElement.dataset.viewMode = 'class';
+    // Hide outgoing links until both the class styles and link filter are ready.
+    const curtain = document.createElement('style');
+    curtain.textContent = 'html[data-view-mode="class"] a[href]:not([href^="#"]),html[data-view-mode="class"] :is(.site-header,.download-panel,#maxexam-public-assistant,#mathexam-home-navigation){visibility:hidden!important}';
+    curtain.id = 'mx-class-pending';
+    document.head.append(curtain);
+  }
   else {
     const button = document.createElement('button');
     button.type = 'button';
@@ -118,6 +134,9 @@
   style.href = '/learning/classroom.css';
   const script = document.createElement('script');
   script.src = '/learning/classroom.js';
+  style.onload = () => {
+    if (document.querySelector('.mx-classbar')) document.getElementById('mx-class-pending')?.remove();
+  };
   document.head.append(style, script);
 })();
 

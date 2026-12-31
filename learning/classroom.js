@@ -10,7 +10,7 @@
   const path = new URL(base).pathname;
   const explicit = query.get('wl') === '1' || query.get('mode') === 'class';
   const projector = query.get('projector') === '1';
-  const isTeacher = path === '/pedagogam/';
+  const isTeacher = path.startsWith('/pedagogam/');
   const noHints = query.get('hints') === '0';
   const qrSource = new URL('qr.js', document.currentScript?.src || new URL('/learning/classroom.js',base)).href;
   let active = explicit;
@@ -43,6 +43,10 @@
     for (const key of settings) {
       const value = source.searchParams.get(key);
       if (value && /^[a-zA-Z0-9._,-]{1,64}$/.test(value)) url.searchParams.set(key, value);
+    }
+    if (source.pathname.startsWith('/trainers/vilenkin6-percent/') && source.searchParams.get('lesson') === 'chocolate') {
+      url.searchParams.set('lesson', 'chocolate');
+      if (source.searchParams.get('all') === '1') url.searchParams.set('all', '1');
     }
     if (source.searchParams.get('mode') === 'week-check') url.searchParams.set('mode','week-check');
     if (/^#(?:step-(?:10|[1-9])|number-\d{1,2}|fipi\/2027\/\d{1,2}|exam|calm|course-catalog|[a-z-]+(?:\/[a-z-]+)?)$/.test(source.hash)) url.hash = source.hash;
@@ -83,6 +87,7 @@
           <p>Ученик откроет задание без меню сайта и записи на занятия. Попросите показать результат на экране.</p>
           <label><input type="checkbox"> Без подсказок</label>
           <button type="button" class="mx-expand" aria-pressed="false">Увеличить QR-код</button>
+          <a class="mx-download" download="MathExam-QR.svg" hidden>Скачать QR-код · SVG</a>
           <a class="mx-project" target="_blank" rel="noopener noreferrer">На проектор →</a>
         </div>
       </div>
@@ -97,6 +102,7 @@
       (url.pathname === path && document.body.hasAttribute('data-class-check')));
     const field = find('[readonly]');
     const status = find('[role=status]');
+    const download = find('.mx-download');
     function update() {
       if (check.checked) url.searchParams.set('hints','0');
       else url.searchParams.delete('hints');
@@ -105,7 +111,14 @@
       screen.searchParams.set('projector','1');
       find('.mx-project').href = screen.href;
       status.textContent = '';
-      draw(find('.mx-code'), url.href);
+      download.hidden = true;
+      const text = url.href;
+      draw(find('.mx-code'), text).then(() => {
+        const svg = find('.mx-code svg');
+        if (!svg || text !== url.href) return;
+        download.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+        download.hidden = false;
+      });
     }
     check.onchange = update;
     find('.mx-send button').onclick = async () => {
@@ -136,6 +149,7 @@
   function lesson(u) {
     return u.origin === location.origin && (
       u.pathname === path ||
+      /^\/trainers\/vilenkin6-(?:percent|proportion)\/(?:index\.html)?$/.test(u.pathname) ||
       /^\/ege-profil\/(?:index\.html|(?:start|part-two|azbuka-metodov)\/(?:index\.html)?|trainers\/(?:part2-recon|contrast-pairs|parameters-visual-start|geometry-bridges|expert-eye)\.html)?$/.test(u.pathname) ||
       /^\/likbez\/(?:index\.html|oge\.html|rentgen-scheta\.html)?$/.test(u.pathname) ||
       /^\/trainers\/oge-1-5-trainers\/(?:practice-1-5-[a-z0-9-]+|percent-table-trainer)\.html$/.test(u.pathname) ||
@@ -169,8 +183,11 @@
       for (const button of document.querySelectorAll('[data-class-share]')) {
         button.hidden = false;
         button.setAttribute('aria-haspopup','dialog');
-        button.addEventListener('click', () => show(button));
       }
+      document.addEventListener('click', event => {
+        const button = event.target.closest('button[data-class-share]');
+        if (button) show(button);
+      });
       return;
     }
     // Use the original five-question check and its answer evaluator.
@@ -208,6 +225,9 @@
       code.ontoggle = refresh;
     }
     document.querySelectorAll('a[href]').forEach(adapt);
+    if (document.querySelector('link[href*="/classroom.css"]')?.sheet) {
+      document.getElementById('mx-class-pending')?.remove();
+    }
     new MutationObserver(records => {
       for (const record of records) {
         if (record.type === 'attributes') {

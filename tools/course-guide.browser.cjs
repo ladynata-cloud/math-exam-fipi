@@ -93,8 +93,37 @@ if (out) fs.mkdirSync(out,{recursive:true});
     await page.reload();
     assert.equal(await select.inputValue(),'repeat');
     assert.equal(await el('#due-numbers a').innerText(),dates);
+    assert.match(await el('#plan-totals').innerText(),/4 из 32/);
+    assert.equal(await el('.profile-numbers a').nth(17).getAttribute('data-mark'),'repeat');
     await select.selectOption('');
     assert.equal(await el('#due-numbers a').count(),0);
+    assert(await el('#plan-totals').isHidden());
+    await page.goto(base+'#number-17');
+    assert(await el('#trapezoid-demo[open]').isVisible());
+    for (const offset of [1, 3, 5]) {
+      await el('#shift-distance').fill(String(offset));
+      const left = 32 + offset * 18;
+      assert.equal(await el('#shift-top').getAttribute('transform'),'translate(' + left + ' 0)');
+      assert.equal(await el('#shift-outline').getAttribute('d'),'M32 105L' + left + ' 33h108L248 105Z');
+      assert.equal(await el('#shift-result').innerText(),'Сдвиг ' + offset + '. Площадь 36.');
+      assert(await fits());
+    }
+    await el('#shift-result').evaluate(out => out.dataset.format = 'Area {area} at horizontal offset {x}.');
+    await el('#shift-distance').fill('3');
+    assert.equal(await el('#shift-result').innerText(),'Area 36 at horizontal offset 3.');
+    await el('#shift-graph').scrollIntoViewIfNeeded();
+    await shot('trapezoid');
+    await page.goto(base+'?c=private-example');
+    for (let n = 1; n <= 19; n++) {
+      const share = el('#number-' + n + ' .plan-share');
+      await share.evaluate(button => button.click());
+      const part = n <= 12 ? 'start' : 'part-two';
+      assert.equal(await el('.mx-issue [readonly]').inputValue(),base + part + '/index.html?wl=1#fipi/2027/' + n);
+      assert.equal(await el('.mx-issue .mx-send a').getAttribute('href'),await el('.mx-issue [readonly]').inputValue());
+      await page.keyboard.press('Escape');
+      await el('.mx-issue').waitFor({state:'detached'});
+    }
+    await page.goto(base);
     await el('#study-area').selectOption('1');
     await el('[data-guide=plan]').click();
     await el('.profile-numbers a').first().click();
