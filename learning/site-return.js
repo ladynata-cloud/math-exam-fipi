@@ -22,12 +22,13 @@
     shadow.innerHTML = `<style>
       :host{display:block;box-sizing:border-box;text-align:left;min-width:0;grid-column:1/-1;flex:none}
       nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;background:#fffefa;padding:0 12px;font:600 14px/1.2 system-ui;color:#122e42}
-      a{display:inline-flex;align-items:center;min-height:44px;color:#07594e;text-decoration:underline;text-underline-offset:3px}
+      button{cursor:pointer;border:0;background:transparent;padding:0;font:inherit}
+      a,button{display:inline-flex;align-items:center;min-height:44px;color:#07594e;text-decoration:underline;text-underline-offset:3px}
       .brand{gap:9px;font:bold 25px/1 Georgia,serif;letter-spacing:-1px;color:#122e42;text-decoration:none}
       .mark{display:grid;place-items:center;width:33px;height:33px;border-radius:8px;background:#086457;color:white;box-shadow:0 3px #e4a456;transform:rotate(-6deg);font:bold 23px/1 Georgia,serif}
-      a:focus-visible{outline:3px solid #a64710;outline-offset:1px}
+      :is(a,button):focus-visible{outline:3px solid #a64710;outline-offset:1px}
       :host([data-compact]) nav{padding:0;background:transparent}
-      :host([data-compact]) a{min-height:16px;font:600 12px/16px system-ui;white-space:nowrap}
+      :host([data-compact]) :is(a,button){min-height:16px;font:600 12px/16px system-ui;white-space:nowrap}
       @media print{:host{display:none!important}}
     </style><nav aria-label="Навигация по сайту"><a class="brand" href="https://mathexam.space/" target="_self" title="На главную MathExam" aria-label="На главную MathExam"><span class="mark" aria-hidden="true">∑</span>MathExam</a></nav>`;
     const nav = shadow.querySelector('nav');
@@ -52,10 +53,11 @@
         badge.style.cssText = 'display:inline-grid;place-items:center;vertical-align:middle;width:33px;height:33px;border-radius:8px;background:#086457;color:white;box-shadow:0 3px #e4a456;transform:rotate(-6deg);font:bold 23px/1 Georgia,serif';
         if (!existingMark) first.prepend(badge, ' ');
       }
-      first.setAttribute('aria-label', 'На главную MathExam');
+      if (!first.hasAttribute('aria-label')) first.setAttribute('aria-label', 'На главную MathExam');
       first.title = 'На главную MathExam';
       if (courseReturn) {
-        first.after(host);
+        courseReturn.after(host);
+        host.dataset.compact = '';
       } else if (first.matches('.logo') && first.closest('.site-header')) {
         first.after(host);
       } else {
@@ -83,28 +85,31 @@
       const container = row && (document.querySelector('main') || document.body.querySelector(':scope > div')) || document.body;
       container.prepend(host);
     }
-    const back = courseReturn || document.createElement('a');
-    const courseHref = back.getAttribute('href');
-    const courseLabel = back.textContent;
-    back.target = '_self';
+    const sectionLink = document.createElement('a');
+    sectionLink.target = '_self';
+    sectionLink.href = parent.pathname;
+    sectionLink.textContent = '← В раздел';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.textContent = '← Назад';
+
     function update() {
       const api = window.navigation;
       const previous = api?.entries().find(entry => entry.index === api.currentEntry?.index - 1);
       const source = previous?.url || document.referrer;
       const url = source && new URL(source);
       const internal = url && url.origin === location.origin && url.href !== location.href;
-      const sectionPage = parent.pathname === location.pathname.replace(/index\.html$/, '');
-      const href = internal ? url.pathname + url.search + url.hash : courseHref || (sectionPage ? home : parent.pathname);
-      back.setAttribute('href', href);
-      back.textContent = internal ? '← Назад' : courseHref ? courseLabel : sectionPage || parent.pathname === '/' ? '← На главную' : '← В раздел';
-      back.onclick = internal && (previous || !api && history.length > 1) ? event => {
-        if (event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-        event.preventDefault();
-        history.back();
-      } : null;
-      if (!courseReturn) {
-        if (!isHome || internal) nav.append(back);
-        else back.remove();
+      back.remove();
+      sectionLink.remove();
+      if (internal) {
+        back.onclick = () => {
+          if (previous || !api && history.length > 1) history.back();
+          else location.assign(url.href);
+        };
+        nav.append(back);
+      } else if (!isHome && !courseReturn && parent.pathname !== '/' &&
+                 parent.pathname !== location.pathname.replace(/index\.html$/, '')) {
+        nav.append(sectionLink);
       }
       host.style.display = nav.childElementCount ? 'block' : 'none';
     }
