@@ -303,7 +303,7 @@ def check_synthesis(page):
 def next_lesson(page, base, i, blocked=False):
     jump(page, 5)
     link = page.locator("#lesson .as-next")
-    destination = f"atlas/{UNITS[i+1]}.html" if i < 2 else "index.html#course"
+    destination = f"atlas/{UNITS[i+1]}.html" if i < 2 else "atlas/pythagoras.html"
     if blocked:
         expect(link).to_have_attribute("target", "_blank")
         with page.expect_popup() as popup:
@@ -313,10 +313,9 @@ def next_lesson(page, base, i, blocked=False):
         link.click()
         target = page
     expect(target).to_have_url(base + "/geometry-course/" + destination)
-    if i < 2:
-        stage(target, 1)
-    else:
-        expect(target.locator("#course")).to_be_visible()
+    stage(target, 1)
+    if i == 2:
+        expect(target.locator(".research-predict button")).to_be_visible()
     if blocked:
         target.close()
 

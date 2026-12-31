@@ -146,6 +146,12 @@ function submit(id,index,value) {
 
 test('Both independent problems in each lesson accept equivalent values and enforce units',()=>{
   const answers=[
+    ['area-basics',0,10*6-3*2,'см²'],
+    ['area-basics',1,((12+4)/2)**2-12*4,'см²'],
+    ['pythagoras',0,5*Math.sqrt(13**2-5**2),'см²'],
+    ['pythagoras',1,9*12/15,'см'],
+    ['heron',0,Math.sqrt(13**2-5**2)*21/2,'см²'],
+    ['heron',1,Math.sqrt(5**2-4**2)*8/5,'см'],
     [para,0,15*8/12,'см'],               // The same area for the other base.
     [para,1,0.84*100/(120/10),'см'],
     [tri,0,72/2,'см²'],
@@ -154,7 +160,7 @@ test('Both independent problems in each lesson accept equivalent values and enfo
     [trap,1,2*0.66*100/(8+140/10),'см']
   ];
   for (const [id,i,value,unit] of answers) {
-    for (const text of [String(value),value+',0 '+unit,(value*2)+'/2'])
+    for (const text of [String(value),String(value).replace('.',',')+ (Number.isInteger(value)?',0 ':' ')+unit,(value*2)+'/2'])
       assert.equal(submit(id,i,text),'solo',id+' '+text);
     for (const text of ['', '0','-1',value+'/0',String(value+1),value+(unit==='см'?' см²':' см')])
       assert.equal(submit(id,i,text),'',id+' '+text);
@@ -197,4 +203,17 @@ test('A stale hint or edit cannot replace another tab’s checked answer to the 
   c.draft('37');
   assert.equal(b.read().tasks[0].draft,'37');
   assert.equal(b.read().tasks[0].first,'solo');
+});
+
+test('A quota draft cannot replace a newer checked answer after storage recovers',()=>{
+  const shared=storage(), first=mountTask(tri,shared), other=mountTask(tri,shared);
+  const write=shared.setItem;
+  shared.setItem=()=>{throw new Error('Quota');};
+  other.draft('7');
+  shared.setItem=write;
+  first.draft('36');
+  first.check();
+  other.select(1);
+  assert.equal(other.read().tasks[0].first,'solo');
+  assert.equal(other.read().tasks[0].draft,'36');
 });

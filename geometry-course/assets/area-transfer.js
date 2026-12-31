@@ -1,4 +1,4 @@
-/* Independent practice for § 2. This component never awards course credit. */
+/* Independent practice for chapter VII. This component never awards course credit. */
 (function () {
   'use strict';
 
@@ -96,7 +96,75 @@
       label(151, y+21, second ? (show >= 2 ? '14 см' : '140 мм') : '?');
   }
 
+  const rectangle=(x,y,w,h,color='#d4ebe4')=>path(`M${x} ${y}h${w}v${h}h-${w}Z`,color)+
+    path(`M${x} ${y+8}h8v-8M${x+w-8} ${y}v8h8M${x+w} ${y+h-8}h-8v8M${x+8} ${y+h}v-8h-8`);
   const lessons = {
+    'area-basics': [
+      {
+        title:'Лист с вырезом',unit:'см²',
+        text:'Из угла листа 10 × 6 см вырезали прямоугольник 3 × 2 см. Какую площадь имеет оставшаяся часть?',
+        drawing:()=>path('M46 30H186V70H246V150H46Z','#d4ebe4')+
+          path('M186 30H246V70H186Z','#ffdf91','stroke-dasharray="5 4"')+
+          path('M46 38h8v-8M178 30v8h8M186 62h8v8M238 30v8h8M246 62h-8v8M246 78h-8v-8M246 142h-8v8M46 142h8v8')+
+          label(146,173,'10 см')+label(24,96,'6')+label(216,21,'3')+label(263,55,'2')+label(135,105,'?'),
+        answer:54,
+        hints:['Мысленно верни жёлтую часть на место. Как найти площадь целого листа?','В прямоугольнике 10 × 6 вырез занимал 3 · 2 см². Вычти его площадь из площади листа.'],
+        wrong:{60:'Это площадь целого листа. Сколько квадратных сантиметров забрали?',6:'Это площадь выреза. Ищем оставшуюся часть.',28:'Стороны у оставшейся фигуры образуют ступеньку. Разбей лист на два прямоугольника или верни вырез.'},
+        explanation:'Площадь листа 10 · 6 = 60 см². Забрали 3 · 2 = 6 см². Осталось 60 − 6 = 54 см².'
+      },
+      {
+        title:'Одна длина рамки',unit:'см²',
+        text:'Из проволоки сделали рамку 12 × 4 см. Ту же проволоку согнули в квадрат. На сколько квадратных сантиметров выросла площадь внутри?',
+        drawing:show=>rectangle(9,75,156,52)+rectangle(183,49,104,104,'#ffdf91')+
+          label(84,64,'12 см')+label(86,107,'4 см')+label(235,37,show===2?'8 см':'сторона')+label(235,107,'квадрат'),
+        answer:16,
+        hints:['При сгибании сохранился периметр. Найди длину всей проволоки и раздели на четыре.','Сторона квадрата равна 8 см. Сравни 8² и 12 · 4. Нужна разность площадей.'],
+        wrong:{0:'Длина границы прежняя. Сравни площади двух фигур по отдельности.',32:'Это длина проволоки в сантиметрах. На какие четыре части она делится?',64:'Это площадь квадрата. На сколько она больше прежней?'},
+        explanation:'Периметр 2 · (12 + 4) = 32 см. Квадрат со стороной 8 см занимает 64 см². Прирост равен 64 − 48 = 16 см².'
+      }
+    ],
+    pythagoras: [
+      {
+        title:'Рамка по диагонали',unit:'см²',
+        text:'В прямоугольнике диагональ равна 13 см, одна сторона равна 5 см. Найди площадь прямоугольника.',
+        drawing:()=>rectangle(36,46,228,95)+path('M36 141L264 46')+label(147,76,'13')+label(20,99,'5')+label(150,166,'S = ? см²'),
+        answer:60,
+        hints:['Диагональ делит рамку на два равных прямоугольных треугольника. Найди гипотенузу на чертеже.','Квадрат неизвестной стороны равен 13² − 5². Извлеки корень, затем умножь длины сторон.'],
+        wrong:{65:'13 см — диагональ. Она не перпендикулярна стороне 5 см.',12:'Это длина второй стороны. Какая формула даёт площадь?',30:'Столько занимает один треугольник. Сколько их в прямоугольнике?'},
+        explanation:'Вторая сторона равна √(169 − 25) = 12 см. Площадь равна 12 · 5 = 60 см².'
+      },
+      {
+        title:'Без отметки угла',
+        text:'Стороны треугольника равны 9, 12 и 15 см. Найди высоту к самой длинной стороне. Сначала обоснуй, какой угол прямой.',
+        drawing:show=>path('M48.75 144L121.65 46.8L251.25 144Z','#d4ebe4')+
+          (show>=2?path('M115.65 54.8l8 6l6 -8'):'')+foot(121.65,46.8,144)+label(64,88,'9')+label(204,87,'12')+label(150,168,'15')+label(141,106,'?'),
+        answer:7.2,
+        hints:['Сравни 15² и 9² + 12². Что позволяет заключить обратная теорема Пифагора?','Запиши удвоенную площадь двумя способами. Произведение катетов равно 15 · h.'],
+        wrong:{54:'Это площадь в см². Чтобы найти высоту, используй основание 15 см.', '3.6':'Сравни две формулы площади. Множитель ½ стоит в обеих и сокращается.',9:'Один катет служит высотой ко второму. Здесь основание — гипотенуза.'},
+        explanation:'9² + 12² = 15². По обратной теореме угол между сторонами 9 и 12 см прямой. Тогда 15h = 9 · 12, откуда h = 7,2 см.'
+      }
+    ],
+    heron: [
+      {
+        title:'Три замера',unit:'см²',
+        text:'Для треугольной детали известны только длины краёв 13, 20 и 21 см. Какова площадь детали?',
+        drawing:()=>path('M45 150L95 30L255 150Z','#d4ebe4')+label(52,88,'13')+label(193,82,'20')+label(150,173,'21')+label(124,111,'?'),
+        answer:126,
+        hints:['Для начала проверь, что 13 + 20 > 21. Как из суммы сторон получить полупериметр?','p = 27 см. Найди √(27 · 14 · 7 · 6). Разложи множители на простые и собери пары.'],
+        wrong:{27:'Это полупериметр. Вычти из него каждую сторону по очереди.',54:'Ты сложил три длины. Для вычисления площади начни с половины суммы.',15876:'Это квадрат площади. Извлеки положительный квадратный корень.'},
+        explanation:'13 + 20 > 21. При p = 27 см получаем S = √(27 · 14 · 7 · 6) = √15876 = 126 см².'
+      },
+      {
+        title:'Высота снаружи',
+        text:'У треугольника стороны 5, 5 и 8 см. Найди высоту к одной из сторон длиной 5 см.',
+        drawing:()=>path('M87 142L197 142L56.2 36.4Z','#ffdf91')+
+          guide('M56.2 142H87')+foot(56.2,36.4,142)+label(35,99,'?')+label(94,103,'5')+label(146,82,'8')+label(142,166,'5'),
+        answer:4.8,
+        hints:['Высота падает на продолжение стороны. Найди площадь по трём сторонам или начни с высоты к стороне 8 см.','p = 9 см. Площадь равна √(9 · 4 · 4 · 1) см². Теперь раздели удвоенную площадь на 5 см.'],
+        wrong:{3:'Это высота к основанию 8 см. Выбери другое основание и сохрани площадь.',12:'Площадь найдена. Вспомни, как из S = 5h/2 получить h.', '2.4':'В формуле площади произведение делят на два. Каким действием вернуть произведение?'},
+        explanation:'5 + 5 > 8. Площадь равна √(9 · 4 · 4 · 1) = 12 см². Высота к стороне 5 см равна 2 · 12 : 5 = 4,8 см.'
+      }
+    ],
     'area-parallelogram': [
       {
         title:'Одна площадь, две высоты', drawing:twoHeights,
@@ -185,10 +253,14 @@
   const empty = () => ({draft:'', attempts:0, hints:0, visible:false, checked:false, done:0, repeated:false, first:''});
   const memory = new Map();
   function restore(key) {
-    let source;
+    const pending = memory.get(key);
+    let source, before = pending?.before, readable = false;
     try {
-      source = memory.get(key) || JSON.parse(localStorage.getItem(key));
-    } catch (_) { /* A fresh page remains usable without storage. */ }
+      before = localStorage.getItem(key);
+      readable = true;
+      if (pending && pending.before !== before) memory.delete(key);
+      source = memory.get(key)?.value || JSON.parse(before);
+    } catch (_) { source = memory.get(key)?.value; }
     const tasks = [0,1].map(index => {
       const row = source?.tasks?.[index];
       if (!row || typeof row.draft !== 'string' || row.draft.length > 16 ||
@@ -198,13 +270,13 @@
           !['visible','checked','repeated'].every(name => typeof row[name] === 'boolean')) return empty();
       return {...row};
     });
-    return {active:source?.active === 1 ? 1 : 0, tasks};
+    return {state:{active:source?.active === 1 ? 1 : 0, tasks},before,readable};
   }
 
   function mount(el, id, demo = false) {
     if (!Object.hasOwn(lessons,id)) return;
     const pair = lessons[id], key = 'mx-area-transfer-v1-' + id;
-    const state = demo ? {active:0,tasks:pair.map(empty)} : restore(key);
+    const state = demo ? {active:0,tasks:pair.map(empty)} : restore(key).state;
     el.innerHTML = `<style>${style}</style>
       <section class="atx-root" aria-label="Применение в новой задаче">
         <div class="atx-top"><p class="atx-kicker">Проверь себя в новой задаче</p>
@@ -243,7 +315,7 @@
       if (demo) return;
       // Another tab may have changed either problem since this view opened.
       // Switching problems owns only the selection. Edits own one row.
-      const current = restore(key).tasks;
+      const {state:{tasks:current},before,readable} = restore(key);
       const index = state.active;
       if (!selectionOnly && seen[index] !== JSON.stringify(current[index])) {
         // A stale hint or keystroke must not erase a later checked attempt.
@@ -258,10 +330,11 @@
       state.tasks = current;
       seen = snapshot();
       try {
+        if (!readable) throw Error('Storage is unreadable');
         localStorage.setItem(key,JSON.stringify(state));
         memory.delete(key);
       } catch (_) {
-        memory.set(key,JSON.parse(JSON.stringify(state)));
+        memory.set(key,{before,value:JSON.parse(JSON.stringify(state))});
         get('note').textContent = 'Хранилище недоступно. После перезагрузки эта работа может исчезнуть.';
       }
     }
@@ -310,7 +383,7 @@
         previousDrawing = drawing;
         const height = task.drawing === commonAngle ? 210 : 186;
         const figure = task.drawing(level);
-        get('art').innerHTML = `<svg role="img" aria-label="${task.title}. ${task.text}" viewBox="0 0 300 ${height}">${right ? figure.replace('>?</text>', '>'+task.answer+'</text>') : figure}</svg>`;
+        get('art').innerHTML = `<svg role="img" aria-label="${task.title}. ${task.text}" viewBox="0 0 300 ${height}">${right ? figure.replace('?',String(task.answer).replace('.',',')) : figure}</svg>`;
       }
       hint.hidden = right;
       hint.textContent = !row.hints ? 'Подсказка' : !help ? 'Открыть подсказку' :

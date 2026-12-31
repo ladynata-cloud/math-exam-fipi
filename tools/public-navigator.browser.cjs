@@ -61,7 +61,7 @@ for (const item of catalogue) {
     if (inTeacherWorkshop) await page.locator('header.md-head #maxexam-public-assistant .launcher').waitFor({state:'visible'});
     // The three area lessons put the navigator in their header, beside
     // progress. Use the existing, stricter course-header checks at every size.
-    const inAreaLesson=['area-parallelogram','area-triangle','area-trapezoid']
+    const inAreaLesson=['area-basics','area-parallelogram','area-triangle','area-trapezoid','pythagoras','heron']
       .some(id=>filename==='geometry-course/atlas/'+id+'.html');
     const flow=inAreaLesson||inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
     const box=await launcher.boundingBox();
