@@ -254,8 +254,10 @@
 <link rel="stylesheet" href="/assets/exam-entrances.css?v=20261217-art">
 <script defer src="/assets/exam-entrances.js?v=20261217-art"></script>
 <link rel="stylesheet" href="study-map.css">
+<link rel="stylesheet" href="carbon/tokens.css">
+<link rel="stylesheet" href="profile-entry.css">
 <script defer src="trainers/strategy.js" data-course></script>
-<script defer src="study-map.js"></script>
+<script defer src="study-map.js?v=20261231-entry"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -415,26 +417,36 @@
 </script>
 </head>
 <body>
+<nav class="profile-shell" aria-label="Экзамены по математике">
+  <div>
+    <a href="/" aria-label="MathExam, на главную"><span aria-hidden="true">∑</span> MathExam</a>
+    <a href="/oge/">ОГЭ</a>
+    <a href="/ege-baza/">ЕГЭ база</a>
+    <a href="/ege-profil/" aria-current="page">ЕГЭ профиль</a>
+  </div>
+</nav>
 <div class="sheet">
 
-  <header>
-    <a class="exam-home" href="/">← На главную MathExam</a>
+  <header class="profile-entry">
+    <a class="profile-skip" href="#course-catalog">Перейти к каталогу тем</a>
     <div class="exam-intro">
       <div class="exam-copy">
-        <p class="exam-level">ЕГЭ 2027 · 19 заданий · 32 первичных балла</p>
-        <h1>Профильный ЕГЭ без потолков</h1>
-        <div class="study-controls" role="group" aria-label="Режим подготовки">
-          <button type="button" aria-pressed="true" id="study-self">Готовлюсь сам</button>
-          <button type="button" aria-pressed="false" id="study-teacher">Я учитель / репетитор</button>
+        <p class="exam-level">Математика · 2027</p>
+        <h1>Профильный ЕГЭ</h1>
+        <div class="study-controls profile-role" role="group" aria-label="Режим подготовки" hidden>
+          <button type="button" aria-pressed="true" aria-controls="student-kit" id="study-self">Готовлюсь сам</button>
+          <button type="button" aria-pressed="false" aria-controls="teacher-kit" id="study-teacher">Я учитель</button>
         </div>
-        <p class="exam-lead">Начни с любой задачи. Иногда пример в №19 или доказательство в №17 даётся быстрее, чем расчёты в №16. Попробуй выбрать первый шаг за семь минут.</p>
-        <div class="exam-actions">
-          <a href="trainers/part2-recon.html">Разведка второй части · 7 минут →</a>
-          <a href="#course-catalog">Карта заданий №1–19 ↓</a>
+        <div id="student-kit">
+          <p class="exam-lead">Выбери номер или найди первый ход в трёх задачах второй части.</p>
+          <div class="exam-actions">
+            <a href="trainers/part2-recon.html">Первый ход · 7 минут <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--right"></use></svg></a>
+            <a href="start/index.html#calm">Мой маршрут <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--right"></use></svg></a>
+          </div>
         </div>
         <div id="teacher-kit" hidden>
-          <p>Начните с общего рисунка. Через 7 минут откройте два QR-кода в режиме «На доску» и раздайте задания по уровням.</p>
-          <a href="trainers/contrast-pairs.html">Смешанный класс · база и профиль →</a>
+          <p>Покажите классу общий рисунок. В режиме «На доску» откройте два QR-кода для базы и профиля.</p>
+          <a href="trainers/contrast-pairs.html">Задание для смешанного класса <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--right"></use></svg></a>
           <div class="study-controls">
             <button type="button" data-copy="link">Скопировать чистую ссылку</button>
             <button type="button" data-copy="diary">Текст для ЭЖД</button>
@@ -442,15 +454,41 @@
           <p role="status" id="copy-status"></p>
           <textarea hidden readonly aria-label="Текст для копирования"></textarea>
         </div>
+        <nav class="profile-numbers" aria-label="Задания профильного ЕГЭ по номерам">
+          <div>
+            <p>Часть 1 <span>Краткий ответ</span></p>
+            <div>
+              <a href="start/index.html#fipi/2027/1" aria-label="№1. Планиметрия">1</a>
+              <a href="start/index.html#fipi/2027/2" aria-label="№2. Векторы">2</a>
+              <a href="start/index.html#fipi/2027/3" aria-label="№3. Стереометрия">3</a>
+              <a href="start/index.html#fipi/2027/4" aria-label="№4. Простая вероятность">4</a>
+              <a href="start/index.html#fipi/2027/5" aria-label="№5. Сложная вероятность">5</a>
+              <a href="start/index.html#fipi/2027/6" aria-label="№6. Уравнения">6</a>
+              <a href="start/index.html#fipi/2027/7" aria-label="№7. Выражения">7</a>
+              <a href="start/index.html#fipi/2027/8" aria-label="№8. Производная и первообразная">8</a>
+              <a href="start/index.html#fipi/2027/9" aria-label="№9. Задачи с формулами">9</a>
+              <a href="start/index.html#fipi/2027/10" aria-label="№10. Текстовые задачи">10</a>
+              <a href="start/index.html#fipi/2027/11" aria-label="№11. Функции и графики">11</a>
+              <a href="start/index.html#fipi/2027/12" aria-label="№12. Экстремумы функций">12</a>
+            </div>
+          </div>
+          <div>
+            <p>Часть 2 <span>Развёрнутое решение</span></p>
+            <div>
+              <a href="part-two/index.html#fipi/2027/13" aria-label="№13. Уравнения с отбором">13</a>
+              <a href="part-two/index.html#fipi/2027/14" aria-label="№14. Стереометрия">14</a>
+              <a href="part-two/index.html#fipi/2027/15" aria-label="№15. Неравенства">15</a>
+              <a href="part-two/index.html#fipi/2027/16" aria-label="№16. Финансы, письменная задача">16</a>
+              <a href="part-two/index.html#fipi/2027/17" aria-label="№17. Планиметрия">17</a>
+              <a href="part-two/index.html#fipi/2027/18" aria-label="№18. Параметры">18</a>
+              <a href="part-two/index.html#fipi/2027/19" aria-label="№19. Числа и их свойства">19</a>
+            </div>
+          </div>
+        </nav>
         <nav class="exam-routes" aria-label="Быстрые входы">
-          <a href="start/index.html#calm">Продолжить подготовку</a>
-          <a href="trainers/contrast-pairs.html?track=profil">Контрастные пары</a>
-          <a href="/books/ege/profile.html">Занятия по книге · №1–19</a>
-          <a href="part-two/index.html">Развёрнутые решения · №13–19</a>
+          <a href="#course-catalog">Карта тем <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--down"></use></svg></a>
           <a href="/trainers/ege-methods.html">Оценка плюс пример · №19</a>
         </nav>
-        <div id="jan-ege-2027" hidden style="margin-top:12px"><a style="color:#125743;font:600 16px/1.45 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px" href="/lessons/january-2027/">Профильный ЕГЭ · январские интенсивы · 4 400 ₽ за курс →</a></div>
-        <script>if (!new URLSearchParams(location.search).has('c') && new URLSearchParams(location.search).get('clean') !== '1' && Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>
       </div>
     <exam-experiment data-model="sine" role="group" aria-labelledby="sample-title">
       <div class="sample-heading">
@@ -534,6 +572,28 @@
       <a class="sample-open" href="/exam-lab/profile13.html">Решить sin(3x) = cos x <span aria-hidden="true">→</span></a>
     </exam-experiment>
     </div>
+    <nav class="profile-tools" aria-label="Другие способы подготовки">
+      <a href="exam/full-exam.html?edition=2027">
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#task"></use></svg>
+        <strong>Пробный ЕГЭ</strong><span>19 заданий с таймером</span>
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--right"></use></svg>
+      </a>
+      <a href="/books/ege/profile.html">
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#book"></use></svg>
+        <strong>Занятия по книге</strong><span>Задания №1–19</span>
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--right"></use></svg>
+      </a>
+      <a href="part-two/index.html">
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#document--tasks"></use></svg>
+        <strong>Развёрнутые решения</strong><span>Задания №13–19</span>
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--right"></use></svg>
+      </a>
+      <a href="trainers/contrast-pairs.html?track=profil">
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#compare"></use></svg>
+        <strong>Контрастные пары</strong><span>Сравнить похожие задачи</span>
+        <svg width="20" height="20" aria-hidden="true"><use href="carbon/icons.svg#arrow--right"></use></svg>
+      </a>
+    </nav>
     <p class="facts">По спецификации ФИПИ 2027: 19 заданий, первая часть №1–12 и вторая часть №13–19. Максимум — 32 первичных балла.</p>
     <nav class="exam-library" aria-label="Отдельные темы и материалы">
       <a href="/books/ege/repeat/?level=profile">Повторить три темы</a>
@@ -543,6 +603,8 @@
       <a href="/books/ege/profile-19.html">№19 · Синие и красные карточки</a>
       <a href="#legacy-course">Курс и тренажёры 2026</a>
     </nav>
+    <div id="jan-ege-2027" hidden><a href="/lessons/january-2027/">Профильный ЕГЭ · январские интенсивы · 4 400 ₽ за курс →</a></div>
+    <script>if (!new URLSearchParams(location.search).has('c') && new URLSearchParams(location.search).get('clean') !== '1' && Date.now() < Date.parse('2027-01-04T15:00:00+07:00')) document.getElementById('jan-ege-2027').hidden = false;</script>
   </header>
 
   <section class="profile-clock" id="profile-clock" aria-labelledby="profile-clock-title" hidden>
@@ -584,8 +646,7 @@
     <p>Первая и вторая части на одной карте. Продолжайте сохранённую работу, выбирайте следующую тему и следите за самостоятельными результатами.</p>
     <div id="profile-skill-entry"></div>
     <p><a class="btn" href="/ege-profil/azbuka-metodov/">Повторить основы и проверить себя →</a></p>
-    <p><a class="btn" href="start/index.html#calm">Продолжить первую часть →</a> <a class="btn" href="part-two/index.html">Вторая часть: задания №13–19 →</a></p>
-    <p><a class="btn" href="exam/full-exam.html?edition=2027">Написать пробный ЕГЭ-2027</a></p>
+    <p><a class="btn" href="start/index.html#calm">Весь маршрут подготовки →</a> <a class="btn" href="part-two/index.html">Вторая часть: задания №13–19 →</a></p>
     <p><a class="btn" href="atanasyan-10-11/index.html">Атанасян 10–11: отдельный курс к стереометрии №14 →</a></p>
     <p><a class="btn" href="/ege-profil/school-15/">№ 15. Неравенства с нуля</a> От диагностики до самостоятельного зачёта.</p>
     <h2 id="course-catalog" tabindex="-1" style="scroll-margin-top:80px">Каталог курса · №1–19</h2>
