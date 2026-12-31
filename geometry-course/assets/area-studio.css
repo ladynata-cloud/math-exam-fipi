@@ -192,7 +192,8 @@ body.area-unit{--ink:#102f3d;--teal:#086b61;--soft:#e6f4ec;--line:#cbd9d1;--pape
  body.area-unit .brand .muted,body.area-unit .toplinks>a{display:none}
  body.area-unit .toplinks{margin:0;gap:5px;padding:0}
  body.area-unit #maxexam-public-assistant,body.area-unit #export-progress{position:static}
- body.area-unit #export-progress{font-size:12px;padding:5px 7px}
+ body.area-unit #export-progress{min-height:44px;min-width:44px;padding:5px}
+ body.area-unit .progress-compact svg{vertical-align:middle}
  body.area-unit .progress-full{display:none}
  body.area-unit .progress-compact{display:inline}
  .area-unit .as-menu{display:block;position:relative;border:0;margin:0;padding:0}
@@ -212,4 +213,17 @@ body.area-unit{--ink:#102f3d;--teal:#086b61;--soft:#e6f4ec;--line:#cbd9d1;--pape
  .area-unit .as-lead{font-size:15px}
  .area-unit .as-lab .as-work{padding:9px 12px}
  .area-unit .as-topics a{min-height:38px}
+}
+
+@media(max-width:374px){
+ body.area-unit .brand{font-size:14px;letter-spacing:-.7px}
+ body.area-unit .toplinks{gap:3px}
+ .area-unit .as-menu summary{padding-inline:1px;font-size:13px}
+}
+@media(max-width:374px){
+ body.area-unit .topbar{padding-inline:5px}
+ body.area-unit .brand:before{width:29px;font-size:19px}
+}
+@media(min-width:721px) and (max-width:825px){
+ .area-unit .brand .muted{display:none}
 }

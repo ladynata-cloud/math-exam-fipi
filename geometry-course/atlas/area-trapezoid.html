@@ -230,7 +230,8 @@ body.area-unit{--ink:#102f3d;--teal:#086b61;--soft:#e6f4ec;--line:#cbd9d1;--pape
  body.area-unit .brand .muted,body.area-unit .toplinks>a{display:none}
  body.area-unit .toplinks{margin:0;gap:5px;padding:0}
  body.area-unit #maxexam-public-assistant,body.area-unit #export-progress{position:static}
- body.area-unit #export-progress{font-size:12px;padding:5px 7px}
+ body.area-unit #export-progress{min-height:44px;min-width:44px;padding:5px}
+ body.area-unit .progress-compact svg{vertical-align:middle}
  body.area-unit .progress-full{display:none}
  body.area-unit .progress-compact{display:inline}
  .area-unit .as-menu{display:block;position:relative;border:0;margin:0;padding:0}
@@ -250,6 +251,19 @@ body.area-unit{--ink:#102f3d;--teal:#086b61;--soft:#e6f4ec;--line:#cbd9d1;--pape
  .area-unit .as-lead{font-size:15px}
  .area-unit .as-lab .as-work{padding:9px 12px}
  .area-unit .as-topics a{min-height:38px}
+}
+
+@media(max-width:374px){
+ body.area-unit .brand{font-size:14px;letter-spacing:-.7px}
+ body.area-unit .toplinks{gap:3px}
+ .area-unit .as-menu summary{padding-inline:1px;font-size:13px}
+}
+@media(max-width:374px){
+ body.area-unit .topbar{padding-inline:5px}
+ body.area-unit .brand:before{width:29px;font-size:19px}
+}
+@media(min-width:721px) and (max-width:825px){
+ .area-unit .brand .muted{display:none}
 }
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -2158,10 +2172,12 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     if(!host?.shadowRoot)return;
     const style=document.createElement('style');
     style.textContent=`
-      .launcher{position:static;display:flex;min-height:42px;height:42px;width:auto;padding:5px 14px;border-radius:24px;box-shadow:none}
+      .launcher{position:static;display:flex;min-height:44px;height:44px;min-width:106px;width:auto;padding:5px 14px;border-radius:24px;box-shadow:none;justify-content:center}
+      .launcher-label{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+      .launcher-label strong{font-size:15px}
       .launcher-label>span{display:none}
       .launcher-mark{width:27px;height:27px;font-size:20px;border:none}
-      @media(max-width:940px){.launcher{padding:6px;width:42px;justify-content:center}.launcher-label{display:none}}
+      @media(max-width:940px){.launcher{padding:5px 10px}.launcher-mark{display:none}}
     `;
     host.shadowRoot.append(style);
     document.querySelector('.toplinks').append(host);
@@ -2252,6 +2268,9 @@ const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcu
     document.querySelector('.toplinks').prepend(menu);
     menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;get(menu,'summary').focus();}};
     document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false;});
+    const progress=document.getElementById('export-progress');
+    progress.title='Скачать прогресс';
+    get(progress,'.progress-compact').innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3V15M7 10l5 5 5-5M4 16v5h16v-5"/></svg>';
     const bar=document.querySelector('.lesson-head');
     bar.innerHTML='<div class="as-top"><h1>Площади фигур <span>8 класс · VII · § 2</span></h1>'+
       '<button class="as-share" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 7l3-3a5 5 0 017 7l-3 3m-3 3l-3 3a5 5 0 01-7-7l3-3m1 6l8-8"/></svg>Ссылка для показа</button></div><div class="as-copy" role="status" hidden></div>'+

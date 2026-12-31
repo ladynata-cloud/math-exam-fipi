@@ -333,7 +333,9 @@ def run(browser, base, width):
         page.goto(url)
         launcher = page.locator(".toplinks #maxexam-public-assistant .launcher")
         expect(launcher).to_be_visible()
-        expect(launcher).not_to_have_css("position", "fixed")
+        expect(launcher).to_have_css("position", "static")
+        expect(launcher.locator("strong")).to_have_text("Навигатор")
+        assert launcher.bounding_box()["height"] >= 44
         expect(page.locator('.as-topics [aria-current="page"]')).to_have_attribute("href", unit + ".html")
         book_links(page, i, base, not phone)
         experiment(page, i)

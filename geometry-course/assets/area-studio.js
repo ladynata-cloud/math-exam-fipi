@@ -73,10 +73,12 @@
     if(!host?.shadowRoot)return;
     const style=document.createElement('style');
     style.textContent=`
-      .launcher{position:static;display:flex;min-height:42px;height:42px;width:auto;padding:5px 14px;border-radius:24px;box-shadow:none}
+      .launcher{position:static;display:flex;min-height:44px;height:44px;min-width:106px;width:auto;padding:5px 14px;border-radius:24px;box-shadow:none;justify-content:center}
+      .launcher-label{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+      .launcher-label strong{font-size:15px}
       .launcher-label>span{display:none}
       .launcher-mark{width:27px;height:27px;font-size:20px;border:none}
-      @media(max-width:940px){.launcher{padding:6px;width:42px;justify-content:center}.launcher-label{display:none}}
+      @media(max-width:940px){.launcher{padding:5px 10px}.launcher-mark{display:none}}
     `;
     host.shadowRoot.append(style);
     document.querySelector('.toplinks').append(host);
@@ -167,6 +169,9 @@
     document.querySelector('.toplinks').prepend(menu);
     menu.onkeydown=e=>{if(e.key==='Escape'){menu.open=false;get(menu,'summary').focus();}};
     document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false;});
+    const progress=document.getElementById('export-progress');
+    progress.title='Скачать прогресс';
+    get(progress,'.progress-compact').innerHTML='<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3V15M7 10l5 5 5-5M4 16v5h16v-5"/></svg>';
     const bar=document.querySelector('.lesson-head');
     bar.innerHTML='<div class="as-top"><h1>Площади фигур <span>8 класс · VII · § 2</span></h1>'+
       '<button class="as-share" type="button"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 7l3-3a5 5 0 017 7l-3 3m-3 3l-3 3a5 5 0 01-7-7l3-3m1 6l8-8"/></svg>Ссылка для показа</button></div><div class="as-copy" role="status" hidden></div>'+
