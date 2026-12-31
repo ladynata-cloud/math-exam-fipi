@@ -195,6 +195,10 @@ function returnToWorkshop(){
   if(slot!==index)show(slot,false);
   requestAnimationFrame(()=>{
     if(!action.matches(':target')||!action.getClientRects().length)return;
+    // The picker can restore focus synchronously. Do not take it back
+    // if a pupil has already moved to an arrow or another visible control.
+    const current=document.activeElement;
+    if(current!==action && current!==document.body && current?.getClientRects().length)return;
     action.focus({preventScroll:true});
     action.scrollIntoView({block:'center',behavior:'instant'});
   });

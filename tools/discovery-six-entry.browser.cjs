@@ -177,6 +177,28 @@ async function bookmark(context, scene, index) {
     await view.locator('#choose-practice').press('Enter');
     assert(await view.locator('#summary').isVisible());
     assert.equal(await view.locator('#summary-text').innerText(),summary);
+    if(topic==='pythagoras'){
+      // Move to an arrow in the same event turn as the return. Delaying
+      // this test by a frame would miss an intermittent second focus().
+      for(const [from,arrow,to] of [['pythagoras','mx-prev','percent'],['percent','mx-next','pythagoras']]){
+        await page.evaluate(id=>{
+          window.addEventListener('hashchange',()=>document.getElementById(id).focus(),{once:true});
+        },arrow);
+        await page.locator('#home-view-back').press('Enter');
+        await page.waitForFunction(id=>location.hash==='#mx-practice-'+id,from);
+        assert.equal(await page.evaluate(async()=>{
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          return document.activeElement.id;
+        }),arrow,'gallery return stole arrow focus');
+        await enter();
+        const link=page.locator('#mx-practice-'+to);
+        await link.waitFor();await link.press('Enter');
+        await answer.waitFor();
+        await checkMode(view,to,'practice');
+        assert.equal(await answer.inputValue(),'','the previous topic must not supply a draft');
+        await answer.fill('17,25');
+      }
+    }
     if(topic==='percent'){
       const next=view.locator('#topics a[href="?topic=graph"]');
       const expected=await next.evaluate(a=>a.href);
