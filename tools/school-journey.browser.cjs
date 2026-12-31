@@ -187,9 +187,16 @@ async function checkDetours(browser,origin,width){
       assert.equal(await page.locator('#sj-result li').filter({hasText:'Ответ не дан.'}).count(),1);
       const overflow=await page.locator('#learning-journey').evaluate(e=>e.scrollWidth>e.clientWidth+2);
       assert(!overflow,'route overflow at '+width);
+      async function checkLesson(goal, content) {
+        await content.waitFor({state:'visible'});
+        if (goal === 'base') {
+          assert.equal(await page.title(), 'Площадь: единичный квадрат и разрезание · MathExam');
+          await page.locator('[data-topic="area-basics"] .research-figure svg').waitFor({state:'visible'});
+        }
+      }
       for(const [goal,href,content] of [
         ['school','/geometry-course/textbook/#atanasyan-7-9-main-1-part-1',page.locator('h1').filter({hasText:/К задаче №1/})],
-        ['base','/geometry-course/atlas/area-basics.html',page.locator('h1').filter({hasText:'Площадь: единичный квадрат и разрезание'})],
+        ['base','/geometry-course/atlas/area-basics.html',page.locator('h1').filter({hasText:'Площадь 8 класс · Глава VII'})],
         ['profile','/ege-profil/trainers/planimetry-yashchenko-t1.html?skills=1',page.locator('dialog[data-profile-skill-dialog][open]').getByText('Раздели сторону в заданном отношении',{exact:true})]
       ]){
         await page.locator('#sj-goal').selectOption(goal);
@@ -203,7 +210,7 @@ async function checkDetours(browser,origin,width){
         await extra.locator('summary').click();
         await recommendation.click();
         await page.waitForURL(origin+href);
-        await content.waitFor({state:'visible'});
+        await checkLesson(goal, content);
         const returnToPlan=page.locator('#mx-school-return').getByRole('link',{name:/К плану занятий/});
         await returnToPlan.click();
         await page.waitForURL(origin+'/#learning-journey');
@@ -216,7 +223,7 @@ async function checkDetours(browser,origin,width){
         assert.equal(await launch.getAttribute('href'),href);
         await launch.click();
         await page.waitForURL(origin+href);
-        await content.waitFor({state:'visible'});
+        await checkLesson(goal, content);
         await page.goBack();
         await page.waitForURL(atlas);
         await launch.waitFor({state:'visible'});
