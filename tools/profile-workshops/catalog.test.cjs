@@ -15,6 +15,12 @@ test('Direct links open a known topic, a fixed practice card or a pupil sheet', 
   for (const number of Object.keys(catalog)) {
     const n = Number(number), topics = {n,kind:'topics'};
     assert.deepEqual(fromURL(n,'proof=topics'),topics);
+    for (const stage of ['pair-a','pair-b']) {
+      const pair = {kind:'pair',n,stage};
+      assert.deepEqual(fromURL(n,'proof='+stage),pair);
+      assert.deepEqual(fromURL(n,'proof='+stage+'&method=section&card=3'),pair);
+    }
+    assert.equal(fromURL(n,'proof=pair-c'),null);
     for (const stage of stages.map(([id]) => id)) {
       for (const [method] of catalog[n].topics) {
         const query = 'proof='+stage+(method ? '&method='+method : '');

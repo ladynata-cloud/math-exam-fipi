@@ -37,6 +37,7 @@ async function stagesOfLesson(ctx,n,index,width) {
   await q('[data-stage=try]').waitFor();
   assert.equal(await q('h2').innerText(),lesson.title);
   assert.equal(params(page).get('method')||'',method);
+  assert.equal(await q('.ab-entry a').count(),method ? 0 : 2);
   assert.equal(await q('.pw-stages a').count(),lesson.bridge ? 5 : 4);
   assert.ok(await q('h2:focus').count());
   assert.equal(await q('.pw-pad output').count(),1);
@@ -155,6 +156,7 @@ async function stagesOfLesson(ctx,n,index,width) {
   assert.equal(await q('textarea').inputValue(),'Расширю доказательство');
   assert.equal(await q('input[type=text]').inputValue(),lesson.independent.answer);
   assert.equal(params(page).get('method')||'',method);
+  assert.equal(await q('.ab-entry a').count(),method ? 0 : 2);
   await activate(q('.pw-switch a').first());
   await directory(ctx,n);
 }
@@ -185,6 +187,7 @@ async function practice(ctx,n,width) {
     assert.equal(params(page).get('method'),null);
     assert.deepEqual(await q('.pw-source > p').allTextContents(),task.problem);
     assert.equal(await q('.pw-source h3').innerText(),'Условие');
+    assert.equal(await q('.ab-entry:visible').count(),0,'Pair titles would reveal the method');
     if(n<18) assert.equal(await q('.pw-source h3 + .pw-pad svg').count(),1);
     assert.equal(await q('details[open],.pw-choices').count(),0);
     assert.equal(await q('textarea').inputValue(),'');
@@ -200,6 +203,7 @@ async function practice(ctx,n,width) {
       await activate(q('.pw-signal a'));
       await q('[data-stage=steps]').waitFor();
       assert.equal(params(page).get('method')||'',method);
+      assert.equal(await q('.ab-entry a').count(),method ? 0 : 2);
       assert.equal(await q('h2').innerText(),lesson.title);
       await activate(q('.pw-stages a').first());
       await activate(q('.pw-resume'), 'Enter');

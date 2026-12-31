@@ -1,0 +1,23 @@
+/* IBM Carbon White, @carbon/styles 1.122.0. Local subset for the course entrance. */
+.profile-shell, .profile-entry {
+  --cds-text-primary: #161616;
+  --cds-text-secondary: #525252;
+  --cds-link-primary: #0f62fe;
+  --cds-link-primary-hover: #0043ce;
+  --cds-interactive: #0f62fe;
+  --cds-layer-01: #f4f4f4;
+  --cds-layer-hover-01: #e8e8e8;
+  --cds-border-subtle-01: #c6c6c6;
+  --cds-border-strong-01: #8d8d8d;
+  --cds-background-inverse: #393939;
+  --cds-text-inverse: #ffffff;
+  --cds-focus: #0f62fe;
+  --cds-highlight: #d0e2ff;
+  --cds-spacing-03: 0.5rem;
+  --cds-spacing-04: 0.75rem;
+  --cds-spacing-05: 1rem;
+  --cds-spacing-06: 1.5rem;
+  --cds-spacing-07: 2rem;
+  --cds-spacing-08: 2.5rem;
+  --cds-spacing-09: 3rem;
+}

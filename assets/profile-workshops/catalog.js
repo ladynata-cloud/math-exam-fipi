@@ -92,6 +92,7 @@ export function readRoute(n, params) {
   const stage = params.get('proof');
   const group = catalog[n];
   if (!Object.hasOwn(catalog,n)) return null;
+  if (stage === 'pair-a' || stage === 'pair-b') return {kind:'pair', n, stage};
   if (stage === 'topics') return {kind:'topics', n};
   if (stage === 'quick') return {kind:'lesson', n, method:'', stage};
   if (stage === 'sheet') {

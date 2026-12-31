@@ -305,7 +305,10 @@ export function mount(page) {
     const {kind,stage,method,card,sheet} = routes.readRoute(n, params);
     const saved = new URLSearchParams({ege:n, proof:kind === 'lesson' ? stage : kind});
     let title;
-    if (kind === 'mix') {
+    if (kind === 'pair') {
+      saved.set('proof',stage);
+      title = stage === 'pair-a' ? 'Практикум А' : 'Практикум Б';
+    } else if (kind === 'mix') {
       saved.set('card',card);
       title = 'Задача ' + card + ' из 15';
     } else if (kind === 'sheet') {

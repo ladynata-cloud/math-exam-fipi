@@ -131,7 +131,7 @@ function reading(n,url,method,data,course) {
     const compact = !method && stage === 'try' && !source;
     root.querySelector(mixed ? 'h2' : compact ? '.pw-body' : '.pw-head').after(navigation);
     navigation.hidden = short;
-    root.querySelectorAll('.pw-stages,.pw-links,.pw-bottom,.pq-link')
+    root.querySelectorAll('.pw-stages,.pw-links,.pw-bottom,.pq-link,.ab-entry')
       .forEach(el => { el.hidden = mixed; });
     root.querySelector('.pw-goal').hidden = short || mixed;
     if (!short) root.querySelector('h2').textContent = mixed ? `№ ${n} · Задача ${card} из 15` : data.lesson.title;
@@ -169,6 +169,7 @@ function reading(n,url,method,data,course) {
 // Loading can be asynchronous. Only the latest navigation is allowed to update a mounted screen.
 export function createLibrary(url, exam) {
   const views = new Map(), booklets = new Map(), opened = new Map();
+  const pairs = new Map(), lastStep = new Map();
   async function prepare(n,params,returnQuery) {
     const route = readRoute(n, params);
     if (!route) return null;
@@ -176,6 +177,19 @@ export function createLibrary(url, exam) {
     if (!opened.has(n)) opened.set(n,new Set());
     const seen = opened.get(n);
     const course = exam.href(n);
+    if (kind === 'pair') {
+      const key = n + ':' + stage;
+      if (!pairs.has(key)) {
+        const practice = await import('./pair/view.js');
+        await practice.stylesReady();
+        if (!pairs.has(key)) pairs.set(key,practice.createPair(n,stage === 'pair-a' ? 0 : 1,s => url(n,s)));
+      }
+      return () => {
+        const pair = pairs.get(key);
+        pair.show(lastStep.get(n) || 'try');
+        return pair.root;
+      };
+    }
     if (kind === 'topics') return () => {
       const root = directory(n,url,course);
       root.querySelector('.pw-card-index').innerHTML = cardMenu(n,url,0,seen);
@@ -201,6 +215,8 @@ export function createLibrary(url, exam) {
     const written = source && ['solve','again','challenge'].includes(source.stage);
     return () => {
       const root = views.get(key)(route,seen,problem,written ? source : null);
+      // Only the original lesson has a paired practical. Never return to an anonymous card.
+      if (kind === 'lesson' && !method) lastStep.set(n,stage);
       const entry = practiceCards(n).find(c => c.method === method && c.stage === stage);
       if (entry) seen.add(entry.card);
       return root;

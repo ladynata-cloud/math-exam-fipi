@@ -1,3 +1,5 @@
+import {checkAnswer} from './answer.js';
+export {checkAnswer};
 import {lessonStages} from './catalog.js';
 
 import {quick, quickDiagram, mountGeometry} from './quick-data.js';
@@ -148,104 +150,6 @@ function guide(column, task) {
   }));
   next.addEventListener('click', () => show(active + 1));
   show(0, false);
-}
-
-// Match exact rational values and the bounded intervals used in these exercises.
-function intervalNotation(value) {
-  // Accept exact square-root notation, without evaluating user expressions.
-  return value.replaceAll('а','a').replace(/^(?:a∈|a=)(?=[[(])/,'')
-    .replaceAll('<=','≤').replaceAll('>=','≥')
-    .replace(/(?:sqrt|√)\s*\((\d+)\)/gi,'√$1')
-    .replace(/√\s+(\d+)/g,'√$1').replace(/\s*\+\s*/g,'+')
-    .replace(/√(\d+)\+(\d+)/g,'$2+√$1');
-}
-
-// Match exact rational values, fixed radical endpoints and finite sets.
-function interval(value) {
-  const s = intervalNotation(value);
-  function endpoint(raw) {
-    if (/^-?\d+\+√\d+$/.test(raw)) return raw;
-    const x = rational(raw);
-    return x && x[0]%x[1] === 0n ? String(x[0]/x[1]) : null;
-  }
-  function bounds(left,lo,hi,right) {
-    const a = endpoint(lo), b = endpoint(hi);
-    return a && b ? left+a+';'+b+right : null;
-  }
-  // A prefix is allowed for interval notation only. "a = 2 ≤ a < 4" isn't a range.
-  let m = /^([[(])(.+)([)\]])$/.exec(s);
-  if (m) {
-    const parts = m[2].split(m[2].includes(';') ? ';' : ',');
-    return parts.length === 2 ? bounds(m[1],parts[0],parts[1],m[3]) : null;
-  }
-  m = /^(.+)([<≤])a([<≤])(.+)$/.exec(s);
-  if (m) return bounds(m[2]==='≤'?'[':'(',m[1],m[4],m[3]==='≤'?']':')');
-  m = /^(.+)([>≥])a([>≥])(.+)$/.exec(s);
-  if (m) return bounds(m[3]==='≥'?'[':'(',m[4],m[1],m[2]==='≥'?']':')');
-  return null;
-}
-
-function rational(value) {
-  const signed = value.replace(/^([+-])\s+/,'$1').replace(/\/([+-])\s+/,'/$1');
-  const m = /^([+-]?\d+)(?:\/([+-]?\d+)|[.,](\d+))?$/.exec(signed);
-  if (!m || (m[2] && BigInt(m[2]) === 0n)) return null;
-  return [BigInt(m[1]+(m[3] || '')), BigInt(m[2] || 1) * 10n**BigInt(m[3]?.length || 0)];
-}
-
-function equalNumbers(x,y) {
-  return x && y && x[0]*y[1] === y[0]*x[1];
-}
-
-function finiteSet(value) {
-  let s = value.replace(/^[aа][∈=]/,'').trim();
-  if (s.startsWith('{') && s.endsWith('}')) s = s.slice(1,-1);
-  const pieces = s.split(';').flatMap(item => {
-    const term = item.trim();
-    const both = /^±\s*(\d+(?:[.,/]\d+)?)$/.exec(term);
-    return both ? [rational('-'+both[1]),rational(both[1])] : [rational(term)];
-  });
-  if (pieces.some(x => !x)) return null;
-  return pieces.filter((x,i) => pieces.findIndex(y => equalNumbers(x,y)) === i);
-}
-
-export function checkAnswer(task, raw) {
-  const value = raw.trim().replace(/[−–]/g,'-').replaceAll('⁄','/').replace(/\s*([;,()\[\]<>≥≤=∈/])\s*/g,'$1');
-  if (!value) return [false, 'Впиши свой ответ. Можно сначала решить задачу в тетради.'];
-  const collection = task.answer.startsWith('{');
-  const range = !!interval(task.answer);
-  function scalar() {
-    if (task.variable !== 'a') return rational(value);
-    if (value.endsWith('}')) {
-      const numbers = finiteSet(value);
-      return numbers?.length === 1 ? numbers[0] : null;
-    }
-    return rational(value.replace(/^[aа]=/,''));
-  }
-  const x = collection ? finiteSet(value) : range ? interval(value) : scalar();
-  function matches(key) {
-    if (collection || key.startsWith('{')) {
-      const y = finiteSet(key);
-      const items = collection ? x : finiteSet(value);
-      return items && y && items.length === y.length && items.every(a => y.some(b => equalNumbers(a,b)));
-    }
-    if (range) return x && x === interval(key);
-    return equalNumbers(x,rational(key));
-  }
-  if (matches(task.answer)) return [true, 'Ответ совпал. Проверь по образцу, все ли переходы в твоём решении обоснованы.'];
-  for (const [key,help] of Object.entries(task.mistakes)) {
-    if (key === (range ? intervalNotation(value) : value) || matches(key)) return [false, help];
-  }
-  if (collection) return [false, !x ?
-    'Перечисли отдельные значения через точку с запятой. Фигурные скобки можно опустить.' :
-    'Подставь каждое значение в исходное уравнение и проверь, учтены ли все особые случаи. Значения разделяй точкой с запятой.'];
-  if (!x && range && task.answer.includes('√')) return [false,
-    'Введи точные границы промежутка или двойное неравенство. Корень можно записать как √5 или sqrt(5).'];
-  if (!x) return [false, range ?
-    'Запиши один промежуток, например [0; 3), или неравенство вида 0 ≤ a < 3.' :
-    'Введи одно число или дробь со знаком / и ненулевым знаменателем.'];
-  if (task.hint) return [false,task.hint];
-  return [false, range ? 'Проверь обе границы по отдельности. Сколько решений получается на каждой из них?' :
-    'Ответ пока не совпал. Проверь, какую величину нужно найти. Ниже можно открыть подсказку.'];
 }
 
 // A single optional calculation between the worked lesson and a complete written proof.
@@ -558,8 +462,8 @@ export function createWorkshop(data, n, url, course, firstSignal, method) {
         `<a data-practice class="pq-link" href="${url('quick')}">Короткая задача →</a>`}
     </header>
     <h2 tabindex="-1">${lesson.title}</h2>
-    <button type="button" class="pw-plan" aria-expanded="false" aria-controls="pw-goal-${n} pw-stages-${n}">
-      <span>Опыт · 1 из ${stages.length}</span><span>Этапы занятия</span>
+    <button type="button" class="pw-plan" aria-expanded="false" aria-controls="pw-goal-${n} pw-stages-${n}${method ? '' : ' pw-pair-'+n}">
+      <span>Опыт · 1 из ${stages.length}</span><span>${method ? 'Этапы занятия' : 'Этапы и А/Б'}</span>
     </button>
     <p class="pw-goal" id="pw-goal-${n}">${lesson.goal}</p>
     <nav class="pw-stages" id="pw-stages-${n}" aria-label="Этапы занятия">
@@ -567,6 +471,13 @@ export function createWorkshop(data, n, url, course, firstSignal, method) {
         `<a data-practice href="${url(id)}"><span>${i+1}</span> ${label}</a>`).join('')}
     </nav>
     <div class="pw-body"></div>
+    ${method ? '' : `<nav class="ab-entry" id="pw-pair-${n}" aria-label="Практикум А и Б">
+      <div><strong>Практикум А и Б</strong>
+        <small>${{19:'От суммы к разности',18:'Два корня или один?',14:'Та же диагональ, другая грань',17:'От одной площади ко всей трапеции'}[n]}</small>
+      </div>
+      <a data-practice href="${url('pair-a')}" aria-label="Практикум № ${n}, вариант А">Вариант А</a>
+      <a data-practice href="${url('pair-b')}" aria-label="Практикум № ${n}, вариант Б">Вариант Б</a>
+    </nav>`}
     <small class="pq-credit">Профильный ЕГЭ · Авторские задачи MathExam</small>
     <nav class="pw-links" aria-label="Продолжить в курсе">
       <h3>Ещё задачи № ${n}</h3>
@@ -663,15 +574,28 @@ export function createWorkshop(data, n, url, course, firstSignal, method) {
   }
   const menu = root.querySelector('.pw-stages');
   const plan = root.querySelector('.pw-plan');
+  const pair = root.querySelector('.ab-entry');
+  const compact = matchMedia('screen and (max-width:760px)');
+  function placePair() {
+    if (!pair) return;
+    const collapsed = compact.matches && root.classList.contains('pw-experiment') &&
+      plan.getAttribute('aria-expanded') !== 'true';
+    // Never detach a focused link when the viewport changes.
+    if (pair.contains(document.activeElement)) return;
+    if (collapsed || !root.classList.contains('pw-experiment')) body.after(pair);
+    else menu.after(pair);
+  }
   plan.addEventListener('click', () => {
     plan.setAttribute('aria-expanded', String(plan.getAttribute('aria-expanded') !== 'true'));
+    placePair();
   });
   const link = root.querySelector('.pq-link');
   // Keep the focused stage reachable when rotating a phone or zooming a page.
-  matchMedia('screen and (max-width:760px)').addEventListener('change', ({matches}) => {
+  compact.addEventListener('change', ({matches}) => {
     if (!root.isConnected || !root.classList.contains('pw-experiment')) return;
-    if (matches && menu.contains(document.activeElement)) plan.setAttribute('aria-expanded', 'true');
+    if (matches && (menu.contains(document.activeElement) || pair?.contains(document.activeElement))) plan.setAttribute('aria-expanded', 'true');
     if (!matches && document.activeElement === plan) tabs[0].focus();
+    placePair();
   });
   let previous = 'try';
   function show(stage,problem) {
@@ -686,6 +610,7 @@ export function createWorkshop(data, n, url, course, firstSignal, method) {
       if (short) body.after(menu);
       else body.before(menu);
     }
+    placePair();
     if (!screens.has(stage)) screens.set(stage, build(stage,problem));
     tabs.forEach((tab,i) => tab.setAttribute('aria-current', stages[i][0] === stage ? 'step' : 'false'));
     const screen = screens.get(stage);

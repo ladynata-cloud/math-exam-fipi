@@ -1028,3 +1028,24 @@
   #atlas-entrance .pr-records {gap:3px;padding-inline:0}
   #atlas-entrance .pr-records button {padding-inline:8px;flex:1;min-width:36px;max-width:50px}
 }
+
+/* An optional pair of independent tasks, outside the numbered lesson plan. */
+#atlas-entrance .pw .ab-entry {
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;
+  border-block:1px solid var(--at-rule);margin-top:20px;padding:14px 0;
+}
+#atlas-entrance .ab-entry div {flex:1 1 260px}
+#atlas-entrance .ab-entry strong {font:700 23px Georgia,serif}
+#atlas-entrance .ab-entry small {display:block;color:#465f70;font-size:15px}
+#atlas-entrance .pw .ab-entry a {
+  display:grid;place-items:center;min-height:44px;background:#e3f1eb;padding:6px 14px;
+  text-decoration:none;border-radius:9px;border:1px solid #a2c5bc
+}
+#atlas-entrance .pw .ab-entry a:hover {background:#cce9dd;text-decoration:underline}
+@media(max-width:560px) {
+  #atlas-entrance .ab-entry div {flex-basis:100%}
+  #atlas-entrance .pw .ab-entry a {flex:1;padding-inline:4px}
+}
+@media print {#atlas-entrance .pw .ab-entry {display:none}}
+#atlas-entrance .pw .pw-stages + .ab-entry {margin:-6px 0 16px;border-top:0;padding:0 0 10px}
+#atlas-entrance .pw .pw-stages + .ab-entry strong {font:650 17px system-ui}
