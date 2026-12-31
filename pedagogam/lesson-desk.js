@@ -2,10 +2,12 @@
    and the downloadable exercise run the very same two-question lesson. */
 (() => {
   'use strict';
-  if(window.top!==window || !/^https?:$/.test(location.protocol) || document.querySelector('.md-desk'))return;
+  const pupilPage=document.getElementById('class-exercise');
+  const specialView=[...new URLSearchParams(location.search).keys()].some(k=>!/^utm_[a-z_]+$/i.test(k));
+  if(!pupilPage && (specialView || window.top!==window || !/^https?:$/.test(location.protocol) || document.querySelector('.md-desk')))return;
   const sets=document.querySelector('#materialy > .container > h2');
   const hero=document.querySelector('.workshop-school .hero');
-  if(!sets||!hero||!HTMLDialogElement.prototype.showModal)return;
+  if(!pupilPage && (!sets||!hero||!window.HTMLDialogElement?.prototype.showModal))return;
   const topics=[
   {
     "name": "Проценты",
@@ -281,14 +283,43 @@
 ];
   const card="<div class=\"minute-school\">\n  <div class=\"minute-top\" data-pupil=\"stage\"></div>\n  <h2 tabindex=\"-1\" data-pupil=\"title\"></h2>\n  <p data-pupil=\"text\"></p>\n  <div data-pupil=\"model\" hidden></div>\n  <div data-pupil=\"number\">\n    <label><span data-pupil=\"label\">Ответ</span>\n      <span class=\"minute-answer\"><input data-pupil=\"value\" type=\"text\" maxlength=\"20\" autocomplete=\"off\" enterkeyhint=\"done\"><b data-pupil=\"unit\"></b></span>\n    </label>\n  </div>\n  <div data-pupil=\"group\" role=\"group\" aria-label=\"Выбери вершину\" hidden></div>\n  <div class=\"minute-buttons\">\n    <button type=\"button\" data-pupil=\"check\">Проверить</button>\n    <button type=\"button\" data-pupil=\"help\">Подсказка</button>\n  </div>\n  <p data-pupil=\"clue\" role=\"status\" hidden></p>\n  <p data-pupil=\"message\" role=\"status\"></p>\n  <p data-pupil=\"summary\" hidden></p>\n  <button type=\"button\" data-pupil=\"next\" hidden></button>\n</div>";
   const cardCSS=".minute-school,.minute-school *{box-sizing:border-box}\n.minute-school{font:1.15rem/1.5 system-ui,sans-serif;color:#16353e;background:white;max-width:38rem;min-width:0;margin:auto;overflow-wrap:anywhere}\n.minute-school [hidden]{display:none!important}\n.minute-school .minute-top{font:700 .93rem/1.5 system-ui,sans-serif;color:#06645b}\n.minute-school h2[data-pupil]{margin:8px 0 12px;color:#12373e;font:700 clamp(1.5rem,4.2vw,2rem)/1.17 Georgia,serif}\n.minute-school p[data-pupil]{margin:10px 0;font:inherit;color:inherit}\n.minute-school :is(button,input){min-height:48px;max-width:100%;border-radius:10px;border:1px solid #00665a;padding:9px 14px;font:inherit;line-height:1.25;background:#fff;color:#15363e}\n.minute-school button{cursor:pointer;font-weight:650;background:#00665a;color:#fff}\n.minute-school :is(button,input):focus-visible{outline:3px solid #995014;outline-offset:3px}\n.minute-school [data-pupil=\"help\"],.minute-school [data-pupil=\"group\"] button{background:#edf6f3;color:#005f55}\n.minute-school button[aria-pressed=\"true\"]{background:#173c45;color:white;box-shadow:inset 0 0 0 3px white,0 0 0 2px #12373e}\n.minute-school [data-pupil=\"group\"] button{min-width:52px}\n.minute-school button:hover{box-shadow:inset 0 0 0 2px #92cec1}\n.minute-school [data-pupil=\"label\"]{display:block;font-size:1rem;font-weight:600;margin-top:18px}\n.minute-school .minute-buttons,.minute-school .minute-answer,.minute-school [data-pupil=\"group\"]{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}\n.minute-school .minute-answer{margin-top:4px}\n.minute-school input{width:10rem;min-width:0;font-variant-numeric:tabular-nums}\n.minute-school [data-pupil=\"message\"]:empty{display:none}\n.minute-school p[data-pupil=\"clue\"],.minute-school p[data-pupil=\"summary\"],.minute-school p[data-pupil=\"message\"]{padding:12px 16px;background:#fff1d9;color:#683808;border-radius:10px;margin-top:16px}\n.minute-school p[data-pupil=\"clue\"],.minute-school p[data-pupil=\"message\"].is-solved{background:#e6f4eb;color:#114d41}\n.minute-school p[data-pupil=\"summary\"]{background:#eef2fb;color:#14314a}\n.minute-school [data-pupil=\"model\"]{padding-block:5px}\n.minute-school [data-pupil=\"model\"] p{font-size:1rem;margin:0}\n.minute-school [data-pupil=\"model\"] svg{display:block;width:min(100%,300px);height:auto;margin:auto}\n.minute-school .minute-strip{display:grid;gap:3px;height:38px;margin:8px 0}\n.minute-school .minute-strip span{border:1px solid #3d6e74;border-radius:4px}\n.minute-school .minute-strip .part-b{background:#9edace}\n.minute-school .minute-strip .part-a{background:repeating-linear-gradient(135deg,#085e58 0 6px,#82c5af 6px 9px)}\n@media(max-width:399px){.minute-school button{font-size:1rem;padding:9px 11px}}";
-  const layout="<div class=\"md-entry\">\n  <a href=\"#teacher-start\">← Все возможности для учителя</a>\n  <a class=\"md-code-link\" href=\"#materialy-webcoding\"><span aria-hidden=\"true\">&lt;/&gt;</span> Веб-кодинг для учителя</a>\n</div>\n<h2 id=\"md-title\">Подготовьте задание к уроку</h2>\n<p class=\"md-intro\"><a href=\"/pedagogam/raboty/#search\">Контрольные по учебникам · PDF и Word</a> &nbsp; <a href=\"#teacher-sets\">5 готовых комплектов с ответами</a></p>\n<div class=\"md-topics\" role=\"group\" aria-label=\"Выберите тему\"></div>\n<div class=\"md-work\">\n  <div class=\"md-left\">\n    <div class=\"md-actions\" role=\"group\" aria-label=\"Что сделать на уроке\">\n      <button type=\"button\" data-mode=\"sheet\">Дать работу классу</button>\n      <button type=\"button\" data-mode=\"error\">Разобрать ошибку</button>\n      <button type=\"button\" data-mode=\"class\">Показать на доске</button>\n    </div>\n    <div id=\"md-output\">\n      <div class=\"md-caption\" data-md=\"context\"></div>\n      <div data-panel=\"error\">\n        <h3 data-md=\"target\"></h3>\n        <p class=\"md-example\" data-md=\"slip\"></p>\n        <p class=\"md-caption\">Спросите ученика</p>\n        <p class=\"md-ask\" data-md=\"say\"></p>\n        <details><summary>Что можно услышать в ответ</summary><p data-md=\"listen\"></p></details>\n        <details><summary>Как проверить на следующем уроке</summary><p data-md=\"fresh\"></p><p data-md=\"verify\"></p></details>\n        <a class=\"md-next\" data-md=\"related\"></a>\n      </div>\n      <div data-panel=\"sheet\" hidden>\n        <h3 data-md=\"name\"></h3>\n        <div role=\"group\" aria-label=\"Вариант задания\" class=\"md-versions\">\n        </div>\n        <label class=\"md-caption\" for=\"md-letter\">Сообщение ученику</label>\n        <textarea id=\"md-letter\" rows=\"6\" readonly></textarea>\n        <div class=\"md-press\">\n          <button class=\"md-primary\" type=\"button\" data-md=\"copy\">Скопировать задание</button>\n          <a data-md=\"pdf\">Открыть PDF</a>\n        </div>\n        <p role=\"status\" data-md=\"note\"></p>\n        <p class=\"md-small\">В PDF все варианты без ответов. Ученик увидит номер страницы в сообщении. Сайт ничего не отправляет.</p>\n        <details><summary>Учителю для проверки</summary>\n          <p>Ответы доступны по отдельной ссылке. Страницу комплекта и архив с ключами оставьте у себя.</p>\n          <a data-md=\"answers\">Открыть ответы PDF</a>\n        </details>\n      </div>\n      <div data-panel=\"class\" hidden>\n        <h3 data-md=\"activity\"></h3>\n        <p>Предложите решить первую задачу. Попросите объяснить шаг, который вызвал сомнение. Затем откройте вторую задачу для самостоятельной проверки.</p>\n        <button class=\"md-primary\" type=\"button\" data-md=\"board\">Показать только задание</button>\n        <p class=\"md-small\">На экране будут условие и поле ответа. Нажмите «К материалам», чтобы вернуться к подготовке урока.</p>\n        <a href=\"#lesson-board\" class=\"md-next\">Открыть доску для совместного занятия →</a>\n      </div>\n    </div>\n  </div>\n  <div class=\"md-studio\" id=\"materialy-webcoding\">\n    <p class=\"md-tag\"><span aria-hidden=\"true\">&lt;/&gt;</span> Педагогический веб-кодинг</p>\n    <h3>Сделайте свой тренажёр</h3>\n    <p>В примере две задачи. Измените подсказку к первой и проверьте её в роли ученика. Код писать не придётся.</p>\n    <label class=\"md-pick\">Тема тренажёра <select data-md=\"choose\"></select></label>\n    <strong data-md=\"label\"></strong>\n    <p class=\"md-question\" data-md=\"question\"></p>\n    <label for=\"md-hint\">Ваша подсказка к первой задаче</label>\n    <textarea id=\"md-hint\" rows=\"3\" maxlength=\"350\" aria-describedby=\"md-private\" autocomplete=\"off\" spellcheck=\"true\" class=\"ym-disable-keys ym-hide-content\"></textarea>\n    <div class=\"md-under\"><small id=\"md-private\">Без личных данных. При переносе в конструктор текст сохранится в этом браузере.</small><button type=\"button\" data-md=\"reset\">Вернуть пример</button></div>\n    <div class=\"md-press\">\n      <button type=\"button\" class=\"md-primary\" data-md=\"try\">Как увидит ученик</button>\n      <button type=\"button\" class=\"md-download\" data-md=\"download\">Скачать HTML</button>\n    </div>\n    <p data-md=\"result\" role=\"status\"></p>\n    <p class=\"md-small\">Откройте файл в браузере. Тренажёр работает без интернета. Он предназначен для самопроверки. Ответы есть в коде файла.</p>\n    <details class=\"md-edit\">\n      <summary>Как изменить вторую задачу в DeepSeek</summary>\n      <p>Скачайте исходный код. Откройте новый чат в DeepSeek и приложите TXT. В файле есть ваша подсказка. Уберите личные данные перед передачей.</p>\n      <button type=\"button\" data-md=\"source\">Скачать исходник TXT</button>\n      <label for=\"md-prompt\">Запрос для выбранной темы</label>\n      <textarea id=\"md-prompt\" rows=\"5\" readonly></textarea>\n      <button type=\"button\" data-md=\"promptCopy\">Скопировать запрос</button>\n      <p data-md=\"promptNote\" role=\"status\"></p>\n      <p>Проверьте ответ сами, затем попробуйте пустой и неверный ввод. Сравните подсказку и рисунок с новым условием. Сохраните исходный файл.</p>\n      <a href=\"/pedagogam/deepseek/#c1\">Как проверить работу перед уроком →</a>\n    </details>\n    <strong>Курс педагогического веб-кодинга</strong>\n    <div class=\"md-more\">\n      <a href=\"/pedagogam/deepseek/#start-a\">Создать с нуля →</a>\n      <a href=\"/pedagogam/deepseek/#start-b\">Изменить образец →</a>\n    </div>\n  </div>\n</div>\n<nav class=\"md-more md-footer\" aria-label=\"Другие материалы\">\n  <a data-md=\"set\">Открыть комплект учителя</a>\n  <a href=\"#teacher-sets\">Все пять комплектов</a>\n  <a href=\"/pedagogam/raboty/#search\">Работы по учебникам</a>\n  <a href=\"/pedagogam/50-trenazherov/\">50 образцов для адаптации</a>\n</nav>";
-  function practice(root, tasks) {
+  const layout="<div class=\"md-entry\">\n  <a href=\"#teacher-start\">← К началу</a>\n  <a class=\"md-code-link\" href=\"#materialy-webcoding\">В мастерскую →</a>\n</div>\n<h2 id=\"md-title\">Выберите тему</h2>\n<p class=\"md-intro\"><a href=\"/pedagogam/raboty/#search\">Контрольные по учебникам · PDF и Word</a> &nbsp; <a href=\"#teacher-sets\">5 готовых комплектов с ответами</a></p>\n<div class=\"md-topics\" role=\"group\" aria-label=\"Выберите тему\"></div>\n<div class=\"md-work\">\n  <div class=\"md-left\">\n    <div class=\"md-actions\" role=\"group\" aria-label=\"Что сделать на уроке\">\n      <button type=\"button\" data-mode=\"sheet\">Печать и PDF</button>\n      <button type=\"button\" data-mode=\"error\">Разобрать ошибку</button>\n      <button type=\"button\" data-mode=\"class\">Ссылка и QR</button>\n    </div>\n    <div id=\"md-output\">\n      <div class=\"md-caption\" data-md=\"context\"></div>\n      <div data-panel=\"error\">\n        <h3 data-md=\"target\"></h3>\n        <p class=\"md-example\" data-md=\"slip\"></p>\n        <p class=\"md-caption\">Спросите ученика</p>\n        <p class=\"md-ask\" data-md=\"say\"></p>\n        <details><summary>Что можно услышать в ответ</summary><p data-md=\"listen\"></p></details>\n        <details><summary>Как проверить на следующем уроке</summary><p data-md=\"fresh\"></p><p data-md=\"verify\"></p></details>\n        <a class=\"md-next\" data-md=\"related\"></a>\n      </div>\n      <div data-panel=\"sheet\" hidden>\n        <h3 data-md=\"name\"></h3>\n        <div role=\"group\" aria-label=\"Вариант задания\" class=\"md-versions\">\n        </div>\n        <label class=\"md-caption\" for=\"md-letter\">Сообщение ученику</label>\n        <textarea id=\"md-letter\" rows=\"6\" readonly></textarea>\n        <div class=\"md-press\">\n          <button class=\"md-primary\" type=\"button\" data-md=\"copy\">Скопировать задание</button>\n          <a data-md=\"pdf\">Открыть PDF</a>\n        </div>\n        <p role=\"status\" data-md=\"note\"></p>\n        <p class=\"md-small\">В PDF все варианты без ответов. Ученик увидит номер страницы в сообщении. Сайт ничего не отправляет.</p>\n        <details><summary>Учителю для проверки</summary>\n          <p>Ответы доступны по отдельной ссылке. Страницу комплекта и архив с ключами оставьте у себя.</p>\n          <a data-md=\"answers\">Открыть ответы PDF</a>\n        </details>\n      </div>\n      <div data-panel=\"class\" hidden>\n        <h3 data-md=\"activity\"></h3>\n        <p>Предложите решить первую задачу. Попросите объяснить шаг, который вызвал сомнение. Затем откройте вторую задачу для самостоятельной проверки.</p>\n        <button class=\"md-primary\" type=\"button\" data-md=\"board\">Показать только задание</button>\n        <p class=\"md-small\">На экране будут условие и поле ответа. Нажмите «К материалам», чтобы вернуться к подготовке урока.</p>\n        <a href=\"#shared-board\" class=\"md-next\">Открыть доску для совместного занятия →</a>\n      </div>\n    </div>\n  </div>\n  <div class=\"md-studio\" id=\"materialy-webcoding\">\n    <p class=\"md-tag\"><span aria-hidden=\"true\">&lt;/&gt;</span> Педагогический веб-кодинг</p>\n    <h3>Сделайте свой тренажёр</h3>\n    <p>В примере две задачи. Измените подсказку к первой и проверьте её в роли ученика. Код писать не придётся.</p>\n    <label class=\"md-pick\">Тема тренажёра <select data-md=\"choose\"></select></label>\n    <strong data-md=\"label\"></strong>\n    <p class=\"md-question\" data-md=\"question\"></p>\n    <label for=\"md-hint\">Ваша подсказка к первой задаче</label>\n    <textarea id=\"md-hint\" rows=\"3\" maxlength=\"350\" aria-describedby=\"md-private\" autocomplete=\"off\" spellcheck=\"true\" class=\"ym-disable-keys ym-hide-content\"></textarea>\n    <div class=\"md-under\"><small id=\"md-private\">Без личных данных. При переносе в конструктор текст сохранится в этом браузере.</small><button type=\"button\" data-md=\"reset\">Вернуть пример</button></div>\n    <div class=\"md-press\">\n      <button type=\"button\" class=\"md-primary\" data-md=\"try\">Проверить с подсказкой</button>\n      <button type=\"button\" class=\"md-download\" data-md=\"download\">Скачать HTML</button>\n    </div>\n    <p data-md=\"result\" role=\"status\"></p>\n    <p class=\"md-small\">Откройте файл в браузере. Тренажёр работает без интернета. Он предназначен для самопроверки. Ответы есть в коде файла.</p>\n    <details class=\"md-edit\">\n      <summary>Как изменить вторую задачу в DeepSeek</summary>\n      <p>Скачайте исходный код. Откройте новый чат в DeepSeek и приложите TXT. В файле есть ваша подсказка. Уберите личные данные перед передачей.</p>\n      <button type=\"button\" data-md=\"source\">Скачать исходник TXT</button>\n      <label for=\"md-prompt\">Запрос для выбранной темы</label>\n      <textarea id=\"md-prompt\" rows=\"5\" readonly></textarea>\n      <button type=\"button\" data-md=\"promptCopy\">Скопировать запрос</button>\n      <p data-md=\"promptNote\" role=\"status\"></p>\n      <p>Проверьте ответ сами, затем попробуйте пустой и неверный ввод. Сравните подсказку и рисунок с новым условием. Сохраните исходный файл.</p>\n      <a href=\"/pedagogam/deepseek/#c1\">Как проверить работу перед уроком →</a>\n    </details>\n    <strong>Курс педагогического веб-кодинга</strong>\n    <div class=\"md-more\">\n      <a href=\"/pedagogam/deepseek/#start-a\">Создать с нуля →</a>\n      <a href=\"/pedagogam/deepseek/#start-b\">Изменить образец →</a>\n    </div>\n  </div>\n</div>\n<nav class=\"md-more md-footer\" aria-label=\"Другие материалы\">\n  <a data-md=\"set\">Открыть комплект учителя</a>\n  <a href=\"#teacher-sets\">Все пять комплектов</a>\n  <a href=\"/pedagogam/raboty/#search\">Работы по учебникам</a>\n  <a href=\"/pedagogam/50-trenazherov/\">50 образцов для адаптации</a>\n</nav>";
+  if(pupilPage){
+    // A separate document, even for a broken link. Never mount the editor here.
+    const params=new URLSearchParams(location.search);
+    const startLinks=document.getElementById('class-start');
+    if(!location.search){
+      pupilPage.textContent='Открой ссылку или QR-код от учителя. Если готовишь урок, выбери тему и режим проверки.';
+      document.querySelector('.class-privacy').hidden=true;
+      startLinks.hidden=false;
+      return;
+    }
+    startLinks.remove();
+    const topic=topics.find(t=>t.key===params.get('set'));
+    const hints=params.get('hints')??'1';
+    if(!topic||params.getAll('set').length!==1||params.getAll('hints').length>1||!['0','1'].includes(hints)){
+      pupilPage.textContent='Ссылка на задание неполная или неверная. Попроси учителя прислать её ещё раз.';
+      return;
+    }
+    const endOnly=hints==='0';
+    const style=document.createElement('style');
+    style.textContent=cardCSS;
+    document.head.append(style);
+    document.getElementById('class-topic').textContent=topic.name;
+    document.title=topic.name+' · Два задания';
+    document.getElementById('class-mode').textContent=endOnly?
+      'Без подсказок. Сверишь оба ответа в конце.':'С подсказками. Проверяй каждую задачу по очереди.';
+    pupilPage.innerHTML=card;
+    practice(pupilPage,topic.problems,endOnly);
+    return;
+  }
+  function practice(root, tasks, endOnly) {
     'use strict';
     const get = key => root.querySelector('[data-pupil="'+key+'"]');
     const check = get('check'), answer = get('value'), group = get('group');
     const message = get('message'), help = get('help'), clue = get('clue'), next = get('next');
     const stage = get('stage'), illustration = get('model'), attempts = [];
-    let index = 0, hints = 0, mistake = false, solved = false;
+    let index = 0, hints = 0, repeated = false, mistake = false, solved = false;
     function read(raw, t) {
       if (t.letters) return raw ? {key:raw, ok:t.a===raw} : null;
       const fraction = /^([+-]?\d{1,7})\s*\/\s*(\d{1,7})$/.exec(raw);
@@ -347,13 +378,27 @@
         illustration.append(row,caption);
       }
     }
+    // The same parser, problems and geometry apply in both modes. In the
+    // end-only mode store answers privately until the pupil submits the pair.
+    const back=document.createElement('button');
+    back.type='button';back.textContent='← К первой задаче';
+    back.dataset.pupil='previous';
+    const results=document.createElement('div');
+    results.className='class-results';
+    if(endOnly){
+      help.remove();
+      check.after(back);
+      get('summary').after(results);
+    }
     function start(focus) {
       const t=tasks[index];
       solved=false; mistake=false; hints=0;
       stage.textContent='Задание '+(index+1)+' из '+tasks.length;
-      get('title').textContent=t.title;
+      // Some practice titles suggest a method (e.g. checking by multiplication).
+      get('title').textContent=endOnly?(t.letters?'Выбери ответ':'Запиши ответ'):t.title;
       get('text').textContent=t.q;
-      answer.value=''; answer.disabled=false;
+      answer.value=endOnly && attempts[index] ? attempts[index].raw : '';
+      answer.disabled=false;
       get('unit').textContent=t.suffix;
       get('label').textContent=t.a.includes('/')?'Доля целого, например 2/5':t.suffix?'Ответ':'Значение x';
       answer.inputMode=t.a.includes('/')?'text':'decimal';
@@ -363,7 +408,7 @@
       if (t.letters) for (const letter of t.letters) {
         const choice=document.createElement('button');
         choice.type='button';choice.textContent=letter;
-        choice.setAttribute('aria-pressed','false');
+        choice.setAttribute('aria-pressed',String(letter===answer.value));
         choice.addEventListener('click',()=>{
           if(solved)return;
           for(const btn of group.children)btn.setAttribute('aria-pressed',String(choice===btn));
@@ -377,9 +422,44 @@
       illustration.hidden=true;illustration.replaceChildren();
       message.textContent='';message.classList.remove('is-solved');
       get('summary').hidden=true;
+      if (endOnly) {
+        back.hidden=index===0;
+        check.textContent=index===0?'Дальше →':'Сверить оба ответа';
+        results.replaceChildren();
+      }
       if (t.letters) draw(t);
       if (focus) get('title').focus();
     }
+    function finish() {
+      solved=true;
+      const total=attempts.filter(a=>a.ok).length;
+      stage.textContent=repeated?'Повтор тех же заданий':'Результат';
+      get('title').textContent='Верных ответов — '+total+' из '+tasks.length;
+      get('text').textContent='Объясни свой способ. Здесь проверены только ответы.';
+      for (const el of [check, back, illustration, group, get('number')]) el.hidden=true;
+      message.textContent='';
+      for (const [i,t] of tasks.entries()){
+        const {raw,ok}=attempts[i];
+        const block=document.createElement('section');
+        const label=document.createElement('strong');
+        const question=document.createElement('p');
+        const solution=document.createElement('p');
+        label.textContent=(i+1)+'. Твой ответ — '+raw+(t.suffix?' '+t.suffix:'')+(ok?'. Верно.':'. Проверь решение.');
+        question.textContent=t.q;
+        solution.textContent=t.explain;
+        block.append(question,label,solution);
+        results.append(block);
+      }
+      next.hidden=false;
+      next.textContent='Решить ещё раз';
+      get('title').focus();
+    }
+    back.addEventListener('click',()=>{
+      if(solved||index===0)return;
+      attempts[index]={raw:answer.value};
+      index--;
+      start(true);
+    });
     function submit() {
       if (solved) return;
       const t=tasks[index], raw=answer.value.trim(), result=read(raw,t);
@@ -391,6 +471,12 @@
           t.a.includes('/')?'Запиши дробь через косую черту или десятичной дробью.':'Запиши только число без единиц.';
         first.focus();return;
       }
+      if (endOnly) {
+        attempts[index]={raw,ok:result.ok};
+        if(index+1===tasks.length)finish();
+        else {index++;start(true);}
+        return;
+      }
       if (!result.ok) {
         mistake=true;
         message.textContent=result.key?t.traps[result.key]:t.review||t.clue;
@@ -399,14 +485,17 @@
       solved=true;answer.disabled=true;
       for (const btn of group.children)btn.disabled=true;
       attempts[index]=hints ? mistake?'после подсказки и исправления':'после подсказки'
-        :mistake?'после исправления':'с первой попытки без подсказки';
+        :mistake?'после исправления по отзыву'
+        :repeated?'сразу при повторе':'с первой попытки без подсказки на экране';
       message.textContent='Верно. '+t.explain;
       message.classList.add('is-solved');
       help.hidden=true;clue.hidden=true;check.hidden=true;
       next.hidden=false; next.textContent=index+1<tasks.length?'Следующая задача →':'Решить ещё раз';
       if (index+1===tasks.length) {
         get('summary').hidden=false;
-        get('summary').textContent='Первое задание — '+attempts[0]+'. Второе — '+attempts[1]+'. Расскажи, как проверил второй ответ.';
+        get('summary').textContent=(repeated?'Повтор тех же заданий. ':'')+
+          'Первое задание — '+attempts[0]+'. Второе — '+attempts[1]+
+          '. Проверены только ответы. Объясни, почему твой способ работает.';
       }
       next.focus();
     }
@@ -418,17 +507,22 @@
     help.addEventListener('click',()=>{
       if(solved)return;
       const t=tasks[index];
-      if (hints===2) {clue.hidden=!clue.hidden;help.textContent=clue.hidden?'Показать подсказки':'Скрыть подсказки';return}
+      if (hints===2) {
+        clue.hidden=!clue.hidden;
+        if (t.marks) illustration.hidden=clue.hidden;
+        help.textContent=clue.hidden?'Показать подсказки':'Скрыть подсказки';
+        return;
+      }
       hints++;
       clue.hidden=false;
       clue.textContent=hints===1?t.hint:t.hint+' '+t.clue;
-      draw(t);
+      if (hints===2 || !t.marks) draw(t);
       help.textContent=hints===1?'Ещё один шаг':'Скрыть подсказки';
     });
     next.addEventListener('click',()=>{
       if(!solved)return;
       index=(index+1)%tasks.length;
-      if(!index) attempts.length=0;
+      if(!index) {attempts.length=0; repeated=true;}
       start(true);
     });
     start(false);
@@ -473,6 +567,7 @@
     kicker.before(wrap);wrap.append(kicker,assistant);
   }
   const one = s => desk.querySelector(s);
+  const issue=window.MathExamClassIssue?.mount(one('[data-panel="class"]'));
   const label = k => one('[data-md="'+k+'"]');
   const set = (k,v) => {label(k).textContent=v};
   let current = topics[0], option = 0;
@@ -519,6 +614,7 @@
   }
   function select(topic) {
     current=topic;
+    issue?.(topic);
     transfer.hidden = topic.key === 'treugolniki';
     label('choose').value=topic.key;
     const anchor=topic===topics[0]?'#materialy-webcoding':'#materialy-webcoding-'+topic.key;
@@ -568,7 +664,8 @@
     return [{...current.problems[0],hint:custom},current.problems[1]];
   }
   function preview(button, showHint) {
-    const tasks=exercise();
+    const endOnly=!showHint && one('[name="class-hints"]:checked')?.value==='0';
+    const tasks=showHint?exercise():current.problems;
     if (!tasks) return;
     const dialog=document.createElement('dialog');
     dialog.className='md-display ym-hide-content ym-disable-clickmap';
@@ -580,7 +677,7 @@
     box.querySelector('input').classList.add('ym-disable-keys');
     dialog.append(back,box);
     document.body.append(dialog);
-    practice(box,tasks);
+    practice(box,tasks,endOnly);
     if (showHint)box.querySelector('[data-pupil="help"]').click();
     back.addEventListener('click',()=>dialog.close());
     dialog.addEventListener('close',()=>{
