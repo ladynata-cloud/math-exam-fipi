@@ -35,6 +35,14 @@
       :host([data-cabinet]) .mark{height:22px;width:22px;font-size:16px;border-radius:6px}
       @media print{:host{display:none!important}}
     </style><nav aria-label="Навигация по сайту"><a class="brand" href="https://mathexam.space/" target="_self" title="На главную MathExam" aria-label="На главную MathExam"><span class="mark" aria-hidden="true">∑</span>MathExam</a></nav>`;
+    const viewerBar = isHome && document.querySelector('#home-viewer .home-view-bar .container');
+    if (viewerBar && !viewerBar.querySelector('.home-view-home')) {
+      // The exercise viewer has its own header while the main one is hidden.
+      const viewerHome = shadow.querySelector('.brand').cloneNode(true);
+      viewerHome.className = 'home-view-home';
+      viewerHome.querySelector('.mark').className = 'logo-mark';
+      viewerBar.prepend(viewerHome);
+    }
     const nav = shadow.querySelector('nav');
     shadow.querySelector('.brand').setAttribute('href', home);
     // Reuse the position of the existing masthead when its first link leads home.
