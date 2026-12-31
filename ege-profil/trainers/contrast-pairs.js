@@ -87,10 +87,12 @@
     },
     {
       id:'coffee-prob', title:'Вероятность',
-      text:'В торговом центре два автомата. В каждом вероятность того, что к вечеру кофе закончится, равна 0,3.',
+      text:'В торговом центре два кофейных автомата. Для каждого автомата вероятность того, что к вечеру в нём закончится кофе, равна 0,3.',
       cards:[
         {
-          q:'Автоматы работают <mark>независимо</mark>. Какова вероятность, что кофе останется в обоих?',
+          q:'События «кофе закончится в первом автомате» и «кофе закончится во втором» <mark>независимы</mark>. Какова вероятность, что к вечеру кофе останется в обоих?',
+          aimLabel:'Вероятность какого события нужно найти?',
+          aimFeedback:['Если оба пусты, кофе не осталось ни в одном. Прочитай последние слова вопроса ещё раз.', 'Да. Сначала найди вероятность того, что кофе останется в одном автомате.'],
           aim:['Оба пусты','В обоих остался кофе'], key:0.49, stop:probCheck,
           traps:{0.09:'Ты нашёл вероятность, что оба пусты. Какова вероятность, что в одном автомате кофе останется?',
             0.4:'При вычитании двух вероятностей случай двух пустых автоматов учтён дважды. Попробуй сразу считать остаток кофе в обоих.',
@@ -99,7 +101,9 @@
           line:'А. При независимости можно умножить вероятности. Получаем 0,7 · 0,7 = 0,49.'
         },
         {
-          q:'Теперь автоматы стоят рядом. Вероятность, что <mark class="flip-word">оба опустеют, равна 0,12</mark>. Какова вероятность, что кофе останется в обоих?',
+          q:'Рассмотри другой случай. Вероятность, что к вечеру <mark class="flip-word">кофе закончится в обоих автоматах, равна 0,12</mark>. Какова вероятность, что кофе останется в обоих?',
+          aimLabel:'Что известно о двух событиях в этом случае?',
+          aimFeedback:['При независимости оба автомата опустели бы с вероятностью 0,3 · 0,3. Сравни это произведение с 0,12.', 'Да. Учти случай «оба пусты», когда будешь находить вероятность того, что опустеет хотя бы один автомат.'],
           aim:['Независимые события','Известно пересечение'], key:0.52, auto:[0.49], stop:probCheck,
           traps:{0.49:'Сравни 0,3 · 0,3 с 0,12. Можно ли по-прежнему считать события независимыми?',
             0.48:'Такова вероятность, что хотя бы один автомат пуст. Как перейти к противоположному событию?',
@@ -145,8 +149,8 @@
           traps:{7:'Получено значение функции. При каком x оно достигается в точке минимума?',
             1:'Здесь производная меняет плюс на минус. Какой переход соответствует минимуму?',
             11:'Это высота локального максимума. Найди другую стационарную точку и запиши её абсциссу.'},
-          hints:['Найди производную и разложи её на множители.','Нарисуй знаки 3(x − 1)(x − 3). Где знак меняется с минуса на плюс?'],
-          line:'А. Производная 3(x − 1)(x − 3) меняет минус на плюс при x = 3.'
+          hints:['Найди производную каждого слагаемого. Приравняй полученный трёхчлен к нулю.','Реши уравнение y′ = 0 и проверь знак производной слева и справа от каждого корня. Где убывание сменяется ростом?'],
+          line:'А. Решаем y′ = 3x² − 12x + 9 = 0. Из 3(x − 1)(x − 3) = 0 получаем 1 и 3. Знаки производной по промежуткам: +, −, +. Точка минимума — x = 3.'
         },
         {
           q:'Найди <mark class="flip-word">наименьшее значение</mark> функции на отрезке [2; 5].',
@@ -409,11 +413,15 @@
       }
       $('step').textContent = week ? 'Запиши число' : ['Вопрос А','Вопрос Б · Что изменилось?','Дополнительная задача'][this.step];
       $('question').innerHTML = c.q;
+      this.paintDerivative();
       $('answer').value = d.value;
       $('answer').readOnly = !!d.solved;
       $('check').hidden = !!d.solved;
       $('aim').hidden = week || !!d.solved;
       $('aim').toggleAttribute('data-review',!!d.review);
+      $('aimLabel').textContent = c.aimLabel || 'На что смотришь в условии?';
+      const aimFeedback = $('aimFeedback');
+      if (aimFeedback) aimFeedback.textContent = c.aimFeedback?.[d.aim] || '';
       $('chips').replaceChildren();
       c.aim?.forEach((option,i) => {
         const chip = document.createElement('button');
@@ -421,6 +429,7 @@
         chip.setAttribute('aria-pressed', d.aim===i);
         chip.onclick = () => {
           d.aim = i;
+          if (aimFeedback) aimFeedback.textContent = c.aimFeedback?.[i] || '';
           for (const el of $('chips').children) el.setAttribute('aria-pressed', el===chip);
           $('aim').removeAttribute('data-review');
           d.review = false;
@@ -447,6 +456,50 @@
       this.save();
       if (focus) $('question').focus({preventScroll:true});
       if (focus && $('task').getBoundingClientRect().top < 0) $('task').scrollIntoView();
+    }
+
+    paintDerivative() {
+      if (!$('derivativeWork')) return;
+      const active = this.pair.id === 'extremum-x-vs-y';
+      $('derivativeWork').hidden = !active;
+      if (!active) return;
+      const work = this.state.derivativeWork ||= {};
+      for (const field of $('derivativeWork').querySelectorAll('input')) {
+        field.value = work[field.name] || '';
+        field.readOnly = field.form.id === 'derive' ? !!work.derived : !!work.rootsFound;
+      }
+      $('deriveButton').hidden = !!work.derived;
+      $('roots').hidden = !work.derived;
+      $('rootsButton').hidden = !!work.rootsFound;
+      $('deriveNote').textContent = work.derived ? 'Верно. Теперь приравняй производную к нулю.' : '';
+      $('rootsNote').textContent = work.rootsFound ? 'Теперь y′ = 3(x − 1)(x − 3). Определи знак производной при x = 0, 2 и 4. У какого корня минус сменяется плюсом?' : '';
+    }
+
+    checkDerivative(form) {
+      const work = this.state.derivativeWork;
+      const numbers = Array.from(form.querySelectorAll('input'), field => {
+        const raw = field.value.trim().replace('−','-').replace(',','.');
+        return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : NaN;
+      });
+      if (form.id === 'derive') {
+        const hints = ['Примени правило (xⁿ)′ = nxⁿ⁻¹ к слагаемому x³.', 'В слагаемом −6x² умножь −6 на показатель степени 2.', 'Производная 9x равна коэффициенту при x, а производная постоянной равна нулю.'];
+        const error = [3,-12,9].findIndex((v,i) => numbers[i] !== v);
+        if (error >= 0) {
+          $('deriveNote').textContent = hints[error];
+          return;
+        }
+        work.derived = true;
+      } else {
+        if (!numbers.includes(1) || !numbers.includes(3)) {
+          $('rootsNote').textContent = 'Раздели уравнение на 3. Какие два числа дают в сумме 4, а в произведении 3?';
+          return;
+        }
+        work.rootsFound = true;
+      }
+      this.paintDerivative();
+      if (!work.rootsFound) $('roots').elements.root1.focus();
+      else if (!this.draft.solved) $('answer').focus();
+      this.save();
     }
 
     help() {
@@ -493,6 +546,14 @@
   }
 
   const app = new ContrastPairSet();
+  for (const form of document.querySelectorAll('#derivativeWork form')) {
+    form.oninput = ({target}) => {
+      app.state.derivativeWork[target.name] = target.value;
+      $(form.id === 'derive' ? 'deriveNote' : 'rootsNote').textContent = '';
+      app.save();
+    };
+    form.onsubmit = event => { event.preventDefault(); app.checkDerivative(form); };
+  }
   $('tracks').hidden = week;
   document.querySelector('[data-track="'+track+'"]').setAttribute('aria-current','page');
   $('switchMode').href = '?track='+track+(week ? '' : '&mode=week-check');
@@ -535,6 +596,7 @@
       ${p.figure || ''}
       <strong>${i+1}. ${week ? 'Самопроверка' : p.title}.</strong>
       ${week ? '' : p.text}
+      ${p.id === 'extremum-x-vs-y' ? '<p>Найди y′ = __________. Реши уравнение y′ = 0: x₁ = ____ и x₂ = ____.</p>' : ''}
       ${p.cards.map((c,j)=>`<p>${week ? '' : ['А. ','Б. '][j]}${c.q} ______</p>`).join('')}
       ${p.id === 'rounding-and-threshold' && track!=='baza' ? '<p>В. '+bonus.q+' ______</p>' : ''}
     </article>`).join('')}

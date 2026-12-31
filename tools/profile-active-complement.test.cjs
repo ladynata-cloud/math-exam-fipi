@@ -48,7 +48,7 @@ async function run(browser, width, blocked, standalone = false) {
   await page.goto(url+'guided',{waitUntil:'domcontentloaded'});
   assert.equal(await page.evaluate(()=>!!window.MathExamTrainerOffline),standalone);
   // A new student encounters the sensors before the basketball players.
-  assert.match(await page.locator('.task-condition').innerText(),/Два датчика/);
+  assert.match(await page.locator('.task-condition').innerText(),/срабатывания первого датчика.*Их срабатывания независимы/);
   await enter(answer,'0,9');
   await page.locator('#feedback [data-rehearse="evBoth"]').press('Enter');
   await dialog.getByLabel('Ответ ко всей задаче').waitFor();
