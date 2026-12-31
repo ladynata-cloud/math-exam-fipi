@@ -10,7 +10,33 @@ const names=["stereo-course/textbook/assets/engine.js","stereo-course/textbook/a
 // Require the current full hash, then invert each exact edit once. All earlier
 // receipts, including the classroom engine's published set, remain unchanged.
 const reader=require('./reader-migration.json');
+// #1286 adds only the phone stylesheet suffix and two cache keys.
+// Undo them before replaying the existing receipts. Unknown input stays raw.
+const phoneHashes = {
+ 'stereo-course/textbook/assets/style.css': 'c7c3f67b07e0f48402f84c23387459e803082b9c6d69769d1912135405eafed6',
+ 'stereo-course/textbook/index.html': '465bf0c88595b68c350db931f0dd063991b7f8f9dc023668885bf6e342c256c6'
+};
+function beforePhone(file,raw){
+ if(!Object.hasOwn(phoneHashes,file)||hash(raw)!==phoneHashes[file])return raw;
+ let text=raw.toString('utf8');
+ if(file===names[1]){
+  const marker='\n/* Narrow reading pages.';
+  assert.equal(text.split(marker).length,2);
+  text=text.slice(0,text.indexOf(marker));
+  assert.equal(hash(text),manifest.files[file].afterSHA256,'exact original stylesheet');
+ }else{
+  assert.equal(file,names[2]);
+  for(const name of ['style.css','early-practice.js']){
+   const url='assets/'+name+'?v=';
+   assert.equal(text.split(url+'20261226').length,2);
+   text=text.replace(url+'20261226',url+'20261201b');
+  }
+  assert.equal(hash(text),reader.files[file].after,'exact original reader shell');
+ }
+ return Buffer.from(text);
+}
 function beforeReader(file,raw){
+ raw=beforePhone(file,raw);
  const change=reader.files[file];
  if(!change||hash(raw)!==change.after)return raw;
  assert.equal(reader.base,'80ca03e233b9130e4b04e2f66cde555a3f34d006');
@@ -49,4 +75,4 @@ function beforeEarlyRoute(file,raw,read=name=>fs.readFileSync(path.join(root,nam
  assert.equal(hash(archived),row.beforeSHA256,'exact reviewed companion migration / early route archived original: '+file);
  return archived;
 }
-module.exports={beforeEarlyRoute,beforeReader};
+module.exports={beforeEarlyRoute,beforeReader,beforePhone,phoneHashes};

@@ -31,10 +31,13 @@ const data=require(path.join(root,'stereo-course/textbook/assets/early-practice-
 const practice=require(path.join(root,'stereo-course/textbook/assets/early-practice.js'));
 const crypto=require('node:crypto'),migration=require('./early-route-migration.json'),{beforeEarlyRoute}=require('./early-route-migration.cjs');
 const digest=x=>crypto.createHash('sha256').update(x).digest('hex');
+const {phoneHashes,beforePhone}=require('./early-route-migration.cjs');
+assert.deepEqual(Object.keys(phoneHashes),['stereo-course/textbook/assets/style.css','stereo-course/textbook/index.html']);
 for(const [name,row]of Object.entries(migration.files)){
  const bytes=fs.readFileSync(path.join(root,name));
  const reader=require('./reader-migration.json').files[name];
- assert.equal(digest(bytes),reader?.after||row.afterSHA256);
+ if(Object.hasOwn(phoneHashes,name))assert.equal(digest(bytes),phoneHashes[name],'exact current phone layout');
+ assert.equal(digest(beforePhone(name,bytes)),reader?.after||row.afterSHA256);
  assert.equal(digest(require('./early-route-migration.cjs').beforeReader(name,bytes)),row.afterSHA256);
  assert.equal(digest(beforeEarlyRoute(name,bytes)),row.beforeSHA256);
  const corrupt=Buffer.concat([bytes,Buffer.from('UNREVIEWED')]);
