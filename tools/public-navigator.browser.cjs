@@ -195,6 +195,13 @@ for (const item of catalogue) {
         assert.equal(await host.count(), 1);
         assert.match(await launcher.innerText(), /Навигатор/);
         assert.equal(await panel.isVisible(), false);
+        if (filename === 'index.html') {
+          assert.equal(await host.getAttribute('data-nosnippet'), '');
+          assert.equal(await host.locator('.launcher-label').getAttribute('data-nosnippet'), '');
+          assert.equal(await panel.getAttribute('data-nosnippet'), '');
+          assert.equal(await panel.textContent(), '');
+          assert.equal(await host.locator('textarea').count(), 0);
+        }
         const box = await assertLauncherLayout(page,filename,viewport);
         assert.equal(await launcher.getAttribute('aria-label'), filename === 'index.html'
           ? 'Навигатор. Найти тему или учебник' : 'Открыть навигатор по MathExam');
@@ -213,6 +220,12 @@ for (const item of catalogue) {
         await input.press('Escape');
         assert.equal(await panel.isVisible(), false);
         await launcher.click();
+        if (filename === 'index.html') {
+          assert.equal(await panel.getAttribute('aria-labelledby'), 'maxexam-public-title');
+          assert.equal(await panel.locator('#maxexam-public-title').count(), 1);
+          assert.equal(await panel.locator('.visitor').count(), 2);
+          assert.equal(await input.evaluate(el => el.getRootNode().activeElement === el), true);
+        }
         await host.locator('.clear').click();
         assert.equal(await host.locator('.visitor').count(), 0);
         await input.fill('Где найти графики ОГЭ?');
