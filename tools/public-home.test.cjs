@@ -122,5 +122,10 @@ test('Back traverses the previous visit without duplicating its catalog link', (
   assert.equal(nav.querySelector('button').textContent, '← Назад');
   nav.querySelector('button').click();
   assert.equal(returns, 1);
+  // Referrer-Policy: no-referrer hides the URL of a real same-origin entry.
+  entry.url = null;
+  window.navigation.dispatchEvent(new window.Event('currententrychange'));
+  nav.querySelector('button').click();
+  assert.equal(returns, 2);
   dom.window.close();
 });

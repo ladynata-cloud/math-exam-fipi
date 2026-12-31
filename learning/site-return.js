@@ -29,6 +29,10 @@
       :is(a,button):focus-visible{outline:3px solid #a64710;outline-offset:1px}
       :host([data-compact]) nav{padding:0;background:transparent}
       :host([data-compact]) :is(a,button){min-height:16px;font:600 12px/16px system-ui;white-space:nowrap}
+      :host([data-cabinet]) nav{padding:0;background:transparent;gap:0 8px}
+      :host([data-cabinet]) a,:host([data-cabinet]) button{min-height:24px}
+      :host([data-cabinet]) .brand{font-size:18px;gap:6px}
+      :host([data-cabinet]) .mark{height:22px;width:22px;font-size:16px;border-radius:6px}
       @media print{:host{display:none!important}}
     </style><nav aria-label="Навигация по сайту"><a class="brand" href="https://mathexam.space/" target="_self" title="На главную MathExam" aria-label="На главную MathExam"><span class="mark" aria-hidden="true">∑</span>MathExam</a></nav>`;
     const nav = shadow.querySelector('nav');
@@ -38,7 +42,17 @@
     const brand = first && first.origin === location.origin && /^\/(index\.html)?$/.test(first.pathname) &&
       /MathExam/i.test(first.textContent) && first.getBoundingClientRect().height && first.getBoundingClientRect().top < 80;
     const courseReturn = brand && first.closest('.reader-parent')?.querySelector(':scope > a[href]');
-    if (brand) {
+    const cabinetHeader = cabinet && first?.closest('.app-header, .parent-header');
+    if (cabinetHeader && first.matches('.brand')) {
+      // The branded site link and the local cabinet link share the old brand column.
+      const group = document.createElement('div');
+      group.style.cssText = 'display:flex;align-items:flex-start;flex-direction:column;min-width:0';
+      first.before(group);
+      group.append(host, first);
+      host.dataset.cabinet = '';
+      first.textContent = 'Мой кабинет';
+      first.style.cssText = 'display:inline-flex;min-height:0;margin:0;padding:0;font:600 12px/16px system-ui;text-decoration:underline';
+    } else if (brand) {
       // Keep the authored link interactive for its existing callers and handlers.
       const label = shadow.querySelector('.brand');
       if (!first.querySelector('.logo-mark')) {
@@ -51,11 +65,21 @@
         badge.setAttribute('aria-hidden', 'true');
         badge.textContent = '∑';
         badge.style.cssText = 'display:inline-grid;place-items:center;vertical-align:middle;width:33px;height:33px;border-radius:8px;background:#086457;color:white;box-shadow:0 3px #e4a456;transform:rotate(-6deg);font:bold 23px/1 Georgia,serif';
-        if (!existingMark) first.prepend(badge, ' ');
+        if (!existingMark) {
+          const graphic = first.querySelector(':scope > svg[aria-hidden="true"]');
+          if (graphic) graphic.replaceWith(badge);
+          else first.prepend(badge, ' ');
+        }
       }
       if (!first.hasAttribute('aria-label')) first.setAttribute('aria-label', 'На главную MathExam');
       first.title = 'На главную MathExam';
       if (courseReturn) {
+        // Keep the logo, course return and history button on the existing line.
+        const row = courseReturn.parentElement;
+        row.style.columnGap = '6px';
+        first.style.cssText += ';display:inline-flex;align-items:center;gap:4px;min-height:44px;font-size:16px';
+        const mark = first.querySelector('[aria-hidden="true"]');
+        if (mark) mark.style.cssText += ';width:21px;height:21px;font-size:16px';
         courseReturn.after(host);
         host.dataset.compact = '';
       } else if (first.matches('.logo') && first.closest('.site-header')) {
@@ -64,7 +88,10 @@
         // Keep both destinations in the original header column. Extra columns
         // squeeze the board controls and the topic menu on small screens.
         const group = document.createElement('span');
-        group.style.cssText = 'display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%';
+        group.className = 'mx-return-brand-group';
+        const style = document.createElement('style');
+        style.textContent = '.mx-return-brand-group{display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%}@media(min-width:760px){.mx-return-brand-group{flex-direction:row;align-items:center;gap:10px}}';
+        document.head.append(style);
         first.before(group);
         group.append(first, host);
         host.dataset.compact = '';
@@ -93,17 +120,46 @@
     back.type = 'button';
     back.textContent = '← Назад';
 
+    // Older browsers expose only the total history length (including Forward).
+    // Remember same-tab link arrivals without recording a browsing history.
+    const initialHash = location.hash;
+    let knownArrival = false;
+    if (!window.navigation) {
+      const key = 'mathexam.siteReturnArrival';
+      try {
+        const pending = sessionStorage.getItem(key);
+        sessionStorage.removeItem(key);
+        knownArrival = history.state?.mxReturnArrival === true;
+        if (pending === location.pathname) {
+          knownArrival = true;
+          if (history.state === null || Object.getPrototypeOf(history.state) === Object.prototype) {
+            history.replaceState({...history.state, mxReturnArrival: true}, '');
+          }
+        }
+        document.addEventListener('click', event => {
+          const a = event.composedPath().find(node => node instanceof HTMLAnchorElement);
+          if (!a || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+              event.shiftKey || event.altKey || a.hasAttribute('download')) return;
+          if (a.origin === location.origin && (!a.target || a.target === '_self'))
+            sessionStorage.setItem(key, a.pathname);
+          else sessionStorage.removeItem(key);
+        });
+      } catch { /* Storage may be unavailable. The referrer still identifies ordinary visits. */ }
+    }
+
     function update() {
       const api = window.navigation;
       const previous = api?.entries().find(entry => entry.index === api.currentEntry?.index - 1);
       const source = previous?.url || document.referrer;
       const url = source && new URL(source);
+      // Same-origin history entries can hide their URL under no-referrer.
       const internal = url && url.origin === location.origin && url.href !== location.href;
+      const canReturn = Boolean(previous) || (!api && history.length > 1 && (knownArrival || internal || location.hash !== initialHash));
       back.remove();
       sectionLink.remove();
-      if (internal) {
+      if (canReturn || internal) {
         back.onclick = () => {
-          if (previous || !api && history.length > 1) history.back();
+          if (canReturn) history.back();
           else location.assign(url.href);
         };
         nav.append(back);

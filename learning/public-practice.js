@@ -66,14 +66,14 @@
     }
     const profile=path.startsWith('/ege-profil/');
     const title=profile?'Профильный ЕГЭ':path.startsWith('/trainers/trainer-board.html')?'Общая доска':'Тренажёр';
-    const homepage=`<a class="button" data-public-home-return href="${publicOrigin}/" target="_self">← На главную</a>`;
+    const homepage=`<a class="public-site-brand" aria-label="На главную MathExam" title="На главную MathExam" data-public-home-return href="${publicOrigin}/" target="_self"><b aria-hidden="true">∑</b> MathExam</a>`;
     const resultNote=profile?'Профильные решения сохраняются в этом браузере. Выданные преподавателем задания выполняются в кабинете.':
       'Это отдельная практика. Она не добавляет выполненное домашнее задание в отчёт кабинета. Уже сохранённые работы кабинета остаются на месте.';
     host.innerHTML=`<section class="public-practice-workspace${profile?' profile-practice-workspace':''}" data-public-workspace>
       <header class="public-practice-toolbar${profile?' profile-practice-toolbar':''}">
-        <a class="button primary" data-cabinet-return href="${E(back)}">← В кабинет</a>
-        <h1>${title}</h1>${profile?homepage:''}
-        <details><summary>О результатах</summary><p>${resultNote}${profile?'':'<br>'+homepage}</p></details>
+        ${homepage}<a class="button primary" data-cabinet-return href="${E(back)}">← В кабинет</a>
+        <h1>${title}</h1>
+        <details><summary>О результатах</summary><p>${resultNote}</p></details>
       </header>
       <div class="public-practice-stage"><p class="public-practice-loading" role="status">Открываем задание… Кнопка «В кабинет» всегда сверху.</p></div>
     </section>`;
