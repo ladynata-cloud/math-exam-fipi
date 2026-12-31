@@ -20,3 +20,11 @@ test('Public MCKO selections by grade, standard parts before advanced parts', ()
   assert.equal(pdfs.length,11);
   for (const [,url] of pdfs) assert.ok(html.includes(url.replace('tasks.pdf','answers.pdf')));
 });
+
+test('MCKO grade queries reach the catalogue', () => {
+  const nav = require('../assets/assistant/navigator-data.js');
+  for (let grade=4;grade<=11;grade++) {
+    const reply = nav.respond({text:'МЦКО '+grade+' класс',pathname:'/'});
+    assert.equal(reply.links[0].url,'/mcko/',String(grade));
+  }
+});

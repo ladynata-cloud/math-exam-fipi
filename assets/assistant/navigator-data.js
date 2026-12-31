@@ -2292,6 +2292,9 @@
       var ogeHits = search(text, 'ОГЭ');
       return done(result('oge', 'В курсе ОГЭ выберите номер задания или тему. К основам можно вернуться отдельным коротким маршрутом.', ogeHits.length ? ogeHits : ['oge', 'basics', 'oge-geometry'], state));
     }
+    if (/мцко|мкцо/.test(text) && grade === 7) {
+      return done(result('school', 'Для 7 класса выберите базовый или углублённый уровень и часть работы.', ['mcko-catalog','catalog-grade7-mcko'], state));
+    }
     if (grade === 7 && /раздел|тем[ыуае]|собран|параллел|класс/.test(text)) return done(result('school', 'На странице 7 класса собраны алгебра, геометрия и повторение основ.', ['grade7'], state));
     if (/учебник|курсы по|школьн.{0,12}курс/.test(text)) return done(result('textbooks', 'В каталоге можно выбрать автора, класс и предмет. Курсы содержат объяснения тем и выбранные разборы; полные решения всех номеров не обещаются.', ['courses', 'school', 'atanasyan'], state,
       [choice('Петерсон 6 класс'), choice('Виленкин 6 класс'), choice('Атанасян 7–9')]));
