@@ -122,6 +122,34 @@ for page in [ROOT/'pedagogam/index.html',*OUT.glob('*/index.html')]:
         if url.path.endswith('/'):path=path/'index.html'
         assert path.is_file(),(page,href)
         link_count+=1
+# The class handout has two different links per topic, left to right.
+# Check the PDF annotations in reading order, independently of the viewer.
+guides = ROOT / 'downloads/pedagogam'
+with fitz.open(guides / 'MathExam-QR.pdf') as leaflet:
+    assert len(leaflet) == 1
+    links = sorted(leaflet[0].get_links(), key=lambda v: (v['from'].y0, v['from'].x0))
+    expected = [
+        f'https://mathexam.space/pedagogam/class.html?set={topic}&hints={mode}'
+        for topic in ('procenty', 'drobi', 'delenie', 'uravneniya', 'treugolniki')
+        for mode in (1, 0)
+    ]
+    assert [v.get('uri') for v in links] == expected + ['https://mathexam.space/pedagogam/#lesson-board']
+
+# Page numbers in the combined edition differ from the counters on the source sheets.
+with fitz.open(guides / 'MathExam-Teacher-Studio.pdf') as book:
+    assert len(book) == 35
+    assert [entry[2] for entry in book.get_toc()] == [1, 2, 6, 18, 22, 26, 34]
+    for number, page in enumerate(book, 1):
+        targets = {2, 6, 18, 22, 24, 26, 34} if number == 1 else {1}
+        if number == 5:
+            targets.add(16)
+        if 22 <= number <= 25:
+            targets.update([number + 4, number + 8])
+        assert {link['page'] + 1 for link in page.get_links()} == targets, number
+    assert 'К-46' in book[15].get_text()
+    assert 'ЛИСТ 07' in book[23].get_text()
+    assert 'Неизвестное ребро' in book[31].get_text()
+
 assert sum(len(v['tasks']) for p in packs for v in p['variants'])==76
 percent, = [p for p in packs if p['slug']=='procenty']
 assert [v['name'] for v in percent['variants']]==['А','Б','В','Г']
