@@ -47,7 +47,9 @@ TRAINER_ENTRY_PREFIXES = {
 # #1346 and #1347: course overview and plan return. Exact collection links,
 # prefixes and destination questions rechecked on 320, 390 and 1280 px.
 # School navigation enhancement follows the unchanged home-return module.
-COLLECTION_WIDGET_SHA = '167f4e7335334de4cb9d09e4e3f08a6635f4153872a04bc474ca422f5061018f'
+# #1380 added links on /, /trainers/oge-basics/ and the powers trainer.
+# Only the new served widget is valid for the three collection receipts.
+COLLECTION_WIDGET_SHA = '7f202c09c1bd4ce3f45efb8f3ce68f2ea448ba978014991583d0c17bb46043eb'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -453,6 +455,8 @@ def collection_context_selftest():
         stale_widget = copy.deepcopy(record)
         stale_widget['resources'][widget]['sha256'] = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'
         assert not accepted(stale_widget, visible), 'Do not normalize a previously served widget'
+        stale_widget['resources'][widget]['sha256'] = '167f4e7335334de4cb9d09e4e3f08a6635f4153872a04bc474ca422f5061018f'
+        assert not accepted(stale_widget, visible), 'Reject the pre-likbez widget on all three routes'
         if ident == '67':
             stale = copy.deepcopy(record)
             old_page = '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'
