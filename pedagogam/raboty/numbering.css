@@ -19,3 +19,9 @@ button[data-numbered-role]:disabled,button[data-numbered-archive]:disabled,butto
 /* Keep the collection title and counts clear of the compact Navigator launcher. */
 @media(max-width:600px){#numbering-note{padding-inline-end:56px}}
 @media print{#numbering-download-status,.numbering-policy,#numbering-selection-link{display:none}}
+.work-preview{margin:10px 0 16px;overflow-wrap:anywhere}
+.work-preview summary{cursor:pointer;color:#246246;font-weight:700}
+.work-preview select{margin-top:12px}
+.work-preview ol{padding-left:24px}
+.work-preview li{margin:10px 0;line-height:1.55}
+.work-sector{width:88px;height:88px;border-radius:50%;border:1px solid;background:conic-gradient(#246246 25%,white 0)}

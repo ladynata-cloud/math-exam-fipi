@@ -412,10 +412,32 @@ async function main() {
       second: { id: changedPair.second.id, number: changedPair.second.sr.indexOf(changedPair.workId) + 1 } };
     check();
 
-    for (const invalid of [{ grade: 6, bookTitle: vilenkin5.title }, { grade: 5, bookTitle: vilenkin6.title }]) {
-      await select(invalid);
-      await scope([], 'unsupported ' + invalid.grade + '/' + invalid.bookTitle);
+    for (const [grade, incompatible] of [[6, vilenkin5], [5, vilenkin6],
+      [5, byBook.get('book-3334e58e00')]]) {
+      await open(CATALOG + '?grade=' + grade + '&book=' + incompatible.id + '#catalog');
+      assert.equal(await page.locator('#book').inputValue(), '');
+      assert(!new URL(page.url()).searchParams.has('book'));
+      assert(!(await page.locator('#book option').allTextContents()).includes(incompatible.title));
+      await scope([general(grade)], 'incompatible edition cleared for ' + grade);
     }
+    await page.locator('#book').selectOption(vilenkin5.title);
+    await page.locator('#grade').selectOption('9 класс');
+    assert.equal(await page.locator('#book').inputValue(), '');
+    await page.locator('#subject').selectOption('Геометрия');
+    await page.locator('#kind').selectOption('kr');
+    await open(page.url());
+    const geometry = general(9).kr.filter(id => byPack.get(registry.works[id].bankId).subject === 'Геометрия');
+    assert(geometry.length > 0);
+    assert.deepEqual(sorted(await page.locator('#catalog [data-work-id]:visible')
+      .evaluateAll(nodes => nodes.map(node => node.dataset.workId))), sorted(geometry));
+    const preview = section(geometry[0]).locator('.work-preview');
+    await preview.locator('summary').click();
+    await preview.locator('select').selectOption('3');
+    assert.deepEqual(await preview.locator('li').allTextContents(),
+      byPack.get(registry.works[geometry[0]].bankId).variants[3].kr.map(task => task.q));
+    await page.locator('.filters [type=reset]').click();
+    assert.equal(await page.locator('#kind').inputValue(), '');
+    assert.equal(await page.locator('#subject').inputValue(), '');
     await select(general(7));
     assert(await section('word:minus-pered-skobkami').isVisible());
     assert(!(await section('arith-brackets-like-terms:sr').isVisible()));
