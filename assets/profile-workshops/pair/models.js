@@ -210,7 +210,7 @@ function mountDeck(holder, task) {
     });
     holder.querySelector('output').textContent = !selected.size ? 'Нажми на карточку, чтобы взять или вернуть её.' :
       'Выбрано карточек — '+selected.size+'. '+ (conflicts.length ?
-        'Запрещённые пары — '+conflicts.join(', ')+'.' : 'Запрещённых пар нет. Как обоснуешь максимум?');
+        'Запрещённые пары — '+conflicts.join(', ')+'.' : 'Запрещённых пар нет. Можно ли взять больше, если менять и уже выбранные карточки?');
   }
   cards.forEach((b,j) => b.addEventListener('click', () => {
     if (!selected.delete(j+1)) selected.add(j+1);

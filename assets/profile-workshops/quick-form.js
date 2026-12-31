@@ -93,9 +93,16 @@ export function compareSets(pad) {
       return selected;
     });
     const common = a.filter(x=>b.includes(x));
+    // On paths 1–4–7, 2–5–8 and 3–6 an interior card can block both endpoints.
+    // Count how many cards can be kept in all while preserving today's selection.
+    const small = a.length < b.length ? a : b;
+    const limit = 5 - Number(small.includes(4)) - Number(small.includes(5));
+    const question = limit < Math.max(a.length,b.length)
+      ? 'Одними добавлениями не обойтись. Какое число можно заменить двумя?'
+      : 'Можно ли дополнить меньший набор, сохранив все его числа?';
     const counts = 'А — ' + a.length + ', Б — ' + b.length + '. ';
     status.textContent = conflicts.length ? 'Разность 3. Проверь пары в наборах ' + conflicts.join(', ') + '.' :
-      counts + (a.length !== b.length ? 'Дополняй меньший набор.' :
+      counts + (a.length !== b.length ? question :
         !a.length ? 'Выбирай числа в каждом наборе.' :
         a.length === common.length ? 'Наборы совпали. Замени одно число.' :
         'Общие числа — ' + (common.join(', ') || 'нет') + '. Достаточно ли сравнить лишь эти два примера?');

@@ -1,9 +1,9 @@
-import {checkAnswer} from './answer.js';
+import {checkAnswer} from './answer.js?v=20261231-studio';
 export {checkAnswer};
 import {lessonStages} from './catalog.js';
 
 import {quick, quickDiagram, mountGeometry} from './quick-data.js';
-import {quickFields, bindQuick, compareSets, moveBoundary} from './quick-form.js';
+import {quickFields, bindQuick, compareSets, moveBoundary} from './quick-form.js?v=20261231-studio';
 import {mountDraft} from './draft.js';
 
 // The only HTML interpolated here comes from the author modules. Learner text is copied only via textContent.
@@ -243,7 +243,7 @@ function followUp(root, task) {
   }
 }
 
-function written(screen, task, data, stage, n, url, method, signal) {
+function written(screen, task, data, stage, n, url, method, signal, draftScope) {
   const column = screen.querySelector('.pw-action');
   const isBridge = stage === 'bridge';
   const short = stage === 'quick';
@@ -330,11 +330,18 @@ function written(screen, task, data, stage, n, url, method, signal) {
     if (!first.hidden || !(draft.value.trim() || record)) return;
     first.querySelector('.pw-before').textContent = used.size
       ? 'До записи ты уже открывал помощь — ' + [...used].join(', ') + '.'
+      : draftScope ? 'На этой странице до записи помощь не открывалась.'
       : 'До этой записи помощь на этом этапе не открывалась.';
     first.querySelector('.pw-draft').textContent = [draft.value, record]
       .filter(Boolean).join('\n');
     first.hidden = false;
   }
+  // The studio can save an explanation before the final answer is checked.
+  if (draftScope) screen.addEventListener('studio-snapshot', event => {
+    preserveFirst();
+    if (event.detail && short) event.detail.summary = exercise.summary();
+    save();
+  });
   function offerPractice() {
     if (short) return;
     if (!method) column.querySelector('.pq-after').hidden = false;
@@ -380,7 +387,7 @@ function written(screen, task, data, stage, n, url, method, signal) {
   // One condition has the same draft in both views. Preserve pre-existing
   // keys for the original lessons, and isolate each additional method.
   const key = [n,method,stage].filter(Boolean).join(':');
-  const save = mountDraft(form, key, () => ({
+  const save = mountDraft(form, draftScope + key, () => ({
     text:savedParts.map(el => el.value ?? el.textContent),
     cards:short ? exercise.selected() : [], help:[...used]
   }), ({text,cards,help}) => {
@@ -418,7 +425,7 @@ function written(screen, task, data, stage, n, url, method, signal) {
     if (hasEntry) preserveFirst();
     const [ok, message] = short ? exercise.verify() : checkAnswer(task, input.value);
     if (ok) offerPractice();
-    if (!ok && hasEntry) noteHelp(feedbackTip);
+    if (!ok && hasEntry && (!short || input.value.trim())) noteHelp(feedbackTip);
     else save();
     feedback.classList.toggle('pw-right', ok);
     feedback.textContent = message + (ok && used.size
@@ -451,7 +458,7 @@ function written(screen, task, data, stage, n, url, method, signal) {
   });
 }
 
-export function createWorkshop(data, n, url, course, firstSignal, method) {
+export function createWorkshop(data, n, url, course, firstSignal, method, draftScope = '') {
   const {lesson} = data;
   const stages = lessonStages(n,method);
   const newMethod = n === 17 && !method;
@@ -541,7 +548,7 @@ export function createWorkshop(data, n, url, course, firstSignal, method) {
       }
       column.append(question(task), screen.querySelector('.pw-bottom'));
     } else if (stage === 'steps') guide(column, task);
-    else written(screen, task, data, stage, n, url, method, task.signal || lesson.signal || firstSignal);
+    else written(screen, task, data, stage, n, url, method, task.signal || lesson.signal || firstSignal, draftScope);
     if (!isLab && !short) {
       if (drawing && (n === 14 || n === 17)) {
         screen.querySelector('.pw-source h3').after(screen.querySelector('.pw-pad'));
@@ -606,7 +613,7 @@ export function createWorkshop(data, n, url, course, firstSignal, method) {
       if (!short && !problem) previous = stage;
       link.href = url(short ? previous : 'quick');
       link.textContent = short ? 'К занятию →' : 'Короткая задача →';
-      root.querySelector('h2').textContent = short ? quick[n].title : lesson.title;
+      root.querySelector(':scope > :is(h1,h2)').textContent = short ? quick[n].title : lesson.title;
       if (short) body.after(menu);
       else body.before(menu);
     }

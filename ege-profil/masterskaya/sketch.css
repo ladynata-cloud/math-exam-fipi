@@ -1,0 +1,131 @@
+/* Optional paper in a solution form. Touch input is captured only on the paper. */
+details.sk-sheet {
+  --sk-sea: #00665f;
+  --sk-ink: #172e40;
+  --sk-rust: #b24716;
+  --sk-edge: #c6d9d5;
+  container-type: inline-size;
+  min-width: 0;
+  max-width: 100%;
+  margin: 10px 0;
+  padding: 0;
+  color: var(--sk-ink);
+  font: inherit;
+  border: 0;
+  border-block: 1px solid #d6e1dd;
+}
+.sk-sheet, .sk-sheet * {box-sizing: border-box}
+.sk-sheet > summary {
+  list-style-position: inside;
+  cursor: pointer;
+  color: var(--sk-sea);
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 10px 0;
+  line-height: 1.45;
+}
+.sk-sheet[open] > summary {color: var(--sk-rust)}
+.sk-sheet .sk-tools, .sk-sheet .sk-modes, .sk-sheet .sk-inks, .sk-sheet .sk-row {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.sk-sheet .sk-tools {justify-content: space-between; margin: 2px 0 10px}
+.sk-sheet .sk-modes {gap: 2px; border-radius: 10px; background: #eaf3ef; padding: 3px}
+.sk-sheet .sk-inks {gap: 1px; margin-left: auto}
+.sk-sheet .sk-row {margin: 8px 0 4px; gap: 2px}
+.sk-sheet button[type="button"] {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 7px 10px;
+  min-width: 36px;
+  min-height: 38px;
+  box-shadow: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-size: .87rem;
+  font-weight: 710;
+  line-height: 1.25;
+  overflow-wrap: normal;
+  color: var(--sk-sea);
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.sk-sheet button[type="button"]:disabled {opacity: .46; cursor: default; color: #516b75}
+.sk-sheet button[type="button"]:not(:disabled):hover {background-color:#e4f3ee; border-color:transparent; color:var(--sk-sea)}
+.sk-sheet .sk-modes button[aria-pressed="true"],
+.sk-sheet .sk-modes button[aria-pressed="true"]:hover {
+  color: white; background:var(--sk-sea); border-color:var(--sk-sea);
+}
+.sk-sheet button svg {display: block; width:18px; height:18px; margin: 0; flex-shrink:0}
+.sk-sheet .sk-inks button[data-sk-color] {
+  padding: 4px; border-radius:50%; min-height:38px;
+  min-width:38px; background:transparent; color:white;
+}
+.sk-sheet .sk-inks button[data-sk-color] span {
+  display: grid; place-items: center; background:var(--sk-ink);
+  width: 25px; height:25px; border-radius:50%; color:white;
+}
+.sk-sheet .sk-inks button[data-sk-color="1"] span {background-color:var(--sk-sea)}
+.sk-sheet .sk-inks button[data-sk-color="2"] span {background-color:var(--sk-rust)}
+.sk-sheet .sk-inks button[aria-pressed="false"] svg {visibility:hidden}
+.sk-sheet .sk-inks button[aria-pressed="true"] {border-color:#66877e}
+.sk-sheet .sk-inks button[data-sk-color]:hover {border-color:#66877e; background-color:#f0f7f4}
+.sk-sheet .sk-row button[data-sk-down] {margin-left:auto}
+.sk-sheet .sk-row button[data-sk-clear]:hover:not(:disabled) {background-color:#fff0e4; color:#9d3810}
+.sk-sheet .sk-paper {
+  width:100%;
+  max-width:100%;
+  height:auto;
+  aspect-ratio:3/2;
+  display:block;
+  touch-action:none;
+  -webkit-touch-callout:none;
+  user-select:none;
+  -webkit-user-select:none;
+  background:#fffefa;
+  outline:1px solid var(--sk-edge);
+  border:0;
+  border-radius:0;
+  padding:0;
+  margin:0;
+  cursor:crosshair;
+}
+.sk-sheet :is(button,summary,canvas):focus-visible {
+  position:relative;
+  z-index:1;
+  outline:3px solid var(--sk-rust);
+  outline-offset:2px;
+}
+.sk-sheet .sk-hint {font:inherit; font-size:.84rem; font-weight:520; line-height:1.45; margin:0 0 12px; color:#506677}
+.sk-sheet .sk-announcement {position:absolute; height:1px; width:1px; clip-path:inset(100%); overflow:hidden; white-space:nowrap}
+@container (max-width: 500px) {
+  .sk-sheet .sk-row button span {display:none}
+  .sk-sheet button[type="button"] {padding-inline:8px}
+}
+@container (max-width: 365px) {
+  .sk-sheet .sk-modes button svg {display:none}
+  .sk-sheet .sk-modes button[type="button"] {padding:7px; font-size:.82rem}
+  .sk-sheet .sk-inks button[data-sk-color] {min-height:34px; min-width:34px; padding:3px}
+  .sk-sheet .sk-inks button[data-sk-color] span {width:24px; height:24px}
+  .sk-sheet .sk-row button[type="button"] {padding-inline:6px; font-size:.82rem}
+}
+@container (max-width: 282px) {
+  .sk-sheet .sk-modes {flex:1 1 100%}
+  .sk-sheet .sk-modes button[type="button"] {flex:1}
+  .sk-sheet .sk-inks {margin-inline:auto}
+}
+@media (forced-colors: active) {
+  .sk-sheet button[aria-pressed="true"] {outline:2px solid Highlight}
+  .sk-sheet .sk-inks button[data-sk-color] span {forced-color-adjust:none}
+}
+@media print {
+  details.sk-sheet {display:none!important}
+}

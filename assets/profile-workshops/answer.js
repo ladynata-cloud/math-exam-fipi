@@ -1,35 +1,87 @@
+import {quick} from './quick-data.js';
+
 // Match exact rational values and the bounded intervals used in these exercises.
 function intervalNotation(value) {
-  // Accept exact square-root notation, without evaluating user expressions.
-  return value.replaceAll('а','a').replace(/^(?:a∈|a=)(?=[[(])/,'')
-    .replaceAll('<=','≤').replaceAll('>=','≥')
-    .replace(/(?:sqrt|√)\s*\((\d+)\)/gi,'√$1')
-    .replace(/√\s+(\d+)/g,'√$1').replace(/\s*\+\s*/g,'+')
-    .replace(/√(\d+)\+(\d+)/g,'$2+√$1');
+  return value.replaceAll('а','a').replace(/^a∈(?=[[(])/,'')
+    .replaceAll('<=','≤').replaceAll('>=','≥');
 }
 
-// Match exact rational values, fixed radical endpoints and finite sets.
-function interval(value) {
-  const s = intervalNotation(value);
-  function endpoint(raw) {
-    if (/^-?\d+\+√\d+$/.test(raw)) return raw;
-    const x = rational(raw);
+// Normalize a complete numeric token, never a suffix after a parenthesis.
+function integerToken(value) {
+  const m = /^([+-]?)\s*(\d+)(?:[.,]0+)?$/.exec(value);
+  return m && String(BigInt(m[1]+m[2]));
+}
+
+function endpoint(value) {
+  const integer = integerToken(value);
+  if (integer !== null) return integer;
+  // Other № 18 cards also accept an integer written as an exact quotient.
+  if (value.includes('/')) {
+    const x = rational(value);
     return x && x[0]%x[1] === 0n ? String(x[0]/x[1]) : null;
   }
-  function bounds(left,lo,hi,right) {
-    const a = endpoint(lo), b = endpoint(hi);
-    return a && b ? left+a+';'+b+right : null;
+  const terms = value.replace(/^\+\s*/, '').split(/\s*\+\s*/);
+  if (terms.length !== 2) return null;
+  if (/^(?:sqrt|√)/i.test(terms[0])) terms.reverse();
+  const k = integerToken(terms[0]);
+  const root = /^(?:√\s*(\d+(?:[.,]0+)?)|(?:sqrt|√)\((\d+(?:[.,]0+)?)\))$/i.exec(terms[1]);
+  return k !== null && root ? k+'+√'+integerToken(root[1]||root[2]) : null;
+}
+
+function bracketed(text, parseBound=endpoint) {
+  if (!/^[[(]/.test(text) || !/[)\]]$/.test(text)) return null;
+  const body = text.slice(1,-1);
+  // Without a semicolon, only one comma is unambiguous and it separates the ends.
+  const bounds = body.split(body.includes(';') ? ';' : ',');
+  if (bounds.length !== 2) return null;
+  const [lo,hi] = bounds.map(v => parseBound(v));
+  if (lo === null || hi === null) return null;
+  return {left:text[0],lo,hi,right:text.at(-1)};
+}
+
+// The two transfer cards allow a second interval. Compare the actual union,
+// including overlaps and singletons, without rounding a fractional split point.
+function rationalBound(value) {
+  const pair = rational(value);
+  if (!pair) return null;
+  const [p,q] = pair;
+  return q < 0n ? [-p,-q] : pair;
+}
+const cmp = ([a,b],[c,d]) => a*d-c*b;
+const spell = ([p,q]) => p%q === 0n ? String(p/q) : p+'/'+q;
+function intervalUnion(text) {
+  const pieces = text.split('∪');
+  if (pieces.length !== 2) return null;
+  let [a,b] = pieces.map(s => bracketed(s,rationalBound));
+  for (const p of [a,b]) {
+    if (!p || cmp(p.lo,p.hi)>0n) return null;
+    if (cmp(p.lo,p.hi)===0n && (p.left!=='[' || p.right!==']')) return null;
   }
-  // A prefix is allowed for interval notation only. "a = 2 ≤ a < 4" isn't a range.
-  let m = /^([[(])(.+)([)\]])$/.exec(s);
-  if (m) {
-    const parts = m[2].split(m[2].includes(';') ? ';' : ',');
-    return parts.length === 2 ? bounds(m[1],parts[0],parts[1],m[3]) : null;
-  }
-  m = /^(.+)([<≤])a([<≤])(.+)$/.exec(s);
-  if (m) return bounds(m[2]==='≤'?'[':'(',m[1],m[4],m[3]==='≤'?']':')');
-  m = /^(.+)([>≥])a([>≥])(.+)$/.exec(s);
-  if (m) return bounds(m[3]==='≥'?'[':'(',m[4],m[1],m[2]==='≥'?']':')');
+  if (cmp(a.lo,b.lo)>0n || (cmp(a.lo,b.lo)===0n && b.left==='[')) [a,b] = [b,a];
+  const gap = cmp(b.lo,a.hi);
+  if (gap>0n || (gap===0n && a.right===')' && b.left==='(')) return null;
+  const end = cmp(a.hi,b.hi);
+  const last = end>0n || (end===0n && a.right===']') ? a : b;
+  return a.left+spell(a.lo)+';'+spell(last.hi)+last.right;
+}
+
+function interval(value,allowUnion=false) {
+  const s = intervalNotation(value);
+  if (allowUnion && s.includes('∪')) return intervalUnion(s);
+  const parseBound = allowUnion ? value => {
+    const fraction = rationalBound(value);
+    return fraction ? spell(fraction) : endpoint(value);
+  } : endpoint;
+  const p = bracketed(s,parseBound);
+  if (p) return p.left+p.lo+';'+p.hi+p.right;
+  const m = /^([^<>≤≥]+)([<≤>≥])a([<≤>≥])([^<>≤≥]+)$/.exec(s);
+  if (!m) return null;
+  const a = parseBound(m[1]), b = parseBound(m[4]);
+  if (a === null || b === null) return null;
+  if ('<≤'.includes(m[2]) && '<≤'.includes(m[3]))
+    return (m[2]==='≤'?'[':'(')+a+';'+b+(m[3]==='≤'?']':')');
+  if ('>≥'.includes(m[2]) && '>≥'.includes(m[3]))
+    return (m[3]==='≥'?'[':'(')+b+';'+a+(m[2]==='≥'?']':')');
   return null;
 }
 
@@ -57,11 +109,23 @@ function finiteSet(value) {
 }
 
 export function checkAnswer(task, raw) {
-  const value = raw.trim().replace(/[−–]/g,'-').replaceAll('⁄','/').replace(/\s*([;,()\[\]<>≥≤=∈/])\s*/g,'$1');
+  const value = raw.trim().replaceAll('⩽','≤').replaceAll('⩾','≥').replace(/[−–]/g,'-').replaceAll('⁄','/').replace(/\s*([;,()\[\]<>≥≤=∈/])\s*/g,'$1');
   if (!value) return [false, 'Впиши свой ответ. Можно сначала решить задачу в тетради.'];
-  const collection = task.answer.startsWith('{');
+  if (task.code === 'К-72' && /^(?:нет|невозможно|нельзя|не существует)[.!]?$/iu.test(value)) return [false, task.mistakes['нет']];
   const range = !!interval(task.answer);
+  if (range && /^[aа]=(?=[[(])/.test(value)) return [false,
+    'Параметр a — число, а промежуток — множество. Напиши a ∈ перед промежутком или оставь только промежуток. Затем проверь границы.'];
+  const allowUnion = task.code === 'К-71' || task.code === 'К-39';
+  const collection = task.answer.startsWith('{');
   function scalar() {
+    if (task === quick[17].step) {
+      // Only this ratio allows a colon and integer-valued decimals on both sides.
+      const parts = value.split(/\s*[:∶/]\s*/);
+      if (parts.length === 2) {
+        const [p,q] = parts.map(integerToken);
+        return p === null || q === null || q === '0' ? null : [BigInt(p),BigInt(q)];
+      }
+    }
     if (task.variable !== 'a') return rational(value);
     if (value.endsWith('}')) {
       const numbers = finiteSet(value);
@@ -69,7 +133,7 @@ export function checkAnswer(task, raw) {
     }
     return rational(value.replace(/^[aа]=/,''));
   }
-  const x = collection ? finiteSet(value) : range ? interval(value) : scalar();
+  const x = collection ? finiteSet(value) : range ? interval(value,allowUnion) : scalar();
   function matches(key) {
     if (collection || key.startsWith('{')) {
       const y = finiteSet(key);
@@ -83,11 +147,14 @@ export function checkAnswer(task, raw) {
   for (const [key,help] of Object.entries(task.mistakes)) {
     if (key === (range ? intervalNotation(value) : value) || matches(key)) return [false, help];
   }
+  if (!x && allowUnion && value.includes('∪')) return [false,
+    'Проверь запись обоих промежутков. Не потерялась ли точка или целый промежуток между ними?'];
   if (collection) return [false, !x ?
     'Перечисли отдельные значения через точку с запятой. Фигурные скобки можно опустить.' :
     'Подставь каждое значение в исходное уравнение и проверь, учтены ли все особые случаи. Значения разделяй точкой с запятой.'];
   if (!x && range && task.answer.includes('√')) return [false,
     'Введи точные границы промежутка или двойное неравенство. Корень можно записать как √5 или sqrt(5).'];
+  if (!x && task.code === 'К-72') return [false, 'Если построение возможно, введи площадь основания. Если невозможно, напиши «нет».'];
   if (!x) return [false, range ?
     'Запиши один промежуток, например [0; 3), или неравенство вида 0 ≤ a < 3.' :
     'Введи одно число или дробь со знаком / и ненулевым знаменателем.'];
