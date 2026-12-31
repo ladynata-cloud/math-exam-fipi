@@ -558,16 +558,16 @@
       "placement": "before-head-close"
     },
     "geometry-course/atlas/area-basics.html": {
-      "beforeSha256": "ab3b564451a642de078100a5129adfd6fcc594276b52cff8afe139e982b2f979",
-      "afterSha256": "2fb9e4bb7863bc1ef0d6daa87082ff1c51bf749d2274dcacdc3a3bedf027ed24",
+      "beforeSha256": "93218c4b5df91e65e70d00041cf25a8a1f92bf341c27ad40b8d3257553c7b1f4",
+      "afterSha256": "e78fdab3ff10a289ec677fd862fe196ad094d2eb7dde5b95f3e72a739d36af88",
       "placement": "before-head-close",
-      "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      "sourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d"
     },
     "geometry-course/atlas/area-parallelogram.html": {
-      "beforeSha256": "82b9822beb24c1abe131a842da621f8a0839399a89fa851af9e302e48e7fcec5",
-      "afterSha256": "cc58b7afce5e67ea7de0ed1bc4ab3eb1f856653aea1fb15b77a4b739a46f44f5",
+      "beforeSha256": "6aa2ea42c3da4a44a2f98ca000698cef7233f2a61746697e9f68c7411eca700b",
+      "afterSha256": "29ccdc4d96383048a06cda07f7cd687e740918a2056dd309e0a78d8ce8034220",
       "placement": "before-head-close",
-      "sourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0"
+      "sourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d"
     },
     "geometry-course/atlas/area-sine.html": {
       "beforeSha256": "f2a870d473cb3bc06805e9644b756abf0fbc8a14ad0db1f8bb4eb816fdf6350b",
@@ -576,15 +576,15 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/area-trapezoid.html": {
-      "beforeSha256": "d6a6899b1ba7ab1d383a1296ad5bbbc9481c8f4327f5b8bb315b8d4f8601fd00",
-      "afterSha256": "9dc4601bd9368bb2c0b84facd239c04d843876421957fc7d75aa0401b709aceb",
+      "beforeSha256": "d21a4b4668519eaca7acf40529a7ba8dcb59d66db86ba936c41d86f913098b2b",
+      "afterSha256": "faa65f6e0edfcf275056ad53519f81e1fabe7f5ffdbf3f58e41c80426952e687",
       "placement": "before-head-close",
-      "sourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0"
+      "sourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d"
     },
     "geometry-course/atlas/area-triangle.html": {
-      "beforeSha256": "5755036097df81825aac1019552fa21892173df715073d278c81d068ce45a8b0",
-      "afterSha256": "ec232db662aa71228fe15f0cab25b2d72b62d734ce4b182c27a73dfefe596af2",
-      "sourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0",
+      "beforeSha256": "e6d2de1ec77261e40c4e2873adfef9b695723a27c09828d2db55d372a89c70a9",
+      "afterSha256": "e0d43e2dcc10ebc12074b9939e2d090ccf0b5287ff60461d63f9e13b9ec5088f",
+      "sourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
       "placement": "before-head-close"
     },
     "geometry-course/atlas/axis.html": {
@@ -678,10 +678,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/heron.html": {
-      "beforeSha256": "2b649ab74294a0bd9cac05d826262e03f45ad4ec2016ec39ab7056198a90b4bb",
-      "afterSha256": "1cb4b6650f65f36eadc57668945a047dc9369a288763b78983c43c944f899616",
+      "beforeSha256": "befcae1436127772a6d5d2fc9e8cc67cf6cf16a69e5881b23d9119a0e609faad",
+      "afterSha256": "0978251e999c483b11f0b7b31fe6b889227b5be4fe7c6fe6498efad8d3e717cf",
       "placement": "before-head-close",
-      "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      "sourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d"
     },
     "geometry-course/atlas/homothety.html": {
       "beforeSha256": "e872d682ab0f6adeb731fede81d977f88f0b15e553b6467b4676075c5db269cb",
@@ -774,10 +774,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/pythagoras.html": {
-      "beforeSha256": "7eb224a0cce48946291c8a02d20d3305823d3d1fefc2d7224436f5a0282e21cf",
-      "afterSha256": "00f86c774f8ccdfb575692342e1e36b0442445f3019db4b94062ef7268de3892",
+      "beforeSha256": "31c1702725298d9604fb02e625b91a79c5fd5f41ec05c27b7b67bf297c5e7f06",
+      "afterSha256": "41ae31312cb1b6505173f73324c632638fc5a4adf57abb281251d22dfae216fe",
       "placement": "before-head-close",
-      "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      "sourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d"
     },
     "geometry-course/atlas/rectangle.html": {
       "beforeSha256": "d36b17ce745abe9358bd7b4bfd58c1774e564110028fad63178cdd6662600da8",
@@ -11575,6 +11575,102 @@
         "afterSha256": "32d55634e7243261a2efef3d1a5e5a146a173de9adc266bfa7bc7cd3e2d09d8b",
         "sourceSha": "fded5a52fc4f82991770096680fecb2e28c0aa50",
         "placement": "before-head-close"
+      },
+      "reason": "Bind the revised Grade 8 area lesson to its committed source and retain the exact navigator pair.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
+      "sourceBaseSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
+      "task": "docs/tasks/ATANASYAN_AREA_VII.md",
+      "changedPaths": [
+        "geometry-course/atlas/area-basics.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ab3b564451a642de078100a5129adfd6fcc594276b52cff8afe139e982b2f979",
+        "afterSha256": "2fb9e4bb7863bc1ef0d6daa87082ff1c51bf749d2274dcacdc3a3bedf027ed24",
+        "placement": "before-head-close",
+        "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      },
+      "reason": "Bind the revised Grade 8 area lesson to its committed source and retain the exact navigator pair.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0",
+      "sourceBaseSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
+      "task": "docs/tasks/ATANASYAN_AREA_VII.md",
+      "changedPaths": [
+        "geometry-course/atlas/area-parallelogram.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "82b9822beb24c1abe131a842da621f8a0839399a89fa851af9e302e48e7fcec5",
+        "afterSha256": "cc58b7afce5e67ea7de0ed1bc4ab3eb1f856653aea1fb15b77a4b739a46f44f5",
+        "placement": "before-head-close",
+        "sourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0"
+      },
+      "reason": "Bind the revised Grade 8 area lesson to its committed source and retain the exact navigator pair.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0",
+      "sourceBaseSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
+      "task": "docs/tasks/ATANASYAN_AREA_VII.md",
+      "changedPaths": [
+        "geometry-course/atlas/area-trapezoid.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d6a6899b1ba7ab1d383a1296ad5bbbc9481c8f4327f5b8bb315b8d4f8601fd00",
+        "afterSha256": "9dc4601bd9368bb2c0b84facd239c04d843876421957fc7d75aa0401b709aceb",
+        "placement": "before-head-close",
+        "sourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0"
+      },
+      "reason": "Bind the revised Grade 8 area lesson to its committed source and retain the exact navigator pair.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0",
+      "sourceBaseSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
+      "task": "docs/tasks/ATANASYAN_AREA_VII.md",
+      "changedPaths": [
+        "geometry-course/atlas/area-triangle.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5755036097df81825aac1019552fa21892173df715073d278c81d068ce45a8b0",
+        "afterSha256": "ec232db662aa71228fe15f0cab25b2d72b62d734ce4b182c27a73dfefe596af2",
+        "sourceSha": "375fa29e3f5e15b3df7912faade51a38b8273ab0",
+        "placement": "before-head-close"
+      },
+      "reason": "Bind the revised Grade 8 area lesson to its committed source and retain the exact navigator pair.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
+      "sourceBaseSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
+      "task": "docs/tasks/ATANASYAN_AREA_VII.md",
+      "changedPaths": [
+        "geometry-course/atlas/heron.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2b649ab74294a0bd9cac05d826262e03f45ad4ec2016ec39ab7056198a90b4bb",
+        "afterSha256": "1cb4b6650f65f36eadc57668945a047dc9369a288763b78983c43c944f899616",
+        "placement": "before-head-close",
+        "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
+      },
+      "reason": "Bind the revised Grade 8 area lesson to its committed source and retain the exact navigator pair.",
+      "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
+      "sourceBaseSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
+      "task": "docs/tasks/ATANASYAN_AREA_VII.md",
+      "changedPaths": [
+        "geometry-course/atlas/pythagoras.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "7eb224a0cce48946291c8a02d20d3305823d3d1fefc2d7224436f5a0282e21cf",
+        "afterSha256": "00f86c774f8ccdfb575692342e1e36b0442445f3019db4b94062ef7268de3892",
+        "placement": "before-head-close",
+        "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
       },
       "reason": "Bind the revised Grade 8 area lesson to its committed source and retain the exact navigator pair.",
       "bindingScope": "Only this exact public page. No change to shared scripts or global baseline."
