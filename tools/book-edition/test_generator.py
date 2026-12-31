@@ -431,6 +431,12 @@ class GeneratorTests(unittest.TestCase):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "9338f620ae2fd5c835cf09a1b1520c578e1410f2253c9a8aaaca7f2f664bfa17")
+        current = builder._undo_home_ribbon(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
+                         "f16b2a4ef52b1b00d2c9e6a99404d19f23f407d99dc302b3e8b21f12d152587c")
+        current = builder._undo_home_proof(current.decode("utf-8")).encode()
+        self.assertEqual(hashlib.sha256(current).hexdigest(),
                          "2bf362eeabe558e1a32273f554826694039c9642a28e5e35658abde17398e05d")
         current = builder._undo_home_lesson(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
@@ -446,8 +452,32 @@ class GeneratorTests(unittest.TestCase):
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
         return previous
 
-    def test_home_lesson_references_must_match_together(self):
+    def test_home_public_cache_keys_restore_only_reviewed_versions(self):
         current = (ROOT / "index.html").read_text(encoding="utf-8")
+        js = "/assets/atlas-entrance.js?v=20261231ribbon"
+        css = "/assets/atlas-entrance.css?v=20261231proof"
+        proof = current.replace(js, "/assets/atlas-entrance.js?v=20261231lesson", 1)
+        first = proof.replace(css, "/assets/atlas-entrance.css?v=20261231lesson", 1)
+        self.assertEqual(builder._undo_home_ribbon(current), proof)
+        self.assertEqual(builder._undo_home_proof(proof), first)
+        for page, reference in ((current, js), (current, css), (proof, css)):
+            self.assertEqual(page.count(reference), 1)
+            self.assertEqual(builder.strip_public_school_home(page), builder.strip_public_school_home(first))
+            for changed in ("", reference * 2, reference + "x", reference.split("?")[0]):
+                with self.subTest(reference=reference, change=changed), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(page.replace(reference, changed, 1))
+        with self.assertRaisesRegex(ValueError, "Public school journey"):
+            builder.strip_public_school_home(current.replace(css, "/assets/atlas-entrance.css?v=20261231lesson", 1))
+        with patch.object(builder, "PUBLIC_PROOF_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "ribbon did not restore"):
+                builder.strip_public_school_home(current)
+        with patch.object(builder, "PUBLIC_FIRST_LESSON_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "proof did not restore"):
+                builder.strip_public_school_home(proof)
+
+    def test_home_lesson_references_must_match_together(self):
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        current = builder._undo_home_proof(builder._undo_home_ribbon(live))
         previous = builder._undo_home_lesson(current)
         self.assertEqual(builder.strip_public_school_home(current),
                          builder.strip_public_school_home(previous))

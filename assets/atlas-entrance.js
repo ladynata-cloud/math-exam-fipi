@@ -42,7 +42,7 @@
   ];
   const tasks = [
     ['','','','Ответ в виде дроби','? / ?',
-      '/route/fractions/','Перейти к сложению дробей'],
+      '/route/fractions/change/','А если пришить этот кусок?'],
     ['','','','Площадь в квадратных метрах','м²',
       '/school-discovery/grid-area.html','Пройти занятие по плану участка'],
     ['На графике y = x² точка A имеет координаты (1, 1). Приблизь B к A. Чему равен угловой коэффициент касательной в точке A?',
@@ -208,6 +208,7 @@
     return {
       begin(index){
         problem=ribbonProblem(index);
+        page.querySelector('.at-continue').href=tasks[0][5]+(index?'#thirds':'');
         why.querySelector('p').textContent=index ?
           'Для третей подходят 3, 6, 9, 12 делений. Для четвертей — 4, 8, 12. Первое общее число — 12. В трети метра 4 таких деления, в четверти — 3.' :
           'Для четвертей подходят 4, 8, 12 делений. Для шестых — 6, 12. Первое общее число — 12. В четверти метра 3 таких деления, в шестой части — 2.';
@@ -268,7 +269,9 @@
       if(!submitted)return;
       if(!correct)answer.select();
       // At high zoom keep the feedback and focused field together.
-      (correct && innerHeight>420?more:note).scrollIntoView({block:'nearest'});
+      const fits=correct && (innerHeight>420 || more.getBoundingClientRect().bottom -
+        answer.getBoundingClientRect().top + (parseFloat(getComputedStyle(more).scrollMarginBottom)||0)<innerHeight);
+      (fits?more:note).scrollIntoView({block:'nearest'});
     }
     function clear() {
       lesson.mark?.(false);

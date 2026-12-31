@@ -644,9 +644,34 @@ PREVIOUS_RATES_LINE = '      <p><b>1\xa0600\xa0₽</b> за 55 минут инд
 # together before applying the independently pinned rates and layout deltas.
 PUBLIC_FIRST_LESSON_SHA = "2bf362eeabe558e1a32273f554826694039c9642a28e5e35658abde17398e05d"
 PUBLIC_FIRST_LESSON_VERSION = "20261231lesson"
+PUBLIC_PROOF_HOME_SHA = "f16b2a4ef52b1b00d2c9e6a99404d19f23f407d99dc302b3e8b21f12d152587c"
+PUBLIC_RIBBON_HOME_SHA = "9338f620ae2fd5c835cf09a1b1520c578e1410f2253c9a8aaaca7f2f664bfa17"
+
+
+def _undo_home_ribbon(text):
+    # Only the public JS cache key changed since #1399. Authenticate both pages.
+    if sha(text.encode()) != PUBLIC_RIBBON_HOME_SHA:
+        return text
+    previous = text.replace("/assets/atlas-entrance.js?v=20261231ribbon",
+                            "/assets/atlas-entrance.js?v=20261231lesson", 1)
+    if sha(previous.encode()) != PUBLIC_PROOF_HOME_SHA:
+        raise ValueError("Public school journey changed; ribbon did not restore #1399 home")
+    return previous
+
+
+def _undo_home_proof(text):
+    # #1399 only changed the public stylesheet version relative to #1397.
+    if sha(text.encode()) != PUBLIC_PROOF_HOME_SHA:
+        return text
+    previous = text.replace("/assets/atlas-entrance.css?v=20261231proof",
+                            "/assets/atlas-entrance.css?v=20261231lesson", 1)
+    if sha(previous.encode()) != PUBLIC_FIRST_LESSON_SHA:
+        raise ValueError("Public school journey changed; proof did not restore #1397 home")
+    return previous
 
 
 def _undo_home_lesson(text):
+    text = _undo_home_proof(_undo_home_ribbon(text))
     if sha(text.encode()) != PUBLIC_FIRST_LESSON_SHA:
         return text
     for asset, version in (
