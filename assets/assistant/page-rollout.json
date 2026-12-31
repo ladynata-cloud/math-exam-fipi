@@ -561,13 +561,13 @@
       "beforeSha256": "4fd0241d7ffc8d23c5b4235a607273d2a1c71acfdb579b7d6a2901ef96a0a1b3",
       "afterSha256": "a95e6687c383035adfcf4f46734ab27e9a7c443465af1fc2365a4229b84d7506",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/area-parallelogram.html": {
       "beforeSha256": "711859ad8470d7047ff6832e02e9682b3f3e8b55e25da3809554a947ad21660a",
       "afterSha256": "51e8c1d838e810527b87b33c6cf08a75d93e45a35f342d3874005ae95a886e52",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/area-sine.html": {
       "beforeSha256": "f2a870d473cb3bc06805e9644b756abf0fbc8a14ad0db1f8bb4eb816fdf6350b",
@@ -579,12 +579,12 @@
       "beforeSha256": "991fd627a3f1f83d567bc017b889da6f660c0dbcfb12877d86554d6ccedefd1e",
       "afterSha256": "b0c0aef5d2e9f1b0f93f81f14591a46cfe3e89cf1de76a5ede2e877d4a112e27",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/area-triangle.html": {
       "beforeSha256": "e0912d25ed5dc685afccdd3bb9c8aeb16c72e1d382a63e085edb48b7b8649bf6",
       "afterSha256": "77de05f082b738cb962680cd78947e5043700adb106f644c7f38ed1fc58e5e76",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "placement": "before-head-close"
     },
     "geometry-course/atlas/axis.html": {
@@ -627,7 +627,7 @@
       "beforeSha256": "de67042b0ec01d90dbeb341e93e8b0824b3b8abafad7eebfb07aed3d098c6237",
       "afterSha256": "e6ea61beadbd8bf3477de88e52d2078857f0965600152159f1a09056ce1fe5eb",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/circle-position.html": {
       "beforeSha256": "18e59da302aefb780f6e7dcaaac40f762bad4dde60765fae2ed62a077ba6aad1",
@@ -651,7 +651,7 @@
       "beforeSha256": "fa1a189292434a221171d71d25e056676a919cee0507d63c7447d844b14608e3",
       "afterSha256": "24b8ac85b991bfdcda7b7b403ffc715f422bf79cef8b19d66c9d104e9146f9e5",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/cyclic-quad.html": {
       "beforeSha256": "5b6849628a6e3f606caa91abe4eef558914966ec78b0c1b8cedb7df2dab04ff3",
@@ -666,10 +666,10 @@
       "sourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55"
     },
     "geometry-course/atlas/dot-product.html": {
-      "beforeSha256": "b7cb783b7dd07686c28b7ca158c55ba2eda8e8583972b61c5d9f10527ae8ccee",
-      "afterSha256": "64df648d3b9cac8a46bb0be45b12ca045714c67451e5b07995380814929fa370",
+      "beforeSha256": "f4c3ab056560621fcdf9c379019949a530f21590334b9bb2ecd7c7dd8b2e2ef1",
+      "afterSha256": "dd56e0ebf3fa9d8dc2cc918b38bf090840af3e76960ac5487154817e6637ea8d",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/equality.html": {
       "beforeSha256": "d5af8c24c9a1fb66761066a91a0f80888603243017debeac0208db99cafcd2e1",
@@ -777,7 +777,7 @@
       "beforeSha256": "88359a7a7dcde5eb003e6f32546856c2038dd0f9630bf7f661da2ee3a95790f1",
       "afterSha256": "e704770b2e26c66d2a891448159afc63aa003cf7ff09bf40d9e6d421d6073210",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/rectangle.html": {
       "beforeSha256": "d36b17ce745abe9358bd7b4bfd58c1774e564110028fad63178cdd6662600da8",
@@ -837,7 +837,7 @@
       "beforeSha256": "5881748feeb52f0afa8d2d2e295dbabcc0505bed108b6f15da69afda1afea248",
       "afterSha256": "ea36c18d2b09131a37cf9375ea840d3fdd82e4f08849068b37ec15460f811d75",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/solve-triangle.html": {
       "beforeSha256": "e8c1e0b16e90822d51107919df18554433caa708e28ce13ee4b1097a78cfa496",
@@ -867,7 +867,7 @@
       "beforeSha256": "da3ee82c168c6b39c6c6eb444f979cefcc4a59420ef5a98099f6827fe9dd0bd8",
       "afterSha256": "8303b4e12b30655fc723fdfa55c3035606402ddd68febc89df7c4fa9c2f9d2d0",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/atlas/triangle-circles.html": {
       "beforeSha256": "bd19ef26da393be5323348c65a2410352aad2a18705f12d8a537b9ed2004fcad",
@@ -942,7 +942,7 @@
       "beforeSha256": "6e5bc9d3ba6657d5a7955228ecd71a64e623d2484fee5c09fbec4832e4779956",
       "afterSha256": "983ff1f2978706cde1e6b895502c93c592a0cd0d6d1e02873b8bfe33757820ff",
       "placement": "before-head-close",
-      "sourceSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde"
+      "sourceSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8"
     },
     "geometry-course/legacy7.html": {
       "beforeSha256": "dbc76b37c3e2163acee2f56342557f7969bf73c9177ca69a2a6d731d145a0065",
@@ -11678,7 +11678,7 @@
     },
     {
       "previousSourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/area-basics.html"
@@ -11694,7 +11694,7 @@
     },
     {
       "previousSourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/area-parallelogram.html"
@@ -11710,7 +11710,7 @@
     },
     {
       "previousSourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/area-trapezoid.html"
@@ -11726,7 +11726,7 @@
     },
     {
       "previousSourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/area-triangle.html"
@@ -11742,7 +11742,7 @@
     },
     {
       "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/circle-metric.html"
@@ -11758,7 +11758,7 @@
     },
     {
       "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/cosine-rule.html"
@@ -11774,7 +11774,7 @@
     },
     {
       "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/dot-product.html"
@@ -11790,7 +11790,7 @@
     },
     {
       "previousSourceSha": "55fbf79a3c2906a0bff5989fe47b4453d016573d",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/pythagoras.html"
@@ -11806,7 +11806,7 @@
     },
     {
       "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/sine-rule.html"
@@ -11822,7 +11822,7 @@
     },
     {
       "previousSourceSha": "cd3eb876cb66bb2d935baeb9488d24ed42e91c55",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/atlas/triangle-angles.html"
@@ -11838,7 +11838,7 @@
     },
     {
       "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
-      "sourceBaseSha": "54bc3aba9dd55b698934b0ae22fb689f4015ffde",
+      "sourceBaseSha": "6606f3160dd94695021e9ee9fd837d7c0f32cac8",
       "task": "docs/tasks/ATANASYAN_SEO_TEN_20261231.md",
       "changedPaths": [
         "geometry-course/index.html"
