@@ -85,6 +85,32 @@ def test_pairs():
 
         for slug, first, auto, second in PAIRS:
             assert find("#dots [aria-current]").get_attribute("data-id") == slug
+            if slug == "coffee-prob":
+                assert "независимы" in find("#question").inner_text()
+                find("#chips button").first.click()
+                assert "ни в одном" in find("#aimFeedback").inner_text()
+                answer("0,09", "оба пусты")
+                find("#chips button").last.click()
+                assert "в одном автомате" in find("#aimFeedback").inner_text()
+            if slug == "extremum-x-vs-y":
+                for name, value in [("a", "3"), ("b", "−6"), ("c", "9")]:
+                    find(f"#derive [name={name}]").fill(value)
+                find("#deriveButton").click()
+                assert "−6x²" in find("#deriveNote").inner_text()
+                assert not find("#roots").is_visible()
+                find("#derive [name=b]").fill("−12")
+                find("#deriveButton").click()
+                assert "3x² − 12x + 9 = 0" in find("#roots").inner_text()
+                find("[name=root1]").fill("3")
+                find("[name=root2]").fill("3")
+                find("#rootsButton").click()
+                assert "сумме 4" in find("#rootsNote").inner_text()
+                page.reload()
+                assert find("[name=root1]").input_value() == "3"
+                find("[name=root2]").fill("1")
+                find("#rootsButton").click()
+                assert "минус сменяется плюсом" in find("#rootsNote").inner_text()
+                answer("1", "производная меняет плюс на минус")
             if slug == "temp-axes-baza":
                 answer("−8", "день", stop=True)
             if slug == "rounding-and-threshold":
@@ -95,6 +121,8 @@ def test_pairs():
             assert find("#question .flip-word").count()
             assert find("#drawing").inner_html() == figure
             if slug == "coffee-prob":
+                find("#chips button").first.click()
+                assert "0,12" in find("#aimFeedback").inner_text()
                 answer("52", "дробь", stop=True)
             if slug == "extremum-x-vs-y":
                 answer("11", "y(2)", stop=True)
