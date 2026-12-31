@@ -625,13 +625,17 @@
             <a href="/exam-lab/profile13.html">№13 · Сравнить два поворота →</a>
           </details>
           <details><summary>Не вижу, что строить в №14 и №17</summary>
-            <p>На объёмной фигуре выдели одну грань. На плоском чертеже проведи высоту. Объясни, откуда взялся прямой угол.</p>
+            <p>На объёмной фигуре выдели одну грань. У трапеции опусти высоту. В задаче с хордами отметь углы, которые опираются на одну дугу.</p>
             <a href="/exam-lab/profile14.html">№14 · Выбрать плоскость →</a>
-            <a href="/exam-lab/profile17.html">№17 · Сдвинуть основание →</a>
+            <a href="#number-17">№17 · Сдвинуть основание трапеции →</a>
+            <a href="/exam-lab/profile17.html">№17 · Сравнить хорды окружности →</a>
           </details>
-          <details><summary>Теряю знак или путаю платежи</summary>
-            <p>В неравенстве проверь знак на каждом промежутке. В задаче о кредите сравни долг до и после платежа.</p>
+          <details><summary>Теряю знак в неравенстве</summary>
+            <p>Отметь, где выражение равно нулю, а где оно не определено. Выбери по числу из каждого промежутка и проверь знак.</p>
             <a href="#number-15">№15 · Проверить границы →</a>
+          </details>
+          <details><summary>Путаю долг и платёж по кредиту</summary>
+            <p>Запиши долг на начало месяца. Прибавь начисленные проценты. На сколько теперь нужно уменьшить долг, чтобы получить остаток из условия?</p>
             <a href="#number-16">№16 · Разобрать график платежей →</a>
           </details>
           <details><summary>Не знаю, как начать №18 и №19</summary>
@@ -736,6 +740,7 @@
     <div id="my-repeats" tabindex="-1">
       <strong>Что повторить</strong>
       <p>Открой план нужного номера и отметь, когда решал задачу. Через два дня попробуй новую без образца, через неделю объясни решение с другими данными.</p>
+      <p id="plan-totals" hidden></p>
       <div id="due-numbers" aria-live="polite"></div>
     </div>
     <nav class="profile-tools" aria-label="Другие способы подготовки">
@@ -1130,7 +1135,7 @@
           <summary>План №13 и повторение</summary>
           <a href="azbuka-metodov/#domain/root-selection">Основы · Отбор корней</a>
           <a href="/exam-lab/profile13.html">Лаборатория · Два поворота на окружности</a>
-          <details data-class-hint><summary>Что проверить в чистовике</summary><p>До деления проверь, может ли делитель равняться нулю. Запиши все серии корней. Для каждой покажи отбор и отдельно проверь оба конца отрезка.</p></details>
+          <details data-class-hint><summary>Что проверить в чистовике</summary><p>До деления проверь, может ли делитель равняться нулю. Запиши все серии корней. Для каждой покажи отбор и отдельно проверь оба конца отрезка.</p><p><strong>Где легко ошибиться.</strong> Деление на выражение с переменной может убрать целую серию корней. Разбери случай, когда делитель равен нулю.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №13">
@@ -1161,7 +1166,7 @@
           <summary>План №14 и повторение</summary>
           <a href="azbuka-metodov/#space-drawing/line-plane-angle">Основы · Угол между прямой и плоскостью</a>
           <a href="/exam-lab/profile14.html">Лаборатория · Сечение и угол</a>
-          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Укажи, в каких гранях лежат линии. Обоснуй перпендикулярность и назови угол, который вычисляешь. Проверь, что ответ относится к исходной фигуре.</p></details>
+          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Укажи, в каких гранях лежат линии. Обоснуй перпендикулярность и назови угол, который вычисляешь. Проверь, что ответ относится к исходной фигуре.</p><p><strong>Где легко ошибиться.</strong> Прямой угол на рисунке требует доказательства. Обоснуй перпендикулярность обеих сторон линейного угла ребру.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №14">
@@ -1193,7 +1198,7 @@
           <summary>План №15 и повторение</summary>
           <a href="azbuka-metodov/#interval-signs/intersect-domain">Основы · Знаки и область определения</a>
           <a href="/exam-lab/methods/sign-changes.html">Лаборатория · Знаки на промежутках</a>
-          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Выпиши область определения. Покажи, почему преобразование сохраняет знак неравенства. Отдельно проверь нули числителя и исключи нули знаменателя.</p></details>
+          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Выпиши область определения. Покажи, почему преобразование сохраняет знак неравенства. Отдельно проверь нули числителя и исключи нули знаменателя.</p><p><strong>Где легко ошибиться.</strong> При нестрогом знаке нули числителя можно включить, а нули знаменателя всегда исключают.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №15">
@@ -1226,7 +1231,7 @@
           <summary>План №16 и повторение</summary>
           <a href="azbuka-metodov/#modeling/choose-variable">Основы · Выбор переменной для платежей</a>
           <a href="/docs/exam-lab/profile16-repayment-plans.html">Лаборатория · Два графика платежей</a>
-          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Обозначь долг и единицы измерения. Покажи порядок начисления процентов и платежей. Проверь, что последний платёж обнуляет долг, а ответ дан в нужных единицах.</p></details>
+          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Обозначь долг и единицы измерения. Покажи порядок начисления процентов и платежей. Проверь, что последний платёж обнуляет долг, а ответ дан в нужных единицах.</p><p><strong>Где легко ошибиться.</strong> Сумма выплат включает возврат кредита. Для переплаты вычти из неё начальную сумму долга.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №16">
@@ -1256,8 +1261,33 @@
         <details class="number-plan">
           <summary>План №17 и повторение</summary>
           <a href="azbuka-metodov/#plane-constructions/parallel">Основы · Параллельная прямая</a>
-          <a href="/exam-lab/profile17.html">Лаборатория · Сдвиг основания трапеции</a>
-          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Назови основание каждого равенства углов. При подобии выпиши вершины в соответствующем порядке. Укажи, где результат доказательства понадобился в вычислениях.</p></details>
+          <a href="/exam-lab/profile17.html">Лаборатория · Сумма двух хорд</a>
+          <details id="trapezoid-demo">
+            <summary data-shift-text="title">Опыт · Сдвиг основания трапеции</summary>
+            <p data-shift-text="question">Основания равны 12 и 6, высота равна 4. Сдвинь верхнее основание. Что станет с площадью? Когда боковые стороны сравняются?</p>
+            <div id="shift-graph" hidden>
+              <svg viewBox="0 0 280 136" role="img" data-shift-text="figure" aria-label="Трапеция с подвижным верхним основанием и высотой из его левого конца">
+                <path d="M13 33H267 M13 105H267" stroke="#7994b0" stroke-dasharray="4 4"/>
+                <path id="shift-outline" stroke="#72e4cd" stroke-width="2" fill="#72e4cd" fill-opacity=".15"/>
+                <g fill="white" text-anchor="middle" font-size="15">
+                  <text x="140" y="125">12</text>
+                  <g id="shift-top">
+                    <text x="54" y="24">6</text>
+                    <path d="M0 33V105" stroke="#fbd07d" stroke-dasharray="4 3"/>
+                    <path d="M0 97H8V105" stroke="#fbd07d" fill="none"/>
+                    <text x="11" y="75" fill="#fbd07d">4</text>
+                  </g>
+                </g>
+              </svg>
+              <label for="shift-distance" data-shift-text="label">Сдвиг вправо от левого края нижнего основания</label>
+              <input type="range" id="shift-distance" min="1" max="5" step="0.5" value="1">
+              <output for="shift-distance" id="shift-result" data-shift-text="result" data-format="Сдвиг {x}. Площадь {area}."></output>
+            </div>
+            <details data-class-hint><summary data-shift-text="reason">Как проверить на бумаге?</summary>
+              <p data-shift-text="proof">Площадь равна (12 + 6) · 4 / 2 = 36. При сдвиге меняются только проекции боковых сторон. Опусти вторую высоту. Два прямоугольных треугольника имеют равные гипотенузы, когда нижние катеты равны. На них осталось 12 − 6 = 6, значит, каждый равен 3.</p>
+            </details>
+          </details>
+          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Назови основание каждого равенства углов. При подобии выпиши вершины в соответствующем порядке. Укажи, где результат доказательства понадобился в вычислениях.</p><p><strong>Где легко ошибиться.</strong> Одинаковый вид двух углов на чертеже не доказывает равенство. Назови дугу, параллельные прямые или другое основание.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №17">
@@ -1309,7 +1339,7 @@
             <p data-level-text="transfer">Теперь без рисунка. При каком c у |(x − 3)² − 4| = c ровно три корня?</p>
             <details data-class-hint><summary data-level-text="checkTitle">Сверить решение</summary><p data-level-text="check">При c = 4 одно уравнение даёт x = 3, а другое даёт ещё два корня. При 0 &lt; c &lt; 4 корней четыре, при c = 0 или c &gt; 4 их два, при c &lt; 0 их нет.</p></details>
           </details>
-          <details data-class-hint><summary data-level-text="writingTitle">Что проверить в чистовике</summary><p data-level-text="writing">Перечисли значения, при которых меняется число решений. Проверь каждый промежуток и саму границу. Не считай совпавшие корни дважды.</p></details>
+          <details data-class-hint><summary data-level-text="writingTitle">Что проверить в чистовике</summary><p data-level-text="writing">Перечисли значения, при которых меняется число решений. Проверь каждый промежуток и саму границу. Не считай совпавшие корни дважды.</p><p><strong>Где легко ошибиться.</strong> В точке касания два пересечения сливаются в одно. Проверь каждое граничное значение подстановкой.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №18">
@@ -1340,7 +1370,7 @@
           <summary>План №19 и повторение</summary>
           <a href="azbuka-metodov/#written-solution/bound-and-example">Основы · Оценка и пример</a>
           <a href="/exam-lab/methods/remainders.html">Лаборатория · Остатки и контрпримеры</a>
-          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Для примера проверь каждое условие. Для невозможности приведи общий довод. Для наибольшего значения докажи верхнюю границу и покажи, как её достичь.</p></details>
+          <details data-class-hint><summary>Что проверить в чистовике</summary><p>Для примера проверь каждое условие. Для невозможности приведи общий довод. Для наибольшего значения докажи верхнюю границу и покажи, как её достичь.</p><p><strong>Где легко ошибиться.</strong> Пример доказывает достижимость результата. Чтобы доказать максимум, исключи все большие значения.</p></details>
           <div class="plan-log" hidden>
             <label>Моя отметка
               <select aria-label="Моя отметка для №19">

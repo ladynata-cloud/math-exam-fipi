@@ -97,11 +97,15 @@ export function start(unit,embedded) {
   document.title='Проценты и пропорции от шоколадки до задач Виленкина · 6 класс | MathExam';
   document.body.classList.add('pct');
   const header=document.querySelector('.site-header');
+  const teacher = document.querySelector('.pupil-route details');
   header.innerHTML=`<a class="brand" data-mathexam-home-link href="/"><span aria-hidden="true">%</span> MathExam</a>
-    <nav><a href="/topics/procenty/">К теме</a>
-      <a id="open-board" class="button-link"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M7 21l3-4m7 4-3-4M7 13l4-4 2 2 4-4"/></svg> На доску</a></nav>`;
+    <nav><a href="/courses/vilenkin-6/">Виленкин · 6 класс</a>
+      <a href="/topics/procenty/">К теме</a></nav>`;
   const root=document.getElementById('main');
   root.innerHTML=layout;
+  teacher.className = 'pupil-route';
+  teacher.setAttribute('data-class-hide', '');
+  root.append(teacher);
   put('short','Урок · '+C.main.length);
   put('full','Все задания · '+C.tasks.length);
   const go=id=>dispatch('task',id);
@@ -124,6 +128,7 @@ export function start(unit,embedded) {
     html('task',options);value('task',task.id);
     put('score',state.summary?'К заданию →':'Решено '+solved+' из '+list.length+' →');
     show('summary',state.summary); show('card',!state.summary);show('tools',!state.summary);
+    teacher.querySelector('[data-class-share]').dataset.classShare = path();
     document.getElementById('open-board').href='../trainer-board.html?trainer='+encodeURIComponent(path());
     if(!state.summary) return;
     const next=list.find(t=>!finished(t)), extra=C.tasks.find(t=>!finished(t));
@@ -233,7 +238,7 @@ export function start(unit,embedded) {
     put('notelabel',embedded?'Общие записи к задаче':'Мои вычисления');
     value('notes',w.note);
     put('foot',embedded?'В комнате видны общие ответы и подсказки. Зачёты в кабинете не меняются.':
-      (personal&&!memoryOnly?'Работа сохраняется в этой вкладке. ':'Работа остаётся на странице до её закрытия. ')+'На доске откроется выбранное задание без личных ответов.');
+      (personal&&!memoryOnly?'Работа сохраняется в этой вкладке. ':'Работа остаётся на странице до её закрытия. '));
   }
   function dispatch(action,val) {
     const before=state;

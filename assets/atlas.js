@@ -59,13 +59,13 @@
     const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
     const groups = [
       [['/trainers/','Темы и классы'],['/courses/','По учебнику и классу'],['/topics/','Разборы по темам'],
-        ['/foundations/','Повторить основы'],['/novinki/','Новинки'],['/books/','Книги']],
+        ['/foundations/','Основы математики · 5–8 классы'],['/novinki/','Новинки'],['/books/','Книги']],
       [[exam,'ОГЭ и ЕГЭ'],['/oge/','ОГЭ по математике'],[week,'Неделя ОГЭ · № 1–5'],
         ['/ege-baza/','ЕГЭ · база'],['/ege-profil/','ЕГЭ · профиль'],['/vpr/','ВПР']],
       [[workshop,'Учителям'],[workshop+'konstruktor/','Свой тренажёр без кода'],
         [set,'Собрать пятиминутку'],[workshop+'50-trenazherov/','50 тренажёров'],
         [workshop+'deepseek/','Курс веб-кодинга'],[workshop+'#materialy','Материалы и файлы']],
-      [[route,'Мой маршрут'],[parent,'Диагностика из 4 задач'],[cabinet,'Мой кабинет']],
+      [[route,'Мой маршрут'],[parent,'Диагностика из 4 задач'],['/likbez/rentgen-scheta.html','Рентген счёта · 8 примеров'],[cabinet,'Мой кабинет']],
       [['/lessons/','Занятия с автором'],[parent+'#parents','Родителям · с чего начать'],
         ['/lessons/#formats','Форматы и цены']]
     ];

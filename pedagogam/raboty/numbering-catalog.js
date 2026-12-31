@@ -170,6 +170,118 @@
     }
   }
 
+  // Additional practice in the same topic. Never present it as a copy of a numbered sheet.
+  const basics = '/trainers/oge-basics/';
+  const practiceByBank = {
+    'arith-gcd-lcm': '/trainers/grade6-nod.html',
+    'arith-fraction-meaning': basics + 'fraction-meaning.html',
+    'arith-common-denominator': basics + 'fraction-common-denominator.html',
+    'arith-fraction-add-subtract': basics + 'fraction-common-denominator.html',
+    'arith-fraction-part-whole': basics + 'fraction-meaning.html',
+    'arith-decimals': '/trainers/desyatichnye-drobi-level-1.html',
+    'arith-rectangle-area': basics + 'units-area.html',
+    'arith-signed-add-subtract': basics + 'negative-add-subtract.html',
+    'arith-order-powers': basics + 'order-of-operations.html',
+    'arith-multiply-divide': basics + 'multiplication-division/column-multiplication-two-digit.html',
+    'arith-percent': basics + 'percentages/percent-of-number-and-whole.html',
+    'arith-percent-growth': basics + 'percentages/percent-change.html',
+    'arith-ratio-proportion': basics + 'percentages/proportion.html',
+    'arith-river': '/trainers/motion-grade6/river-lab.html',
+    'arith-joint-work': '/ege-baza/work-rate/',
+    'arith-brackets-like-terms': '/trainers/like-terms-trainer.html',
+    'arith-equations6': '/trainers/equations-builder.html',
+    'alg-inequalities': '/trainers/linear-inequalities-stepwise.html',
+    'alg-linear': '/trainers/equations-builder.html',
+    'alg-identities': '/trainers/formuly-sokrashchennogo-umnozheniya-trainer.html',
+    'alg-factoring': '/trainers/formuly-sokrashchennogo-umnozheniya-trainer.html',
+    'alg-roots': '/trainers/grade8-square-roots.html',
+    'alg-quadratic-inequalities': '/trainers/quadratic-inequalities-visual.html',
+    'geo-ploshchadi': '/trainers/geometry-area-repair.html',
+    'geo-pifagor': '/trainers/grade8-roots-pythagoras.html',
+    'geo-ugly-treugolnika': '/oge/geometry/task-15-external-angle.html'
+  };
+  function addPractice(dialog, work) {
+    const path = practiceByBank[work.bankId];
+    if (!path || window.self !== window.top) return;
+    const share = document.createElement('button');
+    share.type = 'button';
+    share.hidden = true;
+    share.dataset.classShare = path;
+    share.dataset.classTitle = 'Дополнительная тренировка по теме «' + work.title + '»';
+    share.textContent = 'Тренажёр по теме · QR';
+    share.setAttribute('aria-haspopup', 'dialog');
+    dialog.querySelector('a').before(share);
+    let script = document.querySelector('script[src*="/classroom.js"]');
+    if (!script) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = '/learning/classroom.css';
+      script = document.createElement('script');
+      script.src = '/learning/classroom.js';
+      script.onerror = () => { script.remove(); css.remove(); };
+      document.head.append(css, script);
+    }
+    if (script.dataset.ready) share.hidden = false;
+    else script.addEventListener('load', () => {
+      script.dataset.ready = '1';
+      share.hidden = false;
+    }, {once:true});
+  }
+
+  // The image comes from page one of the student PDF, before adding collection numbers.
+  function viewSheet(section, work) {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'sheet-preview';
+    dialog.setAttribute('aria-labelledby', 'preview-heading');
+    dialog.setAttribute('data-nosnippet', '');
+    dialog.innerHTML = `
+      <form method="dialog"><strong id="preview-heading"></strong>
+        <button autofocus>Закрыть</button></form>
+      <p></p>
+      <figure><img></figure>
+      <div><button type="button">Скачать PDF · 4 варианта</button>
+        <a>Сообщить о неточности</a></div>`;
+    const title = names[work.kind] + ' · ' + work.title;
+    dialog.querySelector('strong').textContent = title;
+    const description = dialog.querySelector('p');
+    description.textContent = 'Вариант 1 · ' + contextText(getContexts(work.id)) +
+      '. Номер подборки добавится при скачивании.';
+    const image = dialog.querySelector('img');
+    image.alt = title + '. Первый вариант, лист ученика.';
+    image.onerror = () => {
+      image.hidden = true;
+      description.textContent = 'Не удалось показать лист. Откройте PDF с заданиями.';
+    };
+    image.className = work.kind;
+    image.src = '/pedagogam/previews/sheets/' + work.bankId + '.webp';
+    addPractice(dialog, work);
+    dialog.querySelector('a').href = 'mailto:nata4os@bk.ru?subject=' +
+      encodeURIComponent('MathExam · ' + title) + '&body=' +
+      encodeURIComponent(contextText(getContexts(work.id)) + '\nВариант и задание: \nЧто стоит исправить: ');
+    dialog.querySelector('div button').onclick = () => {
+      dialog.close();
+      section.querySelector('[data-numbered-role="student"]').click();
+    };
+    dialog.onclose = () => dialog.remove();
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  function addSheetPreview(section) {
+    const work = registry.works[section.dataset.workId];
+    if (work.format !== 'pdf' || !section.querySelector('[data-numbered-role="student"]')) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'preview-button';
+    button.textContent = 'Посмотреть первый вариант · А4';
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.setAttribute('aria-label', button.textContent + '. ' + names[work.kind] + ' · ' + work.title);
+    button.onclick = () => viewSheet(section, work);
+    const preview = section.querySelector('.work-preview');
+    if (preview) preview.append(button);
+    else section.querySelector('.work-number-label')?.after(button);
+  }
+
   function queryParts(query) {
     let kind = null, number = null;
     const full = /(?:самостоятельная(?:\s+работа)?|контрольная(?:\s+работа)?|ср|кр)\s*(?:№\s*)?(\d+)\b/iu;
@@ -479,6 +591,9 @@
   window.MathExamTeacherNumbering = Object.freeze({ registry, getContexts, refresh });
   for (const action of document.querySelectorAll('button[data-numbered-role],button[data-numbered-archive],button[data-numbered-pack]')) {
     action.disabled = false;
+  }
+  if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    sections.forEach(addSheetPreview);
   }
   if (status) { status.hidden = true; status.setAttribute('aria-busy', 'false'); }
   document.documentElement.dataset.workNumberingReady = 'true';

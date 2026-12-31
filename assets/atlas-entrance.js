@@ -552,8 +552,14 @@
           <a href="/ege-profil/space-methods/">Векторы в пространстве</a>
           <a href="/ege-profil/start/index.html#practice/prob-independent/guided">Вероятность</a>
           <a href="/courses/#class-10-11">Учебники</a>
+          <a href="/trainers/college-functions/">Функции · колледж</a>
+          <a href="/trainers/college-logarithms/">Логарифмы · колледж</a>
+          <a href="/trainers/college-stereometry/">Стереометрия · колледж</a>
           <a href="/ege-baza/path/index.html#lesson=practice-chart">Базовый ЕГЭ</a>
-        </nav>` : ''}
+        </nav>` : `<nav class="at-more" aria-label="Повторить основы">
+          <a href="/likbez/rentgen-scheta.html">Рентген счёта · 8 примеров</a>
+          <a href="/foundations/">Основы математики · 5–8 классы</a>
+        </nav>`}
       </aside>
     </section>`;
   }

@@ -2,11 +2,13 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Виленкин · 6 класс · Проценты на общей доске</title>
-  <meta name="description" content="Восемь задач на проценты из курса Виленкина: совместное решение по шагам на доске преподавателя и ученика.">
+  <title>Проценты, 6 класс · 8 задач по Виленкину | MathExam</title>
+  <meta name="description" content="Найдите процент от числа, восстановите целое по его части и проверьте ответ. Восемь задач с подсказками и пошаговым решением.">
   <link rel="canonical" href="https://mathexam.space/trainers/vilenkin6-percent/">
   <link rel="stylesheet" href="../../courses/vilenkin-6-part-1/textbook-course.css">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../learning/classroom.css">
+  <script src="../../learning/classroom.js"></script>
   <script defer src="../board-bridge.js"></script>
   <script defer src="../../courses/vilenkin-6-part-1/textbook-math.js"></script>
   <script defer src="core.js"></script><script defer src="app.js?v=20261221"></script>
@@ -16,7 +18,10 @@
 <link rel="stylesheet" href="lesson.css">
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="../../">MathExam</a><nav><a id="course-link" href="https://mathexam-board-ladynata.msk1.amvera.tech/learning/#vilenkin-textbook">← В кабинет</a><a id="open-board" class="button-link" href="../trainer-board.html?trainer=%2Ftrainers%2Fvilenkin6-percent%2Findex.html">На общую доску</a></nav></header>
+  <header class="site-header"><a class="brand" href="../../">MathExam</a>
+    <nav><a href="/courses/vilenkin-6/">Виленкин · 6 класс</a>
+      <a href="../vilenkin6-proportion/">К пропорциям →</a></nav>
+  </header>
   <main id="main">
     <p class="eyebrow">ВИЛЕНКИН · 6 КЛАСС · ПУНКТ 2</p><h1>Проценты — решаем вместе</h1>
     <p id="loading" role="status">Открываем задания курса…</p>
@@ -30,8 +35,17 @@
         <div class="actions"><button id="previous" type="button">← Предыдущее</button><button id="next" type="button">Следующее →</button><button id="repeat" type="button" hidden>Решить ещё раз</button></div>
       </article>
       <details id="rules" class="card"><summary>Вспомнить правило</summary><div id="rule-content"></div></details>
-      <label for="notes">Общие записи к задаче</label><textarea id="notes" rows="3" maxlength="1200" placeholder="Запишите вычисление или вопрос…"></textarea>
-      <p class="session-note">Это совместная тренировка. Самостоятельные работы и результаты в кабинете не изменяются. Для работы вдвоём создайте комнату на доске и передайте ученику её ссылку.</p>
+      <label for="notes">Записи к задаче</label><textarea id="notes" rows="3" maxlength="1200" placeholder="Запишите вычисление или вопрос…"></textarea>
+      <aside class="pupil-route" data-class-hide>
+        <h2>С чего начать задачу на проценты?</h2>
+        <p>Выясни, что принято за 100 %. Сравни два вопроса. Если 20 % от 600 рублей потратили, то потратили 120 рублей. Если потратили 600 рублей и это 20 % всей суммы, то вначале было 3000 рублей. Проверь ответ, найдя пятую часть.</p>
+        <a href="/likbez/rentgen-scheta.html" target="_blank" rel="noopener">Проверить вычисления в отдельной вкладке</a>
+        <a href="/lessons/">Разобрать задачу с преподавателем</a>
+        <details><summary>Учителю · задание и доска</summary>
+          <button type="button" data-class-share hidden>Выдать задание · QR</button>
+          <a id="open-board" class="button-link" href="../trainer-board.html?trainer=%2Ftrainers%2Fvilenkin6-percent%2Findex.html">На общую доску</a>
+        </details>
+      </aside>
     </section>
   </main>
 

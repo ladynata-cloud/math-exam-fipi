@@ -1,5 +1,5 @@
 .guide-switch[hidden], #guide-help[hidden], .profile-numbers[hidden], .plan-log[hidden],
-#level-graph[hidden] { display:none!important }
+:is(#level-graph, #shift-graph)[hidden] { display:none!important }
 .guide-switch {
   display:flex; margin:12px 0; gap:4px; border-bottom:1px solid #c6c6c6;
 }
@@ -39,10 +39,10 @@
 .plan-log select { display:block; font:inherit; width:100%; padding:.4rem; min-height:44px; color:#133f38; border:1px solid #677b74; background:white }
 .plan-log p { font-size:.875rem; line-height:1.45; margin-bottom:0 }
 .level-demo { overflow-wrap:anywhere }
-#level-graph { background:#092749; color:white; padding:.7rem; margin-bottom:.6rem }
-#level-graph svg { display:block; width:100% }
-#level-graph input { width:100%; margin:0; min-height:40px; accent-color:#ffbe5c }
-#level-graph p { color:white }
+:is(#level-graph, #shift-graph) { background:#092749; color:white; padding:.7rem; margin-bottom:.6rem }
+:is(#level-graph, #shift-graph) svg { display:block; width:100% }
+:is(#level-graph, #shift-graph) input { width:100%; margin:0; min-height:40px; accent-color:#ffbe5c }
+:is(#level-graph, #shift-graph) p { color:white }
 @media(max-width:940px) { .course-steps { grid-template-columns:repeat(2,1fr) } }
 @media(max-width:530px) {
   .course-steps a { display:flex; flex-direction:column; padding:.65rem; gap:.2rem; font-size:.8125rem }
@@ -54,4 +54,18 @@
 }
 @media print { .guide-switch,.plan-log,#guide-help { display:none!important } }
 .clean-course .guide-reading,
-html[data-projector] :is(.plan-log,#due-numbers,.study-stage label,#stage-progress,#profile-skill-entry) { display:none!important }
+html[data-projector] :is(.plan-log,#plan-totals,#due-numbers,.study-stage label,#stage-progress,#profile-skill-entry) { display:none!important }
+
+.plan-share {
+  width:100%; padding:.6rem; min-height:44px; font:inherit; cursor:pointer;
+  color:#064c43; background:white; border:1px solid #087760; border-radius:4px;
+}
+.plan-share:hover { background:#e4f6ef }
+#plan-totals { font-weight:600 }
+html[data-projector] .profile-numbers a[data-mark] { box-shadow:none }
+.profile-numbers a[data-mark="start"] { box-shadow:inset 0 -4px #e69a00 }
+.profile-numbers a[data-mark="practice"] { box-shadow:inset 0 -4px #4589ff }
+.profile-numbers a[data-mark="repeat"] { box-shadow:inset 0 -4px #009d77 }
+#shift-result { display:block; color:#fbd07d; font-weight:600 }
+#shift-graph label { display:block; color:white; line-height:1.45 }
+@media print { .plan-share { display:none } }
