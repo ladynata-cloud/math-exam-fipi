@@ -412,7 +412,14 @@ async function run(browser,width,height) {
   for(const [i,row] of [[0,[3,'1/2',1,9]],[1,[3,'1/2',7,9]]]){
     if(i){await click('#next-example');await click('#show-model')}
     await solve(row[0]);
-    assert(await $('#visual .chosen-edge').isVisible());
+    // A vertical SVG line has a zero-width bounding box even with a
+    // visible stroke. Inspect its paint and the projected endpoints.
+    assert(await $('#visual .chosen-edge').evaluate((edge,vertical)=>{
+      const css=getComputedStyle(edge);
+      return edge.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
+        css.stroke!=='none'&&parseFloat(css.strokeWidth)>=5&&edge.getTotalLength()>100&&
+        (edge.x1.baseVal.value===edge.x2.baseVal.value)===Boolean(vertical);
+    },i));
     await solve(row[1]);
     if(i){
       await enter($('#answer'),1);
