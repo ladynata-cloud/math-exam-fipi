@@ -24,6 +24,7 @@
       </div>
       <p role="status" data-issue="notice"></p>
       <p class="md-small">По ссылке откроются только две задачи. Ваши изменения в редакторе в неё не входят. Попросите показать результат на экране.</p>
+      <a href="/downloads/pedagogam/MathExam-QR.pdf" download>Скачать памятку · 10 QR-кодов на листе А4 (PDF)</a>
     `;
     panel.querySelector('h3').after(block);
     const dialog=document.createElement('dialog');
