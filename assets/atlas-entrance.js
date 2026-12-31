@@ -603,7 +603,18 @@
   let profile;
   function showProfile() {
     if (profile) return;
-    profile = import('./atlas-profile.js').then(module => module.mount(pages[2])).catch(() => {
+    profile = import('./atlas-profile.js').then(module => {
+      // Mounting the picker moves the original exercise into its new container.
+      // Keep an in-progress keyboard interaction when the import arrives late.
+      const exercise = pages[2].querySelector('article');
+      const current = document.activeElement;
+      const editing = exercise.contains(current);
+      const bounds = editing && current.getBoundingClientRect();
+      module.mount(pages[2]);
+      if (editing && current.isConnected && document.activeElement === document.body) {
+        current.focus({preventScroll:bounds.bottom <= 0 || bounds.top >= innerHeight});
+      }
+    }).catch(() => {
       pages[2].querySelector('.at-profile-error').hidden = false;
     });
   }

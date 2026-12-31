@@ -13,12 +13,13 @@ async function check(browser, width, height) {
     reducedMotion:'reduce', serviceWorkers:'block'});
   p.setDefaultTimeout(8000);
   p.on('pageerror', e => errors.push(e.message));
-  let block = false, requests = 0, delayedSearch;
+  let block = false, requests = 0, delayedSearch, delayedProfile;
   await p.context().route('**/*', async route => {
     const u = new URL(route.request().url());
     if (u.origin !== origin || route.request().method() !== 'GET') return route.abort();
     if (u.pathname === '/assets/oge-home-topics.js') { requests++; if (block) return route.abort(); }
     if (delayedSearch && u.pathname.endsWith('/book-search.js')) await delayedSearch;
+    if (delayedProfile && u.pathname === '/assets/atlas-profile.js') await delayedProfile;
     const file = path.resolve(root, '.' + u.pathname + (u.pathname.endsWith('/') ? 'index.html' : ''));
     if (!file.startsWith(root + path.sep) || !fs.statSync(file,{throwIfNoEntry:false})?.isFile()) {
       errors.push(u.pathname); return route.abort();
@@ -67,6 +68,21 @@ async function check(browser, width, height) {
       await query.focus();
       await match.waitFor();
       await open();
+    }
+    if (width === 390 || width === 1280) {
+      // The initial tangent is usable before the rest of the exam loads.
+      let release;
+      delayedProfile = new Promise(resolve => { release=resolve; });
+      await activate(el('#atlas-tab-10-11'));
+      const slider = el('#atlas-part-10-11 input[type=range]');
+      await slider.focus();
+      assert(await focused(slider));
+      release();
+      await el('#atlas-part-10-11 .ap-picker').waitFor();
+      assert(await focused(slider),'Loading the exam moved keyboard focus off the slider');
+      await p.keyboard.press('Home');
+      assert.match(await el('.ap-work svg[role=img]').getAttribute('aria-label'),/касательная/);
+      await activate(el('#atlas-tab-5-6'));
     }
     const links = el('.at-grades a');
     await summary('grades').press('Enter');
