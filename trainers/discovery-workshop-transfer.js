@@ -1,7 +1,7 @@
 'use strict';
 // Each task keeps its own page-local draft. Revisiting a task cannot erase
 // an earlier prompt or turn a correction into an unaided first answer.
-function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>{}}){
+function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>{},focusPair,watchField}){
  const tasks=MathExamTransfer.tasks[topic];
  if(!tasks)return null;
  const el=(tag,text,cls)=>{
@@ -19,7 +19,7 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
  // opening a different question conveys no answer or worked solution.
  function supportFor(i){
   onSupport();
-  panels.forEach((item,j)=>{if(i!==j)item.markReview()});
+  panels.forEach((item,j)=>{if(i!==j)item.markReview(true)});
  }
  const panels=tasks.map((task,i)=>{
   const choose=el("button","Задача "+(i+1),"secondary");
@@ -49,16 +49,20 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
   const next=(i+1)%tasks.length;
   const another=el("button","К задаче "+(next+1),"secondary");
   another.type="button";
-  another.onclick=()=>select(next,true);
+  another.onclick=()=>select(next);
   follow.append(another);
-  panel.append(question,form,help,status,follow);
+  panel.append(question,form,help,follow,status);
+  watchField(input,question,message);
   host.append(panel);
   let first="",helped=false,reviewed=false,seen=false,done=false;
+  // Track earlier support without penalising an unseen task.
+  let priorSupport=false,firstHint="";
   function record(){
    status.textContent=[
-    first?"Первый ответ — "+first+".":"",
-    helped?"Открыта подсказка.":"",
-    reviewed?"Был переход к материалам темы.":""
+    first?"Первый ответ — "+first+(first.endsWith(".")?"":"."):"",
+    firstHint,
+    reviewed?"Был переход к материалам темы.":"",
+    priorSupport&&done?"До открытия этой задачи уже было пояснение к другой задаче.":""
    ].filter(Boolean).join(" ");
   }
   let supportVisible=false;
@@ -67,16 +71,24 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
   details.querySelector("summary").addEventListener("click",()=>{
    if(!details.open)supportFor(i);
   });
+  details.addEventListener("toggle",()=>{
+   const summary=details.querySelector("summary");
+   if(details.open&&!panel.hidden&&!host.hidden&&document.activeElement===summary){
+    focusPair(summary,summary,details.querySelector(".explain"));
+   }
+  });
   function notify(text,kind,hasSupport=false){
    supportVisible=hasSupport;
    if(hasSupport)supportFor(i);
    message.className="feedback "+kind;
    message.textContent=text;
+   if(text&&kind!=="ok")focusPair(input,input,message,question);
   }
   input.oninput=()=>{if(!done)notify("","")};
   help.onclick=()=>{
    if(done)return;
-   helped=true;record();notify(task.hint,"hint",true);input.focus({preventScroll:true});
+   if(!helped)firstHint=first?"Подсказка открыта после первой попытки.":"Подсказка открыта до первой попытки.";
+   helped=true;record();notify(task.hint,"hint",true);
   };
   form.onsubmit=event=>{
    event.preventDefault();
@@ -95,26 +107,35 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
     notify(exactError?task.errors[exactError]:"Пока не совпало. Перечитай вопрос и проверь свой первый шаг.","error",Boolean(exactError));
     return;
    }
-   done=true;
+   done=true;record();
+   why.after(status);
    const result=helped?"Число верно после подсказки.":reviewed?"Число верно после возврата к материалу.":
-    retry?"Ты исправил ответ. Теперь число верно.":"Число верно с первой попытки без подсказки.";
+    retry?"Ты исправил ответ. Теперь число верно.":"В этой задаче число верно с первой попытки без подсказки.";
    notify(result,"ok");
    input.readOnly=true;submit.disabled=true;help.hidden=true;follow.hidden=false;
-   why.tabIndex=-1;why.focus();
+   why.tabIndex=-1;focusPair(why,message,why);
   };
-  choose.onclick=()=>select(i,true);
-  return {panel,choose,markSeen(){seen=true;if(supportVisible||details.open)supportFor(i)},markReview(){if(seen&&!done){reviewed=true;record()}}};
+  choose.onclick=()=>select(i);
+  return {
+   panel,choose,question,
+   markSeen(){seen=true;if(supportVisible||details.open)supportFor(i)},
+   markReview(otherTask=false){
+    if(done)return;
+    if(seen){reviewed=true;record()}
+    else if(otherTask)priorSupport=true;
+   }
+  };
  });
- function select(i,focus){
+ function select(i){
   active=i;
   panels.forEach(({panel,choose},j)=>{
    panel.hidden=i!==j;
    choose.setAttribute("aria-pressed",String(i===j));
   });
   panels[i].markSeen();
-  if(focus)panels[i].choose.focus();
+  focusPair(panels[i].choose,panels[i].choose,panels[i].question);
  }
- return {show:()=>select(active,false),noteReview:()=>panels.forEach(item=>item.markReview())};
+ return {show:()=>select(active),noteReview:()=>panels.forEach(item=>item.markReview())};
 }
 
 MathExamTransfer.tasks={

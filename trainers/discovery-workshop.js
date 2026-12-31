@@ -157,6 +157,21 @@ function core(){
   const a=parseExact(raw),b=parseExact(String(target));
   return !!a&&!!b&&a[0]*b[1]===b[0]*a[1];
  }
+ // Use the same grammar for guided and independent answers. Recognise the
+ // full suffix, including wrong units: "10 минут" and "10 л" both contain
+ // a numerical attempt. Do not strip arbitrary text or malformed fractions.
+ const measures=[
+  ["₽",/^(?:₽|руб\.?|рубль|рубля|рублей)$/u],
+  ["%",/^(?:%|процент(?:а|ов)?)$/u],
+  ["мин",/^(?:мин\.?|минут(?:а|ы|у)?)$/u],
+  ["шт.",/^(?:шт\.?|штук(?:а|и|у)?|шар(?:а|ов|ы)?|исход(?:а|ов|ы)?)$/u],
+  ["см²",/^(?:см(?:²|\^?2)|кв\.?(?: )?см\.?|квадратн(?:ый|ого|ых) сантиметр(?:а|ов)?)$/u],
+  ["м²",/^(?:м(?:²|\^?2)|кв\.?(?: )?м\.?|квадратн(?:ый|ого|ых) метр(?:а|ов)?)$/u],
+  ["см",/^(?:см\.?|сантиметр(?:а|ов)?)$/u],
+  ["м",/^(?:м\.?|метр(?:а|ов)?)$/u],
+  ["л",/^(?:л\.?|литр(?:а|ов)?)$/u],
+  ["ч",/^(?:ч\.?|час(?:а|ов)?)$/u]
+ ];
  // A bare number uses the unit displayed beside the field. When a unit
  // is explicitly written it must agree, even if the numeric part is right.
  function quantity(text,unit,probability=false){
@@ -165,16 +180,22 @@ function core(){
   // Check the intact entry instead. Even a 45-character decimal percent
   // expands to a rational shorter than parseExact's 100-character limit.
   if(raw.length>45)return {value:"",formatError:"Запись слишком длинная. Введи число или дробь до 45 знаков."};
-  // Keep percentage input rational. Never compare rounded decimal strings.
-  if(probability&&raw.endsWith("%")){
-   const number=parseExact(raw.slice(0,-1));
-   if(number)return {value:number[0]+"/"+(number[1]*100n)};
+  const split=raw.search(/[₽%а-яё]/iu);
+  if(split<0)return {value:raw};
+  const value=raw.slice(0,split).trim();
+  const suffix=raw.slice(split).toLowerCase().replace(/\s+/gu," ");
+  const given=measures.find(([,pattern])=>pattern.test(suffix))?.[0];
+  if(!given)return {value:raw};
+  // Convert percentages exactly, including those written as fractions.
+  if(probability&&given==="%"){
+   const number=parseExact(value);
+   return number?{value:number[0]+"/"+(number[1]*100n)}:{value:raw};
   }
-  const suffix=unit && raw.match(/(₽|руб\.?|%|мин\.?|шт\.?|с?м(?:²|\^2|2)?)$/iu);
-  if(!suffix)return {value:raw};
-  const given=suffix[1].toLowerCase().replace(/руб\.?/u,"₽").replace(/^мин\.$/u,"мин").replace(/^шт$/u,"шт.").replace(/\^?2$/u,"²");
+  if(given===unit)return {value};
   const measure={"мин":"длительность в минутах","шт.":"запись количества шаров","%":"доля в процентах","₽":"сумма в рублях","см":"длина в сантиметрах","см²":"площадь в квадратных сантиметрах","м":"длина в метрах"};
-  return {value:raw.slice(0,suffix.index).trim(),unitError:given!==unit?`Здесь нужна ${measure[unit]}. Проверь единицу измерения.`:""};
+  const unitError=unit?`Здесь нужна ${measure[unit]}. Проверь единицу измерения.`:
+   probability?"Нужна вероятность. Введи долю или процент.":"Здесь нужно число без единицы измерения.";
+  return {value,unitError};
  }
  return {fmt,eq,frac,v,edges,section,visibleCubeSegment,sectionExamples,config,parse,matchesExact,quantity};
 }
@@ -621,7 +642,7 @@ function app(){
  // the draft, a locked answer, prior help, or the first-attempt status.
  let paused=null;
  const independent=typeof MathExamTransfer==="function" ?
-   MathExamTransfer({topic,host:$("transfer-list"),matchesExact,parse,quantity,onSupport:notePausedHelp}) : null;
+   MathExamTransfer({topic,host:$("transfer-list"),matchesExact,parse,quantity,onSupport:notePausedHelp,focusPair,watchField}) : null;
  function notePausedHelp(){
   if(paused && paused.mode==="solo"&&!passed&&!paused.summary)helped=true;
  }
@@ -662,6 +683,37 @@ function app(){
    target.scrollIntoView({block:"center",behavior:"instant"});
   }
  }
+ // Keep a focused control with its question or reply. A tall explanation
+ // begins at its heading and remains scrollable. visualViewport accounts
+ // for the part of a mobile screen covered by the on-screen keyboard.
+ function revealPair(target,first,last,context){
+  if(typeof window==="undefined"||!target.getBoundingClientRect||!target.getClientRects().length)return;
+  const view=window.visualViewport;
+  const top=view?.offsetTop||0,height=view?.height||window.innerHeight;
+  const room=height-16;
+  let from=first.getBoundingClientRect().top,to=last.getBoundingClientRect().bottom;
+  if(context&&to-context.getBoundingClientRect().top<=room)from=context.getBoundingClientRect().top;
+  if(to-from>room){
+   if(target===last)from=to-room;
+   else to=from+room;
+  }
+  const delta=from<top+8?from-top-8:to>top+height-8?to-top-height+8:0;
+  if(Math.abs(delta)>.5)window.scrollBy({top:delta,behavior:"instant"});
+ }
+ function focusPair(target,first,last,context){
+  target.focus({preventScroll:true});
+  revealPair(target,first,last,context);
+ }
+ function watchField(field,question,reply,context){
+  const reposition=()=>{
+   if(document.activeElement!==field||field.readOnly||field.disabled)return;
+   if(reply.textContent)revealPair(field,field,reply,question);
+   else revealPair(field,question,field,context);
+  };
+  field.addEventListener?.("focus",()=>requestAnimationFrame(reposition));
+  if(typeof window!=="undefined")window.visualViewport?.addEventListener("resize",reposition);
+ }
+ watchField(input,q,feedback,prompt);
  function startDiscovery(){
   paused=null;mode="discover";si=0;clean=assisted=0;credited.clear();passed=false;
   resetState();openDiscovery();
@@ -685,7 +737,6 @@ function app(){
   pauseStep();mode="transfer";select("transfer");
   stage.textContent="Самостоятельная задача";
   independent.show();
-  $("transfer-list").querySelector('[aria-pressed="true"]').focus();
  }
  function stepUnit(){
   if(topic==="percent")return si===2?"%":"₽";
@@ -698,7 +749,7 @@ function app(){
   unit.textContent=stepUnit();unit.hidden=!unit.textContent;
   const steps=cfg.steps(first()),step=steps[si];prompt.textContent=cfg.problem(first());q.textContent=step.q;$("step-number").textContent=`Шаг ${si+1} из ${steps.length}`;
   viz.hidden=!showModel;if(showModel)draw();else viz.replaceChildren();$("show-model").hidden=mode==="guided"||showModel;
-  form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";if(focusInput)focusVisible(input);
+  form.hidden=false;input.disabled=false;input.value="";$("check").disabled=false;$("hint").disabled=false;$("next-step").hidden=true;feedback.textContent="";feedback.className="feedback";if(focusInput)focusPair(input,q,input,prompt);
  }
  function finish(){
   $("practice").hidden=true;$("summary").hidden=false;viz.hidden=true;controls.hidden=true;stage.textContent="Результат";$("summary-text").textContent=`За этот маршрут: ${clean} разных шагов самостоятельно с первой числовой попытки без модели и подсказок, ${assisted} разных шагов с моделью, подсказкой или исправлением. Подсказка или разбор в другой задаче во время шага тоже считаются помощью. Повтор уже зачтённого шага не увеличивает счётчики.`;
@@ -713,7 +764,7 @@ function app(){
   const {value,unitError,formatError}=quantity(input.value,stepUnit(),topic==="probability"&&si>=2),step=cfg.steps(first())[si];
   if(!Number.isFinite(parse(value))){
    feedback.textContent=formatError||(stepUnit()?"Введи число. Единица измерения уже стоит рядом с полем.":"Введи число. Для записи дроби раздели числитель и знаменатель знаком «/».");
-   feedback.className="feedback error";return;
+   feedback.className="feedback error";focusPair(input,input,feedback,q);return;
   }
   attempts++;
   if(!unitError&&matchesExact(value,step.a)){
@@ -724,20 +775,23 @@ function app(){
     if(mode==="guided"||showModel||helped||attempts>1)assisted++;else clean++;
    }
    feedback.textContent="Верно. "+step.why;feedback.className="feedback ok";
-   input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;focusVisible($("next-step"));
+   input.disabled=true;$("check").disabled=true;$("hint").disabled=true;$("next-step").hidden=false;focusPair($("next-step"),feedback,$("next-step"));
   }else{
    const key=Object.keys(step.wrong).find(k=>matchesExact(value,k));
    feedback.textContent=unitError||step.wrong[key]||"Пока не совпало. "+(attempts>1?step.h:"Проверь вычисление или открой подсказку.");
    feedback.className="feedback error";if(attempts>1)helped=true;
+   focusPair(input,input,feedback,q);
   }
  };
- $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";focusVisible(input)};
+ $("hint").onclick=()=>{if(passed)return;helped=true;feedback.textContent=cfg.steps(first())[si].h;feedback.className="feedback hint";focusPair(input,input,feedback,q)};
  $("show-model").onclick=()=>{helped=true;showModel=true;viz.hidden=false;draw();$("show-model").hidden=true;viz.tabIndex=-1;focusVisible(viz)};
  $("next-step").onclick=()=>{si++;if(si>=cfg.steps(first()).length){finish();return}attempts=0;helped=mode==="solo"&&showModel;passed=false;renderStep()};
  function chooseStep(initialCase){
   resumeStep(initialCase);
   if(!$("summary").hidden)focusVisible($("summary-title"));
-  else focusVisible(passed?$("next-step"):input);
+  else if(passed)focusPair($("next-step"),feedback,$("next-step"));
+  else if(feedback.textContent)focusPair(input,input,feedback,q);
+  else focusPair(input,q,input,prompt);
  }
  $("to-practice").onclick=()=>chooseStep(0);
  $("again").onclick=$("choose-discovery").onclick=()=>{

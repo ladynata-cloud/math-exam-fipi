@@ -264,6 +264,29 @@ test('quantity suffixes never silently change a length to an area or rubles to a
   }
 });
 
+test('Russian words carry the same units and attempt history as abbreviations', () => {
+  const {quantity} = require('../trainers/discovery-workshop.js');
+  for(const [raw,unit,expected] of [
+    ['8,5 минуты','мин',8.5],['10 МИНУТ','мин',10],['60 процентов','%',60],
+    ['938,4 рубля','₽',938.4],['960 рублей','₽',960],['21 метр','м',21],
+    ['15 шаров','шт.',15],['2 исхода','шт.',2],['10 сантиметров','см',10],
+    ['25 кв. см','см²',25],['36 квадратных сантиметров','см²',36]
+  ]){
+    const {value,unitError}=quantity(raw,unit);
+    assert.ok(!unitError&&matchesExact(value,expected),raw);
+  }
+  for(const [raw,unit] of [['10 литров','мин'],['10 часов','мин'],['10 минут',''],
+    ['10 метров','см'],['10 процентов','₽'],['10 %',''],['10 см','см²']]){
+    const {value,unitError}=quantity(raw,unit);
+    assert.ok(unitError&&matchesExact(value,10),raw);
+  }
+  assert.ok(matchesExact(quantity('90/2 процентов','',true).value,0.45));
+  assert.ok(!matchesExact(quantity('45,0000000000000001 процента','',true).value,0.45));
+  for(const raw of ['10 минут %','10 минут назад','1/0 минут','10/ минут','минут','10 неизвестных']){
+    assert.ok(!Number.isFinite(parse(quantity(raw,'мин').value)),raw);
+  }
+});
+
 test('the next triangle requires a different final length in either direction', () => {
   const {cases,steps} = config.pythagoras;
   const answers = cases.map(data => steps(data).at(-1).a);

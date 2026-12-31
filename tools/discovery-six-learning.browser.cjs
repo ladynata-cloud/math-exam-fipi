@@ -375,6 +375,45 @@ async function run(browser,width,height) {
     assert.match(await $('#transfer-message-'+i).innerText(),wrong==='1/0'?/с первой попытки/:/исправил/);
     if(wrong!=='1/0')assert((await $('#transfer-'+i+' .note').innerText()).includes(wrong));
   }
+  // An abbreviated or written unit must not change the first numerical attempt.
+  for(const raw of ['10 мин','10 минут','10 л']){
+    await open('graph');await click('#choose-transfer');
+    await $('.task-switch button').nth(1).press('Enter');
+    await enter($('#result-1'),raw);
+    assert.match(await $('#transfer-message-1').innerText(),raw==='10 л'?/единицу/:/12 л/);
+    assert(await $('#result-1').evaluate(input=>input===document.activeElement));
+    await enter($('#result-1'),'8,5 минуты');
+    assert.match(await $('#transfer-message-1').innerText(),/исправил/);
+    assert.equal(await $('#transfer-1 .note').innerText(),'Первый ответ — '+raw+'.');
+  }
+  // Keep the timing of the first hint, even when a learner requests a second
+  // hint after a numerical attempt. A malformed fraction is not a number.
+  for(const before of [true,false]){
+    await open('probability');await click('#choose-transfer');
+    await $('.task-switch button').nth(2).press('Enter');
+    const help=$('#transfer-2 button.secondary').first();
+    await enter($('#result-2'),'1/0');
+    if(before)await help.press('Enter');
+    await enter($('#result-2'),'45 процентов');
+    assert.match(await $('#transfer-message-2').innerText(),/частота/);
+    await help.press('Enter');
+    await enter($('#result-2'),'35 процентов');
+    assert.match(await $('#transfer-message-2').innerText(),/после подсказки/);
+    const note=await $('#transfer-2 .note').innerText();
+    assert.match(note,/Первый ответ — 45 процентов/);
+    assert.match(note,before?/до первой попытки/:/после первой попытки/);
+    await $('.task-switch button').nth(1).press('Enter');
+    assert.equal(await $('#transfer-1 .note').innerText(),'');
+    await enter($('#result-1'),'15 шаров');
+    assert.match(await $('#transfer-message-1').innerText(),/В этой задаче.*с первой попытки/);
+    assert.match(await $('#transfer-1 .note').innerText(),/До открытия этой задачи/);
+    // Task one was already open when assistance was provided in task three.
+    await $('.task-switch button').first().press('Enter');
+    await enter($('#result-0'),'90/2 процентов');
+    assert.match(await $('#transfer-message-0').innerText(),/после возврата/);
+    assert.doesNotMatch(await $('#transfer-0 .note').innerText(),/До открытия/);
+    await fits();
+  }
   // Native maxlength used to truncate the last digit or the wrong unit.
   await open('probability','&start=practice');
   const tooLong='8,'+'0'.repeat(45)+'1';
@@ -429,7 +468,7 @@ async function run(browser,width,height) {
   }
   await fits();
   assert.deepEqual(problems,[]);
-  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers');
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing');
   await context.close();
 }
 (async()=>{
