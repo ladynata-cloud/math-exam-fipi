@@ -414,6 +414,25 @@ async function run(browser,width,height) {
     assert.doesNotMatch(await $('#transfer-0 .note').innerText(),/До открытия/);
     await fits();
   }
+  // A review must count even if the next click beats the toggle event.
+  // Neither toggle nor a later layout pass should pull focus back.
+  await open('graph');await click('#choose-transfer');
+  await $('.task-switch button').nth(1).press('Enter');
+  await $('#result-1').fill('8,5');
+  await $('.task-switch button').first().press('Enter');
+  await enter($('#result-0'),'-5');
+  const switched=await page.evaluate(async()=>{
+    const summary=document.querySelector('#transfer-0 summary');
+    summary.focus();summary.click();
+    const next=document.querySelector('[aria-controls="transfer-1"]');
+    next.click();
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    return document.activeElement===next&&summary.parentElement.open;
+  });
+  assert(switched,'late layout stole focus from the new task');
+  assert.equal(await $('#result-1').inputValue(),'8,5');
+  await $('#result-1').press('Enter');
+  assert.match(await $('#transfer-message-1').innerText(),/после возврата/);
   // Native maxlength used to truncate the last digit or the wrong unit.
   await open('probability','&start=practice');
   const tooLong='8,'+'0'.repeat(45)+'1';
@@ -468,7 +487,7 @@ async function run(browser,width,height) {
   }
   await fits();
   assert.deepEqual(problems,[]);
-  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing');
+  console.log((offline?'OFFLINE':'SOURCE'),'PASS',width,count,'new problems,',wrong,'targeted errors, fresh and assisted states, repeated trials, derivatives, sections, return, units, price bases and area proof, slopes and frequency, intact pasted answers, Russian units and hint timing, fast switch');
   await context.close();
 }
 (async()=>{

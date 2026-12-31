@@ -66,17 +66,20 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
    ].filter(Boolean).join(" ");
   }
   let supportVisible=false;
-  // Opening a solution must be recorded synchronously, even if the learner
-  // switches back before the browser dispatches a deferred toggle event.
-  details.querySelector("summary").addEventListener("click",()=>{
-   if(!details.open)supportFor(i);
-  });
-  details.addEventListener("toggle",()=>{
-   const summary=details.querySelector("summary");
+  // Record support before switching tabs. Firefox can scroll the summary
+  // again after toggle, so recheck its position on the next frame too.
+  const summary=details.querySelector("summary");
+  function revealSolution(){
    if(details.open&&!panel.hidden&&!host.hidden&&document.activeElement===summary){
     focusPair(summary,summary,details.querySelector(".explain"));
    }
+  }
+  summary.addEventListener("click",()=>{
+   if(details.open)return;
+   supportFor(i);
+   requestAnimationFrame(revealSolution);
   });
+  details.addEventListener("toggle",revealSolution);
   function notify(text,kind,hasSupport=false){
    supportVisible=hasSupport;
    if(hasSupport)supportFor(i);
