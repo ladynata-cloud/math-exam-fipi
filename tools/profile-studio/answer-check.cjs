@@ -1,7 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {checkAnswer} = require('../../assets/profile-workshops/workshop.js');
+const {checkAnswer} = require('../../assets/profile-workshops/answer.js');
 const {quick} = require('../../assets/profile-workshops/quick-data.js');
 const {lesson:{bridge}} = require('../../assets/profile-workshops/18.js');
 const {transfer} = require('../../ege-profil/masterskaya/transfer.js');
@@ -11,6 +11,18 @@ function verify(task, accepted, rejected) {
   for (const input of accepted) assert.equal(checkAnswer(task,input)[0],true,input);
   for (const input of rejected) assert.equal(checkAnswer(task,input)[0],false,input);
 }
+
+test('№ 18 · distinguish a number, a finite set and a bounded interval', () => {
+  const {lesson: roots} = require('../../assets/profile-workshops/18-roots.js');
+  const {lesson: symmetry} = require('../../assets/profile-workshops/18-symmetry.js');
+  const {problems} = require('../../assets/profile-workshops/problems/18.js');
+  verify(roots.transfer,
+    ['а ∈ [4/2;8/2)', '8/2 > a ⩾ −4/−2'],
+    ['а = [4/2;8/2)', 'a = 2 ≤ a < 4', '[2;3) ∪ [3;4)', '[4/2;8/0)']);
+  assert.match(checkAnswer(roots.transfer,'a = [2;4)')[1], /∈/);
+  verify(symmetry.transfer,['а = 10/2', 'a ∈ {5;10/2}'], ['а ∈ 5','{±5}']);
+  verify(problems.find(p=>p.method==='domain'), ['а ∈ {±10/2;±9,0}'], ['±5;±9;0','±5;±9/0']);
+});
 
 test('№ 18 · integer endpoints, unambiguous separators and membership', () => {
   verify(quick[18],

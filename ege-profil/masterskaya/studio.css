@@ -525,3 +525,32 @@ dialog::backdrop{background:#102c37a1}
 .review-page .retry-alone p{margin:0 0 12px;color:#164f45;font-weight:700}
 .review-page .retry-alone button{gap:8px;text-align:left}
 .review-page .transfer h2:focus-visible{outline:3px solid #b84909;outline-offset:4px}
+
+/* Shared lessons keep a clean copy of the figure for printing. Here the stage menu is always visible. */
+.pw .pw-print-picture,.pw .pw-plan{display:none}
+.pw .pw-signal{margin:14px 0}
+.pw .pw-signal a{display:inline-block;color:var(--deep);text-decoration:underline;text-underline-offset:4px}
+.pw .pw-reference {
+  background:none;color:var(--sea);border:0;padding-inline:0;text-decoration:underline;
+  text-underline-offset:4px;margin:4px 0 8px
+}
+.pw-reference-box {
+  width:min(600px,96vw);max-width:none;max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;
+  background:#fdfbf7;color:var(--ink);padding:0 clamp(12px,3vw,22px) 18px;margin:auto;border:1px solid var(--line);
+  border-radius:12px;font:inherit;box-sizing:border-box
+}
+.pw-reference-box::backdrop {background:#142e4299}
+.pw-reference-bar {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;
+  background:inherit;padding:10px 0;margin-bottom:12px;border-bottom:1px solid var(--line)
+}
+.pw .pw-enlarge {margin:10px 0 14px;overflow:auto;padding:4px}
+.pw .pw-enlarge:focus-visible {outline:3px solid #a64710;outline-offset:2px}
+.pw-enlarge svg {width:100%;height:auto;display:block}
+.pw-enlarge.pw-large svg{width:170%;min-width:520px}
+@media print{
+ .pw-source:has(+ .pw-print-picture)>.pw-pad{display:none}
+ .pw .pw-print-picture{display:block;break-inside:avoid}
+ .pw-print-picture svg{max-height:76mm;width:100%}
+ .pw-reference-box{display:none}
+}

@@ -9,12 +9,13 @@ import {transfer} from './transfer.js';
 import {mountGeometry} from './geometry.js';
 import {mountNumbers} from './numbers.js';
 import {makePair} from './pairs.js';
+import {catalog} from '../../assets/profile-workshops/catalog.js';
 import {quick} from '../../assets/profile-workshops/quick-data.js';
 import {createWorkshop} from '../../assets/profile-workshops/workshop.js?v=20261231-studio';
-import * as n14 from '../../assets/profile-workshops/14.js';
-import * as n17 from '../../assets/profile-workshops/17.js';
-import * as n18 from '../../assets/profile-workshops/18.js';
-import * as n19 from '../../assets/profile-workshops/19.js';
+import * as n14 from '../../assets/profile-workshops/14.js?v=20261231-studio';
+import * as n17 from '../../assets/profile-workshops/17.js?v=20261231-studio';
+import * as n18 from '../../assets/profile-workshops/18.js?v=20261231-studio';
+import * as n19 from '../../assets/profile-workshops/19.js?v=20261231-studio';
 import '../exam-map.js';
 
 const modules={14:n14,17:n17,18:n18,19:n19};
@@ -60,11 +61,11 @@ function written(container,n,stage){
    clear();
  });
  const schedule=document.createElement('div');schedule.className='poster';
- container.querySelector('.pw-bottom').after(schedule);
+ container.append(schedule);
 }
 function build(n) {
  const root=document.createElement('section');root.className='wrap pw';
- const workshop=createWorkshop(modules[n],n,s=>url(n,s),site+window.ProfileExamMap.href(n),'studio:');
+ const workshop=createWorkshop(modules[n],n,s=>url(n,s),site+window.ProfileExamMap.href(n),catalog[n].topics[0][3],'','studio:');
  root.append(workshop.root);
  root.querySelector('.pw-head a').outerHTML=back('home','Все занятия');
  root.querySelector('.pq-link').insertAdjacentHTML('beforebegin',`<span class="meta">Профильный ЕГЭ · № ${n}</span>`);

@@ -5,6 +5,14 @@ import {reviewIndex,makeReview,repeatIndex,findCard,makeCard} from './practice.j
 import {clearLessons,lessonPage,validStage,labIndex,makeLab} from './lessons.js';
 import {icon} from './icons.js';
 import {home,portrait,site,topics,nums} from './home.js';
+// In the compact workshop header, keep the visible “Навигатор” in both
+// accessible names (open and close). Move the explanation to the tooltip.
+const launcher=document.getElementById('maxexam-public-assistant')?.shadowRoot?.querySelector('button.launcher');
+const caption=launcher?.querySelector('.launcher-label > span');
+if(caption){
+ launcher.title=caption.textContent+' на MathExam';
+ caption.remove();
+}
 const main=document.getElementById('main');
 const nav=[['home','Занятия'],['lab','Опыты'],['review','Разборы'],['repeat','Повторение']];
 const topbar=document.getElementById('topbar');

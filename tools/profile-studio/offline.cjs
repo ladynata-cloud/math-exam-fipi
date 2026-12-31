@@ -10,13 +10,24 @@ const output=path.resolve(process.argv[2]);
 let html=fs.readFileSync(path.join(source,'index.html'),'utf8');
 // The shared site navigator needs the network. The course link in the offline footer is absolute.
 html=html.replace(/  <script defer src="\/assets\/assistant\/navigator-(?:data|widget)\.js\?v=20261105-site1"><\/script>\n/g,'');
-const js=esbuild.buildSync({
+async function build() {
+const js=(await esbuild.build({
+ // The studio statically imports its four lessons. Omit the full course's
+ // dynamic imports, whose globs would include unrelated pages and network loaders.
+ plugins:[{name:'studio-catalog',setup(api) {
+   api.onLoad({filter:/[\\/]profile-workshops[\\/]catalog\.js$/},({path:file})=>{
+     const src=fs.readFileSync(file,'utf8');
+     const end=src.indexOf('export function getLesson(');
+     if(end<0||!src.slice(0,end).includes('export function lessonStages(')) throw Error('Catalog layout changed');
+     return {contents:src.slice(0,end),loader:'js'};
+   });
+ }}],
  stdin:{contents:"window.ProfileExamMap=require('../exam-map.js');require('./studio.js');",resolveDir:source},
  // The course normally adds its own stylesheet relative to import.meta.url.
  // The studio bundles that stylesheet and excludes the dynamic loader.
  define:{'import.meta.url':'document.baseURI'},
  format:'iife',platform:'browser',target:'es2020',bundle:true,write:false,minify:true,charset:'utf8'
-}).outputFiles[0].text;
+})).outputFiles[0].text;
 html=html.replace(/<script type="module" src="studio.js"><\/script>/,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
 html=html.replace(/<link rel="stylesheet" href="([-.a-z]+\.css)">/g,(_,file)=>{
  const css=esbuild.buildSync({entryPoints:[path.join(source,file)],bundle:true,loader:{'.woff2':'dataurl'},write:false,minify:true,charset:'utf8'}).outputFiles[0].text;
@@ -27,3 +38,5 @@ html=html.replace('</head>',()=>'<script type="text/plain" id="font-licenses">'+
 if(!/data:font\/woff2/.test(html)||/<script\b[^>]*\bsrc=|link rel="stylesheet"|\.\/styles\.css/.test(html))throw Error('Local dependencies remain');
 fs.writeFileSync(output,html);
 console.log('Single file generated',fs.statSync(output).size,'bytes');
+}
+build().catch(error=>{console.error(error);process.exitCode=1;});

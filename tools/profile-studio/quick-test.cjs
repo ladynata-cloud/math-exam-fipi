@@ -152,7 +152,12 @@ async function run(browser,base) {
   p.on('response',r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url());});
   await p.route('**/*',r=>{
     const req = r.request(), u = new URL(req.url());
-    if (u.origin===new URL(base).origin && req.method()==='GET' && !u.search) return r.continue();
+    // Permit exactly the public static versions. No learner input may appear in a URL.
+    const staticVersion =
+      (u.search==='?v=20261105-site1' && /^\/assets\/assistant\/navigator-(?:data|widget)\.js$/.test(u.pathname)) ||
+      (u.search==='?v=20261227routes' && u.pathname==='/assets/assistant/widget.css') ||
+      (u.search==='?v=20261231-studio' && /^\/assets\/profile-workshops\/(?:14|17|18|19|answer|workshop|quick-form|pair\/(?:view|models))\.js$/.test(u.pathname));
+    if (u.origin===new URL(base).origin && req.method()==='GET' && (!u.search || staticVersion)) return r.continue();
     errors.push('Unexpected request '+req.url());
     return r.abort();
   });
