@@ -264,6 +264,10 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
       :host([data-cabinet]) a,:host([data-cabinet]) button{min-height:24px}
       :host([data-cabinet]) .brand{font-size:18px;gap:6px}
       :host([data-cabinet]) .mark{height:22px;width:22px;font-size:16px;border-radius:6px}
+      :host([data-textbook]) nav{padding:0;background:transparent;gap:0 5px}
+      :host([data-textbook]) a,:host([data-textbook]) button{min-height:24px}
+      :host([data-textbook]) .brand{font-size:17px;gap:5px}
+      :host([data-textbook]) .mark{width:22px;height:22px;font-size:16px;border-radius:5px}
       @media print{:host{display:none!important}}
     </style><nav aria-label="Навигация по сайту"><a class="brand" href="https://mathexam.space/" target="_self" title="На главную MathExam" aria-label="На главную MathExam"><span class="mark" aria-hidden="true">∑</span>MathExam</a></nav>`;
     const viewerBar = isHome && document.querySelector('#home-viewer .home-view-bar .container');
@@ -287,7 +291,17 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
     const cabinetHeader = cabinet && first?.closest('.app-header, .parent-header');
     const geometryHome = section === 'geometry-course' && first?.matches('header.topbar > a.brand') &&
       [...first.parentElement.querySelectorAll('.toplinks > a')].find(a => a.origin === location.origin && a.pathname === '/');
-    if (geometryHome) {
+    const textbookNav = location.pathname.startsWith('/geometry-course/textbook/') &&
+      document.querySelector('body > nav.course-nav');
+    if (textbookNav) {
+      // Share the course menu so the full problem and drawing still fit on the first screen.
+      host.dataset.textbook = '';
+      host.style.gridColumn = 'auto';
+      const style = document.createElement('style');
+      style.textContent = '@media(max-width:600px){nav.course-nav:has(>#mx-site-return){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;column-gap:8px;font-size:14px}nav.course-nav:has(>#mx-site-return)>a{line-height:1.25}}';
+      document.head.append(style);
+      textbookNav.prepend(host);
+    } else if (geometryHome) {
       // The atlas already links to the same course twice. Use its existing two header slots.
       const column = document.createElement('div');
       column.style.cssText = 'display:flex;flex-direction:column;align-items:flex-start;flex:none';
