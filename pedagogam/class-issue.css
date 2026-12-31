@@ -37,3 +37,6 @@
 .minute-school .class-results section strong{display:block;color:#075e53}
 .minute-school .class-results section p:last-child{margin:.4rem 0 0;font-size:1rem}
 @media print{.class-page button,.class-page .class-privacy{display:none}}
+
+.class-page #class-start:not([hidden]){display:grid;gap:8px;margin:20px 0}
+.class-page #class-start a{display:block;padding:12px 0;color:#07594e;font-weight:700}

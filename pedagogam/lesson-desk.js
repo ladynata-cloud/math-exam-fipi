@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const pupilPage=document.getElementById('class-exercise');
-  if(!pupilPage && (location.search || window.top!==window || !/^https?:$/.test(location.protocol) || document.querySelector('.md-desk')))return;
+  const specialView=[...new URLSearchParams(location.search).keys()].some(k=>!/^utm_[a-z_]+$/i.test(k));
+  if(!pupilPage && (specialView || window.top!==window || !/^https?:$/.test(location.protocol) || document.querySelector('.md-desk')))return;
   const sets=document.querySelector('#materialy > .container > h2');
   const hero=document.querySelector('.workshop-school .hero');
   if(!pupilPage && (!sets||!hero||!window.HTMLDialogElement?.prototype.showModal))return;
@@ -286,6 +287,14 @@
   if(pupilPage){
     // A separate document, even for a broken link. Never mount the editor here.
     const params=new URLSearchParams(location.search);
+    const startLinks=document.getElementById('class-start');
+    if(!location.search){
+      pupilPage.textContent='Открой ссылку или QR-код от учителя. Если готовишь урок, выбери тему и режим проверки.';
+      document.querySelector('.class-privacy').hidden=true;
+      startLinks.hidden=false;
+      return;
+    }
+    startLinks.remove();
     const topic=topics.find(t=>t.key===params.get('set'));
     const hints=params.get('hints')??'1';
     if(!topic||params.getAll('set').length!==1||params.getAll('hints').length>1||!['0','1'].includes(hints)){
@@ -656,7 +665,7 @@
   }
   function preview(button, showHint) {
     const endOnly=!showHint && one('[name="class-hints"]:checked')?.value==='0';
-    const tasks=endOnly?current.problems:exercise();
+    const tasks=showHint?exercise():current.problems;
     if (!tasks) return;
     const dialog=document.createElement('dialog');
     dialog.className='md-display ym-hide-content ym-disable-clickmap';

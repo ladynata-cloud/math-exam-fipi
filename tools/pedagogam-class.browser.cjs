@@ -79,8 +79,17 @@ async function run() {
       const page=await context.newPage();
       page.on('request',request=>seen.push(new URL(request.url()).pathname));
       for(const tab of [teacher,page])tab.on('pageerror',error=>errors.push(error.message));
+      await teacher.goto(base+'?utm_source=diary#lesson-board');
+      await teacher.locator('[data-panel=class]:visible').waitFor();
       await teacher.goto(base);
-      await teacher.locator('[data-mode=class]').click();
+      await teacher.locator('.work-map a[href="#lesson-board"]').click();
+      await teacher.locator('[data-panel=class]:visible').waitFor();
+      await teacher.reload();
+      await teacher.locator('[data-panel=class]:visible').waitFor();
+      assert.ok(await teacher.locator('.md-desk').evaluate(e=>{
+        const y=e.getBoundingClientRect().top;
+        return y>=0 && y<innerHeight/2;
+      }),'Direct link should position the teacher at the sharing controls');
       const issue=name=>teacher.locator('[data-issue="'+name+'"]');
       for(const [key,wrong,first,second] of topics){
         await teacher.locator('[data-topic="'+key+'"]').click();
@@ -107,6 +116,10 @@ async function run() {
           if (key==='procenty') {
             await teacher.locator('[data-md=board]').click();
             assert.equal(await pupil(teacher,'help').isVisible(),!!hints);
+            if(hints){
+              await pupil(teacher,'help').click();
+              assert.doesNotMatch(await pupil(teacher,'clue').innerText(),/not-for-link/);
+            }
             await teacher.locator('.md-display .md-back').click();
           }
           await page.bringToFront();
@@ -114,7 +127,11 @@ async function run() {
           await solve(page,key,wrong,first,second,hints);
         }
       }
-      for (const qs of ['','?set=unknown','?set=drobi&set=procenty','?set=drobi&hints=2','?set=drobi&hints=1&hints=0']){
+      await page.goto(base+'class.html');
+      assert.ok(await page.locator('a[data-mathexam-home-link][href="/"]').isVisible());
+      assert.ok(await page.locator('a[href="/pedagogam/#lesson-board"]').isVisible());
+      assert.equal(await page.locator('[data-pupil]').count(),0);
+      for (const qs of ['?set=unknown','?set=drobi&set=procenty','?set=drobi&hints=2','?set=drobi&hints=1&hints=0']){
         await page.goto(base+'class.html'+qs);
         assert.match(await page.locator('#class-exercise').textContent(),/Ссылка/);
         assert.equal(await page.locator('button,a').count(),0);
