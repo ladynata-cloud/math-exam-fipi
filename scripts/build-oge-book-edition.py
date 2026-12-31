@@ -652,7 +652,8 @@ PUBLIC_AUTHOR_LINKS = (
 )
 PUBLIC_PAIRS_HOME_SHA = "2a6791f852f7715f11a532ba19796d357c7795d51736bc09a66f2ba1b51eba84"
 PUBLIC_RIBBON_HOME_SHA = "e7e7ccb841e94032451d6117418fb0f18046f47f08e2c8ba9d7f94e53b1d5a2b"
-PUBLIC_TEACHER_HOME_SHA = "6b6e1fbea501c68ee550911624b475700f12882f8b005ec3655c17e4dc4ba776"
+PUBLIC_DISCOVERY_HOME_SHA = "863d1116f2aecbec352563052a2b60a7a62aa6fe8d484bdd0be66360856a52b7"
+PUBLIC_TEACHER_HOME_SHA = "91ef840e668dd2fc205c51651e087c7688d5e05f33e87aadca315e2cbb22e8e3"
 
 
 def _undo_home_teacher(text):
@@ -663,8 +664,35 @@ def _undo_home_teacher(text):
                             "/assets/atlas-entrance.js?v=20261231ribbon", 1)
     previous = previous.replace("/assets/atlas-entrance.css?v=20270101teacher",
                                 "/assets/atlas-entrance.css?v=20261231pairs", 1)
+    if sha(previous.encode()) != PUBLIC_DISCOVERY_HOME_SHA:
+        raise ValueError("Public school journey changed; teacher did not restore #1413 home")
+    return previous
+
+
+def _undo_home_discovery(text):
+    # #1413 introduced two workshop links per scene and three new asset keys.
+    if sha(text.encode()) != PUBLIC_DISCOVERY_HOME_SHA:
+        return text
+    previous = text
+    for asset, current, old in (
+        ("home-topic-picker.js", "20270101resume", "20261204"),
+        ("school-discovery-carousel.css", "20270101resume", "20261204-questions"),
+        ("school-discovery-carousel.js", "20261231focus", "20261204-questions"),
+    ):
+        previous = previous.replace(f"/assets/{asset}?v={current}", f"/assets/{asset}?v={old}", 1)
+    for topic, title in (
+        ("percent", "цена со скидкой"), ("pythagoras", "теорема Пифагора"),
+        ("graph", "линейная функция"), ("probability", "случайный опыт"),
+        ("derivative", "производная"), ("section", "сечения куба"),
+    ):
+        url = f"/trainers/discovery-workshop.html?topic={topic}&amp;"
+        links = (f'<div class="mx-paths"><a class="mx-explore" id="mx-explore-{topic}" '
+                 f'href="{url}from=gallery">Начать с опыта</a><a class="mx-practice" '
+                 f'id="mx-practice-{topic}" href="{url}start=practice">Решать по шагам →</a></div>')
+        previous = previous.replace(
+            links, f'<a class="mx-practice" href="{url}start=practice">Продолжить: {title} →</a>', 1)
     if sha(previous.encode()) != PUBLIC_RIBBON_HOME_SHA:
-        raise ValueError("Public school journey changed; teacher did not restore ribbon home")
+        raise ValueError("Public school journey changed; discovery did not restore ribbon home")
     return previous
 
 
@@ -715,6 +743,7 @@ def _undo_home_proof(text):
 
 def _undo_home_lesson(text):
     text = _undo_home_teacher(text)
+    text = _undo_home_discovery(text)
     text = _undo_home_ribbon(text)
     text = _undo_home_pairs(text)
     text = _undo_home_author(text)
