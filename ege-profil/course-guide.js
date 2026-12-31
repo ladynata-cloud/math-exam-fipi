@@ -99,7 +99,9 @@
     share.type = 'button';
     share.hidden = true;
     share.className = 'plan-share';
-    share.dataset.classShare = '/ege-profil/' + links[i];
+    // In a clean session strategy.js has already rooted the practice links.
+    const target = new URL(links[i], document.querySelector('link[rel="canonical"]').href);
+    share.dataset.classShare = target.pathname + target.hash;
     share.dataset.classTitle = numbers[i].getAttribute('aria-label');
     share.textContent = 'Выдать №' + n + ' классу · QR';
     log.after(share);

@@ -345,10 +345,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "15cfa039ff50926fc6ab597bf2bb69be99ef1580ac56eca75072619e1deedcde",
-      "afterSha256": "dca168b7c1e7552185029ae4fa1d9baf23c351519e773c2a92e5ccc0e2e346f6",
+      "beforeSha256": "5198fd1bf4efef87e2a77078f9781eaa6467ac6e8157b8819e4c8cfcee009c83",
+      "afterSha256": "c12c426947c68b2feff29cea13cdbf1af185460c21fcb1f4999810e37b72d1e3",
       "placement": "before-head-close",
-      "sourceSha": "8c4ac4af3efce6f100a14aff6a9a35bbb3890fe5"
+      "sourceSha": "2eae75c50390ff87b400925fa28dfc73b22a82c1"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -2459,10 +2459,10 @@
       "placement": "before-head-close"
     },
     "trainers/desyatichnye-drobi-level-1.html": {
-      "beforeSha256": "22b96799ddfe0e7f8989eb07462c80bad0c836cb7dc0b231d90d0878ad201251",
-      "afterSha256": "07f0c8afbb63b0677b9f02ca342074ad62c77d693412ae8ee7e8cd7d6bb43a17",
+      "beforeSha256": "c11ca873913aa20f0c3c696ad436aeb41affbd30809a6d737002d90100630989",
+      "afterSha256": "a4f9344a4282148a9d9766636e27b45ccae246ca3b8110c27799cb1f1430fc15",
       "placement": "before-main-open",
-      "sourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776"
+      "sourceSha": "2eae75c50390ff87b400925fa28dfc73b22a82c1"
     },
     "trainers/drobi-oge-trainer.html": {
       "beforeSha256": "b0a75e84e58034d21afc2e8726e079b98e63af25a4181df91269f20d60a67602",
@@ -3467,10 +3467,10 @@
       "sourceSha": "99a6630d5d60321a5ce9abba3b009872fc1a544b"
     },
     "trainers/vilenkin6-percent/index.html": {
-      "beforeSha256": "13a11edf7b0cf6e600112569f83a23930385c1e5d0413d40333a9e9b0a172deb",
-      "afterSha256": "6eafae5fa804f37da7e602f61e22001b456bc140637cd61b672c266ab49a764d",
+      "beforeSha256": "e12a1f418b540782c0e0930c9a9b0aeb668cc1bd60bb585b635aefa16a0f24cc",
+      "afterSha256": "8439df86e32305319558ae886cb2455a16b9f94ab6a0a03fb44183a7609bf2c2",
       "placement": "before-head-close",
-      "sourceSha": "4b01fe516a322535a7690a72554969648ebe7cd4"
+      "sourceSha": "2eae75c50390ff87b400925fa28dfc73b22a82c1"
     },
     "school/peterson6/textbook/index.html": {
       "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
@@ -12233,6 +12233,51 @@
         "placement": "before-head-close"
       },
       "reason": "State independence assumptions and clarify the joint probability in the coffee problem.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "8c4ac4af3efce6f100a14aff6a9a35bbb3890fe5",
+      "sourceBaseSha": "2eae75c50390ff87b400925fa28dfc73b22a82c1",
+      "task": "docs/tasks/COURSE_MAP_AND_CLASSROOM_ROUTES.md",
+      "changedPaths": [
+        "ege-profil/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "15cfa039ff50926fc6ab597bf2bb69be99ef1580ac56eca75072619e1deedcde",
+        "afterSha256": "dca168b7c1e7552185029ae4fa1d9baf23c351519e773c2a92e5ccc0e2e346f6",
+        "placement": "before-head-close"
+      },
+      "reason": "Link the profile map and classroom practice with the public navigator pair intact.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "85310a0bfbf82425ce945856381f19f1d6bd9776",
+      "sourceBaseSha": "2eae75c50390ff87b400925fa28dfc73b22a82c1",
+      "task": "docs/tasks/COURSE_MAP_AND_CLASSROOM_ROUTES.md",
+      "changedPaths": [
+        "trainers/desyatichnye-drobi-level-1.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "22b96799ddfe0e7f8989eb07462c80bad0c836cb7dc0b231d90d0878ad201251",
+        "afterSha256": "07f0c8afbb63b0677b9f02ca342074ad62c77d693412ae8ee7e8cd7d6bb43a17",
+        "placement": "before-main-open"
+      },
+      "reason": "Link the profile map and classroom practice with the public navigator pair intact.",
+      "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
+    },
+    {
+      "previousSourceSha": "4b01fe516a322535a7690a72554969648ebe7cd4",
+      "sourceBaseSha": "2eae75c50390ff87b400925fa28dfc73b22a82c1",
+      "task": "docs/tasks/COURSE_MAP_AND_CLASSROOM_ROUTES.md",
+      "changedPaths": [
+        "trainers/vilenkin6-percent/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "13a11edf7b0cf6e600112569f83a23930385c1e5d0413d40333a9e9b0a172deb",
+        "afterSha256": "6eafae5fa804f37da7e602f61e22001b456bc140637cd61b672c266ab49a764d",
+        "placement": "before-head-close"
+      },
+      "reason": "Link the profile map and classroom practice with the public navigator pair intact.",
       "bindingScope": "Only this page. Existing navigator tags and global base unchanged."
     }
   ],

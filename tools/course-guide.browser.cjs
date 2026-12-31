@@ -113,12 +113,13 @@ if (out) fs.mkdirSync(out,{recursive:true});
     assert.equal(await el('#shift-result').innerText(),'Area 36 at horizontal offset 3.');
     await el('#shift-graph').scrollIntoViewIfNeeded();
     await shot('trapezoid');
-    await page.goto(base+'?teacher=1');
+    await page.goto(base+'?c=private-example');
     for (let n = 1; n <= 19; n++) {
       const share = el('#number-' + n + ' .plan-share');
       await share.evaluate(button => button.click());
       const part = n <= 12 ? 'start' : 'part-two';
       assert.equal(await el('.mx-issue [readonly]').inputValue(),base + part + '/index.html?wl=1#fipi/2027/' + n);
+      assert.equal(await el('.mx-issue .mx-send a').getAttribute('href'),await el('.mx-issue [readonly]').inputValue());
       await page.keyboard.press('Escape');
       await el('.mx-issue').waitFor({state:'detached'});
     }
