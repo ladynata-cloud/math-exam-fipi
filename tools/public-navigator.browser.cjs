@@ -59,7 +59,11 @@ for (const item of catalogue) {
     const inArzhenikovGuide=filename==='topics/metod-arzhenikova/index.html';
     const inTeacherWorkshop=filename==='pedagogam/index.html';
     if (inTeacherWorkshop) await page.locator('header.md-head #maxexam-public-assistant .launcher').waitFor({state:'visible'});
-    const flow=inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
+    // The three area lessons put the navigator in their header, beside
+    // progress. Use the existing, stricter course-header checks at every size.
+    const inAreaLesson=['area-parallelogram','area-triangle','area-trapezoid']
+      .some(id=>filename==='geometry-course/atlas/'+id+'.html');
+    const flow=inAreaLesson||inTeacherWorkshop||inPartOne||inArzhenikovGuide||filename==='school/peterson5/index.html'||(filename==='school/index.html'&&await page.locator('body.v5-quality-active').count()===1);
     const box=await launcher.boundingBox();
     assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=viewport.width&&box.y+box.height<=viewport.height);
     const book=await host.getAttribute('data-oge-inline');
@@ -132,7 +136,16 @@ for (const item of catalogue) {
     }));
     assert.equal(label.text,'Навигатор');assert.equal(label.clip,'none');
     assert.ok(label.width>60&&label.font>=15&&box.width>=100&&box.height>=44,'Scoped launcher keeps a readable label and accessible target');
-    const targets=page.locator(inTeacherWorkshop
+    if(inAreaLesson){
+      assert.equal(await host.evaluate(el=>{
+        const r=el.shadowRoot.querySelector('.launcher').getBoundingClientRect();
+        return el.parentElement.matches('header.topbar nav.toplinks') &&
+          document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+      }),true,'The area navigator has its own accessible target in the lesson header');
+    }
+    const targets=page.locator(inAreaLesson
+      ?'.toplinks a,.as-menu summary,#export-progress,.as-share,.as-topics a,.stage-nav button,.research-figure,.research-predict select,.research-predict button,.as-play,.as-sliders input,#observation,#answer,#answer-form button,.atx-input,.atx-check,.as-next'
+      :inTeacherWorkshop
       ?'.md-head .work-label,.workshop-school h1,.work-search input,.md-feature a,.work-map a,.md-code-link,.md-topics button,.md-example,.md-question,#md-hint,.md-press button'
       :inArzhenikovGuide
       ?'main h1,main h2,main .topic-byline,main .topic-actions a,main .practice-panel,#practice .topic-card a,#discoveries a,#offline a'

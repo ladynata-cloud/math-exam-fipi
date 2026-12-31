@@ -50,6 +50,27 @@ for p in sorted((D/'trainers').glob('*.html')) if not target else []:
 if not target:(D/'data/legacy.json').write_text(json.dumps(legacy,ensure_ascii=False,indent=2)+'\n')
 (D/'atlas').mkdir(exist_ok=True)
 helptext='<details><summary>Нужна помощь с вычислениями?</summary><p><strong>Знаки.</strong> Разность a−(−b)=a+b. Квадрат отрицательного числа положителен: (−3)²=9.</p><p><strong>Дроби.</strong> 2/3+1/4=8/12+3/12=11/12. При делении умножай на обратную дробь: (2/3):(4/5)=5/6.</p><p><strong>Пропорция.</strong> Из a/b=c/d при ненулевых b,d следует ad=bc. Сначала сопоставь одинаковые роли сторон.</p><p><strong>Корни.</strong> √(a²)=модуль a. Длина положительна. √(a+b) обычно не равен √a+√b.</p><p><strong>Формулы.</strong> (a±b)²=a²±2ab+b², a²−b²=(a−b)(a+b).</p><p><strong>Единицы.</strong> 1 м=100 см, но 1 м²=10000 см². Сначала переведи к одним единицам.</p></details>'
+area_units=('area-parallelogram','area-triangle','area-trapezoid')
+
+def area_lesson(lesson):
+ # Use the same state machine and proof dependencies. Only these three
+ # standalone documents need the additional displays and a demo-only store.
+ hooks=[
+  ('store=GeoStore.open(', 'store=AreaStudio.openStore('),
+  ('GeoInvestigations.mount(', 'AreaStudio.mount('),
+  ('window.GeoProofDiagrams?.figure(P.id,step)', 'AreaStudio.proofFigure(step)'),
+  ('window.GeoTaskDiagrams?.figure(U,t,', 'AreaStudio.taskFigure(U,t,'),
+  ("root.querySelector('h2')?.setAttribute", "AreaStudio.render(root,state);root.querySelector('h2')?.setAttribute"),
+  ("root.addEventListener('input',e=>{", "root.addEventListener('input',e=>{if(e.target.closest('.atx-root'))return;"),
+  ("document.body.appendChild(f);", "AreaStudio.finish(f);document.body.appendChild(f);"),
+  ("function stage(n){", "function stage(n){AreaStudio.pause();"),
+ ]
+ for old,new in hooks:
+  if lesson.count(old)!=1:
+   raise ValueError('Area lesson hook changed: '+old)
+  lesson=lesson.replace(old,new)
+ return lesson
+
 for u in units:
  if target and u['id'] != target: continue
  source='; '.join('п. '+str(s['point'])+' «'+s['title']+'», с. '+str(s['page']) for s in u['source'])
@@ -86,8 +107,15 @@ for u in units:
   if lesson.count(proof_mount)!=1:
    raise ValueError('The proof sketch mount changed in the tangent lesson')
   lesson=lesson.replace(proof_mount,"GeoProofSketch.mount(el);")
+ if u['id'] in area_units:
+  lesson_assets.extend(['area-model.js','area-transfer.js'])
+  if u['id']=='area-triangle': lesson_assets.append('area-triangle-relations.js')
+  lesson_assets.append('area-studio.js')
+  lesson=area_lesson(lesson)
  scripts=data('COURSE_CONFIG',cfg)+''.join(js(f) for f in lesson_assets)+lesson
  page=shell(u['title'],body,scripts,True)
+ if u['id'] in area_units:
+  page=page.replace('</style>',(A/'area-studio.css').read_text()+'</style>',1)
  if u['id']=='area-triangle':
   page=page.replace('</style>','@media(max-width:420px){.lesson-head h1{font-size:clamp(25px,7vw,30px);overflow-wrap:anywhere}}</style>',1)
  if u['id']=='angles':
