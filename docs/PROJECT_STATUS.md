@@ -1,3 +1,8 @@
+# 31 декабря 2026 — первая задача на главной
+
+- На опубликованной базе `af3c38a7` после [№1392](https://github.com/ladynata-cloud/math-exam-fipi/pull/1392) сверены [новые условия занятий](https://github.com/ladynata-cloud/math-exam-fipi/pull/1390) и [доска и Навигатор](https://github.com/ladynata-cloud/math-exam-fipi/pull/1391). Для обязательного перенаправления HTTP на HTTPS остаётся нужна настройка Pages с правами владельца.
+- [Первый урок и выбор направления](tasks/HOME_FIRST_LESSON.md) проверяются отдельным выпуском. Состояние публикации фиксируется в PR и журнале Pages.
+
 # 31 декабря 2026 — доказательства в занятиях № 19, 18, 14 и 17
 
 - [Изменения №1389](https://github.com/ladynata-cloud/math-exam-fipi/pull/1389) вошли в [публикацию e3e5f42](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/52929377397). На сайте сверены семь файлов, пройдены 18 этапов и 12 переходов в полный курс с возвратом.
