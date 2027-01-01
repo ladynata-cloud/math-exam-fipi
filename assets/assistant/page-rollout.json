@@ -3392,10 +3392,10 @@
       "placement": "before-head-close"
     },
     "trainers/vpr-math/index.html": {
-      "beforeSha256": "5c7855349d1bc892407a76c9b0a1608086a0aaf18145d1d0f303d94ac2127047",
-      "afterSha256": "0890463678f8b5f9450420408812d09576b5bbfa5ba623afe9081c4f56350341",
+      "beforeSha256": "28ef8153b2358e65bce4042963e7838e8dbcaf6db9d4741b3004c625ec9568ca",
+      "afterSha256": "37d04badfdc24b50d133995911200e31e355096380bc7eb7e2a6556c78eed307",
       "placement": "before-head-close",
-      "sourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942"
+      "sourceSha": "8dd5d4ef56b5887301a31d26f42937771a6dd323"
     },
     "trainers/who-is-stronger.html": {
       "beforeSha256": "dededad6f3ec28813c639824b2e0fa4f502073c31503b421889d25ef09b82179",
@@ -3408,10 +3408,10 @@
       "placement": "before-head-close"
     },
     "vpr/index.html": {
-      "beforeSha256": "19109c28ce2326f22c1e43699d88445180c7aeb69ce63d4c01bbe3be0f557b00",
-      "afterSha256": "13cb1ea1d387295ed4c10d425fd2e4ecef3d80453be9e8616514491e4321c00c",
+      "beforeSha256": "fc4ee65405e4ccec23bb9e989c5fb8f4a7c3ae991228193a6608423751500518",
+      "afterSha256": "25d664a21e4bfd2c2a98e98fc6160bc1fce3ffe2b1ddb9e02eb214aa0c73dfed",
       "placement": "before-body-close",
-      "sourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942"
+      "sourceSha": "8dd5d4ef56b5887301a31d26f42937771a6dd323"
     },
     "ege-profil/azbuka-metodov/index.html": {
       "beforeSha256": "53b7c1305538b0f148d95fb411effe7b5d6f73d0654fd5dfc1ce2992004c1eb1",
@@ -12342,6 +12342,38 @@
         "placement": "before-body-close"
       },
       "reason": "VPR 2027 course map, quick check and interactive models. Existing public navigator pair preserved.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942",
+      "sourceBaseSha": "8dd5d4ef56b5887301a31d26f42937771a6dd323",
+      "task": "docs/tasks/VPR_FOLLOWUP_20270101.md",
+      "changedPaths": [
+        "trainers/vpr-math/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5c7855349d1bc892407a76c9b0a1608086a0aaf18145d1d0f303d94ac2127047",
+        "afterSha256": "0890463678f8b5f9450420408812d09576b5bbfa5ba623afe9081c4f56350341",
+        "placement": "before-head-close",
+        "sourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942"
+      },
+      "reason": "VPR 2027 direct start, offline check, lesson experiments and notebook review. Existing public navigator pair preserved.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942",
+      "sourceBaseSha": "8dd5d4ef56b5887301a31d26f42937771a6dd323",
+      "task": "docs/tasks/VPR_FOLLOWUP_20270101.md",
+      "changedPaths": [
+        "vpr/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "19109c28ce2326f22c1e43699d88445180c7aeb69ce63d4c01bbe3be0f557b00",
+        "afterSha256": "13cb1ea1d387295ed4c10d425fd2e4ecef3d80453be9e8616514491e4321c00c",
+        "placement": "before-body-close",
+        "sourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942"
+      },
+      "reason": "VPR 2027 direct start, offline check, lesson experiments and notebook review. Existing public navigator pair preserved.",
       "bindingScope": "Only this page. Global base, widget and other routes unchanged."
     }
   ],
