@@ -2710,16 +2710,16 @@
       "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
     },
     "trainers/dvi/math-18-20-video-studio.html": {
-      "beforeSha256": "52ecc73e87de7792f89c87ea3f6260e94e108368c3a9703d0b42e7ffb6cc96b2",
-      "afterSha256": "1e630ea3cf4df02d2a4f01093d856a0d4f328b6ec2fe77126c8bbca0f3b2069e",
+      "beforeSha256": "9e6b6745f34d8c571a55b13fd7a466876e673932f0b261d4307b1fc2312a4687",
+      "afterSha256": "07a4045f4d9b3313ef4942d2068fa7242a24861a6c98f6af330fd62157a2e1cc",
       "placement": "before-head-close",
-      "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
+      "sourceSha": "1a89cfdc6e52ccc2eb6b9b6d13da27776c4611e1"
     },
     "trainers/dvi/math-18-20.html": {
-      "beforeSha256": "a04a4e14c662bd2b441ab3bb1717188c32f0de836e3b46ac14df43f7c1713210",
-      "afterSha256": "5a1aa7dfa1d8b17c8fb907c252ee55b122cc502c3433a129b43fefed7f59d6a2",
+      "beforeSha256": "158e75d626c01a8de3ccd1cfce5099eac787100902321c5249b2fbb8734dd4fd",
+      "afterSha256": "79f119cf79610921c11acdd9290c625e266e2d4aef9f1e037aa055f684323813",
       "placement": "before-head-close",
-      "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
+      "sourceSha": "1a89cfdc6e52ccc2eb6b9b6d13da27776c4611e1"
     },
     "trainers/ege-baza/course/index.html": {
       "beforeSha256": "05e2b1d5de7dc2044456f47dcd958e59b27bcf12a8dfccd3a496b0d0734bd4d5",
@@ -17647,6 +17647,29 @@
         }
       },
       "reason": "Reviewed static descriptions and two pairs of titles and H1s. Exact navigator tags, interactions, learning content and route inventory preserved."
+    },
+    {
+      "sourceBaseSha": "1a89cfdc6e52ccc2eb6b9b6d13da27776c4611e1",
+      "task": "docs/tasks/SEO_DESCRIPTIONS_20270101.md",
+      "changedPaths": [
+        "trainers/dvi/math-18-20-video-studio.html",
+        "trainers/dvi/math-18-20.html"
+      ],
+      "previousBindings": {
+        "trainers/dvi/math-18-20-video-studio.html": {
+          "beforeSha256": "52ecc73e87de7792f89c87ea3f6260e94e108368c3a9703d0b42e7ffb6cc96b2",
+          "afterSha256": "1e630ea3cf4df02d2a4f01093d856a0d4f328b6ec2fe77126c8bbca0f3b2069e",
+          "placement": "before-head-close",
+          "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
+        },
+        "trainers/dvi/math-18-20.html": {
+          "beforeSha256": "a04a4e14c662bd2b441ab3bb1717188c32f0de836e3b46ac14df43f7c1713210",
+          "afterSha256": "5a1aa7dfa1d8b17c8fb907c252ee55b122cc502c3433a129b43fefed7f59d6a2",
+          "placement": "before-head-close",
+          "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
+        }
+      },
+      "reason": "Clarify the two descriptions of tasks 18–20. Same HTML outside the meta value."
     }
   ],
   "coverageUpdates": [
