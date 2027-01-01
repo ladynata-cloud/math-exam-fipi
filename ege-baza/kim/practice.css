@@ -106,3 +106,13 @@ footer svg{max-width:220px;display:block}
 @media(min-width:370px) and (max-width:759px){
   header .mx-return-brand-group{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
 }
+main{container-type:inline-size}
+@container (max-width:255px){
+  main nav,.variant,.modes,.actions{flex-direction:column;align-items:stretch}
+  body:not(.classroom) main nav a{overflow-wrap:anywhere}
+  .points,.digits,.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slots,.graph-options.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #practice .columns,.graph-options:not(.numbers){grid-template-columns:minmax(0,1fr)}
+  .digits button{padding-inline:1px}
+}
+footer svg{max-width:min(100%,220px);height:auto}

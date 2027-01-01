@@ -111,3 +111,11 @@ body {background:#f8f7f0}
 @media(max-width:520px){.exam-heading .exam-actions a:not(:first-child) {padding:9px 5px;font-size:14px}}
 
 .base-count {font-variant-numeric:tabular-nums}
+.workspace {container-type:inline-size}
+@container (max-width:255px) {
+  #content,.base-support,.base-footer {overflow-wrap:anywhere}
+  .exam-heading .exam-intro,.exam-copy .exam-actions,.exam-card .actions {grid-template-columns:minmax(0,1fr)}
+  .exam-card .card-top,.exam-card .actions {flex-wrap:wrap}
+  .exam-heading .exam-intro *,.exam-card .btn {min-width:0;max-width:100%;white-space:normal}
+  .exam-card,.quick-ideas a {padding-inline:6px}
+}

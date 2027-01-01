@@ -124,3 +124,11 @@ dialog::backdrop {background: #0d322f99}
   .projector #picture svg:not(.axis) {height: 190px}
 }
 @media (prefers-reduced-motion: reduce) {button:active {transform: none}}
+main {container-type:inline-size}
+@container (max-width:240px) {
+  .choice {grid-template-columns:minmax(0,1fr)}
+  .choice svg {grid-column:1;grid-row:1}
+  #steps {grid-template-columns:repeat(5,minmax(0,1fr))}
+  #pad {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .actions {flex-wrap:wrap}
+}

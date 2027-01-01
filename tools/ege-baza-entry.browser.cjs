@@ -81,6 +81,14 @@ const save=process.env.ENTRY_SHOTS;
     await p.keyboard.press('Escape');
     await fit();
   }
+  // Zoom changes the usable column width independently of the viewport.
+  await p.setViewportSize({width:320,height:850});
+  for(const url of ['', 'path/index.html#lesson=round', 'diagnostics/', 'diagnostics/?mode=base',
+    'proportions/', 'discovery/12/', 'kim/', 'contrast-7/?mode=match']) {
+    await go(url);
+    await p.evaluate(()=>{document.body.style.zoom='2'});
+    await fit();
+  }
   assert.deepEqual(errors,[]);
   console.log('Course, picker, sheet, search, in-place model, retries, teacher and return OK');
  } finally {await browser.close();}
