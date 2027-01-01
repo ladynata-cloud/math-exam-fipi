@@ -51,7 +51,9 @@
     shadow.querySelector('.brand').setAttribute('href', home);
     // Reuse the position of the existing masthead when its first link leads home.
     const examHome = document.querySelector('body > nav.oge-wayfinding:not([hidden]) > a[href="/"]');
-    const examBar = examHome?.getBoundingClientRect().height ? examHome.parentElement : null;
+    const examPosition = examHome?.getBoundingClientRect();
+    // A few books have this same OGE link row in their footer.
+    const examBar = examPosition?.height && examPosition.top + window.scrollY < 100 ? examHome.parentElement : null;
     const first = examBar ? examHome : document.querySelector('.reader-parent a.path-home') || document.querySelector('header a[href]');
     const brand = first && first.origin === location.origin && /^\/(index\.html)?$/.test(first.pathname) &&
       (examBar || /MathExam/i.test(first.textContent) && (first.matches('.path-home, .site-header .logo') ||
