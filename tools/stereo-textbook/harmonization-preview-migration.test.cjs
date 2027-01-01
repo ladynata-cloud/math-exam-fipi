@@ -24,7 +24,8 @@ assert.equal(beforeCompactPreview(STYLE, styles), styles, 'compact sizing itself
 let presentationRejects = 0;
 for (const [file, inputs] of [
   [FILE, [incident, Buffer.from(bytes.toString().replace('!!source.labels?.[name]', '!source.labels?.[name]')),
-    Buffer.from(bytes.toString().replace('source.labelNames ?', 'source.labelNames &&'))]],
+    Buffer.from(bytes.toString().replace('source.explicitLabelsOnly ?', 'source.labelNames ?')),
+    Buffer.from(bytes.toString().replace('source.explicitLabelsOnly ?', 'source.explicitLabelsOnly &&'))]],
   [STYLE, [previousStyles, Buffer.from(styles.toString().replace('min-height: 44px; height: auto;', 'min-height: 43px; height: auto;')),
     Buffer.from(styles.toString().replace('stroke:#718780', 'stroke:#718781')), Buffer.concat([styles, styles.subarray(previousStyles.length)])]]
 ]) {

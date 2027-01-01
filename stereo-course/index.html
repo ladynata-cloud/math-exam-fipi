@@ -1138,9 +1138,9 @@ root.SpaceViewer={mount};})(window);
       lines.sort((a, b) => Number(b.hidden) - Number(a.hidden)).forEach(line => drawing.append(line.node));
       const focused = new Set([...view.segments.flat(), ...view.polygon, ...view.points]);
       const visible = [...new Set([...data.baseNames, ...focused])].filter(name =>
-        // Focus changes line and face emphasis, never the author's decision
-        // to leave mesh vertices and auxiliary intersections unlabelled.
-        source.labelNames ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);
+        // Generated meshes opt into an exhaustive label map. Textbook maps
+        // only override names, including points revealed by a construction.
+        source.explicitLabelsOnly ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);
       const projected = visible.map(name => ({ name, point: project(data.points[name]), focused: focused.has(name) }));
       // Measure the rendered font, including subscripts and mathematical labels.
       // The measurement group is attached but invisible; JSDOM uses a deliberately
@@ -1332,7 +1332,7 @@ const number=s=>Number(String(s).replace('−','-').replace(',','.'));
 const nums=q=>(q.match(/[−-]?\d+(?:[.,]\d+)?/g)||[]).map(number);
 const take=(q,re)=>{const m=q.match(re);if(!m)throw Error('Condition does not match supported scene: '+q);return m.slice(1).map(number);};
 const mid=(a,b)=>S.lerp(a,b,.5),point=(a,b,t)=>S.lerp(a,b,t),rad=a=>a*PI/180;
-function model(){return {points:{},edges:[],faces:[],arrows:[],labelNames:[],labels:{},views:{neutral:{label:'Посмотри на данные условия. Найди на модели величину, которую нужно определить.',segments:[],polygon:[],points:[]}}};}
+function model(){return {points:{},edges:[],faces:[],arrows:[],labelNames:[],labels:{},explicitLabelsOnly:true,views:{neutral:{label:'Посмотри на данные условия. Найди на модели величину, которую нужно определить.',segments:[],polygon:[],points:[]}}};}
 function add(m,name,p,label=name){m.points[name]=p.slice();if(label){m.labels[name]=label;if(!m.labelNames.includes(name))m.labelNames.push(name);}return name;}
 function line(m,a,b){m.edges.push([a,b]);}
 function mark(m,a,b,text){const id='_d'+Object.keys(m.labels).length;add(m,id,mid(m.points[a],m.points[b]),text);return id;}
@@ -2514,18 +2514,19 @@ const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const root=document.getElementById('app'), notice=document.getElementById('storage-notice');
 const store=StereoStore.open(C.units.map(u=>u.id),message=>{notice.hidden=false;if(notice.querySelector('[data-recovery-drafts]')){const p=document.createElement('p');p.textContent=message;notice.append(p);}else notice.textContent=message;});
 let unit=null, record=null, viewer=null, taskViewer=null, proofViewer=null, investigationViewer=null, stage=4, timer=null, pending=null, conflict=false;
-// Use the navigator's existing inline mode on narrow screens. The launcher
-// otherwise covers the prediction selector or a proof option. The standalone
-// offline file has no navigator and needs no placeholder.
+// Keep the public launcher on the map. In a lesson on a phone, give that
+// same control room in the header so it cannot cover a prediction or proof.
+function syncNavigator(){
+ document.getElementById('maxexam-public-assistant')?.toggleAttribute('data-stereo-lesson',!!unit);
+}
 window.addEventListener('load',()=>{
  const navigator=document.getElementById('maxexam-public-assistant'),nav=document.querySelector('.topbar .toplinks');
- if(!navigator||!nav||!window.matchMedia)return;
- const mobile=window.matchMedia('(max-width: 600px)');
- function place(){
-  if(mobile.matches){navigator.setAttribute('data-oge-inline','');nav.prepend(navigator);}
-  else if(navigator.parentNode===nav){navigator.removeAttribute('data-oge-inline');document.body.append(navigator);}
- }
- mobile.addEventListener('change',place);place();
+ if(!navigator?.shadowRoot||!nav)return;
+ const style=document.createElement('style');
+ style.textContent='@media screen and (max-width:600px){:host([data-stereo-lesson]) .launcher{position:static;width:44px;height:44px;min-height:44px;padding:7px;box-shadow:none}:host([data-stereo-lesson]) .panel{bottom:12px;max-height:calc(100dvh - 24px)}}';
+ navigator.shadowRoot.append(style);
+ nav.prepend(navigator);
+ syncNavigator();
 },{once:true});
 const helpFields={'task-help':'helpOpen','task-theory':'theoryOpen','task-guide':'guideOpen','task-source':'sourceOpen','answer-format':'formatOpen'};
 function snapshotCamera(){if(record&&investigationViewer)record.investigation=investigationViewer.getState();if(record?.taskFirst&&taskViewer)record.taskFirst.camera=taskViewer.getState();if(record?.taskFirst&&proofViewer)record.taskFirst.proofCamera=proofViewer.getState();}
@@ -2559,7 +2560,7 @@ window.addEventListener('storage',event=>{if(event.key===StereoStore.KEY&&unit&&
 function later(){clearTimeout(timer);timer=setTimeout(()=>save(),180);}
 function destroyViewers(){snapshotCamera();viewer?.destroy();taskViewer?.destroy();proofViewer?.destroy();investigationViewer?.destroy();viewer=null;taskViewer=null;proofViewer=null;investigationViewer=null;}
 window.addEventListener('pagehide',()=>save());
-function setHash(value){history.replaceState(null,'','#'+value);}
+function setHash(value){history.replaceState(null,'','#'+value);syncNavigator();}
 function sitePath(path){return location.protocol==='file:'?'https://mathexam.space'+path:path;}
 function home(){if(!save())return;destroyViewers();unit=null;record=null;setHash('');const all=store.all().units;root.innerHTML='<section class="stereo-hero"><div><p class="eyebrow">Атанасян · 10–11 классы · 2024</p><h1>Увидеть пространство.<br>Построить доказательство.</h1><p class="lead">Вращай тела, двигай точки на рёбрах, создавай секущие плоскости. Разбирайся, откуда берутся углы, расстояния и объёмы.</p><div class="row"><button class="primary" data-unit="sections">Попробовать сечения →</button><button data-unit="space">Начать с основ</button></div><a class="section-course-link" href="'+sitePath('/stereo-course/sections/')+'">Курс «Сечения с нуля»</a><div class="stats"><div class="stat"><strong>39</strong><span>учебных узлов</span></div><div class="stat"><strong>99</strong><span>пунктов в карте</span></div><div class="stat"><strong>3D</strong><span>зависимые построения</span></div></div></div><div class="hero-art"><svg viewBox="0 0 400 330" aria-hidden="true"><path data-hero-fill="section" d="M65 160L235 220L345 130L180 95Z" fill="#eeb66d55" stroke="none"/><path data-hero-lines="body-hidden" d="M65 240L180 165L345 210M180 165L180 20" fill="none" stroke="#95cbbb" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="section-hidden" d="M65 160L180 95L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="body-visible" d="M65 240L235 290L345 210M65 240L65 85L180 20L345 70L345 210M65 85L235 135L345 70M235 135L235 290" fill="none" stroke="#95cbbb" stroke-width="2.5"/><path data-hero-lines="section-visible" d="M65 160L235 220L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5"/><g fill="#ffdf97"><circle cx="65" cy="160" r="7"/><circle cx="235" cy="220" r="7"/><circle cx="345" cy="130" r="7"/></g></svg></div></section><section class="panel"><p>В основе — реальная пространственная геометрия. Ракурс можно менять, но длины, углы и условия задачи от этого не меняются. Карта включает введение, семь глав стереометрии и углублённую планиметрию по учебнику Атанасяна 10–11.</p><p class="muted">В каждом узле — исследование, объяснение, основной тип задачи и место для собственного рассуждения. Это не решебник всех упражнений. Звёздочкой отмечены узлы, полностью относящиеся к углублённому материалу; в остальных могут встречаться отдельные дополнительные пункты.</p></section><div class="filters"><input id="course-search" type="search" placeholder="Пункт или тема, например 61 или шар" aria-label="Найти тему"><button data-action="reports">Работы учеников</button><label>Восстановить прогресс<input id="import" type="file" accept=".json,application/json"></label></div><p id="search-result" role="status" hidden></p>'+C.chapters.map((title,i)=>'<section class="chapter"><div class="chapter-head"><span class="chapter-number">'+(i?'ГЛАВА '+i:'ВВЕДЕНИЕ')+'</span><h2>'+E(title)+'</h2></div><div class="cards">'+C.units.filter(u=>u.chapter===i).map(u=>'<article class="card"><p class="eyebrow">Пункты '+u.points.join(', ')+(u.advanced?' · ★ Углубление':'')+'</p><h3>'+E(u.title)+'</h3><p>'+E(u.investigate)+'</p><details><summary>Пункты учебника</summary><ul>'+u.source.map(item=>'<li>'+item.point+'. '+E(item.title)+'</li>').join('')+'</ul></details><div class="card-bottom"><span class="status">'+(all[u.id]?.independent?'Самостоятельных: '+all[u.id].independent:all[u.id]?.investigation?.completed?'Исследование выполнено':all[u.id]?'В работе':'Можно начать')+'</span><button data-unit="'+u.id+'">Открыть →</button></div></article>').join('')+'</div></section>').join('');}
 // Five older links shared a different unit's proof. Keep the former work
