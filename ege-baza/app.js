@@ -162,7 +162,12 @@
     ${entry.tools()}
     ${examJump(tasks)}
     <div data-bridges></div>
-  </section>${examCards(j,rows)}${examVisualMarkup(tasks)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
+  </section>${examCards(j,rows)}
+  <nav class="base-book-links" aria-label="Занятия по книге">
+    <a href="/books/ege/base.html">Задания по страницам книги</a>
+    <a href="/books/ege/base-20.html">№20 · Средняя скорость · с. 72</a>
+  </nav>
+  ${examVisualMarkup(tasks)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
  }
  function percentPrimer(from,query){
   if(globalThis.self!==globalThis.top||!/^https?:$/.test(location.protocol))return null;
@@ -178,7 +183,7 @@
   const primer=task.pos===15&&percentPrimer('ege15',query);
   document.title='Задание №'+task.pos+': '+task.title+' · ЕГЭ база 2027 · MathExam';
   const next=tasks.find(item=>item.pos===task.pos+1);
-  return `<section data-exam-task="${task.pos}"><a class="back" href="#map">← Все задания №1–21</a><span class="eyebrow journey-line-eyebrow">ЕГЭ база · задание №${task.pos}</span><h1 class="journey-line-title">${esc(task.title)}</h1><p class="page-intro">${esc(task.description)}</p><div data-base-pair="${task.pos}"></div>${entry.more(task.pos)}<section class="panel journey-line-summary">${lineProgress(task)}<div class="actions">${examAction(task,j)}${globalThis.self===globalThis.top&&[1,3,5,6,7,11,14,15,20,21].includes(task.pos)?link('Наглядный опыт №'+task.pos,'experiments/index.html#'+task.pos,'secondary'):''}${task.pos===18&&globalThis.self===globalThis.top?link('Степени и логарифмы с нуля','/ege-baza/inequality-match/powers-logs.html','secondary'):''}${task.pos===21&&globalThis.self===globalThis.top?link('Оценка плюс пример','/trainers/ege-methods.html','secondary'):''}${primer?link(primer.title,primer.href,'secondary'):''}${link('Вспомнить основу',foundationHref(task.pos,query),'secondary')}</div><p class="small muted">Для разбора нажми «По шагам». Для самостоятельной попытки открой название темы.</p></section>${globalThis.EgeBazaSkillMap?.positionMarkup(task.pos,{journey:j,open:query.get('skills')==='1'})||''}<div class="section-head"><h2>Темы задания №${task.pos}</h2><p>Выбери нужный тренажёр</p></div>${journeyRows(task.items,j.sources?.path?.resumeCompatible!==false)}<div class="actions">${link('Все задания №1–21','#map','secondary')}${next?link('Следующий номер: №'+next.pos,next.href,'secondary'):link('Попробовать целый вариант','path/index.html#exam','secondary')}</div>${examJump(tasks,task.pos)}</section>`;
+  return `<section data-exam-task="${task.pos}"><a class="back" href="#map">← Все задания №1–21</a><span class="eyebrow journey-line-eyebrow">ЕГЭ база · задание №${task.pos}</span><h1 class="journey-line-title">${esc(task.title)}</h1><p class="page-intro">${esc(task.description)}</p><div data-base-pair="${task.pos}"></div>${entry.more(task.pos)}<section class="panel journey-line-summary">${lineProgress(task)}<div class="actions">${examAction(task,j)}${globalThis.self===globalThis.top&&[1,3,5,6,7,11,14,15,20,21].includes(task.pos)?link('Наглядный опыт №'+task.pos,'experiments/index.html#'+task.pos,'secondary'):''}${task.pos===18&&globalThis.self===globalThis.top?link('Степени и логарифмы с нуля','/ege-baza/inequality-match/powers-logs.html','secondary'):''}${task.pos===21&&globalThis.self===globalThis.top?link('Оценка плюс пример','/trainers/ege-methods.html','secondary'):''}${primer?link(primer.title,primer.href,'secondary'):''}${link('Вспомнить основу',foundationHref(task.pos,query),'secondary')}</div><p class="small muted">Для разбора нажми «По шагам». Для самостоятельной попытки открой название темы.</p></section>${globalThis.EgeBazaSkillMap?.positionMarkup(task.pos,{journey:j,open:query.get('skills')==='1'})||''}<div class="section-head"><h2>Темы задания №${task.pos}</h2><p>Выбери нужный тренажёр</p></div>${journeyRows(task.items,j.sources?.path?.resumeCompatible!==false)}${entry.extraTopics(task.pos)}<div class="actions">${link('Все задания №1–21','#map','secondary')}${next?link('Следующий номер: №'+next.pos,next.href,'secondary'):link('Попробовать целый вариант','path/index.html#exam','secondary')}</div>${examJump(tasks,task.pos)}</section>`;
  }
  function journeyRows(items,canResume=true){
   return `<ol class="journey-steps">${items.map((item,i)=>`<li class="journey-step" data-journey-item="${esc(item.id)}"><span class="journey-step-number" aria-hidden="true">${i+1}</span><div><a class="journey-step-title" href="${esc(item.href)}">${esc(item.title)}</a>${journeyBadge(item)}${item.result?`<span class="small journey-result">Верных ответов: ${item.result.correct} из ${item.result.total}.${item.result.assisted?' С обращением к обучению.':''}${item.result.interrupted?' Завершена досрочно.':''}</span>`:''}${item.resume?'<span class="small journey-resume">Есть незавершённая работа</span>':''}</div>${lessonAction(item,canResume)}</li>`).join('')}</ol>`;
@@ -236,11 +241,37 @@
  function rootBackup(){return globalThis.EgeBazaBackupUI.html(first.id);}
  function moduleChoices(page){return '<nav class="chip-list module-choices" aria-label="Выбор модуля">'+allProgress.modules.map(id=>{const m=registry.modules.find(x=>x.id===id);return '<a href="#'+page+'?module='+id+'" '+(id===first.id?'aria-current="true"':'')+'>'+esc(m.number+' · '+m.title)+'</a>';}).join('')+'</nav>';}
  function missing(){return '<h1>Раздел не найден</h1><p class="page-intro">Выберите нужный модуль на карте курса.</p><div class="actions">'+link('К карте курса','#map')+'</div>';}
+ function updateNavigation(r,j,drill){
+  const numberedFoundation=drill || ['task','foundation'].includes(r.page)&&j&&/^(?:[1-9]|1[0-9]|2[01])$/.test(r.query.get('pos'));
+  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav==='foundation')a.href=numberedFoundation?foundationHref(drill?.pos || r.query.get('pos'),r.query):'#foundation';if(['today','progress'].includes(a.dataset.nav))a.href=j?'#'+a.dataset.nav:'#'+a.dataset.nav+'?module='+first.id;if(a.dataset.nav===((drill||r.page==='task')?'map':['module','line'].includes(r.page)?'lines':r.page==='backup'?'progress':r.page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  // On the teacher page, replace the self-link with the classroom shortcut.
+  const cabinet=document.querySelector('.top-links [data-cabinet]');
+  if(cabinet){
+    cabinet.hidden=r.page!=='teacher';
+    document.querySelector('.top-links [data-nav="teacher"]').hidden=!cabinet.hidden;
+  }
+ }
  function render(focus=false){
   disposePage();disposePage=()=>{};
   const s=readState(),r=route(),j=snapshot();
   lastJourneySignature=j?JSON.stringify(j):null;
   lastAttempts=attemptsSignature();
+  const drill = entry?.drillRoute(r.page);
+  if (drill) {
+   const host=document.createElement('article');
+   host.className='base-drill';
+   host.textContent='Загружаем задание…';
+   main.replaceChildren(host);
+   updateNavigation(r,j,drill);
+   document.title=drill.title+' · ЕГЭ база · MathExam';
+   if(focus){main.focus({preventScroll:true});main.scrollIntoView({block:'start'});}
+   import('./drills/lesson.mjs').then(({mount})=>{
+    if(host.isConnected)mount(host,drill);
+   }).catch(()=>{
+    host.innerHTML='<p>Не удалось открыть задание. Обнови страницу или выбери другую тему.</p><a href="#map">К каталогу</a>';
+   });
+   return;
+  }
   if(['today','progress','backup'].includes(r.page)&&r.query.has('module')&&!allProgress.forModule(r.query.get('module')))r.page='missing';
   const unified=j&&(['map','line','lines','task'].includes(r.page)||['today','progress'].includes(r.page)&&!r.query.has('module'));
   if(unified){
@@ -261,21 +292,14 @@
     main.querySelector('h1')?.insertAdjacentHTML('afterend',`<div class="actions"><a class="btn" href="discovery/1/?mode=class">На проектор · №1</a><button type="button" class="btn secondary" data-class-qr>Выдать классу / QR</button></div>`);
     main.querySelector('[data-class-qr]').onclick=()=>EgeClassroom.share('/ege-baza/?mode=class');
   }
-  const numberedFoundation=['task','foundation'].includes(r.page)&&j&&/^(?:[1-9]|1[0-9]|2[01])$/.test(r.query.get('pos'));
-  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav==='foundation')a.href=numberedFoundation?foundationHref(r.query.get('pos'),r.query):'#foundation';if(['today','progress'].includes(a.dataset.nav))a.href=j?'#'+a.dataset.nav:'#'+a.dataset.nav+'?module='+first.id;if(a.dataset.nav===(r.page==='task'?'map':['module','line'].includes(r.page)?'lines':r.page==='backup'?'progress':r.page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  // On the teacher page, replace the self-link with the classroom shortcut.
-  const cabinet=document.querySelector('.top-links [data-cabinet]');
-  if(cabinet){
-    cabinet.hidden=r.page!=='teacher';
-    document.querySelector('.top-links [data-nav="teacher"]').hidden=!cabinet.hidden;
-  }
+  updateNavigation(r,j);
   if(classView)globalThis.EgeClassroom.prepare(main);
   if(r.target){document.getElementById(r.target)?.scrollIntoView();return;}
   if(focus){main.focus({preventScroll:true});main.scrollIntoView({block:'start'});if(r.page==='task'&&r.query.get('skills')==='1'){const skill=main.querySelector('[data-ege-skill-map]');skill?.querySelector('summary')?.focus({preventScroll:true});skill?.scrollIntoView({block:'start'});}}
  }
  // Refresh only after a change; do not discard a selection while reading a line.
  function refreshIfChanged(){
-  if(route().page==='backup')return;
+  if(route().page==='backup'||entry?.drillRoute(route().page))return;
   if(globalThis.EgeBazaJourney){if(JSON.stringify(snapshot())!==lastJourneySignature||attemptsSignature()!==lastAttempts)render();return;}
   let raw;try{if(!isolated)raw=localStorage.getItem(progress.KEY);}catch(e){if(lastStatus!=='blocked')render();return;}
   if(raw!==lastRaw||lastStatus==='blocked'||route().page==='today')render();

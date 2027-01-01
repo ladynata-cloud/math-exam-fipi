@@ -96,6 +96,16 @@ const save=process.env.ENTRY_SHOTS;
     await go(url);
     await p.evaluate(()=>{document.body.style.zoom='2'});
     await fit();
+    if (url === '') {
+      // Wider fallback fonts must not push the progress and teacher links off screen.
+      const wide = await p.addStyleTag({content:'.top {font-family: "DejaVu Sans", monospace; letter-spacing: .04em}'});
+      await fit();
+      for (const link of ['.brand','.base-home','.top-links [data-nav=progress]','.top-links [data-nav=teacher]']) {
+        const box = await el(link).boundingBox();
+        assert(box && box.x >= 0 && box.width > 0 && box.x + box.width <= 321,link);
+      }
+      await wide.evaluate(node=>node.remove());
+    }
   }
   assert.deepEqual(errors,[]);
   console.log('Course, picker, sheet, search, in-place model, retries, teacher and return OK');

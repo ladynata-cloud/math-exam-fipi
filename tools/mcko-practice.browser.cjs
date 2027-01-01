@@ -32,6 +32,7 @@ const out=process.env.MCKO_SHOTS;
     assert.equal(await page.inputValue('#final-field'),'-100');
     if(out) await page.screenshot({path:out+'/step.png',fullPage:true});
     await page.click('.toolbar a');
+    await page.locator('#resume a').waitFor();
     assert.equal(await page.locator('#resume a').count(),1);
     for (const url of links) {
       assert.equal(new URL(url).origin,origin);
