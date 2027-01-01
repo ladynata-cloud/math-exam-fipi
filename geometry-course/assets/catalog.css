@@ -1,0 +1,38 @@
+.geometry-home nav,.home-tools{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.geometry-home nav{font-size:.89rem;font-weight:650}
+.geometry-home nav span{padding:6px 12px;border-radius:20px;background:var(--soft);color:#135650}
+.paths{display:grid;gap:9px;max-width:510px}
+.paths a{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--white);border:1px solid #b9cec5;padding:13px 19px;border-radius:14px;font-weight:650;color:var(--navy);text-decoration:none;line-height:1.35}
+.paths a::after{content:'→';font-size:1.2rem}
+.paths a:first-child{background:#126d68;border-color:#126d68;color:white}
+.paths a:hover,.paths a:focus-visible{background:var(--navy);color:white}
+.home-tools,.map-entry,.destination{border-top:1px solid #cad7d0;padding:18px 0}
+.home-tools{color:var(--muted)}
+.home-tools details{border:none;padding:0;margin:0;background:none;color:var(--ink)}
+.home-tools details[open]{flex-basis:100%}
+.home-tools strong{font-weight:800;color:var(--teal)}
+.destination{display:none;padding:22px 0 34px}
+.destination:target{display:block}
+.destination,.filters,.home-tools details{scroll-margin-top:12px}
+.map-entry p{max-width:78ch;margin:0 0 8px}
+.map-entry h2{margin-bottom:7px}
+.file-picker{cursor:pointer;position:relative;overflow:hidden}
+.file-picker:focus-within{outline:3px solid var(--orange)}
+.file-picker input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.legacy-list{display:grid;gap:10px}
+@media(max-width:760px){
+ .geometry-home{flex-wrap:wrap;gap:8px}
+ .geometry-home nav{width:100%;gap:5px;font-size:14px}
+ .geometry-home nav span{padding:3px 8px}
+ .geometry-home+.container{padding-top:8px}
+ .hero{display:block;padding-bottom:20px}
+ .hero h1{font-size:clamp(2.35rem,10vw,3rem);line-height:1.1;margin:10px 0}
+ .hero .lead{line-height:1.4;margin:12px 0 18px}
+ .hero-art{display:none}
+ .paths a{font-size:16px;min-height:50px;padding:11px 14px}
+ .home-tools{gap:7px;font-size:15px}
+ .filters{display:grid;grid-template-columns:1fr 1fr;padding:12px;gap:8px}
+ .filters button{font-size:15px;min-height:44px;padding:6px 8px}
+ .filters input,.filters .row{grid-column:1/-1;min-width:0;width:100%}
+}
+@media print{.destination{display:block}}

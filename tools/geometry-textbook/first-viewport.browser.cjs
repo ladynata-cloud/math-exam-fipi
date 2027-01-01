@@ -17,7 +17,11 @@ function historicalFile(file){
  const quantity=require('./quantity-amendment.json');
  if(name===quantity.file){
   assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),quantity.afterSha256,'Live quantitative self-check');
-  const text=raw.toString();
+  let text=raw.toString();
+  for(const row of [...quantity.changes].reverse()){
+   assert.equal(text.split(row.after).length,2);
+   text=text.replace(row.after,()=>row.before);
+  }
   for(const marker of [quantity.start,quantity.end,quantity.call])assert.equal(text.split(marker).length,2);
   raw=Buffer.from((text.slice(0,text.indexOf(quantity.start))+text.slice(text.indexOf(quantity.end)+quantity.end.length)).replace(quantity.call,''));
  }
@@ -86,9 +90,10 @@ async function interactions(){
   await page.getByRole('button',{name:'← Все материалы курса',exact:true}).click();assert.equal(await page.locator('#catalog-search').count(),1);await open(id);assert.equal(await page.locator('#final-answer').inputValue(),saved.draft);
   await open('atanasyan-7-9-main-545-part-2',true);
   const result=page.locator('[data-quantity-feedback]'),verify=page.getByRole('button',{name:'Проверить численный ответ'});
-  await page.locator('#final-answer').fill('Возвожу сторону в квадрат.\n56,25 см²');await verify.click();
+  await page.locator('#final-answer').fill('Возвожу сторону в квадрат.');await page.locator('#short-answer').fill('56,25 см²');await verify.click();
   assert.match(await result.innerText(),/Численный ответ верен/);
-  await page.locator('#final-answer').fill('9/16 см²');await verify.click();assert.match(await result.innerText(),/другое число/);
+  await page.locator('#short-answer').fill('9/16 см²');await verify.click();
+  assert.equal(await page.locator('#final-answer').inputValue(),'Возвожу сторону в квадрат.');assert.match(await result.innerText(),/другое число/);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   evidence.interactions.push({width:size.width,quantityWithUnits:true,draft:true,steps:2,camera:true,fullscreen:true,manualProof:true,bibliography:true,catalog:true});
  }
@@ -113,7 +118,7 @@ async function interactions(){
    await open(lesson.id);const m=await measure();check(m,lesson.id);
    // Compare every visible mathematical condition/given/goal with the source
    // through the existing formatter; preserve fractions rather than flattening.
-   const preserved=await page.evaluate(lesson=>{const formatted=text=>{let n=document.createElement('span');StereoMath.appendText(n,text);return n.innerHTML};let problem=document.querySelector('.textbook-problem');return document.querySelector('.textbook-condition').innerHTML===formatted(lesson.statement.text)&&JSON.stringify([...problem.querySelectorAll('li')].map(n=>n.innerHTML))===JSON.stringify((lesson.statement.givens||[]).map(formatted))&&document.querySelector('.textbook-goal').innerHTML===formatted(lesson.statement.goal)},lesson);
+   const preserved=await page.evaluate(lesson=>{const formatted=text=>{let n=document.createElement('span');StereoMath.appendText(n,GeometryTextbook.readable(text));return n.innerHTML};let problem=document.querySelector('.textbook-problem');return document.querySelector('.textbook-condition').innerHTML===formatted(lesson.statement.text)&&JSON.stringify([...problem.querySelectorAll('li')].map(n=>n.innerHTML))===JSON.stringify((lesson.statement.givens||[]).map(formatted))&&document.querySelector('.textbook-goal').innerHTML===formatted(lesson.statement.goal)},lesson);
    assert(preserved,lesson.id+' complete original problem content');
    evidence.measurements.push({id:lesson.id,width:size.width,...m});
    if(explicit.includes(lesson.id)){

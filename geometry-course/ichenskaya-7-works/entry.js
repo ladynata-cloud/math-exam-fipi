@@ -11,5 +11,6 @@
   }
   window.addEventListener('hashchange', open);
   window.addEventListener('pagehide', () => dispose(), { once: true });
-  open();
+  // Written work must remain available even if the optional checker fails.
+  import('../textbook/assets/engine.js').then(open, open);
 })();

@@ -79,7 +79,7 @@ function model(id,v={}){
  if(id==='solve-triangle'){const mode=v.mode??'sss';if(mode==='sss'){c=v.c??5;s=fromSides(3,4,c);if(!s){s=scene({A:[0,0],B:[c,0]});line(s,'A','B');s.valid=false;return output(s,{solutions:0},'Стороны 3, 4 и c не образуют невырожденный треугольник.');}m=measures(s);return output(s,{solutions:1,...m},`Стороны 3, 4, ${fmt(c)}: один треугольник с точностью до движения. Угол C=${fmt(m.C)}°.`);}t=rad(v.angle??30);const A=[0,0],C=mul(unit(t),5),dis=9-C[1]*C[1];s=scene({A,C});line(s,'A','C');let roots=dis<-EPS?[]:[C[0]+Math.sqrt(Math.max(0,dis)),C[0]-Math.sqrt(Math.max(0,dis))].filter((z,i,a)=>z>EPS&&(i===0||Math.abs(z-a[0])>EPS));roots.forEach((z,i)=>{s.points[i?'D':'B']=[z,0];s.polygons.push(['A',i?'D':'B','C']);});s.valid=roots.length>0;return output(s,{solutions:roots.length},`AC=5, BC=3, ∠A=${fmt(deg(t))}°. Допустимых положений B: ${roots.length}.`,'Две стороны и неприлежащий угол могут давать два решения, одно или ни одного.');}
  if(id==='dot-product'){t=rad(v.angle??60);b=v.length??4;s=scene({O:[0,0],A:[3,0],B:mul(unit(t),b),H:[b*Math.cos(t),0]});s.arrows.push(['O','A'],['O','B']);line(s,'B','H','#c06c2a');return output(s,{dot:3*b*Math.cos(t),angle:deg(t)},`a·b = 3·${fmt(b)}·cos ${fmt(deg(t))}° = ${fmt(3*b*Math.cos(t))}.`,Math.abs(Math.cos(t))<EPS?'Ненулевые векторы перпендикулярны: произведение равно нулю.':Math.abs(t)<EPS?'Угол 0°: векторы сонаправлены, произведение положительно.':Math.abs(t-pi)<EPS?'Угол 180°: векторы противоположно направлены, произведение отрицательно.':Math.cos(t)>0?'Острый угол: произведение положительно.':'Тупой угол: произведение отрицательно.');}
  if(id==='circle-metric'){const alpha=v.angle??90,R=v.radius??3;s=scene({O:[0,0],A:[R,0],B:mul(unit(rad(alpha)),R)});s.circles.push({center:'O',r:R});line(s,'O','A');line(s,'O','B');s.sector={center:[0,0],r:R,angle:alpha};return output(s,{radians:rad(alpha),arc:R*rad(alpha),area:R*R*rad(alpha)/2},`α = ${fmt(rad(alpha))} радиан; длина дуги = ${fmt(R*rad(alpha))}; площадь сектора = ${fmt(R*R*rad(alpha)/2)}.`,'Длина измеряется в единицах длины, площадь — в квадратных единицах.');}
- if(id==='symmetry-method'){x=v.x??0;s=scene({A:[-3,3],B:[3,4],D:[3,-4],M:[x,0],H:[-3/7,0],L:[-5,0],R:[5,0]});s.lines.push(['L','R']);line(s,'A','M');line(s,'M','B');line(s,'M','D','#c06c2a');line(s,'A','D','#9fb1bf');a=dist(s.points.A,s.points.M)+dist(s.points.M,s.points.B);b=dist(s.points.A,s.points.D);return output(s,{length:a,minimum:b,minX:-3/7},`AM+MB = ${fmt(a)}; AD = ${fmt(b)}. Точка минимума H: x=−3/7.`, 'D — отражение B. A и B по одну сторону прямой; отрезок AD пересекает её. Для противоположных сторон рассматриваем прямой путь отдельно.');}
+ if(id==='symmetry-method'){x=v.x??0;s=scene({A:[-3,3],B:[3,4],'B′':[3,-4],M:[x,0],H:[-3/7,0],L:[-5,0],R:[5,0]});s.lines.push(['L','R']);line(s,'A','M');line(s,'M','B');line(s,'M','B′','#c06c2a');line(s,'A','B′','#9fb1bf');a=dist(s.points.A,s.points.M)+dist(s.points.M,s.points.B);b=dist(s.points.A,s.points['B′']);return output(s,{length:a,minimum:b,minX:-3/7},`AM+MB = ${fmt(a)}; AB′ = ${fmt(b)}. Точка минимума H: x=−3/7.`, 'B′ — отражение B. A и B по одну сторону прямой; отрезок AB′ пересекает её. Для противоположных сторон рассматриваем прямой путь отдельно.');}
  throw Error('Unknown investigation '+id);
 }
 const R=(key,label,min,max,step,value)=>({key,label,min,max,step,value}),S=(key,label,options,value)=>({key,label,options,value});
@@ -210,7 +210,7 @@ const forecasts={
  'circle-metric':['Удвоение радиуса при том же угле меняет площадь сектора…','В четыре раза','В два раза'],
  movement:['Масштабирование с коэффициентом 2 — движение?','Нет, расстояния меняются','Да, форма остаётся прежней'],
  'translation-rotation':['При повороте фигуры все точки поворачиваются…','На один угол вокруг одного центра','Каждая на свой угол'],
- 'symmetry-method':['Почему можно заменить MB на MD после отражения B?','Отражение сохраняет расстояние до M на оси','Потому что любой путь выглядит одинаково'],
+ 'symmetry-method':['Почему можно заменить MB на MB′ после отражения B?','Отражение сохраняет расстояние до M на оси','Потому что любой путь выглядит одинаково'],
  'polygon-similarity':['Отношение площадей подобных многоугольников с отношением сторон k…','k²','k'],
  homothety:['Отрицательный k делает длины отрицательными?','Нет, длины меняются в |k| раз','Да, длины умножаются на отрицательное число'],
  'similarity-method':['Один результат можно обосновать и подобием, и гомотетией?','Да, если указать условия каждого метода','Нет, у задачи бывает только одно обоснование']
@@ -234,12 +234,19 @@ function svg(m,title){
   const candidate=(x,y)=>{x=Math.max(8,Math.min(432-width,x));y=Math.max(36,Math.min(214,y));return {x,y,r:{x,y:y-30,w:width,h:height}};};
   const free=c=>!occupied.some(o=>overlap(c.r,o));
   const offsets=[[10,-10],[10,36],[-width-10,-10],[-width-10,36],[-width/2,-38],[-width/2,60]];
+  // Give the outside of the polygon first choice, even at the bottom vertex.
+  const poly=m.polygons.find(names=>names.includes(name));
+  if(poly){
+   const center=P(mul(poly.map(n=>points[n]).reduce(add),1/poly.length));
+   const v=sub(p,center),len=Math.hypot(...v)||1;
+   offsets.unshift([v[0]*24/len-width/2,v[1]*25/len+9]);
+  }
   for(const [dx,dy] of offsets){const c=candidate(p[0]+dx,p[1]+dy);if(free(c)){chosen=c;break;}}
   if(!chosen){let distance=Infinity;for(let y=36;y<=214;y+=6)for(let x=8;x<=432-width;x+=6){const c=candidate(x,y),score=(c.x+width/2-p[0])**2+(c.y-11-p[1])**2;if(score<distance&&free(c)){chosen=c;distance=score;}}}
   if(!chosen)chosen=candidate(p[0]+10,p[1]-10);occupied.push(chosen.r);
   const anchor=[Math.max(chosen.x,Math.min(chosen.x+width,p[0])),Math.max(chosen.y-30,Math.min(chosen.y+8,p[1]))];
   if(Math.hypot(anchor[0]-p[0],anchor[1]-p[1])>18)content+=`<line x1="${p[0]}" y1="${p[1]}" x2="${anchor[0]}" y2="${anchor[1]}" stroke="#a5b7c2" stroke-width="1"/>`;
-  content+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#183247"/><text x="${chosen.x}" y="${chosen.y}" font-size="26" fill="#183247">${E(name)}</text>`;
+  content+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#183247"/><text x="${chosen.x}" y="${chosen.y}" font-size="26" fill="#183247" stroke="#f3f7f5" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${E(name)}</text>`;
  }
  return `<svg viewBox="0 0 440 230" role="img" aria-label="${E(title)}" class="research-svg" style="font:600 26px system-ui"><defs><marker id="research-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#147c78"/></marker><clipPath id="research-clip"><rect x="4" y="4" width="432" height="222"/></clipPath></defs><g clip-path="url(#research-clip)">${content}</g></svg>`;
 }

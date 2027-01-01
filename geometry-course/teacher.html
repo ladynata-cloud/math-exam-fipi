@@ -48,7 +48,8 @@ code{background:#f1f5f9;padding:1px 5px;border-radius:5px;font-size:12px}
 <body>
 <div class="app">
   <div class="head">
-    <h1>👩‍🏫 Панель класса · Геометрия 7</h1>
+    <h1>Панель класса · Геометрия 7</h1>
+    <a style="color:white" href="teacher-atlas.html">Все работы 7–9 классов · файлы и коды</a>
     <div class="sub">Вставляй коды учеников — таблица прогресса собирается здесь. <a href="index.html">← к тренажёрам</a></div>
   </div>
   <div class="body">
@@ -159,8 +160,8 @@ function readCode(code){var p=(code||'').trim().split('.');if(p.length<4||p[0]!=
     function renderRep(name){ var v=document.getElementById('repView'); if(!name||!det[name]){ v.innerHTML=''; return; }
       var j=det[name],rows=[],passed=0,strug=0;
       Object.keys(j).forEach(function(tid){ var rec=j[tid]||{},evs=rec.events||[],miss=evs.filter(function(x){return /wrong|reject/.test(x.e);});
-        if(rec.passed) passed++;
-        if(!miss.length && !rec.passed) return;
+        if(rec.passed===true) passed++;
+        if(!miss.length && rec.passed!==true) return;
         if(miss.length) strug++;
         var head='<div style="display:flex;justify-content:space-between;gap:10px;align-items:baseline"><b style="font-size:13.5px">'+esc(TT[tid]||tid)+'</b><span style="font-size:12px;color:'+(miss.length?'#b91c1c':'#15803d')+';white-space:nowrap">'+(rec.passed?'пройден':'не пройден')+(miss.length?' · ошибок: '+miss.length:'')+'</span></div>';
         var list=''; if(miss.length){ var agg={}; miss.forEach(function(m){ var k=ev(m.e)+(extra(m)?' ('+extra(m)+')':''),c=ctx(m),f=k+(c?' — '+c:''); agg[f]=(agg[f]||0)+1; });

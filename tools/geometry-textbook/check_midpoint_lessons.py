@@ -71,6 +71,8 @@ def assert_geometry(l):
         u=length('O','A');v=length('O','B');h=2*u*v/(u+v)
         near(length('O','T'),h);near(length('O','D')/h,vector('O','A')[0]/u)
         near(ratio('A','D','B'),u/v)
+        p=stage(1);parallel('A','E','O','B');near(length('O','A'),length('A','E'))
+        near(length('D','E')/length('O','D'),u/v)
     elif n==886:
         near(length('U','W')/length('A','C'),(length('U','W')+length('V','T'))/(length('A','C')+length('B','H')))
     elif n==887:

@@ -89,6 +89,8 @@ button:disabled{opacity:.45;cursor:default}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -99,7 +101,8 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Равнобедренный</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="cevians" href="../atlas/cevians.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -131,10 +134,7 @@ button:disabled{opacity:.45;cursor:default}
         <div class="pnum" id="pnum"></div>
       </div>
       <div id="msg" class="msg info"></div>
-      <div class="card why">
-        <h2>Зачем это</h2>
-        <p class="small">В тренажёре про чевианы вы видели: обычно медиана, биссектриса и высота — три разные линии. Здесь раскрывается обещанное чудо: в <b>равнобедренном</b> треугольнике линии, проведённые <b>к основанию</b>, сливаются в одну. И это не совпадение на глаз — это доказуемо.</p>
-      </div>
+      <details class="card why extra"><summary>Зачем это</summary><p class="small">В тренажёре про чевианы вы видели: обычно медиана, биссектриса и высота — три разные линии. Здесь раскрывается обещанное чудо: в <b>равнобедренном</b> треугольнике линии, проведённые <b>к основанию</b>, сливаются в одну. И это не совпадение на глаз — это доказуемо.</p></details>
     </aside>
   </div>
 
@@ -157,7 +157,7 @@ button:disabled{opacity:.45;cursor:default}
 /* ───────── ПРОГРЕСС И ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-p2-t4-three-in-one';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ХОЛСТ ───────── */
@@ -385,7 +385,7 @@ function pickCard(c,btn){
   if(solvedThis)return;
   const T=TASKS[ti];
   // ловушка
-  if(c.distract){mistakes++;btn.classList.add('shake','dead');log('distractor',{id:c.id});setMsg('✗ '+c.distract,'err');if(T.kind==='converse')setTimeout(renderPool,430);return;}
+  if(c.distract){mistakes++;btn.disabled=true;btn.classList.add('shake','dead');log('distractor',{id:c.id});setMsg('✗ '+c.distract,'err');if(T.kind==='converse')setTimeout(renderPool,430);return;}
   // ── акт 2 (derive) ──
   if(T.kind==='derive'){
     if(c.id==='median'){derived.med=true;fx.median=Date.now();}
@@ -507,7 +507,7 @@ function finish(){
     '<div style="margin-top:7px">Следствия (те же три линии, с любого конца): высота к основанию — это медиана и биссектриса; медиана к основанию — это высота и биссектриса.</div>'+
     '<div style="margin-top:7px"><b>Обратное (задача 115).</b> Если медиана треугольника является его высотой, то треугольник равнобедренный.</div>'+
     '<div class="bridge">Вот и разгадка из тренажёра про чевианы: в обычном треугольнике три линии расходятся, а в равнобедренном — <span class="star">к основанию они сливаются в одну</span>. Дальше потренируемся применять это в задачах.</div>';
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;s.best=Math.max(s.best||0,g);sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);s.best=Math.max(s.best||0,g);sS(s);
   log('finish',{score:g});
 }
 function restart(){

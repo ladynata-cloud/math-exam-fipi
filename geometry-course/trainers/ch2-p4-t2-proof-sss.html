@@ -76,6 +76,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -86,7 +88,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Исследуем</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-signs" href="../atlas/triangle-signs.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -142,7 +145,7 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 /* ───────── ПРОГРЕСС И ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-p4-t2-proof-sss';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ХОЛСТ ───────── */
@@ -611,7 +614,7 @@ function finish(){
   document.getElementById('finLbl').textContent='шагов пройдено без ошибок';
   const dots=document.getElementById('finDots');dots.innerHTML='';
   for(let i=0;i<STEPS.length;i++){const d=document.createElement('div');d.className='dot '+(results[i]||'r');dots.appendChild(d);}
-  const st=lS();st.runs=(st.runs||0)+1;st.passed=true;st.best=Math.max(st.best||0,greens);sS(st);
+  const st=lS();st.runs=(st.runs||0)+1;LegacySession.complete(st,results);st.best=Math.max(st.best||0,greens);sS(st);
   log('finish',{score:greens});
 }
 function restart(){

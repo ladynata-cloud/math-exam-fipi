@@ -70,6 +70,9 @@ for(const mode of [0,1,2])for(const t of [-1.5,0,1.5]){const f=facts('conics-pla
 const legacy=C.units.map(u=>Array.from({length:200},(_,seed)=>T.make(u.task,seed)));
 eq(crypto.createHash('sha256').update(JSON.stringify(legacy)).digest('hex'),'7717d4a56015c73b99ee28ad46fcba231156d6ae227a029a7fd5c38754c2bc05');
 for(const kind of ['incidence','parallel','frustum']){const old=T.make(kind,0,1);eq(T.make(kind,4,2).legacyKeys,[JSON.stringify([old.q,old.a])],'rewording an old condition is still a repeat');}
+const originalEuler=T.make('euler',0,1),correctedEuler=T.make('euler',0,2,'euler');
+ok(correctedEuler.q.includes('имеет 4 вершины и'));
+eq(correctedEuler.legacyKeys,[JSON.stringify([originalEuler.q,originalEuler.a])]);
 eq(T.make('euler',1,2,'polyhedra').practiceData.kind,'polyhedra','the polyhedra unit practices faces and sections');eq(T.make('euler',1,1,'polyhedra'),T.make('euler',1,1),'old polyhedra conditions remain reproducible');
 for(const family of P.families){const cases=new Set();for(let seed=0;seed<80;seed++){
  const t=T.make(family,seed,2),scene=P.scene(t);cases.add(t.practiceData.variant);finiteModel(scene.model,'practice '+family);ok(A.equal(A.format(t.a),t.a),family+' accepted final');for(const step of t.steps)ok(A.equal(A.format(step.a),step.a),family+' accepted step');practices++;

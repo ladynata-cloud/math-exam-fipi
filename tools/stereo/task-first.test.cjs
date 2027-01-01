@@ -1,8 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'../..'),C=require(root+'/stereo-course/data/course.json'),T=require(root+'/stereo-course/assets/tasks.js'),A=require(root+'/stereo-course/assets/answer.js');
-const links={polyhedra:'section',coordinates:'box-diagonal','sphere-equation':'sphere-cut','plane-equation':'dot',transformations:'scale',slices:'pyramid-volume','pyramid-frustum':'frustum',sphere:'sphere-cut',box:'box-diagonal'};
-for(const u of C.units)if(links[u.id])u.proof=links[u.id];
 function boot(saved,hash=''){
  const dom=new JSDOM('<header><button id="home"></button><nav class="toplinks"></nav><button id="export-progress"></button></header><p id="storage-notice" hidden></p><main id="app"></main>',{url:'https://example.test/stereo-course/index.html'+hash,runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};w.STEREO_COURSE=C;w.STEREO_PROOFS=require(root+'/stereo-course/data/proofs.json');if(saved)w.localStorage.setItem('mathExamStereo.v1',JSON.stringify(saved));

@@ -72,6 +72,8 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -82,7 +84,8 @@ button.tool:hover{background:#f3f4f6}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Догадка</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-angles" href="../atlas/triangle-angles.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -131,7 +134,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p2-t6-prove-inequality';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),phase:ph,kind:NM[ph],e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -338,7 +341,6 @@ function renderOpts(list){
 function clearOpts(){document.getElementById('opts').innerHTML=''}
 function markPick(btn,ok){if(btn&&btn.classList)btn.classList.add(ok?'ok-pick':'bad-pick')}
 function shakeBtn(btn){if(btn&&btn.classList){btn.classList.add('shake');setTimeout(()=>btn.classList.remove('shake'),450);}}
-function revealCorrect(label){[...document.getElementById('opts').children].forEach(b=>{if(b.textContent.trim()===label)b.classList.add('correct-reveal')})}
 function lockOpts(){[...document.getElementById('opts').children].forEach(b=>b.disabled=true)}
 function setMsg(t,cls){const el=document.getElementById('msg');el.innerHTML=t;el.className='msg '+cls}
 function pushResult(){results.push(mistakes===0&&hints===0?'g':(mistakes<=1&&hints<=1?'y':'r'))}
@@ -366,8 +368,8 @@ function hookPick(label,btn){
   if(label===s.ok){ markPick(btn,true); lockOpts(); log('step',{q:'hook'});
     horText='догадка ясна — теперь докажем'; horCol=COL.G; setMsg('Верно.','ok');
     succeedPhase('Прямой путь короче обхода: AC меньше AB + BC. Но «видно» — это ещё не доказательство. Дальше докажем строго, через уже известное: против большей стороны лежит больший угол.'); }
-  else { mistakes++; log('distractor',{q:'hook',pick:label}); shakeBtn(btn); markPick(btn,false); revealCorrect(s.ok);
-    setMsg((s.diag[label]||'Не так.')+' Нажми верный ответ.','err'); }
+  else { mistakes++; log('distractor',{q:'hook',pick:label}); shakeBtn(btn); markPick(btn,false); btn.disabled=true;
+    setMsg((s.diag[label]||'Не так.')+' Попробуй ещё раз.','err'); }
 }
 
 /* ───────── ФАЗА proof ───────── */
@@ -380,8 +382,8 @@ function proofPick(label,btn){
     if(proofStep<PROOF.length-1){ setMsg(s.okMsg||'Верно.','ok'); proofStep++; renderStep(PROOF,proofStep,proofPick); }
     else { horText='сторона меньше суммы двух других ∎'; horCol=COL.G; setMsg('Верно.','ok');
       succeedPhase('Цепочка целиком: отложили BD = BC за B → треугольник BCD равнобедренный, ∠BCD = ∠BDC → ∠ACD = ∠ACB + ∠BCD больше ∠BCD = ∠BDC = ∠ADC → в треугольнике ACD против большего угла большая сторона: AD больше AC → AD = AB + BC. Значит <b>AC меньше AB + BC</b>. Так же — для каждой стороны.'); }
-  } else { mistakes++; log('distractor',{q:'proof',step:proofStep,pick:label}); markPick(btn,false); revealCorrect(s.ok);
-    setMsg((s.diag[label]||'Не так.')+' Нажми верный ответ.','err'); }
+  } else { mistakes++; log('distractor',{q:'proof',step:proofStep,pick:label}); markPick(btn,false); btn.disabled=true;
+    setMsg((s.diag[label]||'Не так.')+' Попробуй ещё раз.','err'); }
 }
 
 /* ───────── ФАЗА apply ───────── */
@@ -400,8 +402,8 @@ function showApplyRound(){
 function applyPick(value,btn){
   if(applyResolved)return;
   const r=APPLY[applyIdx];
-  if(value!==r.ans){ mistakes++; log('distractor',{q:'apply',round:applyIdx,pick:value}); shakeBtn(btn); markPick(btn,false); revealCorrect(r.ans);
-    setMsg((r.diag[value]||'Не так.')+' Нажми верный ответ.','err'); return; }
+  if(value!==r.ans){ mistakes++; log('distractor',{q:'apply',round:applyIdx,pick:value}); shakeBtn(btn); markPick(btn,false); btn.disabled=true;
+    setMsg((r.diag[value]||'Не так.')+' Попробуй ещё раз.','err'); return; }
   applyResolved=true; markPick(btn,true); lockOpts(); log('step',{q:'apply',round:applyIdx});
   setMsg('Верно.','ok');
   if(applyIdx>=APPLY.length-1){ succeedPhase('Третья сторона всегда между разностью и суммой двух данных: больше |a − b| и меньше a + b. Это прямое следствие неравенства треугольника — его и гоняет генератор дальше.'); }
@@ -434,7 +436,7 @@ function resetTask(){ log('reset'); initPhase(ph); }
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;s.passed=true;sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;LegacySession.complete(s,results);sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

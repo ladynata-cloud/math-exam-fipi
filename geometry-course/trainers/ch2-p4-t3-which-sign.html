@@ -75,6 +75,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -85,7 +87,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Выберите ответ</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-signs" href="../atlas/triangle-signs.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -107,10 +110,7 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
         <div class="qdots" id="qdots"></div>
       </div>
       <div id="msg" class="msg info"></div>
-      <div class="card">
-        <h2>Как отличить</h2>
-        <p class="small"><b>3 стороны</b> &rarr; третий признак. <b>2 стороны + угол между ними</b> &rarr; первый. <b>1 сторона + 2 угла при ней</b> &rarr; второй. <b>2 стороны + угол против одной</b> &rarr; не определяет. <b>Меньше трёх нужных элементов</b> &rarr; данных мало.</p>
-      </div>
+      <details class="card extra"><summary>Как отличить</summary><p class="small"><b>3 стороны</b> &rarr; третий признак. <b>2 стороны + угол между ними</b> &rarr; первый. <b>1 сторона + 2 угла при ней</b> &rarr; второй. <b>2 стороны + угол против одной</b> &rarr; не определяет. <b>Меньше трёх нужных элементов</b> &rarr; данных мало.</p></details>
     </aside>
   </div>
 
@@ -142,7 +142,7 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 <script>
 const SK='mathExamCourseProgress.v1', TID='ch2-p4-t3-which-sign';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 function triASA(AB,aA,aB){const tA=Math.tan(aA*Math.PI/180),tB=Math.tan(aB*Math.PI/180);const x=AB*tB/(tA+tB),y=-x*tA;return [{x:0,y:0},{x:AB,y:0},{x:+x.toFixed(1),y:+y.toFixed(1)}];}
@@ -261,7 +261,7 @@ function answer(choice,btn){
     document.getElementById('nextBtn').textContent= ti===PLAN.length-1?'Завершить →':'Следующая →';
   }else{
     mistakes++;log('answer_wrong',{picked:choice,correct:t.answer});
-    btn.classList.add('shake','dead');setTimeout(function(){btn.classList.remove('shake');},450);
+    btn.disabled=true;btn.classList.add('shake','dead');setTimeout(function(){btn.classList.remove('shake');},450);
     setMsg(whyWrong(choice,t.answer),'err');
   }
 }
@@ -322,7 +322,7 @@ function finish(){
   Object.keys(cat).forEach(function(k){if(cat[k][1]===0)return;const o=cat[k][0],t=cat[k][1];
     const e=document.createElement('div');e.className='skill';
     e.innerHTML='<b>'+names[k]+'</b>: '+o+' из '+t+(o<t?' — стоит повторить':' ✓');sb.appendChild(e);});
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;s.best=Math.max(s.best||0,greens);sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);s.best=Math.max(s.best||0,greens);sS(s);
   log('finish',{score:greens});
 }
 function restart(){

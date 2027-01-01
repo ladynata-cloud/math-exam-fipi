@@ -55,6 +55,8 @@ button.tool.active{border-color:#2d70b3;background:#eaf2fb;color:#1d4ed8}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -65,7 +67,8 @@ button.tool.active{border-color:#2d70b3;background:#eaf2fb;color:#1d4ed8}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Циркуль и линейка</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="compass" href="../atlas/compass.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -101,7 +104,7 @@ button.tool.active{border-color:#2d70b3;background:#eaf2fb;color:#1d4ed8}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-constr-perp-bisector';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,events:[]}}catch{return{runs:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function logE(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),e:ev,step,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ХОЛСТ ───────── */
@@ -216,24 +219,27 @@ function tryArc(centerPt, rGiven, isDrag){
   if(isDrag){ r=rGiven; }                                  // потянули — задаём/меняем раствор
   else { if(opening==null){ reject('Сначала раскрой циркуль: нажми на точку и потяни.'); return; } r=opening; } // тап — тем же раствором
   if(step===0){
-    if(!centerPt || centerPt.name!=='A'){ reject('Поставь ножку циркуля в точку A.'); return; }
+    const center=centerPt?.name;
+    if(center!=='A' && center!=='B'){ reject('Выбери один из концов отрезка AB.'); return; }
+    const other=center==='A'?'B':'A';
     if(r<=halfAB+2){ reject('Раствор меньше половины AB — дуги не пересекутся. Раскрой циркуль шире.'); return; }
     const rr=Math.min(r,RMAX);
-    pushUndo(); opening=rr; addArc('A',rr,'arcA'); step=1; tool='compass'; lastReject=null;
-    setMsg('Дуга из A готова, раствор зафиксирован. Теперь тем же раствором — просто коснись B.','ok');
-    logE('draw_arc',{c:'A',r:Math.round(rr)}); updateUI();
+    pushUndo(); opening=rr; addArc(center,rr,'arc'+center); step=1; tool='compass'; lastReject=null;
+    setMsg('Тем же раствором коснись точки '+other+'.','ok');
+    logE('draw_arc',{c:center,r:Math.round(rr)}); updateUI();
   } else if(step===1){
-    if(!centerPt || centerPt.name!=='B'){ reject('Вторую дугу проводим из точки B — поставь ножку в B.'); return; }
-    const r1=arcByName('arcA').r;
-    if(Math.abs(r-r1)>3){ reject('Дуги должны быть одного раствора — не меняй раскрытие циркуля (просто коснись B).'); return; }
-    pushUndo(); opening=r1; addArc('B',r1,'arcB');
+    const center=arcByName('arcA')?'B':'A';
+    if(centerPt?.name!==center){ reject('Вторая дуга должна идти из точки '+center+'.'); return; }
+    const r1=opening;
+    if(Math.abs(r-r1)>3){ reject('Дуги должны быть одного раствора — не меняй раскрытие циркуля (коснись другого конца AB).'); return; }
+    pushUndo(); opening=r1; addArc(center,r1,'arc'+center);
     const a=arcByName('arcA'), b=arcByName('arcB');
     const hits=interCC(ptByName('A'),a.r, ptByName('B'),b.r);
     hits.sort((u,v)=>u.y-v.y);
     addPtXY(hits[0].x,hits[0].y,'inter','P'); addPtXY(hits[1].x,hits[1].y,'inter','Q');
     step=2; tool='line'; lastReject=null;
     setMsg('Дуги пересеклись в точках P и Q. Возьми линейку и проведи прямую через P и Q.','ok');
-    logE('draw_arc',{c:'B'}); updateUI();
+    logE('draw_arc',{c:center}); updateUI();
   } else { reject('Сейчас нужна линейка: прямая через P и Q.'); }
 }
 function tryLine(n1,n2){
@@ -264,20 +270,20 @@ function proofNext(){
   else if(phase==='proof' && proofStep===1){ finishNow(); }
 }
 function finishNow(){
-  phase='done'; const s=lS(); s.runs=(s.runs||0)+1; s.passed=true; sS(s);
+  phase='done'; const s=lS(); s.runs=(s.runs||0)+1; LegacySession.construction(s,3,mistakes,hints); sS(s);
   logE('finish',{mistakes,hints}); updateUI();
 }
 function undo(){
   if(phase!=='build') return;
-  const s=undoStack.pop(); loadSnap(s||initSnap); setMsg('Шаг отменён.','info'); updateUI();
+  const s=undoStack.pop(); loadSnap(s||initSnap); tool=step===2?'line':'compass'; setMsg('Шаг отменён.','info'); updateUI();
 }
 function reset(){
-  undoStack=[]; loadSnap(initSnap); mistakes=0; hints=0; setMsg('Холст очищен. Дано: отрезок AB.','info'); updateUI();
+  undoStack=[]; loadSnap(initSnap); tool='compass'; mistakes=0; hints=0; setMsg('Холст очищен. Дано: отрезок AB.','info'); updateUI();
 }
 function showHint(){
   if(phase!=='build') return; hints++; logE('hint');
-  const h=['Поставь ножку циркуля в A, нажми и тяни — раскрой шире половины AB, отпусти.',
-           'Не меняя раствора, просто коснись точки B — вторая дуга встанет сама.',
+  const h=['Нажми на A или B и растяни циркуль шире половины AB.',
+           'Не меняя раствора, коснись точки '+(arcByName('arcA')?'B':'A')+'.',
            'Возьми линейку и соедини две точки пересечения дуг — P (сверху) и Q (снизу).'][step];
   setMsg('💡 '+h,'info');
 }
@@ -311,7 +317,7 @@ function draw(){
   // дуги
   C.forEach(c=>{ arcDraw(ptByName(c.center).x,ptByName(c.center).y,c.r,c.faceAng,COL.ARC,1.9,arcAlpha); });
   // живой предпросмотр дуги (тянем циркуль)
-  if(comp&&comp.active && step===0){ const rr=Math.min(comp.r,RMAX); arcDraw(comp.center.x,comp.center.y,rr,0,COL.ARC,1.6,0.5); seg(comp.center,{x:comp.center.x+rr,y:comp.center.y},COL.ARC,1.2,[4,4]); }
+  if(comp&&comp.active && step===0){ const rr=Math.min(comp.r,RMAX); arcDraw(comp.center.x,comp.center.y,rr,comp.center.name==='B'?PI:0,COL.ARC,1.6,0.5); seg(comp.center,{x:comp.center.x+rr,y:comp.center.y},COL.ARC,1.2,[4,4]); }
   // результат-прямая
   const done = phase==='done', proofDone = phase==='proof'&&proofStep===1;
   if(Pp&&Qp && (phase==='proof'||phase==='done')){
@@ -339,16 +345,18 @@ function draw(){
   if(armed){ ring(armed.x,armed.y,12,COL.PUL); }
   // пульс цели в build
   if(phase==='build'){
-    if(step===0) ring(Aa.x,Aa.y,13*PULSE(),COL.PUL);
-    else if(step===1) ring(Bb.x,Bb.y,13*PULSE(),COL.PUL);
+    if(step===0 || step===1){
+      if(!arcByName('arcA'))ring(Aa.x,Aa.y,13*PULSE(),COL.PUL);
+      if(!arcByName('arcB'))ring(Bb.x,Bb.y,13*PULSE(),COL.PUL);
+    }
   }
 }
 
 /* ───────── UI ───────── */
 function setMsg(t,cls){const el=document.getElementById('msg');el.textContent=t;el.className='msg '+cls;}
 const STEP_INSTR=[
-  'Раскрой циркуль <b>шире половины</b> AB и проведи дугу из точки <b>A</b> (нажми на A и тяни).',
-  'Тем же раствором проведи дугу из точки <b>B</b> — просто коснись B.',
+  'Раскрой циркуль <b>шире половины</b> AB и проведи дугу из <b>A</b> или <b>B</b>.',
+  'Не меняй раствор. Коснись другого конца отрезка AB.',
   'Возьми <b>линейку</b> и проведи прямую через две точки пересечения дуг — <b>P</b> и <b>Q</b>.'
 ];
 function selectTool(t){
@@ -385,7 +393,7 @@ function updateUI(){
 /* ───────── СТАРТ ───────── */
 addPtXY(A0.x,A0.y,'given','A'); addPtXY(B0.x,B0.y,'given','B'); addLine('A','B','seg','segment');
 initSnap=takeSnap();
-setMsg('Дано: отрезок AB. Возьми циркуль и начни с дуги из A.','info');
+setMsg('Дано: отрезок AB. Возьми циркуль и проведи дугу из A или из B.','info');
 updateUI();
 (function loop(){draw();requestAnimationFrame(loop)})();
 </script>

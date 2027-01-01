@@ -54,7 +54,13 @@ case'ceva':{const n=Math.abs(seed),variant=n%4,j=Math.floor(n/4),p=2+j%4,q=2+Mat
 case'conics-plane':return task('У эллипса сумма расстояний от точки до фокусов равна '+(2*x)+'. Одно расстояние равно '+(x-.5)+'. Найди второе.',x+.5,[step('Какова постоянная сумма расстояний?',2*x,'Это определение эллипса.'),step('Вычти известное расстояние.',x+.5,'Не разность, а сумма расстояний остаётся постоянной.')]);
 default:throw Error('Unknown task '+kind);
 }}
-function make(kind,seed=0,version=1,unitId=''){if(version===2){const p=root.StereoPractice||(typeof require==='function'?require('./practice.js'):null),task=p?.make(unitId==='polyhedra'?'polyhedra':kind,seed);if(task){if(task.legacyEquivalent){const old=legacy(kind,0);task.legacyKeys=[JSON.stringify([old.q,old.a])];}return task;}}return legacy(kind,seed);}
+// Version 1 is a byte-stable bank for restoring attempts. Correct the label
+// for current exercises and keep the old condition as a repeat identifier.
+function readableTask(item){
+ if(!item.q.includes('имеет 4 вершин и'))return item;
+ return {...item,q:item.q.replace('имеет 4 вершин и','имеет 4 вершины и'),legacyKeys:[JSON.stringify([item.q,item.a])]};
+}
+function make(kind,seed=0,version=1,unitId=''){if(version===2){const p=root.StereoPractice||(typeof require==='function'?require('./practice.js'):null),task=p?.make(unitId==='polyhedra'?'polyhedra':kind,seed);if(task){if(task.legacyEquivalent){const old=legacy(kind,0);task.legacyKeys=[JSON.stringify([old.q,old.a])];}return task;}return readableTask(legacy(kind,seed));}return legacy(kind,seed);}
 // Keep the reviewed task identity, seed and stored answer unchanged. Hints
 // depend on the actual variant and distinguish a partial result from a final one.
 function advice(kind,seed,t,input,index=-1){
@@ -207,5 +213,5 @@ function advice(kind,seed,t,input,index=-1){
  }
  throw Error('Missing stereometry feedback: '+kind);
 }
-const api={make,advice};root.StereoTasks=api;if(typeof module!=='undefined')module.exports=api;
+const api={make,advice,readableTask};root.StereoTasks=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

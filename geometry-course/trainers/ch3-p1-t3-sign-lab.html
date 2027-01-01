@@ -77,17 +77,20 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
   <div class="head">
     <div>
       <div class="title">∥ Когда прямые параллельны</div>
-      <div class="sub">Глава III · §1 · тренажёр 3 из 6 — признаки параллельности</div>
+      <div class="sub">Глава III · §1 · тренажёр 3 из 7 — признаки параллельности</div>
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Поймайте равенство углов</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="parallels" href="../atlas/parallels.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -143,7 +146,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС/ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch3-p1-t3-sign-lab';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 
@@ -399,13 +402,8 @@ function answerReverse(saysParallel,btn){
   }else{
     mistakes++;log('distractor',{cfg:revIdx,said:saysParallel,truth});
     markPick(btn,false);
-    revealCorrect(truth?'Параллельны':'Не параллельны');
-    let why = c.rule==='eq'
-      ? (truth?'Углы '+c.pair[0]+' и '+c.pair[1]+' равны — значит параллельны.':'Углы '+c.pair[0]+' и '+c.pair[1]+' НЕ равны — значит прямые НЕ параллельны.')
-      : (truth?'Сумма = 180° — параллельны.':'Сумма ≠ 180° — не параллельны.');
-    setMsg('Не так. '+why+' Правильный ответ подсвечен зелёным.','err');
-    lockOpts();
-    setTimeout(()=>{ if(!solvedThis)setupReverse(); },1500);  // та же пара заново
+    btn.disabled=true;
+    setMsg(c.rule==='eq'?'Сравни отмеченные накрест лежащие углы.':'Найди сумму отмеченных односторонних углов. Получилось 180°?','err');
   }
 }
 
@@ -430,8 +428,8 @@ function answerWhy(correct,btn){
   }else{
     mistakes++;log('distractor',{q:'why',said:'enough'});
     markPick(btn,false);
-    revealCorrect('Нужно доказать — для любого чертежа');
-    setMsg('Один чертёж убеждает глаз, но не доказывает. А вдруг при других числах что-то сломается? Математике нужна уверенность для ЛЮБОГО случая. Правильный ответ подсвечен.','err');
+    btn.disabled=true;
+    setMsg('Один чертёж убеждает глаз, но не доказывает. А вдруг при других числах что-то сломается? Математике нужна уверенность для ЛЮБОГО случая. Попробуй ещё раз.','err');
   }
 }
 
@@ -447,11 +445,6 @@ function renderOpts(list){
 }
 function clearOpts(){document.getElementById('opts').innerHTML=''}
 function markPick(btn,ok){ if(btn)btn.classList.add(ok?'ok-pick':'bad-pick'); }
-function revealCorrect(label){
-  // подсветить зелёным кнопку с данным текстом (показать верный ответ после ошибки)
-  const box=document.getElementById('opts');
-  [...box.children].forEach(b=>{ if(b.textContent.trim()===label)b.classList.add('correct-reveal'); });
-}
 function lockOpts(){ [...document.getElementById('opts').children].forEach(b=>b.disabled=true); }
 function setMsg(t,cls){const el=document.getElementById('msg');el.innerHTML=t;el.className='msg '+cls}
 
@@ -548,7 +541,7 @@ function resetTask(){log('reset');initTask(true)}
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;if(g>(s.best||0))s.best=g;sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);if(g>(s.best||0))s.best=g;sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

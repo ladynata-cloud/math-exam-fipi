@@ -85,6 +85,8 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -95,7 +97,8 @@ button.tool:hover{background:#f3f4f6}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Ровно половина?</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="right-triangle" href="../atlas/right-triangle.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -154,7 +157,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p3-t2-leg-against-30';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),phase:ph,kind:NM[ph],e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -179,8 +182,7 @@ function bg(){
 }
 function lab(x,y,txt,col,size){
   ctx.font='900 '+(size||15)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.lineWidth=4;ctx.strokeStyle='rgba(255,253,247,.95)';ctx.strokeText(txt,x,y);
-  ctx.fillStyle=col;ctx.fillText(txt,x,y);ctx.textBaseline='alphabetic';
+  ctx.lineWidth=4;ctx.strokeStyle='rgba(255,253,247,.95)';LegacySession.label(ctx,txt,x,y,col);ctx.textBaseline='alphabetic';
 }
 function dot(x,y,r,fill,stroke){ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke()}}
 function seg(p,q,col,w){ctx.strokeStyle=col;ctx.lineWidth=w||2.8;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();}
@@ -384,7 +386,6 @@ function renderOpts(list){
 function clearOpts(){document.getElementById('opts').innerHTML=''}
 function markPick(btn,ok){if(btn&&btn.classList)btn.classList.add(ok?'ok-pick':'bad-pick')}
 function shakeBtn(btn){if(btn&&btn.classList){btn.classList.add('shake');setTimeout(()=>btn.classList.remove('shake'),450);}}
-function revealCorrect(label){[...document.getElementById('opts').children].forEach(b=>{if(b.textContent.trim()===label)b.classList.add('correct-reveal')})}
 function lockOpts(){[...document.getElementById('opts').children].forEach(b=>b.disabled=true)}
 function setMsg(t,cls){const el=document.getElementById('msg');el.innerHTML=t;el.className='msg '+cls}
 function pushResult(){results.push(mistakes===0&&hints===0?'g':(mistakes<=1&&hints<=1?'y':'r'))}
@@ -493,8 +494,8 @@ function proofPick(label,btn){
       succeedPhase('Цепочка целиком: △BCA = △DCA по первому признаку → AB = AD и ∠BAC = ∠DAC = 30° → ∠BAD = 60° → треугольник ABD <b>равносторонний</b> → BD = AB. А BD = CB + CD = 2·BC, поэтому <b>BC = ½·AB</b>. Катет против 30° — половина гипотенузы.');
     }
   } else {
-    mistakes++; log('distractor',{q:'proof',step:proofStep,pick:label}); markPick(btn,false); revealCorrect(s.ok);
-    setMsg((s.diag[label]||'Не так.')+' Нажми верный ответ.','err');
+    mistakes++; log('distractor',{q:'proof',step:proofStep,pick:label}); markPick(btn,false); btn.disabled=true;
+    setMsg((s.diag[label]||'Не так.')+' Попробуй ещё раз.','err');
   }
 }
 
@@ -518,7 +519,7 @@ function applyPick(value,btn){
   if(applyResolved)return;
   const r=APPLY[applyIdx];
   const correct=(value===r.ans);
-  if(!correct){ mistakes++; log('distractor',{q:'apply',round:applyIdx,pick:value}); shakeBtn(btn); markPick(btn,false); revealCorrect(r.ans);
+  if(!correct){ mistakes++; log('distractor',{q:'apply',round:applyIdx,pick:value}); shakeBtn(btn); markPick(btn,false); btn.disabled=true;
     setMsg(diagApply(value), 'err'); return; }
   applyResolved=true; markPick(btn,true); lockOpts(); log('step',{q:'apply',round:applyIdx});
   setMsg('Верно — '+r.ans+'.','ok');
@@ -527,10 +528,10 @@ function applyPick(value,btn){
   else { const nb=document.getElementById('nextBtn'); nb.textContent='Следующая задача →'; nb.style.display='inline-block'; horText='верно — дальше'; horCol=COL.G; }
 }
 function diagApply(value){
-  if(applyIdx===0){ if(value==='24 см')return 'Здесь нужно поделить пополам, а не удвоить: катет против 30° меньше гипотенузы. 12 : 2 = 6. Нажми верный ответ.';
-    return 'Это длинный катет — он лежит против угла 60°. А половина гипотенузы — это короткий катет, против 30°: 12 : 2 = 6. Нажми верный ответ.'; }
-  if(value==='3,5 см') return 'Наоборот: катет — это половина, значит гипотенуза вдвое больше. 7 · 2 = 14. Нажми верный ответ.';
-  return 'Гипотенуза не равна катету — она вдвое длиннее катета против 30°. 7 · 2 = 14. Нажми верный ответ.';
+  if(applyIdx===0){ if(value==='24 см')return 'Здесь нужно поделить пополам, а не удвоить: катет против 30° меньше гипотенузы. 12 : 2 = ? Попробуй ещё раз.';
+    return 'Это длинный катет — он лежит против угла 60°. А половина гипотенузы — это короткий катет, против 30°: 12 : 2 = ? Попробуй ещё раз.'; }
+  if(value==='3,5 см') return 'Наоборот: катет — это половина, значит гипотенуза вдвое больше. 7 · 2 = ? Попробуй ещё раз.';
+  return 'Гипотенуза не равна катету — она вдвое длиннее катета против 30°. 7 · 2 = ? Попробуй ещё раз.';
 }
 
 /* ───────── ЖИЗНЕННЫЙ ЦИКЛ ───────── */
@@ -580,7 +581,7 @@ function resetTask(){ log('reset'); initPhase(ph); }
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;s.passed=true;sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;LegacySession.complete(s,results);sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

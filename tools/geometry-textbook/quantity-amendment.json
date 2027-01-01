@@ -1,7 +1,7 @@
 {
   "file": "assets/engine.js",
   "beforeSha256": "15511e2d45d3ab847ca31a9a65e2549245c17801021b35fce8ab08a5ef1c5817",
-  "afterSha256": "50d8ef944320f6c5f135597caf39899e1c75906e25e01453871ef75714ad6959",
+  "afterSha256": "1c145dac74b5d3f9925b67c8fe1b676c0c351c5de43bc7bbf4ca3c712c47e907",
   "start": "// Begin quantity self-check.\n",
   "end": "// End quantity self-check.\n",
   "call": "   mountQuantityCheck(lesson,form,input,el);\n",
@@ -22,5 +22,51 @@
         "after": "sha(advanced8_binding_bytes(root / name)) for name in IMPLEMENTATION"
       }
     ]
-  }
+  },
+  "changes": [
+    {
+      "before": "const normalized=x=>String(x).trim().replace(/\\s+/g,' ').replace(/−/g,'-');\n// Begin quantity self-check.\n",
+      "after": "// Begin quantity self-check.\n// Reviewed structural answer matching.\n"
+    },
+    {
+      "before": "if(text!==undefined)math.appendText(node,String(text));",
+      "after": "if(text!==undefined)math.appendText(node,tag==='p'||tag==='li'?readable(text):String(text));"
+    },
+    {
+      "before": "pitch)?saved.camera:null};",
+      "after": "pitch)?saved.camera:null,...(typeof saved.extra==='string'?{extra:saved.extra}:{})};"
+    },
+    {
+      "before": "backup.value=[state.draft,",
+      "after": "backup.value=[state.draft,state.extra||'',"
+    },
+    {
+      "before": "if(!genericGoal)condition.append(goal);",
+      "after": "if(!genericGoal)condition.append(goal);\n  reference(lesson,condition,el);"
+    },
+    {
+      "before": "lesson.answer.accepted.some(value=>normalized(value)===normalized(input.value))",
+      "after": "accepts(input.value,lesson.answer.accepted,lesson.source.exercise==='1380'?'см':'')"
+    },
+    {
+      "before": "step.input.accepted.some(value=>normalized(value)===normalized(input.value))",
+      "after": "accepts(input.value,step.input.accepted)"
+    },
+    {
+      "before": "   mountQuantityCheck(lesson,form,input,el);\n",
+      "after": "   answerFields(lesson,main,label,form,el,state,save);\n   main.append(form);\n"
+    },
+    {
+      "before": "form.append(label,input,check,feedback);main.append(form);",
+      "after": "form.append(label,input,check,feedback);"
+    },
+    {
+      "before": "viewer=sceneViewer.mount(model,lesson.visualization.model",
+      "after": "viewer=sceneViewer.mount(model,lessonModel(lesson)"
+    },
+    {
+      "before": "const api={validateLesson,",
+      "after": "const api={accepts,quantityTarget,mountQuantityCheck,readable,lessonModel,validateLesson,"
+    }
+  ]
 }

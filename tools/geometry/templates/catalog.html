@@ -1,0 +1,53 @@
+<header class="topbar geometry-home">
+ <a class="brand" href="../">MathExam <span class="muted">/ Геометрия</span></a>
+ <nav aria-label="Ступень обучения"><span aria-current="page">7–9 классы</span><a href="../stereo-course/index.html">Стереометрия 10–11</a></nav>
+</header>
+<div class="container">
+ <p id="storage-notice" class="warning" hidden role="alert"></p>
+ <section class="hero">
+  <div>
+   <p class="eyebrow">По учебнику Атанасяна · 7–9 классы</p>
+   <h1>Геометрия</h1>
+   <p class="lead">Двигай точки на чертеже, проверяй догадки и учись доказывать их шаг за шагом.</p>
+   <nav class="paths" aria-label="Разделы курса">
+    <a href="#topics" id="all-topics">Изучать темы 7–9 классов</a>
+    <a href="#practice">Задачник Атанасяна и контрольные</a>
+    <a href="#classroom">Учителю и классу</a>
+   </nav>
+  </div>
+  <div class="hero-art">{{drawing}}</div>
+ </section>
+ <div class="home-tools">
+  <span>Тем с самостоятельным решением <strong id="independent-count">0</strong> из 63</span>
+  <details id="progress">
+   <summary>Прогресс и офлайн-пакет</summary>
+   <p>Скачай файл с ответами и доказательствами. На другом устройстве загрузи его здесь.</p>
+   <div class="row"><button id="export-progress">Скачать прогресс</button>
+    <label class="button file-picker">Загрузить прогресс<input id="import-progress" type="file" accept=".json,application/json"></label>
+    <a class="button" href="/downloads/trainers/geometry-course/geometry-course-package.zip">Скачать курс (ZIP)</a>
+   </div><p id="import-result" role="status"></p>
+  </details>
+ </div>
+ <section id="practice" class="destination">
+  <h2>Задачник и контрольные</h2>
+  <div class="row"><a class="button primary" href="textbook/">Найти номер по Атанасяну</a>
+   <a class="button" href="first-steps/">Первые построения · 7 класс</a>
+   <a class="button" href="ichenskaya-7-works/">Работы Иченской · 7 класс</a>
+   <a class="button" href="legacy7.html">70 тренажёров и зачёты</a></div>
+ </section>
+ <section id="classroom" class="destination">
+  <h2>Учителю и классу</h2>
+  <div class="row"><a class="button primary" href="teacher-atlas.html">Работы и прогресс класса</a>
+   <a class="button" href="grade7/">Тренажёры с общей доской</a>
+   <a class="button" href="#progress">Перенести прогресс</a></div>
+ </section>
+ <section class="map-entry" id="topics">
+  <h2>Карта тем</h2>
+  <p>В каждом уроке шесть шагов. Исследуй чертёж, объясни наблюдение и собери доказательство. Реши задачу с опорой, затем самостоятельно. В конце запиши доказательство своими словами.</p>
+  <a href="atlas/segments.html">Начать с основ</a> · <a data-geometry-memory href="../geometry-memory/?track=p">Повторить по памяти</a>
+ </section>
+ <div class="filters" id="course">
+  <button class="on" data-grade="all">Все классы</button><button data-grade="7">7 класс</button><button data-grade="8">8 класс</button><button data-grade="9">9 класс</button>
+  <input id="search" type="search" aria-label="Найти тему" placeholder="Тема или пункт, например 27">
+  <div class="row" style="flex-basis:100%"><span id="matches" role="status"></span><button id="reset-search" hidden>Сбросить фильтры</button></div>
+ </div>

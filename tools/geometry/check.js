@@ -76,7 +76,7 @@ for(let seed=0;seed<100;seed++){
  let t=T.task('pythagoras',seed),a=nums(t.question);near(a[0]**2,a[1]**2+t.answer**2);
  t=T.task('heron',seed);a=nums(t.question);const p=a.reduce((x,y)=>x+y)/2;near(t.answer**2,p*(p-a[0])*(p-a[1])*(p-a[2]),1e-5);
  t=T.task('area-parallelogram',seed);a=nums(t.question);assert.ok(a[2]>=a[1]);near(t.answer/a[0],a[1]);
- t=T.task('regular',seed);a=nums(t.question);near(a[0]/8,a[1]);near(t.answer,(a[0]/4)**2);
+ t=T.task('regular',seed);a=nums(t.question);near(360/a[0],t.meta.n);near(t.answer,360/a[0]*a[1]);assert.ok([5,6,8,10,12].includes(t.meta.n));
  t=T.task('trig',seed);a=nums(t.question);near(a[0]**2+a[1]**2,a[2]**2);near(t.answer*a[2],a[3]);
  t=T.task('trig-circle',seed);a=nums(t.question);near((a[0]/a[1])**2+t.answer**2,1);assert.ok(t.answer<0);
 }
