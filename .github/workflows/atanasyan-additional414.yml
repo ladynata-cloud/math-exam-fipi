@@ -6,6 +6,11 @@ on:
       - 'stereo-course/assets/**'
       - 'tools/stereo-textbook/**'
       - 'docs/reviews/ATANASYAN_ADDITIONAL_414_421_INDEPENDENT.json'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
+      - 'learning/site-return.js'
+      - 'stereo-course/reader/reader.css'
       - '.github/workflows/atanasyan-additional414.yml'
   push:
     branches: [main]
@@ -14,6 +19,11 @@ on:
       - 'stereo-course/assets/**'
       - 'tools/stereo-textbook/**'
       - 'docs/reviews/ATANASYAN_ADDITIONAL_414_421_INDEPENDENT.json'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
+      - 'learning/site-return.js'
+      - 'stereo-course/reader/reader.css'
       - '.github/workflows/atanasyan-additional414.yml'
 permissions:
   contents: read

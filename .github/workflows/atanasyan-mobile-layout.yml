@@ -1,10 +1,10 @@
 name: Atanasyan reading viewport
 on:
   pull_request:
-    paths: ['stereo-course/textbook/**', 'stereo-course/assets/**', 'tools/stereo-textbook/**', '.github/workflows/atanasyan-mobile-layout.yml']
+    paths: ['stereo-course/textbook/**', 'stereo-course/assets/**', 'tools/stereo-textbook/**', 'assets/assistant/navigator-data.js', 'assets/assistant/navigator-widget.js', 'assets/assistant/widget.css', 'learning/site-return.js', 'stereo-course/reader/reader.css', '.github/workflows/atanasyan-mobile-layout.yml']
   push:
     branches: [main]
-    paths: ['stereo-course/textbook/**', 'stereo-course/assets/**', 'tools/stereo-textbook/**', '.github/workflows/atanasyan-mobile-layout.yml']
+    paths: ['stereo-course/textbook/**', 'stereo-course/assets/**', 'tools/stereo-textbook/**', 'assets/assistant/navigator-data.js', 'assets/assistant/navigator-widget.js', 'assets/assistant/widget.css', 'learning/site-return.js', 'stereo-course/reader/reader.css', '.github/workflows/atanasyan-mobile-layout.yml']
 permissions:
   contents: read
 jobs:
