@@ -63,6 +63,11 @@ for (const {number:no,points} of map.entries) {
         assert.match(t.answer,/^-?\d+(?:[.,]\d{1,6})?$/);
         assert.equal(bank.check(t,'1/4').formatOnly,true);
         assert(!bank.check(t,'9999999999').isCorrect);
+        for (const [value,tag] of Object.entries(t.trap)) {
+          const wrong=bank.check(t,value);
+          assert(!wrong.isCorrect && wrong.errorTag===tag && wrong.message!==t.hint,t.kind+' '+value);
+        }
+        assert(!/NaN|Infinity|undefined/.test(t.visual));
       } else {
         assert.equal(bank.check(t,{}).score,0);
         for (const f of t.fields) assert(!bank.check(t,{...raw,[f.id]:''}).isCorrect);
@@ -91,6 +96,12 @@ for (const {number:no,points} of map.entries) {
       total++;
     }
     assert(answers.size>=(no===14?10:8),'Недостаточно ответов для №'+no+' '+level);
+    if (level==='exam' && [1,3,4,5,8,10,11,12].includes(no) ||
+        level==='warmup' && [1,6,11,12,15].includes(no) ||
+        level==='hard' && [1,8].includes(no)) {
+      const minimum=level==='exam' && [1,11].includes(no)?3:2;
+      assert(templates.size>=minimum,'Повторяется один сюжет №'+no+' '+level);
+    }
     if (no===13) assert.equal(equations.size,4);
     if ([14,16,17].includes(no)) assert(models.size>=10,'Недостаточно разных моделей №'+no);
     families.add([...templates].sort().join(' '));

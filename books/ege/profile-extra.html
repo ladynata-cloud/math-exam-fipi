@@ -303,15 +303,27 @@
     for (const c of problem.text+(problem.visual||'')) code=(Math.imul(code,31)+c.charCodeAt(0))|0;
     return code;
   }
+  // A hint is evidence of help even before the first submission. Store only
+  // recent public condition signatures, independently of the score counters.
+  function recentHelp() {
+    const list = store.load('extraHelp',{})[no];
+    return Array.isArray(list) ? list.filter(Number.isInteger).slice(0,4) : [];
+  }
+  function rememberHelp() {
+    const code = signature(task);
+    const list = [code,...recentHelp().filter(x=>x!==code)].slice(0,4);
+    store.save('extraHelp',{...store.load('extraHelp',{}),[no]:list});
+  }
   function start(draft, initial=false) {
     const level = $('difficulty').value;
     const previous = task;
     task = draft?.task || bank.generate(no,level);
     const topic=store.get(no);
-    const seen=new Set([topic.soloCondition,topic.transferCondition,topic.lastCondition,previous&&signature(previous)]);
+    const seen=new Set([topic.soloCondition,topic.transferCondition,topic.lastCondition,previous&&signature(previous),...recentHelp()]);
     for (let i=1;!draft && seen.has(signature(task)) && i<=32;i++)
       task = bank.generate(no,level,(task.seed+i)>>>0);
     attempt = draft?.attempt || {id:tabId+'-'+task.seed+'-'+(++serial),stage:stageFor(no,level),tries:0,assisted:seen.has(signature(task)),done:false};
+    if (draft && recentHelp().includes(signature(task))) attempt.assisted=true;
     $('jump').value=no;
     $('topic-title').textContent=task.title;
     $('topic-group').textContent = `№${no} · ${level==='warmup'?'Разминка':stages[attempt.stage]} · до ${task.max} б.`;
@@ -376,6 +388,7 @@
   }
   function record(result) {
     const first = !attempt.tries;
+    if (first && recentHelp().includes(signature(task))) attempt.assisted=true;
     const topic=store.record(no,{source:'extra',id:attempt.id,difficulty:task.difficulty,stage:attempt.stage,
       condition:signature(task),correct:result.isCorrect,assisted:attempt.assisted,
       score:first?result.score:undefined,errorTag:result.errorTag});
@@ -448,6 +461,7 @@
   };
   $('hint').onclick = () => {
     attempt.assisted=true;
+    rememberHelp();
     tell(task.hint+' Попытка с опорой.');
     $('feedback').scrollIntoView({block:'nearest'});
   };
