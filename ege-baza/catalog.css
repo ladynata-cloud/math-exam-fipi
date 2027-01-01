@@ -1,0 +1,49 @@
+/* The catalogue shares the original lesson links with the no-script map. */
+.base-home .shell { display: block; max-width: 1260px; }
+.base-home .sidebar, .base-home .exam-books { display: none; }
+.base-home .top { max-width: 1260px; }
+.base-home .exam-heading .exam-intro { gap: clamp(24px,4vw,62px); margin-bottom: 36px; }
+.base-home .exam-copy h1 { max-width: 17ch; }
+.base-home .exam-heading .exam-copy .exam-actions a { flex: none; min-height: 46px; }
+.base-home .exam-intro .exam-actions a:nth-child(3) { background: transparent; box-shadow: inset 0 0 0 1px #adbbb1; }
+.base-home .exam-intro .chip-list { margin-top: 10px; }
+.base-home .exam-intro .chip-list a { font-weight: 550; }
+.base-return { margin: 14px 0; font-weight: 650; }
+.base-catalog { scroll-margin-top: 16px; }
+.base-catalog:focus { outline: none; }
+.base-search { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-weight: 600; }
+.base-search input { width: min(100%,440px); border: 1px solid #9dada6; padding: 12px; font: 16px/1.4 system-ui,sans-serif; border-radius: 12px; }
+.base-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; }
+.base-filter button { color: #16503d; border: 1px solid #9ebbb0; background: #fffef8; padding: 10px 15px; font: 600 15px/1.3 system-ui,sans-serif; min-height: 44px; border-radius: 20px; }
+.base-filter button[aria-pressed="true"] { color: white; background: #145d4a; }
+.base-examples, .base-paths { margin: 32px 0; }
+.base-examples .ce-links, .base-paths { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,275px),1fr)); gap: 12px; }
+.base-examples .ce-links { padding: 0; list-style: none; font-size: 16px; }
+.base-examples li, .base-paths section { background: #fffef8; padding: 16px; border-radius: 14px; border: 1px solid #d6e0d9; }
+.base-paths h2 { margin-bottom: 12px; font-size: 21px; }
+.base-paths a { display: block; padding: 6px 0; font-size: 16px; }
+.base-topics { font-size: 15px; }
+.base-topics summary { cursor: pointer; font-weight: 700; padding: 10px 0; }
+.base-topics .base-lessons { display: block; padding-left: 18px; }
+.base-topics li { margin: 8px 0; }
+.base-topics .base-lessons a { display: inline; padding: 2px 0; }
+.base-home .exam-cards { grid-template-columns: repeat(auto-fit,minmax(min(100%,325px),1fr)); }
+.base-home .exam-card { min-width: 0; }
+.base-home .exam-card .bw-links { margin: 0; }
+@media(max-width: 690px) {
+  .top .top-links { max-width: none; gap: 10px; }
+  .top .top-links a:nth-child(2) { display: inline-flex; }
+  .top .top-links a:nth-child(n+3) { display: none; }
+  .base-home .exam-heading .exam-intro { gap: 16px; }
+  .base-home .exam-copy .exam-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .base-home .exam-actions a:first-child { grid-column: 1 / -1; }
+  .base-home .exam-heading .exam-copy .exam-actions a { padding: 8px 4px; font-size: 15px; }
+  .base-home .exam-intro .chip-list { column-gap: 12px; }
+  .base-home .exam-intro .chip-list a { font-size: 14px; }
+  .base-filter button { font-size: 14px; padding: 8px 12px; }
+}
+
+.ce-catalog .base-groups { display: block; }
+.base-groups section { margin-block: 22px; }
+.base-home .workspace { display: grid; grid-template-columns: minmax(0,1fr); }
+.base-home .workspace > #planimetry { order: 1; }
