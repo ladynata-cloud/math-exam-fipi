@@ -1,0 +1,26 @@
+.extra-list{border-block:1px solid var(--line);padding:16px 0;margin:18px 0}
+.extra-list h2{font-size:20px;line-height:1.25;margin:0}
+.extra-list p{font-size:14px;color:#415949;line-height:1.5;margin:6px 0}
+.extra-list a{color:#13573f;text-underline-offset:3px}
+.extra-list>a{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:11px 0;min-height:44px;text-decoration:none;font-size:16px;font-weight:600}
+.extra-list>a:hover{text-decoration:underline}
+.extra-list a span{white-space:nowrap;font-size:14px}
+.extra-set{max-width:710px;margin:0 auto}
+.extra-set h1{font-size:clamp(25px,5vw,40px);line-height:1.14;margin:8px 0 16px;overflow-wrap:anywhere}
+.extra-pick{display:flex;gap:10px;margin-bottom:16px}
+.extra-pick a{display:grid;place-items:center;min-width:44px;height:44px;background:white;color:#16583d;font-weight:bold;border-radius:12px;text-decoration:none;border:1px solid #adc9b8}
+.extra-pick a.extra-ok::before{content:"✓";font-size:11px;color:inherit}
+.extra-pick a[aria-current]{background:#104b39;color:white}
+.extra-figure{display:block;max-height:194px;width:100%;border-radius:14px;margin:auto;background:#f3f8ed}
+.extra-set .task-prompt{font-size:clamp(18px,3vw,23px);line-height:1.45;margin:12px 0}
+.extra-set input{display:block;max-width:100%;width:100%;margin:8px 0}
+.extra-set [role=status]:not(:empty),.written-status{padding:10px 12px;background:#e7f1da;color:#183b2c;border-radius:9px;line-height:1.45;margin:12px 0}
+.extra-set summary{padding:12px 0;color:#146146;font-weight:bold;cursor:pointer}
+.extra-set details p{margin:5px 0 12px}
+.extra-set .route-actions{margin-block:16px}
+.extra-set .btn{min-height:44px}
+.vpr-normalize{font-size:14px;background:#fff0d6;color:#794d12;padding:8px;border-radius:8px;margin:6px 0}
+@media print{.extra-set form,.extra-set .route-actions,.extra-pick,.extra-list{display:none}}
+.quick-download{max-width:740px;margin:20px auto;padding:14px 0;border-top:1px solid var(--line);font-size:14px;color:#4e685c}
+.quick-download .text-btn{display:block;min-height:44px;padding:6px 0;text-align:left}
+.vpr-normalize{display:block}

@@ -3,6 +3,8 @@
   'use strict';
   const {routes, titles} = window.VPRExamData;
   const ru = {
+    qr: 'QR-код', caption:'Открой задание по коду', close:'Закрыть', download:'Скачать QR-код',
+    scan:'Наведи камеру телефона на квадрат. Вход в кабинет не нужен.',
     filters: ['Все задания', 'Часть 1', 'Часть 2'],
     follow: 'Выберите номер, чтобы открыть тренировку по теме. Условия авторские и могут отличаться от варианта в школе.',
     format: ({part, written}) => 'Часть ' + part + ' · ' + (written ? 'с решением' : 'краткий ответ'),
@@ -13,8 +15,38 @@
   const path = (route, lesson, task) => '/trainers/vpr-math/index.html?' +
     new URLSearchParams({route, lesson, ...(task ? {task, mode:'learn'} : {})});
   function copyButton(url) {
+    const qr=window.QR?'<button type="button" data-vpr-qr="'+escape(url)+'" aria-haspopup="dialog">'+ru.qr+'</button>':'';
     return '<span class="exam-copy"><button type="button" data-copy-vpr="' + escape(url) + '">' +
-      ru.copy + '</button><span role="status"></span></span>';
+      ru.copy + '</button><span role="status"></span>'+qr+'</span>';
+  }
+  // Always derive the symbol from the same public URL as the copy button.
+  // Neither the current location's parameters nor the room URL are included.
+  function showQR(button) {
+    const url = new URL(button.dataset.vprQr, location.origin);
+    if (url.origin!==location.origin || url.pathname!=='/trainers/vpr-math/index.html') return;
+    const dialog=document.createElement('dialog');
+    dialog.className='exam-ticket';
+    dialog.setAttribute('aria-labelledby','exam-ticket-title');
+    const name=titles[url.searchParams.get('lesson')] || button.closest('[data-extra]')?.querySelector('h1')?.textContent || ru.caption;
+    const svg=window.QR.svg(window.QR.encode(url.href),{label:ru.qr+' · '+name});
+    dialog.innerHTML='<h2 id="exam-ticket-title">'+escape(name)+'</h2><p>'+ru.scan+'</p>'+svg+
+      '<a class="exam-address" href="'+escape(url.href)+'">'+escape(url.href)+'</a>'+
+      '<div><a download="mathexam-vpr-'+escape(url.searchParams.get('route'))+'.svg" href="data:image/svg+xml;charset=utf-8,'+
+      encodeURIComponent(svg)+'">'+ru.download+'</a><button type="button" autofocus>'+ru.close+'</button></div>';
+    const close=()=>{
+      dialog.remove();
+      if(button.isConnected)button.focus({preventScroll:true});
+    };
+    dialog.addEventListener('close',close,{once:true});
+    dialog.querySelector('button').onclick=()=>dialog.close?dialog.close():close();
+    dialog.onclick=e=>{
+      if(e.target!==dialog)return;
+      const box=dialog.getBoundingClientRect();
+      if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)close();
+    };
+    document.body.appendChild(dialog);
+    if(dialog.showModal)dialog.showModal();
+    else dialog.setAttribute('open','');
   }
   async function copy(button) {
     const url = new URL(button.dataset.copyVpr, location.origin).href;
@@ -67,6 +99,8 @@
     const button = e.target.closest('[data-exam-part]');
     const share = e.target.closest('[data-copy-vpr]');
     if (share) copy(share);
+    const qr=e.target.closest('[data-vpr-qr]');
+    if (qr) showQR(qr);
     if (!button) return;
     const map = button.closest('.exam-map');
     for (const el of map.querySelectorAll('[data-exam-part]')) el.setAttribute('aria-pressed',el===button);

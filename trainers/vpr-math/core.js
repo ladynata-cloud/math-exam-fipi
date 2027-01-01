@@ -1,4 +1,4 @@
-(function(root){
+(function installCore(root){
 'use strict';
 const LIMIT=160;
 function number(text){
@@ -19,6 +19,19 @@ function number(text){
  if(f){const den=Number(f[2]);if(!den)return null;const n=Number(f[1])/den;return Number.isFinite(n)?(n===0?0:n):null;}
  return null;
 }
+// A reducible fraction is still an equivalent answer. The optional tip is
+// about notation only, even during a diagnostic where feedback is deferred.
+function fractionTip(text){
+ if(typeof text!=='string'||text.length>LIMIT)return '';
+ for(const part of text.split(';')){
+  const match=part.trim().match(/^[+−–—﹣－-]?\s*(?:\d+\s+)?(\d{1,12})\s*[/⁄]\s*(\d{1,12})$/);
+  if(!match||number(part)===null)continue;
+  let a=Number(match[1]),b=Number(match[2]);
+  while(b){const rest=a%b;a=b;b=rest;}
+  if(a>1)return 'Дробь можно сократить на '+a+'. Равные дроби принимаются.';
+ }
+ return '';
+}
 function near(a,b){return Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=Math.max(1e-9,Number.EPSILON*8*Math.max(Math.abs(a),Math.abs(b)));}
 function judge(answer,value){
  if(!answer||typeof answer!=='object')return {valid:false,correct:false,message:'Не удалось прочитать задание.'};
@@ -34,7 +47,7 @@ function judge(answer,value){
  }
  if(answer.kind==='set'||answer.kind==='tuple'){
   if(typeof value!=='string'||value.length>LIMIT)return {valid:false,correct:false,message:'Запиши все числа через точку с запятой.'};
-  if(answer.kind==='tuple'&&answer.values.length>1&&!value.includes(';')&&value.includes(','))return {valid:false,correct:false,message:'Между значениями поставь точку с запятой. Например, 2; 5. Запятая обозначает десятичную дробь.'};
+  if(answer.values.length>1&&!value.includes(';')&&value.includes(','))return {valid:false,correct:false,message:'Между значениями поставь точку с запятой. Например, 2; 5. Запятая обозначает десятичную дробь.'};
   if(/,\s+[-+−–—]?\d/.test(value))return {valid:false,correct:false,message:'Раздели числа точкой с запятой, например 2; 5. Десятичную дробь пиши без пробела: 2,5.'};
   const raw=value.trim().replace(/^\{(.*)\}$/,'$1').split(';').map(x=>x.trim());
   const values=raw.map(number);
@@ -70,6 +83,20 @@ function format(answer,options){
  if(answer.kind==='set'||answer.kind==='tuple')return answer.values.map(v=>String(v).replace('.',',')).join('; ');
  return String(Number(answer.value.toPrecision(12))).replace('.',',');
 }
-root.VPRCore={number,judge,near,blank,validate,stage,done,format};
+root.VPRCore={number,judge,near,blank,validate,stage,done,format,fractionTip,install:installCore};
+if(root.document)root.document.addEventListener('input',event=>{
+ const field=event.target;
+ if(!field.matches?.('input.answer-input')||root.VPRBoardMode)return;
+ let tip=field.parentElement.querySelector('.vpr-normalize');
+ const text=fractionTip(field.value);
+ if(!text){tip?.remove();return;}
+ if(!tip){
+  tip=root.document.createElement('span');
+  tip.className='vpr-normalize';
+  tip.setAttribute('role','status');
+  field.after(tip);
+ }
+ tip.textContent=text;
+});
 if(typeof module!=='undefined')module.exports=root.VPRCore;
 })(typeof window!=='undefined'?window:globalThis);

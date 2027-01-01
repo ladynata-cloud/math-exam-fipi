@@ -1,5 +1,5 @@
 /* Short individual check. Separate from the full one-question-per-lesson run. */
-(function(root) {
+(function installQuick(root) {
   'use strict';
   const base7 = ['g7-equations','g7-linear-function','g7-data','g7-triangles'];
   const base8 = ['g8-quadratics','g8-percent','g8-pythagoras','g8-probability'];
@@ -83,7 +83,7 @@
       return '<section class="result-hero"><div class="eyebrow">'+esc(routes.get(route).title)+'</div><h1>'+ru.result+'</h1><h2>'+
         ru.summary({right,total:rows.length})+'</h2><p>'+(right===rows.length?ru.all:ru.priorities)+'</p></section>'+
         '<div class="result-list">'+rows.map(({lesson,task,value,state})=>{
-          const fresh=root.VPRLearningProgress.freshTask(store,lesson,task)||root.VPRLearningProgress.freshTask(store,lesson,null);
+          const fresh=root.VPRLearningProgress?.freshTask(store,lesson,task)||root.VPRLearningProgress?.freshTask(store,lesson,null);
           const link=state==='ok'?(fresh?taskButton(route,lesson.id,fresh.id,ru.try,'solo','btn small secondary','fresh'):''):
             taskButton(route,lesson.id,task.id,ru.review,'learn','btn small');
           const model=solutionModel(lesson,task);
@@ -93,7 +93,8 @@
             taskStatement(lesson,task,'',false)+(written(lesson,task,model)||model)+'</details>'+link+'</article>';
         }).join('')+'</div><p class="inline-note">'+ru.note+'</p><div class="route-actions">'+
         routeButton(route,ru.course)+btn('start',ru.restart,'secondary')+
-        '<a class="btn tertiary" href="#view=diagnostic&route='+route+'">'+ru.full+'</a></div>';
+        (ctx.onlineLink?ctx.onlineLink({view:'diagnostic',route},ru.full):
+          '<a class="btn tertiary" href="#view=diagnostic&route='+route+'">'+ru.full+'</a>')+'</div>';
     }
     function page(route) {
       const r=routes.get(route),s=store.quick[route];
@@ -156,5 +157,5 @@
     });
     return {page, label:route=>done(store.quick[route])?ru.plan:store.quick[route]?ru.resume:ru.short};
   }
-  root.VPRQuick={mount,sanitize,merge,topics,create};
+  root.VPRQuick={mount,sanitize,merge,topics,create,options,install:installQuick};
 })(window);

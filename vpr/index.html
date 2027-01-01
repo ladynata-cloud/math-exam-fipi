@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ВПР 2027 по математике для 5–8 и 10 классов — MathExam</title>
-  <meta name="description" content="Открытая подготовка к ВПР 2027 по математике для 5–8 и 10 классов. Диагностика, карта заданий по номерам, пошаговый разбор и самостоятельная практика без регистрации.">
+  <meta name="description" content="ВПР 2027 по математике для 5–8 и 10 классов. Бесплатная диагностика, карта заданий по номерам ФИОКО и пошаговый разбор. Открытый доступ без регистрации.">
   <link rel="canonical" href="https://mathexam.space/vpr/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="ВПР 2027 по математике · 5–8 и 10 классы — MathExam">
   <meta property="og:description" content="Начните с пяти заданий диагностики или найдите нужную тему по номеру ВПР. Все семь курсов открыты без регистрации.">
   <meta property="og:url" content="https://mathexam.space/vpr/">
   <link rel="stylesheet" href="/assets/site.css">
-  <link rel="stylesheet" href="/trainers/vpr-math/exam-map.css">
+  <link rel="stylesheet" href="/trainers/vpr-math/exam-map.css?v=2">
   <script defer src="/trainers/vpr-math/exam-data.js"></script>
-  <script defer src="/trainers/vpr-math/exam-map.js"></script>
+  <script defer src="/learning/qr.js"></script>
+  <script defer src="/trainers/vpr-math/exam-map.js?v=2"></script>
   <style>
     :root { --vpr-ink:#163c34; --vpr-muted:#46635a; --vpr-line:#ceded3; --vpr-green:#176446; --vpr-mint:#e6f1e6; }
     * { box-sizing:border-box; }
@@ -21,7 +22,7 @@
     a { color:var(--vpr-green); text-underline-offset:.19em; }
     a:hover { color:#0d402d; }
     :focus-visible { outline:3px solid #b0541b; outline-offset:3px; }
-    :target { scroll-margin-top:16px; }
+    :target { scroll-margin-top:80px; }
     .skip { position:absolute; left:16px; top:-90px; z-index:10; background:#fff; padding:10px; }
     .skip:focus { top:10px; }
     .vpr-wrap { width:min(1120px,100%); margin:auto; padding:0 24px; }
@@ -38,7 +39,14 @@
     h1 { margin-block:10px 15px; font-size:clamp(2.35rem,5vw,3.8rem); letter-spacing:-.035em; text-wrap:balance; }
     h1 span { display:block; color:var(--vpr-green); font:650 .48em/1.3 system-ui,sans-serif; letter-spacing:normal; margin-top:.35em; }
     h2 { font-size:clamp(1.5rem,3vw,2rem); }
-    .vpr-lead { max-width:50ch; margin:0 0 20px; font-size:1.07rem; color:var(--vpr-muted); text-wrap:pretty; }
+    .vpr-lead { max-width:52ch; margin:0 0 12px; font-size:1.03rem; color:var(--vpr-muted); text-wrap:pretty; }
+    .vpr-start { display:flex; flex-wrap:wrap; gap:8px; max-width:445px; }
+    .vpr-start select,.vpr-start button { min-height:46px; padding:9px 14px; border-radius:10px; border:1px solid #8ca69a; font:600 1rem/1.35 system-ui,sans-serif; }
+    .vpr-start select { flex:1 1 150px; min-width:0; color:var(--vpr-ink); background:white; }
+    .vpr-start button { flex:auto; background:var(--vpr-green); color:#fff; border-color:var(--vpr-green); cursor:pointer; }
+    .vpr-start button:hover { background:#0d4934; }
+    .vpr-related { display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:11px; font-size:.92rem; }
+    .vpr-catalog-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
     .vpr-jumps { gap:8px; }
     .vpr-jumps a { display:grid; place-items:center; min-width:46px; min-height:44px; padding:6px; border:1px solid var(--vpr-line); border-radius:11px; background:#fff; font-weight:750; text-decoration:none; }
     .vpr-jumps a:last-child { padding-inline:14px; background:var(--vpr-mint); }
@@ -56,7 +64,13 @@
     .vpr-demo a,.vpr-demo button { font:600 .9rem/1.4 system-ui,sans-serif; color:#e3f6a8; text-decoration:underline; text-underline-offset:3px; background:none; border:0; padding:9px 0; cursor:pointer; }
     .vpr-demo button { margin-right:18px; }
     .vpr-section { margin-bottom:36px; }
-    .vpr-levels { margin:6px 0 14px; max-width:75ch; }
+    .vpr-levels { grid-column:1/-1; margin-top:8px; background:#e7eee4; border-radius:12px; padding:0 18px; }
+    .vpr-levels[open] { padding-bottom:12px; }
+    .vpr-levels p { margin:4px 0 8px; }
+    .vpr-compare { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .vpr-compare a { display:block; padding:12px; border-radius:10px; color:var(--vpr-ink); background:#fff; text-decoration:none; }
+    .vpr-compare strong { display:block; color:var(--vpr-green); text-decoration:underline; text-underline-offset:3px; margin-bottom:4px; }
+    .vpr-compare a:hover { background:#f6faf3; }
     .vpr-levels summary,.vpr-info summary { cursor:pointer; color:var(--vpr-green); font-weight:650; padding-block:9px; }
     .vpr-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; align-items:stretch; }
     .vpr-card { display:flex; flex-direction:column; background:#fff; border:1px solid var(--vpr-line); border-radius:17px; padding:21px 24px 17px; }
@@ -66,14 +80,20 @@
     .vpr-level { padding:3px 9px; background:var(--vpr-mint); border-radius:7px; font-size:.82rem; font-weight:700; color:#20583f; }
     .vpr-advanced .vpr-level { background:#fff0d7; color:#784712; }
     .vpr-heading small { margin-left:auto; font-size:.9rem; color:var(--vpr-muted); font-weight:650; }
-    .vpr-card p { margin:12px 0 17px; color:var(--vpr-muted); }
-    .vpr-controls { gap:8px; margin-top:auto; }
+    .vpr-card p { margin:12px 0; color:var(--vpr-muted); text-wrap:pretty; }
+    .vpr-card .vpr-plus { font-size:.93rem; margin:0 0 12px; }
+    .vpr-controls { gap:8px; margin-top:14px; }
     .vpr-controls a { padding:10px 16px; border-radius:10px; text-decoration:none; font-weight:700; font-size:.95rem; text-align:center; }
     .vpr-open { color:#fff; background:var(--vpr-green); }
     .vpr-open:hover { background:#0d4934; color:#fff; }
     .vpr-quick { background:var(--vpr-mint); }
     .vpr-quick:hover { background:#d6e9d6; }
-    .vpr-paper { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:17px; padding-top:12px; border-top:1px solid #dfe9e2; gap:6px; font-size:.89rem; }
+    .vpr-paper { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-top:auto; padding-top:11px; border-top:1px solid #dfe9e2; gap:4px 8px; font-size:.89rem; }
+    .vpr-paper span,.vpr-paper div { flex-basis:100%; }
+    .vpr-paper span { display:flex; flex-wrap:wrap; gap:0 18px; }
+    .vpr-paper b { font-weight:600; }
+    .vpr-paper div { color:var(--vpr-muted); }
+    .vpr-paper em { font-style:normal; }
     .vpr-paper a { font-weight:650; }
     .vpr-card:last-child { grid-column:1/-1; }
     .vpr-exams { background:#e7eee4; border-radius:13px; padding:15px 22px; margin-top:16px; }
@@ -102,19 +122,27 @@
       .vpr-header .vpr-wrap { gap:4px 12px; padding-block:8px; }
       .vpr-header nav { gap:4px 12px; }
       .vpr-header nav a { font-size:.86rem; }
-      .vpr-hero,.vpr-grid,.vpr-steps,.vpr-modes { grid-template-columns:1fr; gap:14px; }
-      .vpr-hero { padding-block:20px; }
+      .vpr-hero,.vpr-grid,.vpr-steps,.vpr-modes,.vpr-compare { grid-template-columns:minmax(0,1fr); gap:12px; }
+      .vpr-hero { gap:10px; padding-block:13px 16px; }
+      .vpr-catalog-head { margin-bottom:10px; }
+      .vpr-related { margin-top:7px; gap:6px 14px; font-size:.89rem; }
+      .vpr-start select, .vpr-start button { padding-inline:8px; }
+      .vpr-start select { flex-basis:145px; }
+      .vpr-levels { padding-inline:12px; }
       h1 { margin-block:6px 10px; font-size:clamp(2rem,8.7vw,2.5rem); }
       h1 span { font-size:.59em; margin-top:.15em; }
-      .vpr-lead { font-size:1rem; margin-bottom:12px; line-height:1.45; }
+      .vpr-lead { font-size:1rem; margin-bottom:10px; line-height:1.45; }
       .vpr-demo { padding:11px 15px; border-radius:13px; }
       .vpr-demo summary { font-size:.96rem; }
       .vpr-card { padding:16px; }
       .vpr-card p { margin-block:9px 13px; }
       .vpr-heading small { flex-basis:auto; }
       .vpr-heading h3 { font-size:1.45rem; }
-      .vpr-levels { margin:2px 0 9px; font-size:.94rem; }
-      .vpr-paper { margin-top:13px; padding-top:10px; }
+      .vpr-levels { font-size:.94rem; }
+      .vpr-compare { gap:8px; }
+      .vpr-paper { padding-top:10px; font-size:.86rem; }
+      .vpr-paper span { gap:0 12px; }
+      .vpr-controls { margin-top:10px; }
       .vpr-exams { padding:13px 16px; gap:8px 16px; }
       .vpr-section { margin-bottom:25px; }
       .vpr-modes { padding:17px; }
@@ -125,12 +153,22 @@
     @media(max-width:550px) {
       .vpr-header nav { width:100%; justify-content:space-between; gap:3px; }
       .vpr-header nav a { padding-block:4px; font-size:clamp(.77rem,3.7vw,.92rem); }
-      .vpr-heading small { flex-basis:100%; }
+      .vpr-catalog-head h2 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+      .vpr-jumps { width:100%; }
+      .vpr-jumps a { flex:1; }
+      .vpr-jumps a:last-child { flex:auto; }
+      .vpr-heading .vpr-level + small { flex-basis:100%; }
       .vpr-controls a { flex:1 1 auto; }
       .vpr-exams strong { flex-basis:100%; }
     }
     @media(max-width:365px) {
-      .vpr-jumps a { min-width:35px; }
+      h1 { font-size:8.5vw; }
+      .vpr-jumps a { min-width:34px; }
+      .vpr-heading small { font-size:.82rem; }
+      .vpr-start select { flex-basis:145px; font-size:.87rem; padding-inline:5px; }
+      .vpr-start button { font-size:.86rem; padding-inline:5px; }
+      .vpr-paper span { gap:0 6px; }
+      .vpr-paper { font-size:.8rem; }
       .vpr-jumps a:last-child { font-size:.84rem; padding-inline:6px; }
       .vpr-controls a { padding-inline:8px; font-size:.86rem; }
     }
@@ -153,13 +191,13 @@
       "@type":"ItemList",
       "numberOfItems":7,
       "itemListElement":[
-        {"@type":"ListItem","position":1,"item":{"@type":"Course","name":"ВПР по математике · 5 класс","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g5","educationalLevel":"5 класс","description":"12 уроков по дробям, текстовым задачам, геометрии и логике.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
-        {"@type":"ListItem","position":2,"item":{"@type":"Course","name":"ВПР по математике · 6 класс","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g6","educationalLevel":"6 класс","description":"12 уроков по рациональным числам, процентам, делимости и симметрии.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
-        {"@type":"ListItem","position":3,"item":{"@type":"Course","name":"ВПР по математике · 7 класс, базовый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g7","educationalLevel":"7 класс, базовый уровень","description":"18 уроков по алгебре, геометрии, вероятности и статистике.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
-        {"@type":"ListItem","position":4,"item":{"@type":"Course","name":"ВПР по математике · 7 класс, углублённый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g7u","educationalLevel":"7 класс, углублённый уровень","description":"22 урока с дополнительными задачами на графы, многочлены, делимость и подсчёт вариантов.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
-        {"@type":"ListItem","position":5,"item":{"@type":"Course","name":"ВПР по математике · 8 класс, базовый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g8","educationalLevel":"8 класс, базовый уровень","description":"16 уроков по уравнениям, функциям, геометрии, вероятности и статистике.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
-        {"@type":"ListItem","position":6,"item":{"@type":"Course","name":"ВПР по математике · 8 класс, углублённый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g8u","educationalLevel":"8 класс, углублённый уровень","description":"20 уроков с дополнительными задачами на преобразования, параметры и обоснования.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
-        {"@type":"ListItem","position":7,"item":{"@type":"Course","name":"ВПР по математике · 10 класс","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g10","educationalLevel":"10 класс","description":"17 уроков по степеням, тригонометрии, функциям, стереометрии и вероятности.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}}
+        {"@type":"ListItem","position":1,"item":{"@type":"Course","name":"ВПР 2027 по математике · 5 класс","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g5","educationalLevel":"5 класс","description":"12 уроков по дробям, текстовым задачам, геометрии и логике.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
+        {"@type":"ListItem","position":2,"item":{"@type":"Course","name":"ВПР 2027 по математике · 6 класс","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g6","educationalLevel":"6 класс","description":"12 уроков по рациональным числам, процентам, делимости и симметрии.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
+        {"@type":"ListItem","position":3,"item":{"@type":"Course","name":"ВПР 2027 по математике · 7 класс, базовый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g7","educationalLevel":"7 класс, базовый уровень","description":"18 уроков по алгебре, геометрии, вероятности и статистике.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
+        {"@type":"ListItem","position":4,"item":{"@type":"Course","name":"ВПР 2027 по математике · 7 класс, углублённый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g7u","educationalLevel":"7 класс, углублённый уровень","description":"22 урока с дополнительными задачами на графы, многочлены, делимость и подсчёт вариантов.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
+        {"@type":"ListItem","position":5,"item":{"@type":"Course","name":"ВПР 2027 по математике · 8 класс, базовый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g8","educationalLevel":"8 класс, базовый уровень","description":"16 уроков по уравнениям, функциям, геометрии, вероятности и статистике.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
+        {"@type":"ListItem","position":6,"item":{"@type":"Course","name":"ВПР 2027 по математике · 8 класс, углублённый уровень","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g8u","educationalLevel":"8 класс, углублённый уровень","description":"20 уроков с дополнительными задачами на преобразования, параметры и обоснования.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}},
+        {"@type":"ListItem","position":7,"item":{"@type":"Course","name":"ВПР 2027 по математике · 10 класс","url":"https://mathexam.space/trainers/vpr-math/index.html?route=g10","educationalLevel":"10 класс","description":"17 уроков по степеням, тригонометрии, функциям, стереометрии и вероятности.","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"MathExam","url":"https://mathexam.space/"}}}
       ]
     }
   }
@@ -183,18 +221,27 @@
       <div>
         <div class="vpr-eyebrow">Бесплатно · без регистрации</div>
         <h1 id="vpr-title">ВПР 2027 по математике <span>5–8 и 10 классы</span></h1>
-        <p class="vpr-lead">Выберите класс и начните с диагностики. Решите пять заданий примерно за 10 минут и получите план повторения.</p>
-        <nav class="vpr-jumps" aria-label="Перейти к классу или номеру задания">
-          <a href="#g5" aria-label="5 класс">5</a>
-          <a href="#g6" aria-label="6 класс">6</a>
-          <a href="#g7" aria-label="7 класс">7</a>
-          <a href="#g8" aria-label="8 класс">8</a>
-          <a href="#g10" aria-label="10 класс">10</a>
-          <a href="#map">По номерам</a>
-        </nav>
+        <p class="vpr-lead">Узнайте, что повторить перед ВПР. Пять задач займут около 10 минут.</p>
+        <form class="vpr-start" action="/trainers/vpr-math/index.html" method="get" aria-label="Быстрая диагностика">
+          <select name="route" aria-label="Класс и уровень для диагностики">
+            <option value="g5">5 класс</option>
+            <option value="g6">6 класс</option>
+            <option value="g7">7 · базовый</option>
+            <option value="g7u">7 · углублённый</option>
+            <option value="g8">8 · базовый</option>
+            <option value="g8u">8 · углублённый</option>
+            <option value="g10">10 класс</option>
+          </select>
+          <input type="hidden" name="view" value="quick">
+          <button type="submit">Диагностика →</button>
+        </form>
+        <div class="vpr-related">
+          <a href="#choose-route">Курсы по классам</a>
+          <a href="/mcko/">МЦКО · 4–11 классы</a>
+        </div>
       </div>
       <details class="vpr-demo" id="area">
-        <summary>Изменится ли площадь треугольника?</summary>
+        <summary>Изменится ли площадь?</summary>
         <div class="vpr-graph">
           <svg viewBox="0 0 288 144" role="img" aria-label="Треугольник на сетке. Основание равно шести клеткам, высота равна четырём. Верхняя вершина движется параллельно основанию.">
             <defs>
@@ -221,28 +268,35 @@
         <a href="/trainers/vpr-math/index.html?route=g7&amp;lesson=g7-area&amp;task=g7-area-5">Задача на клетках · 7 класс</a>
       </details>
     </section>
-    <section class="vpr-section" aria-labelledby="choose-route">
-      <h2 id="choose-route">Выберите класс и уровень</h2>
-      <details class="vpr-levels">
-        <summary>Как выбрать уровень в 7 и 8 классах?</summary>
-        <p>Спросите учителя, какой вариант будет в школе. Можно начать с базового курса. В том же браузере результаты общих заданий сохраняются при смене уровня. В углублённом курсе добавятся четыре темы.</p>
-        <p><strong>7 класс.</strong> В <a href="#g7">базовом курсе</a> пригодится квадрат суммы. В <a href="#g7u">углублённом</a> попробуйте вычислить 50 × 52 через разность квадратов.</p>
-        <p><strong>8 класс.</strong> В <a href="#g8">базовом курсе</a> определите, между какими целыми числами лежит √30. В <a href="#g8u">углублённом</a> выясните, при каком значении a уравнение (a − 2)x = 6 не имеет решений.</p>
-      </details>
+    <section class="vpr-section" id="choose-route" aria-labelledby="courses-title">
+      <div class="vpr-catalog-head">
+        <h2 id="courses-title">Курсы по классам</h2>
+        <nav class="vpr-jumps" aria-label="Перейти к классу или номеру задания">
+          <a href="#g5" aria-label="5 класс">5</a>
+          <a href="#g6" aria-label="6 класс">6</a>
+          <a href="#levels7" aria-label="7 класс, оба уровня">7</a>
+          <a href="#levels8" aria-label="8 класс, оба уровня">8</a>
+          <a href="#g10" aria-label="10 класс">10</a>
+          <a href="#map">Карта ВПР</a>
+        </nav>
+      </div>
       <div class="vpr-grid">
         <article class="vpr-card" data-vpr-route="g5" id="g5">
           <div class="vpr-heading">
             <h3>5 класс</h3>
             <small>12 уроков · 72 задания</small>
           </div>
-          <p>Обыкновенные и десятичные дроби, задачи на части и движение, площади, объём и логика. Во сколько раз вырастет объём куба, если удвоить ребро?</p>
           <div class="vpr-controls">
             <a class="vpr-open" href="/trainers/vpr-math/index.html?route=g5" aria-label="Открыть курс 5 класса">Открыть курс</a>
             <a class="vpr-quick" href="/trainers/vpr-math/index.html?route=g5&amp;view=quick" aria-label="Диагностика за 5 класс">Диагностика</a>
           </div>
+          <p>Обыкновенные и десятичные дроби, задачи на части и движение, площадь и объём, логика и перебор вариантов. Куб с ребром 3 см сложили из кубиков с ребром 1 см. Какой объём останется, если убрать один кубик?</p>
+          <p class="vpr-plus"><strong>Дополнительно</strong> · <a href="/trainers/vpr-math/index.html?route=g5&amp;view=extra&amp;topic=grid">площадь на клетчатой бумаге</a> и <a href="/trainers/vpr-math/index.html?route=g5&amp;view=extra&amp;topic=cuts">задачи на распилы</a>.</p>
           <div class="vpr-paper">
             <a href="#map">ВПР · 17 заданий</a>
-            <span>№ 1–11 · № 12–17 с решением</span>
+            <em>Без калькулятора</em>
+            <span><b>Часть 1 · № 1–11</b> <b>Часть 2 · № 12–17</b></span>
+            <div>В первой части дайте краткий ответ, во второй запишите действия с пояснениями.</div>
           </div>
         </article>
         <article class="vpr-card" data-vpr-route="g6" id="g6">
@@ -250,30 +304,44 @@
             <h3>6 класс</h3>
             <small>12 уроков · 72 задания</small>
           </div>
-          <p>Рациональные числа, модуль, координатная прямая, НОД и НОК, отношения, проценты, симметрия и логика. Вернут ли цену к исходной скидка и такая же наценка в процентах?</p>
           <div class="vpr-controls">
             <a class="vpr-open" href="/trainers/vpr-math/index.html?route=g6" aria-label="Открыть курс 6 класса">Открыть курс</a>
             <a class="vpr-quick" href="/trainers/vpr-math/index.html?route=g6&amp;view=quick" aria-label="Диагностика за 6 класс">Диагностика</a>
           </div>
+          <p>Рациональные числа, модуль и координатная прямая, делимость, НОД и НОК, отношения, проценты и логика. В геометрии проверим симметрию и найдём площадь фигуры.</p>
+          <p class="vpr-plus"><strong>Дополнительно</strong> · <a href="/trainers/vpr-math/index.html?route=g6&amp;view=extra&amp;topic=mixed">порядок действий с дробями</a> и <a href="/trainers/vpr-math/index.html?route=g6&amp;view=extra&amp;topic=speed">средняя скорость</a>.</p>
           <div class="vpr-paper">
             <a href="#map">ВПР · 16 заданий</a>
-            <span>№ 1–11 · № 12–16 с решением</span>
+            <em>Без калькулятора</em>
+            <span><b>Часть 1 · № 1–11</b> <b>Часть 2 · № 12–16</b></span>
+            <div>В первой части дайте краткий ответ, во второй запишите действия с пояснениями.</div>
           </div>
         </article>
+        <details class="vpr-levels" id="levels7">
+          <summary>7 класс · Какой уровень выбрать?</summary>
+          <p>Уточните у учителя, какой вариант будет в школе. В двух курсах 18 общих уроков. При смене уровня прогресс по ним сохранится в этом браузере. В углублённом курсе ещё четыре урока.</p>
+          <div class="vpr-compare">
+            <a href="/trainers/vpr-math/index.html?route=g7&amp;lesson=g7-powers&amp;task=g7-powers-5"><strong>Базовый · открыть пример</strong> Найдите значение (x + 4)² − x² при x = 6.</a>
+            <a href="/trainers/vpr-math/index.html?route=g7u&amp;lesson=g7u-polynomials&amp;task=g7u-polynomials-3"><strong>Углублённый · открыть пример</strong> Вычислите 50 × 52 через разность квадратов.</a>
+          </div>
+        </details>
         <article class="vpr-card" data-vpr-route="g7" id="g7">
           <div class="vpr-heading">
             <h3>7 класс</h3>
             <span class="vpr-level">Базовый уровень</span>
             <small>18 уроков · 108 заданий</small>
           </div>
-          <p>Степени, квадрат суммы, уравнения, линейная функция, треугольники и статистика. Что станет со средним и медианой, если увеличить самое большое число?</p>
           <div class="vpr-controls">
             <a class="vpr-open" href="/trainers/vpr-math/index.html?route=g7" aria-label="Открыть базовый курс 7 класса">Открыть курс</a>
             <a class="vpr-quick" href="/trainers/vpr-math/index.html?route=g7&amp;view=quick" aria-label="Диагностика за 7 класс, базовый уровень">Диагностика</a>
           </div>
+          <p>Степени, уравнения, линейная функция, графики движения, треугольники, вероятность и статистика. Из формул сокращённого умножения разберём квадрат суммы.</p>
+          <p class="vpr-plus"><strong>Дополнительно</strong> · <a href="/trainers/vpr-math/index.html?route=g7&amp;view=extra&amp;topic=systems">системы линейных уравнений</a> и <a href="/trainers/vpr-math/index.html?route=g7&amp;view=extra&amp;topic=graphs">первые задачи на графы</a>.</p>
           <div class="vpr-paper">
             <a href="#map">ВПР · 17 заданий</a>
-            <span>Часть 1 · № 1–9 &nbsp; Часть 2 · № 10–17</span>
+            <em>Без калькулятора</em>
+            <span><b>Часть 1 · № 1–9</b> <b>Часть 2 · № 10–17</b></span>
+            <div>В обеих частях есть задания с кратким ответом и с полным решением.</div>
           </div>
         </article>
         <article class="vpr-card vpr-advanced" data-vpr-route="g7u" id="g7u">
@@ -282,30 +350,44 @@
             <span class="vpr-level">Углублённый уровень</span>
             <small>22 урока · 132 задания</small>
           </div>
-          <p>Все темы базового курса, графы, делимость, формулы сокращённого умножения и подсчёт вариантов. Можно ли пройти по каждой дороге ровно один раз?</p>
           <div class="vpr-controls">
             <a class="vpr-open" href="/trainers/vpr-math/index.html?route=g7u" aria-label="Открыть углублённый курс 7 класса">Открыть курс</a>
             <a class="vpr-quick" href="/trainers/vpr-math/index.html?route=g7u&amp;view=quick" aria-label="Диагностика за 7 класс, углублённый уровень">Диагностика</a>
           </div>
+          <p>В углублённых задачах разберём графы, разность квадратов, доказательства делимости и подсчёт вариантов с ограничениями. Можно ли пройти по каждой дороге ровно один раз?</p>
+          <p class="vpr-plus"><strong>Дополнительно</strong> · <a href="/trainers/vpr-math/index.html?route=g7u&amp;view=extra&amp;topic=systems">системы линейных уравнений</a> и <a href="/trainers/vpr-math/index.html?route=g7u&amp;view=extra&amp;topic=graphs">маршруты на графах</a>.</p>
           <div class="vpr-paper">
             <a href="#map">ВПР · 17 заданий</a>
-            <span>Часть 1 · № 1–9 &nbsp; Часть 2 · № 10–17</span>
+            <em>Без калькулятора</em>
+            <span><b>Часть 1 · № 1–9</b> <b>Часть 2 · № 10–17</b></span>
+            <div>В обеих частях есть задания с кратким ответом и с полным решением.</div>
           </div>
         </article>
+        <details class="vpr-levels" id="levels8">
+          <summary>8 класс · Какой уровень выбрать?</summary>
+          <p>Уточните у учителя, какой вариант будет в школе. В двух курсах 16 общих уроков. При смене уровня прогресс по ним сохранится в этом браузере. В углублённом курсе ещё четыре урока.</p>
+          <div class="vpr-compare">
+            <a href="/trainers/vpr-math/index.html?route=g8&amp;lesson=g8-roots&amp;task=g8-roots-5"><strong>Базовый · открыть пример</strong> Между какими соседними целыми числами лежит √30?</a>
+            <a href="/trainers/vpr-math/index.html?route=g8u&amp;lesson=g8u-transform&amp;task=g8u-transform-1"><strong>Углублённый · открыть пример</strong> Упростите √50 + √8 и найдите коэффициент при √2.</a>
+          </div>
+        </details>
         <article class="vpr-card" data-vpr-route="g8" id="g8">
           <div class="vpr-heading">
             <h3>8 класс</h3>
             <span class="vpr-level">Базовый уровень</span>
             <small>16 уроков · 96 заданий</small>
           </div>
-          <p>Алгебраические дроби, оценка корней, неравенства, квадратные уравнения и функции. В геометрии разберём теорему Пифагора, площади, окружность и подобие.</p>
           <div class="vpr-controls">
             <a class="vpr-open" href="/trainers/vpr-math/index.html?route=g8" aria-label="Открыть базовый курс 8 класса">Открыть курс</a>
             <a class="vpr-quick" href="/trainers/vpr-math/index.html?route=g8&amp;view=quick" aria-label="Диагностика за 8 класс, базовый уровень">Диагностика</a>
           </div>
+          <p>Алгебраические дроби, оценка корней, неравенства, квадратные уравнения, функции и вероятность. В геометрии разберём теорему Пифагора, площади, окружность и подобие.</p>
+          <p class="vpr-plus"><strong>Дополнительно</strong> · <a href="/trainers/vpr-math/index.html?route=g8&amp;view=extra&amp;topic=domain">допустимые значения переменной в дроби</a>.</p>
           <div class="vpr-paper">
             <a href="#map">ВПР · 17 заданий</a>
-            <span>Часть 1 · № 1–9 &nbsp; Часть 2 · № 10–17</span>
+            <em>Без калькулятора</em>
+            <span><b>Часть 1 · № 1–9</b> <b>Часть 2 · № 10–17</b></span>
+            <div>В обеих частях есть задания с кратким ответом и с полным решением.</div>
           </div>
         </article>
         <article class="vpr-card vpr-advanced" data-vpr-route="g8u" id="g8u">
@@ -314,14 +396,17 @@
             <span class="vpr-level">Углублённый уровень</span>
             <small>20 уроков · 120 заданий</small>
           </div>
-          <p>К базовым темам добавятся преобразования дробей и корней, рациональные уравнения с ограничениями, параметры, сравнение вероятностей и геометрические доказательства.</p>
           <div class="vpr-controls">
             <a class="vpr-open" href="/trainers/vpr-math/index.html?route=g8u" aria-label="Открыть углублённый курс 8 класса">Открыть курс</a>
             <a class="vpr-quick" href="/trainers/vpr-math/index.html?route=g8u&amp;view=quick" aria-label="Диагностика за 8 класс, углублённый уровень">Диагностика</a>
           </div>
+          <p>К базовым темам добавятся преобразования дробей и корней, рациональные уравнения, задачи с параметром и сравнение вероятностей. В доказательствах пригодятся подобие и свойства касательных.</p>
+          <p class="vpr-plus"><strong>Дополнительно</strong> · <a href="/trainers/vpr-math/index.html?route=g8u&amp;view=extra&amp;topic=domain">допустимые значения переменной</a> и <a href="/trainers/vpr-math/index.html?route=g8u&amp;view=extra&amp;topic=divisibility">задачи на делимость</a>.</p>
           <div class="vpr-paper">
             <a href="#map">ВПР · 17 заданий</a>
-            <span>Часть 1 · № 1–8 &nbsp; Часть 2 · № 9–17</span>
+            <em>Без калькулятора</em>
+            <span><b>Часть 1 · № 1–8</b> <b>Часть 2 · № 9–17</b></span>
+            <div>В обеих частях есть задания с кратким ответом и с полным решением.</div>
           </div>
         </article>
         <article class="vpr-card" data-vpr-route="g10" id="g10">
@@ -329,14 +414,18 @@
             <h3>10 класс</h3>
             <small>17 уроков · 102 задания</small>
           </div>
-          <p>Степени с рациональным показателем и корни, тригонометрия, прогрессии, функции и неравенства, планиметрия, стереометрия и вероятность. Как найти на окружности два разных угла с одинаковым синусом?</p>
           <div class="vpr-controls">
             <a class="vpr-open" href="/trainers/vpr-math/index.html?route=g10" aria-label="Открыть курс 10 класса">Открыть курс</a>
             <a class="vpr-quick" href="/trainers/vpr-math/index.html?route=g10&amp;view=quick" aria-label="Диагностика за 10 класс">Диагностика</a>
           </div>
+          <p>Степени с рациональным показателем и корни, тригонометрия, прогрессии, функции и неравенства, планиметрия, стереометрия и вероятность. Как найти на окружности два разных угла с одинаковым синусом?</p>
+          <p class="vpr-plus"><strong>Дополнительно</strong> · <a href="/trainers/vpr-math/index.html?route=g10&amp;view=extra&amp;topic=exponents">показательные</a> и <a href="/trainers/vpr-math/index.html?route=g10&amp;view=extra&amp;topic=logs">логарифмические уравнения</a>, если уже изучали их в школе.</p>
+          <p class="vpr-plus">К ЕГЭ можно начать готовиться уже сейчас. Выберите <a href="/ege-baza/">базовый</a> или <a href="/ege-profil/">профильный уровень</a>.</p>
           <div class="vpr-paper">
             <a href="#map">ВПР · 17 заданий</a>
-            <span>Часть 1 · № 1–9 &nbsp; Часть 2 · № 10–17</span>
+            <em>Без калькулятора</em>
+            <span><b>Часть 1 · № 1–9</b> <b>Часть 2 · № 10–17</b></span>
+            <div>В обеих частях есть задания с кратким ответом и с полным решением.</div>
           </div>
         </article>
       </div>
@@ -347,8 +436,8 @@
         <a href="/ege-profil/">10–11 классы · ЕГЭ профиль</a>
       </nav>
       <details class="vpr-info">
-        <summary>Если в школе уже прошли другие темы</summary>
-        <p>В 7 классе отдельно можно разобрать <a href="/trainers/linear-systems-trainer.html">системы линейных уравнений</a> и попробовать <a href="/trainers/vpr-math/index.html?route=g7u&amp;lesson=g8-networks">задачи на графы из углублённого курса</a>.</p>
+        <summary>Где ещё потренироваться?</summary>
+        <p>В 7 классе для более длинной тренировки можно открыть <a href="/trainers/linear-systems-trainer.html">системы линейных уравнений</a> и попробовать <a href="/trainers/vpr-math/index.html?route=g7u&amp;lesson=g8-networks">задачи на графы из углублённого курса</a>.</p>
         <p>В 10 классе порядок тем зависит от учебника. Если вы уже решаете показательные и логарифмические уравнения, попробуйте <a href="/trainers/college-logarithms/intro/">урок о связи степени и логарифма</a>.</p>
       </details>
     </section>
@@ -367,7 +456,7 @@
           </select>
         </label>
       </div>
-      <p>На ВПР работайте без калькулятора. В 5 и 6 классах в первой части нужен краткий ответ, во второй запишите действия с пояснениями. В 7, 8 и 10 классах задания с полным решением есть в обеих частях.</p>
+      <p>Посмотрите, где нужен краткий ответ, а где важно записать ход решения. Можно выбрать только первую или вторую часть работы.</p>
       <div data-vpr-map="g5">
         <p>Для выбора задания по номеру включите JavaScript. <a href="#choose-route">Ссылки на курсы</a> доступны выше.</p>
       </div>
@@ -375,8 +464,8 @@
     <section class="vpr-section" aria-labelledby="how-to-study">
       <h2 id="how-to-study">Как построить занятие</h2>
       <ol class="vpr-steps">
-        <li><strong>Вспомните правило.</strong> Разберите пример и объясните, почему стоит начать именно с этого действия.</li>
-        <li><strong>Пройдите задачу по шагам.</strong> Проверьте промежуточный ответ. Если застряли, откройте подсказку.</li>
+        <li><strong>Выберите тему.</strong> Пройдите <a href="#vpr-title">диагностику</a> из пяти заданий. По ошибкам и пропускам тренажёр подскажет, какие уроки повторить. Если тема уже известна, откройте её по <a href="#map">номеру ВПР</a>.</li>
+        <li><strong>Пройдите задачу по шагам.</strong> Вспомните правило и разберите пример. Проверьте промежуточный ответ. Если застряли, откройте подсказку.</li>
         <li><strong>Решите самостоятельно.</strong> Запишите ход решения в тетради. Сверьте каждый шаг с разбором и попробуйте ещё одну задачу.</li>
       </ol>
     </section>
@@ -389,7 +478,7 @@
         </div>
         <div>
           <h3>С классом</h3>
-          <p>На <a href="#map">карте</a> откройте номер, нажмите «Скопировать ссылку» и отправьте её классу. Для совместного разбора откройте задачу и нажмите «На общую доску».</p>
+          <p>На <a href="#map">карте</a> откройте номер. Нажмите «QR-код» и покажите его на проекторе или нажмите «Скопировать ссылку» и отправьте её классу. Для совместного разбора в задаче выберите «На общую доску».</p>
           <p><a href="/pedagogam/">Материалы для учителя</a></p>
         </div>
         <div>
