@@ -942,10 +942,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/index.html": {
-      "beforeSha256": "aff897b14c6801e32ca37c8ac07528808efa77c35c23eca779ecac05fc644454",
-      "afterSha256": "6ce040901c42c3c682ccf3efc4345df8dc54940fa60942536903527441ffe739",
+      "beforeSha256": "49eed1ec4caa211e723f8f0cfb05cc4df98ac73d7bb6eca81151c53b11a34579",
+      "afterSha256": "fe1fee5fdbc55c8da691b5963a04d19932e5df640d4099104e4ca3d4c9299896",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "019815cf2e65d260ca8f2f14af871603b5fcc55b"
     },
     "geometry-course/legacy7.html": {
       "beforeSha256": "504b3eada8b691f0264610922e4fa9ed05721aacae639edd4c61877de38910e7",
@@ -14707,6 +14707,23 @@
           "afterSha256": "7a147371d0f759a09ada066223df3f28b8efb225aa6a8567be436aadb603cf8b",
           "placement": "before-head-close",
           "sourceSha": "31a48eb2d6f85067c9d0a0c259d70aa1b790cedb"
+        }
+      },
+      "reason": "Обновление курса геометрии, кабинета и практики. Обе вставки навигации сохранены без изменений.",
+      "bindingScope": "Geometry pages listed here only."
+    },
+    {
+      "sourceBaseSha": "019815cf2e65d260ca8f2f14af871603b5fcc55b",
+      "task": "docs/tasks/GEOMETRY_REVIEW_20270101.md",
+      "changedPaths": [
+        "geometry-course/index.html"
+      ],
+      "previousBindings": {
+        "geometry-course/index.html": {
+          "beforeSha256": "aff897b14c6801e32ca37c8ac07528808efa77c35c23eca779ecac05fc644454",
+          "afterSha256": "6ce040901c42c3c682ccf3efc4345df8dc54940fa60942536903527441ffe739",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
         }
       },
       "reason": "Обновление курса геометрии, кабинета и практики. Обе вставки навигации сохранены без изменений.",
