@@ -17,21 +17,28 @@ function short(t,[a,b,c,d,e,f,g,h]) {
     case 'height': return a*b/Math.hypot(a,b);
     case 'median': return Math.hypot(a,b)/2;
     case 'inscribed': return a/2;
+    case 'tangent-secant': return Math.sqrt(a*(a+b));
+    case 'trapezoid-area': return (a+b)*Math.sqrt(c*c-((a-b)/2)**2)/2;
+    case 'cosine-rule': return Math.sqrt(a*a+b*b-2*a*b*Math.cos(c*Math.PI/180));
     case 'bisector': return c*a*b/2*a/(a+b);
     case 'vector-sum': return Math.hypot(a+c,b+d);
     case 'vector-square': return -((c-a)**2+(d-b)**2);
     case 'scalar': return (c-a)*(g-e)+(d-b)*(h-f);
     case 'orthogonal': return -(a*c+b*d)/(a*e+b*f);
     case 'cylinder': return 2*Math.sqrt(a/b);
+    case 'sphere': return a**3/6;
     case 'corner': return a*b*c/6;
     case 'pour': return a-a/b**2;
     case 'complement': return (a-b)/a;
     case 'seating': return 2/(a-1);
+    case 'draw': return (a/b-1)/(a-1);
     case 'disjoint': return Array.from({length:b},(_,i)=>i+1).filter(x=>x<c||x>=d).length/b;
     case 'parallel': return (1-a)*b+(1-b)*a+(1-a)*(1-b);
     case 'total': return (a*b+(100-a)*c)/10000;
+    case 'weather': return 1-(a*b+(1-a)*c);
     case 'bayes': return Math.floor(100*a*b/(a*b+c*(100-a))+.500000001)/100;
     case 'power': return Math.log(c)/Math.log(a)-b;
+    case 'simple-log': return a**c-b;
     case 'squaring': return (a-2*c+Math.sqrt(a*a-4*a*c+4*b))/2;
     case 'log-base': return (1+Math.sqrt(1+4*c))/2-a;
     case 'powers': return a**(b/c)-Math.log(e)/Math.log(d);
@@ -41,6 +48,8 @@ function short(t,[a,b,c,d,e,f,g,h]) {
     }
     case 'tangent': return (v-y)/(u-x);
     case 'sign-changes': return pts.slice(1).filter((p,i)=>p[1]*pts[i][1]<0).length;
+    case 'maxima': return pts.slice(1).filter((p,i)=>pts[i][1]>0&&p[1]<0).length;
+    case 'parallel-tangent': return x+(a-y)*(u-x)/(v-y);
     case 'integral': return (u-x)*(v+y)/2;
     case 'energy': return Math.sqrt(a*c/b);
     case 'half-life': return b/Math.log2(c);
@@ -50,19 +59,27 @@ function short(t,[a,b,c,d,e,f,g,h]) {
       return (a+Math.sqrt(a*a+time*time*d*d))/time;
     }
     case 'alloy': return c*(2*(d-a)/(b-a)-1);
+    case 'pipes': return 1/(1/a-1/b);
     case 'teams': return 2*d/(1/a+1/b+1/c);
     case 'parabola': return a*a*(v-y)+y;
+    case 'hyperbola': return y+(v-y)*(1/a-1/x)/(1/u-1/x);
+    case 'root-graph': return y+(v-y)*Math.sqrt(a/(u-x));
+    case 'log-graph': return a*Math.log(b+1-x)/Math.log(u+1-x);
     case 'exponential': return (v-y+1)**a+y-1;
     case 'intersection': return ((v-y)/(u-x))**2-1;
-    case 'cubic': case 'exp-min': case 'exp-square': {
+    case 'cubic': case 'exp-min': case 'exp-square': case 'log-max': case 'ratio-min': {
       const fn={
+        'ratio-min':x=>(x*x+a)/x,
+        'log-max':x=>Math.log(x+a)-x+b,
         'cubic':x=>x*x*(a-x)+b,
         'exp-min':x=>a*(x+b)*Math.exp(x+c),
         'exp-square':x=>a*((x+b)**2+c)*Math.exp(d-x)
       }[t.kind];
-      const [l,r] = t.kind==='cubic' ? [c,d] : t.kind==='exp-min' ? [0,30] : [e,f];
+      const [l,r] = t.kind==='cubic' ? [c,d] : t.kind==='exp-min' ? [0,30] :
+        t.kind==='ratio-min' ? [.5,30] : t.kind==='log-max' ? [.5-a,20] : [e,f];
+      const minimum=['exp-min','ratio-min'].includes(t.kind);
       let best=l;
-      for(let x=l;x<=r;x+=.5) if (t.kind==='exp-min'?fn(x)<fn(best):fn(x)>fn(best)) best=x;
+      for(let x=l;x<=r;x+=.5) if (minimum?fn(x)<fn(best):fn(x)>fn(best)) best=x;
       return byX ? best : fn(best);
     }
     default: throw new Error(t.kind);
@@ -105,9 +122,10 @@ function long(t,[a,b,c,d,e]) {
       if(t.kind==='skew') assert(close(ratio,b/a)&&close(final,Math.sqrt(c*c-b*b)));
       return;
     case 15:
-      for(let i=-2;i<100;i++) {
+      for(let i=-12;i<100;i++) {
         const x=i/2;
-        const match=t.kind==='even-zero'?x+b!==0&&(x+a)**2/(x+b)>=0:
+        const match=t.kind==='power-inequality'?c**x+d!==0&&(a**x+b)/(c**x+d)<=0:
+          t.kind==='even-zero'?x+b!==0&&(x+a)**2/(x+b)>=0:
           t.kind==='log-difference'?x+d>0&&(x+b)/(x+d)>=2:
           x+a>0&&x+a!==1&&Math.log((x+b)**2+1)/Math.log(x+a)<=0;
         assert.equal(contains(x),match,'x='+x);

@@ -87,11 +87,11 @@ async function run(browser,width,height) {
     }
     // The optional follow-up can be solved without opening the explanation.
     const task=cases[2].change,probe=$('#transfer-3'),input=$('#result-3');
-    assert.equal(await $('.task-switch button').count(),3);
+    assert.equal(await $('.task-switch button').count(),topic==='percent'?4:3);
     await $('.task-switch button').nth(2).press('Enter');
     assert(await $('#transfer-2 .explain').isHidden());
     await $('#transfer-2 .try-change').press('Enter');
-    assert.equal(await $('.task-switch button').count(),4);
+    assert.equal(await $('.task-switch button').count(),topic==='percent'?5:4);
     assert.equal(await probe.locator('h2').innerText(),task.prompt);
     assert.equal(await input.inputValue(),'');
     await enter(input,'1/0');
@@ -117,7 +117,7 @@ async function run(browser,width,height) {
     await probe.locator('.next-task').press('Enter');
     assert(await $('#transfer-2').isVisible());
     await $('#transfer-2 .try-change').press('Enter');
-    assert.equal(await $('.task-switch button').count(),4);
+    assert.equal(await $('.task-switch button').count(),topic==='percent'?5:4);
     assert(!await input.isEditable());
     assert((await probe.locator('.note').innerText()).includes(repeated));
     await probe.locator('summary').press('Enter');
@@ -192,7 +192,16 @@ async function run(browser,width,height) {
   await click('#choose-discovery');await click('#choose-practice');
   for (const v of [15,600,60,900]) {await enter($('#answer'),v);await click('#next-step')}
   assert.match(await $('#summary-text').innerText(),/3 разных шагов.*5 разных шагов/);
-  await click('#transfer-after');await click('#choose-practice');
+  await click('#transfer-after');
+  assert(await $('#transfer-4').isVisible(),'Direct percentage is offered before reverse percentage');
+  assert(await $('#transfer-4 .explain').isHidden());
+  await enter($('#result-4'),'150');
+  assert.match(await $('#transfer-message-4').innerText(),/размер скидки/);
+  await enter($('#result-4'),'1100');
+  assert.match(await $('#transfer-message-4').innerText(),/исправил/);
+  await $('#transfer-4 .next-task').press('Enter');
+  assert(await $('#transfer-0').isVisible());
+  await click('#choose-practice');
   assert(await $('#summary').isVisible());
   // A score screen and a blank step without a model contain no new
   // explanation. Earlier support still belongs in the record.

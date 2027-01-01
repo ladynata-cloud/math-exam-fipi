@@ -1,5 +1,11 @@
 (() => {
 'use strict';
+if (new URLSearchParams(location.search).get('mode') === 'reason' &&
+    typeof profileReasonCore === 'function' && typeof profileReasonRu === 'function' &&
+    typeof startProfileReason === 'function') {
+  startProfileReason();
+  return;
+}
 const $ = id => document.getElementById(id);
 const circle = `<svg viewBox="0 0 242 164" role="img" aria-label="Левая полуокружность. Границы без подписей, верхняя левая точка подписана 3π/4, нижняя −3π/4">
   <g fill="none" stroke="#667c87" stroke-width="1.5">
@@ -125,6 +131,8 @@ function choices(id,callback) {
 }
 function render() {
   const c=cases[current];
+  const compare = $('reason-link');
+  if (compare) compare.href = 'expert-eye.html?mode=reason&task=' + parseInt(c.task,10);
   update();
   line=score=undefined;
   $('heading').textContent='№'+parseInt(c.task,10)+' · '+c.heading;

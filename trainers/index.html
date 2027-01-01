@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Каталог тренажёров по математике — от 5 класса до ЕГЭ | MathExam</title>
-  <meta name="description" content="Каталог тренажёров MathExam: арифметика, дроби, деление столбиком (уголком), геометрия, задания ОГЭ и ЕГЭ. Выберите тему и откройте упражнение в браузере.">
+  <meta name="description" content="Бесплатные интерактивные тренажёры по математике: 5–11 классы, ОГЭ и ЕГЭ. Дроби, проценты, уравнения и геометрия онлайн — выберите тему, класс или учебник.">
   <link rel="canonical" href="https://mathexam.space/trainers/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Каталог тренажёров по математике — от 5 класса до ЕГЭ | MathExam">
-<meta property="og:description" content="Каталог тренажёров MathExam: арифметика, дроби, деление столбиком (уголком), геометрия, задания ОГЭ и ЕГЭ. Выберите тему и откройте упражнение в браузере.">
+<meta property="og:description" content="Бесплатные интерактивные тренажёры по математике: 5–11 классы, ОГЭ и ЕГЭ. Дроби, проценты, уравнения и геометрия онлайн — выберите тему, класс или учебник.">
 <meta property="og:url" content="https://mathexam.space/trainers/">
 <meta property="og:site_name" content="MathExam">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Каталог тренажёров по математике — от 5 класса до ЕГЭ | MathExam">
-<meta name="twitter:description" content="Каталог тренажёров MathExam: арифметика, дроби, деление столбиком (уголком), геометрия, задания ОГЭ и ЕГЭ. Выберите тему и откройте упражнение в браузере.">
+<meta name="twitter:description" content="Бесплатные интерактивные тренажёры по математике: 5–11 классы, ОГЭ и ЕГЭ. Дроби, проценты, уравнения и геометрия онлайн — выберите тему, класс или учебник.">
   <link rel="stylesheet" href="/assets/site.css">
   <style>
     .wrap{width:min(1120px,92%);margin-inline:auto}
@@ -69,6 +69,11 @@
     .catalog-lessons li{outline:1px solid var(--line)}
     .empty,.note{margin:16px 0 32px;padding:22px}
     .note .btn{margin-top:12px}
+    #kak-zanimatsya,#kak-zanimatsya a{scroll-margin-top:90px}
+    #kak-zanimatsya ol{padding-inline-start:1.4em;margin:12px 0}
+    #kak-zanimatsya li+li{margin-top:8px}
+    @media(max-width:980px){#kak-zanimatsya,#kak-zanimatsya a{scroll-margin-top:9rem}}
+    @media(max-width:520px){#kak-zanimatsya,#kak-zanimatsya a{scroll-margin-top:14rem}}
     .topic-index{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.95rem;margin-bottom:12px}
     .topic-index a{padding:4px 0}
     .catalog-active .topic-index{display:none}
@@ -111,8 +116,8 @@
   <section class="hero" aria-labelledby="catalog-title">
     <div class="hero-grid">
       <div>
-        <h1 id="catalog-title">Тренажёры по математике</h1>
-        <p>Найди занятие по теме, классу или фамилии автора учебника.</p>
+        <h1 id="catalog-title">Каталог тренажёров по математике</h1>
+        <p>Бесплатные интерактивные тренажёры для 5–11 классов, ОГЭ и ЕГЭ. Найди занятие по теме, классу или фамилии автора учебника и решай онлайн.</p>
         <div role="search" class="search-box" hidden>
           <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15L22 22"/></svg>
           <input id="search" class="search" type="search" aria-label="Найти тренажёр по теме, классу или учебнику" placeholder="Проценты, 6 класс" autocomplete="off" maxlength="160" aria-controls="catalog">
@@ -148,6 +153,7 @@
   </section>
   <nav class="topic-index" aria-label="Тематический указатель">
     <a href="/trainers/practice-topics/">Практика по темам</a>
+    <a href="#kak-zanimatsya">Как заниматься самостоятельно</a>
     <a href="./trainer-board.html">Тренажёр с доской</a>
     <a href="./teatr-formul-daily.html">Театр формул</a>
     <a href="../oge/">Курс ОГЭ</a>
@@ -838,6 +844,16 @@
     </section>
     <!-- seo-catalog-fallback:catalog:end -->
   </div>
+  <section class="note" id="kak-zanimatsya" aria-labelledby="kak-zanimatsya-title">
+    <h2 id="kak-zanimatsya-title">Как заниматься самостоятельно</h2>
+    <p>Открытые тренажёры MathExam бесплатны: для решения заданий в браузере не нужно входить в личный кабинет. В одних заданиях проверяются промежуточные шаги, в других — итоговый ответ. Сначала попробуй решить сам, а помощь открывай, если не знаешь, как продолжить.</p>
+    <ol>
+      <li><strong>Найди, где возникла трудность.</strong> Если не получается сложение дробей, начни с <a href="/route/fractions/">общего знаменателя и одинаковых долей</a>. Если трудно записать преобразования, открой <a href="/trainers/simple-equations-stepwise.html">простые уравнения по шагам</a>.</li>
+      <li><strong>Отработай одно действие.</strong> Например, реши <a href="/trainers/percent-proportion-word-problems-6.html">задачи на проценты и пропорции</a>, записывая, какие величины известны, или потренируй <a href="/trainers/long-division-stepwise.html">деление уголком</a>, не пропуская разряды.</li>
+      <li><strong>Проверь себя на другом примере.</strong> После разбора дробей попробуй <a href="/route/fractions/check/">самостоятельные задачи на сложение и вычитание</a>. Если уже готовишься к экзамену, перейди к <a href="/trainers/oge-task9-equations.html">уравнениям из ОГЭ № 9</a>.</li>
+    </ol>
+    <p>Если хочется идти по программе класса, выбери <a href="/courses/">курс по учебнику</a>. Один верный ответ ещё не означает, что тема освоена: вернись к ней позже и реши новый пример без подсказки.</p>
+  </section>
   <section class="note">
     <h2>Материалы для учителя</h2>
     <p>На уроке и дома тренажёрами можно пользоваться бесплатно. <a href="/kollegam/">Как поделиться заданием и указать автора</a></p>

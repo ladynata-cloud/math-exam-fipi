@@ -147,6 +147,53 @@ async function checkNews(page, origin, javaScriptEnabled) {
   console.log('NOVINKI_OK', items.length, 'static links, 320/1280, JS', javaScriptEnabled);
 }
 
+async function checkCatalogPracticeGuide(page, origin, javaScriptEnabled) {
+  for (const width of [320, 390, 1280]) {
+    await page.setViewportSize({width, height: 900});
+    await page.goto(origin + '/trainers/');
+    const heading = page.locator('main h1');
+    assert.match(await heading.innerText(), /Каталог тренажёров по математике/);
+    if (javaScriptEnabled) {
+      const search = page.locator('#search');
+      await search.fill('проценты, 6 класс');
+      assert(await page.locator('#catalog [data-card]:visible').count() > 0);
+      await page.locator('#catalog-reset').click();
+    }
+    const jump = page.locator('nav.topic-index a[href="#kak-zanimatsya"]');
+    await jump.click();
+    assert.equal(new URL(page.url()).hash, '#kak-zanimatsya');
+    // A native anchor scrolls even when page scripts are off. Poll from Node
+    // so the assertion does not rely on requestAnimationFrame in that page.
+    const deadline = Date.now() + 30000;
+    let previous, visibleAndSettled = false;
+    do {
+      const view = await page.evaluate(() => {
+        const title = document.getElementById('kak-zanimatsya-title').getBoundingClientRect();
+        const header = document.querySelector('header.site-header').getBoundingClientRect();
+        return {top: title.top, bottom: title.bottom, header: header.bottom, height: innerHeight, scrollY};
+      });
+      visibleAndSettled = view.top >= view.header - 1 && view.bottom <= view.height &&
+        view.bottom > view.top && view.top === previous?.top && view.scrollY === previous?.scrollY;
+      previous = view;
+      if (!visibleAndSettled) await new Promise(resolve => setTimeout(resolve, 80));
+    } while (!visibleAndSettled && Date.now() < deadline);
+    assert(visibleAndSettled, 'catalog guide obscured: ' + JSON.stringify({width, javaScriptEnabled, ...previous}));
+    const guide = page.locator('#kak-zanimatsya');
+    const links = guide.locator('a');
+    assert.equal(await links.count(), 7);
+    for (let i = 0; i < await links.count(); i++) {
+      const link = links.nth(i);
+      await link.scrollIntoViewIfNeeded();
+      const rects = await link.evaluate(a => [...a.getClientRects()].map(r => ({left:r.left, right:r.right, width:r.width, height:r.height})));
+      assert(rects.length && rects.every(r => r.width > 0 && r.height > 0 && r.left >= -1 && r.right <= width + 1), 'catalog guide link fits ' + width);
+    }
+    const first = guide.locator('a[href="/route/fractions/"]');
+    await Promise.all([page.waitForURL(url => url.pathname === '/route/fractions/'), first.click()]);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://mathexam.space/route/fractions/');
+  }
+  console.log('SEO_CATALOG_GUIDE_BROWSER_OK: 320/390/1280, real guide link and direct jump, JavaScript ' + javaScriptEnabled);
+}
+
 async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
   const path = '/trainers/discovery-workshop.html';
   const canonical = 'https://mathexam.space' + path;
@@ -353,6 +400,7 @@ async function checkLearningEntries(page, origin, javaScriptEnabled) {
       await checkNews(page, origin, javaScriptEnabled);
       await checkRootSelection(page, origin, javaScriptEnabled);
       await checkWorkshopEntrance(page, origin, javaScriptEnabled);
+      await checkCatalogPracticeGuide(page, origin, javaScriptEnabled);
       await checkLearningEntries(page, origin, javaScriptEnabled);
       await checkVilenkinEntrances(page, origin, javaScriptEnabled);
       for (let i = 0; i < legacy.length; i++) {

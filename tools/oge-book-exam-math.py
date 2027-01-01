@@ -4,7 +4,7 @@ Visible prompts/tables/SVG geometry are the evidence. Production task objects,
 generators, checker functions and hidden answer parameters are never evaluated.
 Only explicitly reviewed prompt+geometry fixtures may receive a PASS.
 """
-import argparse, datetime, hashlib, json, math, pathlib, re, sys
+import argparse, datetime, hashlib, json, math, pathlib, re, subprocess, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 from oge_seo_preservation import PAGES as SEO_PAGES, restore_seo_description
@@ -70,6 +70,38 @@ COLLECTION_ENTRIES = {
          '235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197'),
 }
 
+# #1450 changes feedback and the opt-in notation mode, not the first
+# reviewed exercise. Bind the served bytes AND reverse the exact inline
+# delta to the previously reviewed complete page. No fixture is repinned.
+TASK6_COLLECTION_LIVE_SHA = '31abad82c5ffd05d8e19630fb001aa631335682e74223eabc31a617db2cfbceb'
+
+
+def restore_task6_collection_page(raw):
+    if digest(raw) != TASK6_COLLECTION_LIVE_SHA:
+        raise ValueError('Unreviewed task 6 collection page')
+    script = r"""
+const fs = require('node:fs'), assert = require('node:assert/strict');
+const {restoreTask6AnswerFormat} = require(process.argv[1]);
+const html = fs.readFileSync(0, 'utf8');
+const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+assert.equal(blocks.length, 1);
+const block = blocks[0], start = block.index + '<script>'.length;
+const prior = restoreTask6AnswerFormat(block[1]);
+process.stdout.write(html.slice(0, start) + prior + html.slice(start + block[1].length));
+"""
+    try:
+        result = subprocess.run(
+            ['node', '-e', script, str(ROOT / 'tools/task6-assessment-preservation.cjs')],
+            input=raw, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            check=True, timeout=15).stdout
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError('Task 6 exact inverse failed') from exc
+    reviewed = COLLECTION_ENTRIES['67', '/trainers/oge-task6-fractions.html'][1]
+    if digest(result) != reviewed:
+        raise ValueError('Task 6 predecessor differs from reviewed page')
+    return result
+
+
 # Only the source practice screen now states the credit rule before submission.
 # The pinned first question, next control, geometry and all six answers stay exact.
 PERCENT_ROUTE = '/trainers/oge-1-5-trainers/percent-table-trainer.html'
@@ -123,6 +155,9 @@ def without_trainer_entry(record, text):
             if digest(prior) != LITRES[file]['afterSha256']:
                 raise ValueError('Unreviewed quadrilateral lesson')
             historical = restore_litres_edits(file, prior)
+        elif record['id'] == '67':
+            html_sha = TASK6_COLLECTION_LIVE_SHA
+            historical = restore_task6_collection_page(raw)
         else:
             html_sha = reviewed_sha
             historical = restore_litres_edits(file, raw)
@@ -447,7 +482,16 @@ def collection_context_selftest():
     widget = '/assets/assistant/navigator-widget.js'
     for (ident, route), (caption, reviewed_sha) in COLLECTION_ENTRIES.items():
         page_sha = digest((ROOT / route[1:]).read_bytes())
-        if ident in ('58', '59'):
+        if ident == '67':
+            assert page_sha == TASK6_COLLECTION_LIVE_SHA != reviewed_sha
+            assert digest(restore_task6_collection_page((ROOT / route[1:]).read_bytes())) == reviewed_sha
+            try:
+                restore_task6_collection_page((ROOT / route[1:]).read_bytes() + b'\n')
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('Unreviewed task 6 bytes must be rejected')
+        elif ident in ('58', '59'):
             assert page_sha != reviewed_sha
         else:
             assert page_sha == reviewed_sha
@@ -459,7 +503,7 @@ def collection_context_selftest():
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
         assert accepted(record, visible)
-        if ident in ('58', '59'):
+        if ident in ('58', '59', '67'):
             # A valid old hash is not a receipt for today's served page.
             stale = copy.deepcopy(record)
             stale['publicWayfinding']['servedHtmlSha256'] = reviewed_sha

@@ -300,7 +300,15 @@ async function runWorkshopExperiments(browser, origin) {
     assert.match(await page.locator('#observation').innerText(),/Квадрат/);
     await page.getByRole('button',{name:'По диагонали'}).press('Enter');
     assert.match(await page.locator('#observation').innerText(),/Прямоугольник/);
-    await page.locator('#controls input').press('ArrowRight');
+    const t = page.locator('#controls input');
+    assert(await t.isHidden() && await t.isDisabled(), 'fixed plane has no adjustable parameter');
+    assert.match(await page.locator('#visual .legend').innerText(),/x = y/);
+    const previous = await t.inputValue();
+    await page.getByRole('button',{name:'Вернуть наклонную плоскость'}).press('Enter');
+    assert(await t.isVisible() && await t.isEnabled());
+    assert.equal(await t.inputValue(),previous);
+    await t.press('ArrowRight');
+    assert(Number(await t.inputValue()) > Number(previous));
     assert.match(await page.locator('#visual .legend').innerText(),/x \+ y \+ z/);
 
     await page.goto(origin + '/trainers/discovery-workshop.html?topic=percent&start=practice');

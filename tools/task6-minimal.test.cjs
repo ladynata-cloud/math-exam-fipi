@@ -291,3 +291,136 @@ test('all 174 tasks render and open a nonempty first hint without runtime errors
 // Run the focused scoring tests in the existing Task 6 job.
 require('./task6-independent-20261226.cjs');
 require('./task6-assessment-preservation.test.cjs');
+
+function chooseExamNotation(ui) {
+  ui.get('settings').open = true;
+  assert.ok(visible(ui.get('examFormat')));
+  ui.get('examFormat').click();
+  assert.equal(ui.get('examFormat').checked, true);
+  ui.get('settings').open = false;
+}
+function checkAnswer(ui, text) {
+  ui.enter('ans', text);
+  ui.get('check').click();
+}
+test('exam notation is optional, preserves progress, and reports equivalent fractions separately from errors', t=>{
+  const ui=boot(t);
+  assert.equal(ui.get('examFormat').checked,false);
+  assert.equal(visible(ui.get('examFormat')),false);
+  const first=ui.snapshot();
+  chooseExamNotation(ui);
+  assert.equal(ui.snapshot(),first,'Changing notation cannot alter progress');
+  assert.ok(visible(ui.get('formatHint')));
+  checkAnswer(ui,'-62/100');
+  assert.match(ui.get('mark').textContent,/Значение верно.*бланка/);
+  assert.equal(ui.get('mark').classList.contains('bad'),false);
+  assert.equal(ui.evaluate('answeredCur'),false);
+  assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0);
+  assert.equal(ui.evaluate('currentRecord().status'),null);
+  assert.equal(ui.evaluate('streak'),0);
+  checkAnswer(ui,'-0,62');
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-first');
+  assert.equal(ui.evaluate('streak'),1);
+  ui.get('examFormat').click();
+  assert.equal(ui.evaluate('answeredCur'),true,'Switching cannot reopen a completed task');
+  assert.equal(ui.evaluate('streak'),1);
+  ui.key('ans');
+  assert.equal(ui.evaluate('pos'),1);
+  checkAnswer(ui,'18/10');
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-first');
+  assert.equal(ui.evaluate('streak'),2);
+});
+
+test('all 174 answers respect exact arithmetic and requested notation with no rounding', t=>{
+  const ui=boot(t);
+  ui.evaluate("cat='all';startSet()");
+  chooseExamNotation(ui);
+  const bank=JSON.parse(ui.evaluate('JSON.stringify(TASKS)'));
+  const counts={finite:0,numerator:0,fraction:0};
+  for(const [i,task] of bank.entries()){
+    ui.evaluate(`pos=${i};renderTask()`);
+    const n=BigInt(task.n),d=BigInt(task.d);
+    if(task.mode==='numerator'){
+      counts.numerator++;
+      checkAnswer(ui,n+'/1');
+      assert.equal(ui.evaluate('answeredCur'),false, i);
+      assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0,i);
+      assert.match(ui.get('mark').textContent,/целым числом/);
+      checkAnswer(ui,n+'.0');
+      assert.equal(ui.evaluate('answeredCur'),false,i);
+      checkAnswer(ui,String(n));
+    }else if(task.term){
+      counts.finite++;
+      checkAnswer(ui,n*2n+'/'+(d*2n));
+      assert.equal(ui.evaluate('answeredCur'),false,i);
+      assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0,i);
+      assert.match(ui.get('mark').textContent,/Значение верно/);
+      let denominator=d,scale=1n,digits=0;
+      while(scale%denominator!==0n&&digits<30){scale*=10n;digits++;}
+      assert.equal(scale%denominator,0n,i);
+      let coeff=n*scale/denominator;
+      const sign=coeff<0n?'-':'';
+      let raw=String(coeff<0n?-coeff:coeff).padStart(digits+1,'0');
+      if(digits)raw=raw.slice(0,-digits)+','+raw.slice(-digits);
+      checkAnswer(ui,sign+raw);
+    }else{
+      counts.fraction++;
+      assert.match(ui.get('formatHint').textContent,/учебный пример вне формата бланка/);
+      checkAnswer(ui,n*2n+'/'+(d*2n));
+    }
+    assert.equal(ui.evaluate('answeredCur'),true,i);
+    assert.equal(ui.evaluate('currentRecord().status'),'solved-first',i);
+  }
+  assert.deepEqual(counts,{finite:166,numerator:3,fraction:5});
+  assert.equal(ui.evaluate('summarizeRecords(order,records).independent'),174);
+  assert.equal(ui.evaluate('streak'),174);
+});
+
+test('opposite sign feedback is exact, does not disclose the result, and counts a mathematical error',t=>{
+  const ui=boot(t);
+  ui.evaluate("cat='all';startSet()");
+  const index=ui.evaluate("TASKS.findIndex(t=>t.mode==='value'&&t.n<0)");
+  ui.evaluate(`pos=${index};renderTask()`);
+  const task=JSON.parse(ui.evaluate('JSON.stringify(TASKS[order[pos]])'));
+  checkAnswer(ui,(-task.n*2)+'/'+(task.d*2));
+  assert.match(ui.get('mark').textContent,/по модулю верно.*знак/);
+  assert.equal(ui.evaluate('currentRecord().wrongAttempts'),1);
+  assert.equal(ui.evaluate('answeredCur'),false);
+  assert.equal(ui.evaluate('currentRecord().answerWasRevealed'),false);
+  checkAnswer(ui,task.n+'/'+task.d);
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-retry');
+  // Zero cannot have an opposite sign.
+  const zero=ui.evaluate("TASKS.findIndex(t=>t.n===0)");
+  ui.evaluate(`pos=${zero};renderTask()`);
+  checkAnswer(ui,'1');
+  assert.doesNotMatch(ui.get('mark').textContent,/по модулю/);
+  checkAnswer(ui,'-0');
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-retry');
+});
+test('opposite sign in a guided step leaves the learner on that step and cannot earn independent credit',t=>{
+  const ui=boot(t);
+  ui.get('hintToggle').click();
+  const step=currentPlan(ui).steps[0];
+  assert.notEqual(step.expected[0],0n);
+  ui.enter('stepAnswer', rationalText([-step.expected[0],step.expected[1]]));
+  ui.get('stepCheck').click();
+  assert.match(ui.get('stepFeedback').textContent,/по модулю верно.*знак/);
+  assert.equal(ui.evaluate('hintSession().index'),0);
+  assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0);
+  chooseExamNotation(ui);
+  checkAnswer(ui,'-31/50');
+  assert.equal(ui.evaluate('answeredCur'),false);
+  checkAnswer(ui,'-0,62');
+  assert.equal(ui.evaluate('currentRecord().status'),'supported');
+  assert.equal(ui.evaluate('summarizeRecords(order,records).independent'),0);
+});
+test('numerator prompts acknowledge correct expression value without accepting the wrong requested quantity',t=>{
+  const ui=boot(t);
+  ui.showTask(ui.evaluate("TASKS.findIndex(t=>t.mode==='numerator')"));
+  const plan=currentPlan(ui);
+  checkAnswer(ui,rationalText(plan.final));
+  assert.match(ui.get('mark').textContent,/Значение выражения верно.*только числитель/);
+  assert.equal(ui.evaluate('answeredCur'),false);
+  checkAnswer(ui,String(plan.answer[0]));
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-retry');
+});

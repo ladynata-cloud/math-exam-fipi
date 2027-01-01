@@ -31,9 +31,16 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
  }
  // The changed condition has its own history and becomes reachable
  // only from a completed task. Returning to it preserves its draft.
- const parent=tasks.length-1,variant=tasks.length;
- const panels=[...tasks,tasks[parent].change].map((task,i)=>{
-  const choose=el("button",i===variant?"Новая проба":"Задача "+(i+1),"secondary");
+ const parent=tasks.length-1,variant=tasks.length,direct=variant+1;
+ const directPractice=topic==="percent"?{
+  prompt:"Ботинки стоили 1 250 ₽. После скидки 12 % сколько рублей нужно заплатить?",
+  unit:"₽",answer:1100,why:"От какой цены ты нашёл 12 %? Как проверить цену на новом ценнике?",
+  hint:"Что означает 100 % первоначальной цены? Сколько процентов осталось после скидки?",
+  explain:"Скидка равна 1 250 · 12 : 100 = 150 ₽. Цена к оплате 1 250 − 150 = 1 100 ₽.",
+  errors:{"150":"Это размер скидки. Что спрашивают про оплату?","88":"Это доля оплаты в процентах. Сколько это рублей?","1400":"После скидки цена стала больше или меньше?"}
+ }:null;
+ const panels=[...tasks,tasks[parent].change,...(directPractice?[directPractice]:[])].map((task,i)=>{
+  const choose=el("button",i===direct?"Простой пример":i===variant?"Новая проба":"Задача "+(i+1),"secondary");
   choose.type="button";
   if(i!==variant)switcher.append(choose);
   const panel=el("article"),question=el("h2",task.prompt);
@@ -64,7 +71,7 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
   }
   follow.append(details);
   follow.hidden=true;
-  const next=i===variant?parent:(i+1)%tasks.length;
+  const next=i===direct?0:i===variant?parent:(i+1)%tasks.length;
   const another=el("button","К задаче "+(next+1),"secondary next-task");
   another.type="button";
   another.onclick=()=>select(next);
@@ -154,7 +161,7 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
   };
  });
  function select(i){
-  if(i===variant&&!panels[i].choose.isConnected)switcher.append(panels[i].choose);
+  if((i===variant||i===direct)&&!panels[i].choose.isConnected)switcher.append(panels[i].choose);
   active=i;
   panels.forEach(({panel,choose},j)=>{
    panel.hidden=i!==j;
@@ -163,7 +170,7 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
   panels[i].markSeen();
   focusPair(panels[i].choose,panels[i].choose,panels[i].question);
  }
- return {show:()=>select(active),noteReview:(explanation=false)=>panels.forEach(item=>item.markReview(explanation))};
+ return {show:()=>select(active),showDirect:directPractice?()=>select(direct):null,noteReview:(explanation=false)=>panels.forEach(item=>item.markReview(explanation))};
 }
 
 MathExamTransfer.tasks={

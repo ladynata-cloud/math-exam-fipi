@@ -185,6 +185,38 @@ try {
   assert.match(await other.innerText('#feedback'),/В зачёт 0 из 1/);
   assert.equal(await other.evaluate(()=>ProfileStore.load('extra').practice[1].score),1);
   assert.equal(await other.evaluate(()=>ProfileStore.get(1).cleanSolves),1);
+  // A hint in tab A must count in tab B, even if tab A never submits.
+  for(const tab of [page,other]) await tab.goto(book+'-extra.html?task=8');
+  const sharedTask=await page.innerHTML('#task-visual');
+  assert.equal(await other.innerHTML('#task-visual'),sharedTask);
+  const derivative=await page.evaluate(()=>ProfileBank.generate(8,'exam',+document.querySelector('#task-text').dataset.seed).answer);
+  await page.click('#hint');
+  assert.equal(await other.evaluate(()=>ProfileStore.get(8).attempts),0);
+  await page.reload();
+  assert.notEqual(await page.innerHTML('#task-visual'),sharedTask);
+  await other.fill('#short-answer',derivative);
+  await other.click('#check-short');
+  assert.match(await other.innerText('#feedback'),/Решено с опорой. В зачёт 0 из 1/);
+  assert.equal(await other.evaluate(()=>ProfileStore.get(8).cleanSolves),0);
+  // A solution or a diagnostic hint also reveals the approach. The tab with
+  // the original task stays open while two new conditions are requested.
+  for (const [number,action] of [[4,'#show-model'],[5,'#check-short']]) {
+    for(const tab of [page,other]) await tab.goto(book+'-extra.html?task='+number);
+    const prior=await other.innerText('#task-text');
+    const value=await other.evaluate(no=>ProfileBank.generate(no,'exam',+document.querySelector('#task-text').dataset.seed).answer,number);
+    if(action==='#check-short')await page.fill('#short-answer','777');
+    await page.click(action);
+    assert.equal(await page.evaluate(no=>ProfileStore.load('extraHelp',{})[no].length,number),1);
+    await page.click('#next');
+    assert.notEqual(await page.innerText('#task-text'),prior);
+    await page.click('#show-model');
+    await page.click('#next');
+    assert.notEqual(await page.innerText('#task-text'),prior);
+    await other.fill('#short-answer',value);
+    await other.click('#check-short');
+    assert.match(await other.innerText('#feedback'),/Решено с опорой. В зачёт 0 из 1/);
+    assert.equal(await other.evaluate(no=>ProfileStore.get(no).cleanSolves,number),0);
+  }
   await other.close();
   assert.deepEqual(errors,[]);
   console.log('PROFILE_2027_OK — parser, migration, delayed review, book practice, 78 written lesson routes');

@@ -36,6 +36,10 @@ function repeatProblem(c){
  case 'solids-03':
   return make(`Диаметр основания кругового цилиндра ${2*k}, высота ${k+2}. Найди объём, делённый на π.`,k*k*(k+2),
    `Радиус равен ${k}. Квадрат радиуса умножаем на высоту и получаем ${k*k*(k+2)}.`,'Указан диаметр. Найди радиус, прежде чем возводить длину в квадрат.')
- default:return c.subject==='s'?spatialRepeat(c,k,make)||extraSpatialRepeat(c,k,make):planeRepeat(c,k,make)||coordinateRepeat(c,k,make)
+ default:
+  if(c.subject!=='s')return planeRepeat(c,k,make)||coordinateRepeat(c,k,make)
+  // For the 63 additional topics rotate two sets, keeping seven distinct
+  // parameter values in each and a stable problem for the entire attempt.
+  return spatialRepeat(c,k,make)||((turns-2)%14<7?spatialTransfer(c.id,k,make):extraSpatialRepeat(c,k,make))
  }
 }

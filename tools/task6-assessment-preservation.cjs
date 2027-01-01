@@ -53,7 +53,55 @@ const engineChanges=[
   ["    '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · ◇ с помощью: '+count.supported+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+\n",
    "    '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+\n"]
 ];
+// Gemini review, 2027-01-01: only the exact opt-in notation and sign feedback
+// projection is reversible. The previous complete assessment and mathematical
+// pins are deliberately kept, not updated to a new unexplained digest.
+const answerFormatChanges=Object.freeze([
+  [
+    "$('shuffle').onchange=event=>{shuffle=event.target.checked;startSet();};\nsetupExamFormat();\n",
+    "$('shuffle').onchange=event=>{shuffle=event.target.checked;startSet();};\n"
+  ],
+  [
+    "applyCurrent('wrong');showMessage(answerMismatch(task,parsed.value),false);",
+    "applyCurrent('wrong');showMessage('Пока неверно. Проверь знак, порядок действий и сокращение дроби.',false);"
+  ],
+  [
+    "  if(eqFrac(parsed.value,task.n,task.mode==='numerator'?1:task.d)){\n    const formatIssue=answerFormatIssue(task,input.value);\n    if(formatIssue){showMessage(formatIssue,null);saveProgress();input.select();return;}\n",
+    "  if(eqFrac(parsed.value,task.n,task.mode==='numerator'?1:task.d)){\n"
+  ],
+  [
+    "  const mark=$('mark');mark.className='mark'+(ok===null?'':ok?' ok':' bad');",
+    "  const mark=$('mark');mark.className='mark '+(ok?'ok':'bad');"
+  ],
+  [
+    "if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent=oppositeValue(parsed.value,step.expected[0],step.expected[1])?'Число по модулю верно. Проверь знак на этом шаге.':'Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';",
+    "if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent='Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';"
+  ],
+  [
+    "'<p class=\"hint'+(!examFormatActive()&&!special&&task.term?' sr-only':'')+'\"",
+    "'<p class=\"hint'+(!special&&task.term?' sr-only':'')+'\""
+  ],
+  [
+    "  const format=answerFormatText(task);",
+    "  const format=special?'Введите числитель.':!task.term?'Введите точный ответ дробью через /, без округления.':'Можно ввести целое число, десятичную дробь или обыкновенную дробь через /.';"
+  ],
+  [
+    "function eqFrac(u,n,d){ return u[0]*BigInt(d)===BigInt(n)*u[1]; }\nfunction oppositeValue(value,n,d){\n  return BigInt(n)!==0n && eqFrac(value,-BigInt(n),d);\n}\nfunction answerMismatch(task,value){\n  const numerator=task.mode==='numerator';\n  if(oppositeValue(value,task.n,numerator?1:task.d)){\n    return numerator?'Числитель по модулю верен. Проверь знак числителя несократимой дроби.':'Число по модулю верно. Проверь знак результата: какое действие и какой порядок чисел стоят в выражении?';\n  }\n  if(numerator&&eqFrac(value,task.n,task.d))return 'Значение выражения верно. В ответ запиши только числитель несократимой дроби.';\n  return 'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.';\n}\nfunction examFormatActive(){return examNotation&&!window.OgeCourseSharedMode&&!window.MathExamBookEdition;}\nfunction answerFormatText(task){\n  if(examFormatActive()){\n    if(task.mode==='numerator')return 'Формат бланка: запиши только числитель — целое число.';\n    if(task.term)return 'Формат бланка: запиши целое число или конечную десятичную дробь (через запятую или точку).';\n    return 'Это учебный пример вне формата бланка: введи точную обыкновенную дробь через /, без округления.';\n  }\n  return task.mode==='numerator'?'Введите числитель.':!task.term?'Введите точный ответ дробью через /, без округления.':'Можно ввести целое число, десятичную дробь или обыкновенную дробь через /.';\n}\nfunction answerFormatIssue(task,raw){\n  // This check runs only after the exact mathematical comparison succeeded.\n  if(!examFormatActive())return '';\n  if(task.mode==='numerator'&&!/^-?\\d+$/.test(String(raw).trim().replace(/\\u2212/g,'-')))return 'Значение верно. Для ответа запиши числитель целым числом, без дробной или десятичной записи.';\n  if(task.mode!=='numerator'&&task.term&&String(raw).includes('/'))return 'Значение верно. Для бланка ОГЭ запиши это же число целым числом или конечной десятичной дробью.';\n  return '';\n}\nfunction setupExamFormat(){\n  if(window.OgeCourseSharedMode||window.MathExamBookEdition)return;\n  const label=document.createElement('label');label.className='toggle';label.id='examFormatOption';\n  const option=document.createElement('input');option.type='checkbox';option.id='examFormat';\n  const caption=document.createElement('span');caption.textContent='Тренировать формат бланка ОГЭ (до обновления страницы)';\n  label.appendChild(option);label.appendChild(caption);\n  const settings=$('settings');\n  if(settings.insertBefore)settings.insertBefore(label,$('sessionNote'));else settings.appendChild(label);\n  option.onchange=()=>{\n    examNotation=option.checked;\n    const task=TASKS[order[pos]],hint=$('formatHint');\n    if(!task||!hint)return;\n    hint.textContent=answerFormatText(task);\n    hint.className='hint'+(!examFormatActive()&&task.mode!=='numerator'&&task.term?' sr-only':'');\n  };\n}\n",
+    "function eqFrac(u,n,d){ return u[0]*BigInt(d)===BigInt(n)*u[1]; }\n"
+  ],
+  [
+    "let hintSessions={};\nlet examNotation=false;\n",
+    "let hintSessions={};\n"
+  ]
+]);
+function restoreTask6AnswerFormat(script){
+  assert.equal(hash(script),'b8fec8df5ac90b8bb6d9ecab248a46b1e2fe556ebefbf6b50ae64c7ba7d5f980','Current task 6 answer-format engine');
+  const previous=reverseExact(script,answerFormatChanges);
+  assert.equal(hash(previous),'9a4608b88ed4b9be2fbf775e1129cc40b0dad28d902d9a2f75fe21c7f740bf9c','Preserved pre-format task 6 scoring engine');
+  return previous;
+}
 function restoreTask6Scoring(script){
+  script=restoreTask6AnswerFormat(script);
   assert.equal(hash(script),'9a4608b88ed4b9be2fbf775e1129cc40b0dad28d902d9a2f75fe21c7f740bf9c','Current task 6 scoring engine');
   const previous=reverseExact(script,engineChanges);
   assert.equal(hash(previous),'81b0ad960a4c1ac3b67e5583c298f16eb80595aef37a3fb3729c8aedfb425146','Preserved pre-scoring engine');
@@ -94,4 +142,4 @@ function restoreTask6Return(script){
   assert.equal(hash(previous),'85cdde870d07478670ac02f0d5e345d4eba7f5ee721d578f834481d0783973e8','Preserved pre-scoring support return');
   return previous;
 }
-module.exports={restoreTask6Scoring,restoreTask6Page,restoreTask6Return};
+module.exports={restoreTask6Scoring,restoreTask6Page,restoreTask6Return,restoreTask6AnswerFormat};
