@@ -36,7 +36,7 @@
     const last = rows.find(r => r.lastAttemptAt) || rows.find(r => r.legacy && r.id.startsWith('v1.'));
     const next = j.recommendation;
     const saved = j.lines.some(line => line.items.some(i => i.independent || i.status === 'completed' || i.resume || i.status === 'guided'));
-    const links = window.EgeProgress.legacyDrafts();
+    const links = window.EgeProgress?.legacyDrafts() || [];
     if (last || saved) {
       const href = last ? destination(last) : '#today';
       // An unfinished diagnostic opens at the saved question, not a stale

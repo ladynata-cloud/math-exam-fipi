@@ -15,7 +15,7 @@ const save=process.env.ENTRY_SHOTS;
   for(const [width,height] of [[1280,900],[320,700],[390,866],[390,700]]) {
     await p.setViewportSize({width,height});await go('');
     await el('[data-exam-position="21"]').waitFor(); await fit();
-    for(const s of ['h1','.exam-actions a:last-child','.top-links a:last-child']){
+    for(const s of ['h1','.exam-actions a:last-child','.top-links [data-nav=teacher]']){
       const box=await el(s).boundingBox();assert(box&&box.y+box.height<height,s);
     }
     assert(await p.getByRole('heading',{name:'Все задания №1–21',exact:true}).isVisible());
@@ -23,6 +23,12 @@ const save=process.env.ENTRY_SHOTS;
     assert.equal(await el('.resume-course').count(),0);
   }
   await shot('home');
+  await el('.top-links [data-nav=teacher]').click();
+  await el('.top-links [data-cabinet]').waitFor(); await fit();
+  assert.equal(await el('.top-links [data-cabinet]').getAttribute('href'),'https://mathexam-board-ladynata.msk1.amvera.tech/learning/');
+  await el('.base-home').click();
+  await el('.top-links [data-nav=teacher]').waitFor();
+  await el('[data-exam-position="21"]').waitFor();
   await el('[data-diagnose]').click();assert.equal(await el('dialog a').count(),3);
   await p.keyboard.press('Escape');
   await el('.exam-actions [data-kim]').click();await el('.kim-sheet').waitFor();

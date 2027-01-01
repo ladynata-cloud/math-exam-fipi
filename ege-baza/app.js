@@ -8,7 +8,10 @@
  const challenge=query.get('challenge')==='1';
  const isolated=classView||challenge;
  const snapshot=()=>globalThis.EgeBazaJourney?.snapshot(isolated?{getItem:()=>null}:undefined);
- const attemptsSignature=()=>JSON.stringify([globalThis.EgeProgress.overview([]),globalThis.EgeProgress.legacyDrafts()]);
+ // The module-only navigator and backup reader run without extra exercises.
+ const attempts=globalThis.EgeProgress;
+ const attemptRows=tasks=>attempts?.overview(tasks) || [];
+ const attemptsSignature=()=>attempts ? JSON.stringify([attemptRows([]),attempts.legacyDrafts()]) : '';
  const main=document.getElementById('content'), notice=document.getElementById('storage-notice');
  const titles={today:'Сегодня',line:'Учебная линия',lines:'Учебные линии',task:'Задание ЕГЭ',map:'Все задания №1–21',foundation:'Вспомнить основу',progress:'Мой прогресс',teacher:'Преподавателю',backup:'Резервная копия'};
  const levels=['Начать знакомство','Тренируюсь','Решаю самостоятельно','Проверка пройдена','Подтверждено повторением'];
@@ -151,7 +154,7 @@
   };
 }
  function journeyMap(j){
-  const tasks=examCatalog(j),rows=globalThis.EgeProgress.overview(tasks);
+  const tasks=examCatalog(j),rows=attemptRows(tasks);
   return `<section class="exam-heading">
     <div class="exam-intro">${entry.hero(rows,j)}${document.getElementById('base-experiment')?.innerHTML || ''}</div>
     ${classView?'<p><a class="btn secondary" href="?workshop=lessons&amp;mode=class">Все опыты для класса</a></p>':''}
@@ -253,13 +256,19 @@
     disposePage=mountExamVisual(examCatalog(j));entry.mount(main);
     document.title='ЕГЭ база 2027 · Курс подготовки по заданиям №1–21 | MathExam';
   }
-  if(r.page==='progress'&&unified)main.querySelector('h1')?.insertAdjacentHTML('afterend',entry.summary(globalThis.EgeProgress.overview(examCatalog(j))));
+  if(r.page==='progress'&&unified)main.querySelector('h1')?.insertAdjacentHTML('afterend',entry.summary(attemptRows(examCatalog(j))));
   if(r.page==='teacher'){
     main.querySelector('h1')?.insertAdjacentHTML('afterend',`<div class="actions"><a class="btn" href="discovery/1/?mode=class">На проектор · №1</a><button type="button" class="btn secondary" data-class-qr>Выдать классу / QR</button></div>`);
     main.querySelector('[data-class-qr]').onclick=()=>EgeClassroom.share('/ege-baza/?mode=class');
   }
   const numberedFoundation=['task','foundation'].includes(r.page)&&j&&/^(?:[1-9]|1[0-9]|2[01])$/.test(r.query.get('pos'));
   document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav==='foundation')a.href=numberedFoundation?foundationHref(r.query.get('pos'),r.query):'#foundation';if(['today','progress'].includes(a.dataset.nav))a.href=j?'#'+a.dataset.nav:'#'+a.dataset.nav+'?module='+first.id;if(a.dataset.nav===(r.page==='task'?'map':['module','line'].includes(r.page)?'lines':r.page==='backup'?'progress':r.page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  // On the teacher page, replace the self-link with the classroom shortcut.
+  const cabinet=document.querySelector('.top-links [data-cabinet]');
+  if(cabinet){
+    cabinet.hidden=r.page!=='teacher';
+    document.querySelector('.top-links [data-nav="teacher"]').hidden=!cabinet.hidden;
+  }
   if(classView)globalThis.EgeClassroom.prepare(main);
   if(r.target){document.getElementById(r.target)?.scrollIntoView();return;}
   if(focus){main.focus({preventScroll:true});main.scrollIntoView({block:'start'});if(r.page==='task'&&r.query.get('skills')==='1'){const skill=main.querySelector('[data-ege-skill-map]');skill?.querySelector('summary')?.focus({preventScroll:true});skill?.scrollIntoView({block:'start'});}}
@@ -304,8 +313,7 @@
  });
  addEventListener('hashchange',()=>render(true));
  addEventListener('storage',event=>{
-  const attempts=globalThis.EgeProgress;
-  const keys=[attempts.key,attempts.legacyKey,'mathexam_base_diagnostic_v1_basic','mathexam_base_diagnostic_v1_advanced','mathexam.ege-baza.path.v1',null];
+  const keys=[attempts?.key,attempts?.legacyKey,'mathexam_base_diagnostic_v1_basic','mathexam_base_diagnostic_v1_advanced','mathexam.ege-baza.path.v1',null];
   if(keys.includes(event.key)||allProgress.modules.some(id=>event.key===allProgress.forModule(id).KEY))refreshIfChanged();
  });
  addEventListener('pageshow',refreshIfChanged);addEventListener('focus',refreshIfChanged);
