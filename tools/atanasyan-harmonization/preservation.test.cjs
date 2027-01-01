@@ -178,7 +178,14 @@ function verify(group, read = file => fs.readFileSync(path.join(root, file)), ex
   const digest = crypto.createHash('sha256');
   for (const file of files) {
     const bytes = read(file);
-    const current = hash(file === viewportStyle ? restoreViewportSelector(bytes) : bytes), chain = amendmentChains[file];
+    let reviewed = file === viewportStyle ? restoreViewportSelector(bytes) : bytes;
+    if (file === voiceRoot + 'index.html') {
+      const include = '<script defer src="/learning/site-return.js"></script>\n</head>';
+      const html = bytes.toString('utf8');
+      assert.equal(html.split(include).length, 2, 'exact reviewed new source: one approved site navigation include');
+      reviewed = Buffer.from(html.replace(include, '</head>'));
+    }
+    const current = hash(reviewed), chain = amendmentChains[file];
     if (Object.hasOwn(additions, file)) {
       const expected = file === midpointCorrection.file ? midpointCorrection.afterSHA256 : additions[file];
       if (chain) assert.equal(chain[0].beforeSHA256, expected, 'original reviewed addition: ' + file);

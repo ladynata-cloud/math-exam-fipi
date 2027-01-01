@@ -62,6 +62,18 @@
   else root.addEventListener('DOMContentLoaded',start,{once:true});
 })(window);
 
+// Load the same masthead used by standalone pages.
+(function () {
+  if (self !== top || !/^https?:$/.test(location.protocol) ||
+      /(?:^|[?&])(?:embed|embedded|print|board)=(?:1|true)(?:&|$)/.test(location.search) ||
+      document.querySelector('script[src="/learning/site-return.js"]')) return;
+  const script = document.createElement('script');
+  script.dataset.mxSiteReturn = '';
+  script.src = '/learning/site-return.js';
+  document.head.append(script);
+})();
+// End of online masthead.
+
 /* Frozen course pages share their HTML with printed and offline editions.
    Mount classroom controls only on the public site, outside those editions. */
 (function () {
@@ -1014,8 +1026,11 @@
     if (!row) return;
     const narrow = root.matchMedia('(max-width:600px)');
     const styles = element('style', `
-      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding{flex-wrap:nowrap!important;column-gap:4px!important;padding-inline:54px 6px!important}
+      #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding{flex-wrap:nowrap!important;column-gap:4px!important;padding-inline:6px 54px!important}
       #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding > a{padding:0 2px!important;line-height:1.2!important;min-width:0}
+      @media(max-width:350px){
+        #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding:has(>a:nth-of-type(3)) > a:not([href="/"]){font-size:14px!important;line-height:1.04!important}
+      }
       #oge-book-step+.bk-course .bk-return:has(>#maxexam-public-assistant[data-oge-inline]) a{width:auto}
     `);
     const update = () => {

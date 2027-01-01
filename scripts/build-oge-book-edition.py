@@ -655,6 +655,21 @@ PUBLIC_RIBBON_HOME_SHA = "e7e7ccb841e94032451d6117418fb0f18046f47f08e2c8ba9d7f94
 PUBLIC_DISCOVERY_HOME_SHA = "863d1116f2aecbec352563052a2b60a7a62aa6fe8d484bdd0be66360856a52b7"
 PUBLIC_TEACHER_HOME_SHA = "91ef840e668dd2fc205c51651e087c7688d5e05f33e87aadca315e2cbb22e8e3"
 
+PUBLIC_MCKO_HOME_SHA = "9e51707c54c4b0f1c8122436b0579232c2ecb9fcdaf558df6c1cd5ecb8ff4933"
+
+
+def _undo_home_mcko(text):
+    # #1420 adds one public catalogue card and its two matching asset versions.
+    if sha(text.encode()) != PUBLIC_MCKO_HOME_SHA:
+        return text
+    previous = text.replace("atlas-entrance.js?v=20270101mcko", "atlas-entrance.js?v=20270101teacher", 1)
+    previous = previous.replace("school-journey-home.js?v=20270101mcko", "school-journey-home.js?v=20261230grid", 1)
+    previous = previous.replace("Выбрать ВПР, МЦКО, ОГЭ или ЕГЭ", "Выбрать ВПР, ОГЭ или ЕГЭ", 1)
+    previous = previous.replace('      <article><h3><a class="go" href="/mcko/">Подготовка к МЦКО</a></h3></article>\n', "", 1)
+    if sha(previous.encode()) != PUBLIC_TEACHER_HOME_SHA:
+        raise ValueError("Public school journey changed; MCKO did not restore the reviewed home")
+    return previous
+
 
 def _undo_home_teacher(text):
     # Only the matching pair of cache keys belongs to this public release.
@@ -742,6 +757,7 @@ def _undo_home_proof(text):
 
 
 def _undo_home_lesson(text):
+    text = _undo_home_mcko(text)
     text = _undo_home_teacher(text)
     text = _undo_home_discovery(text)
     text = _undo_home_ribbon(text)
