@@ -20,3 +20,12 @@ Reclaim 26px of stacked tablet vertical whitespace in the 601–900px lesson lay
 - Original Makarychev 8 course quality gate on exact PR head passes every original job (including the 1127 cards × four viewport layout checks and all original guided journeys). No test or gate bypass.
 - Verify current main, CI, exact released merge tree and GitHub Pages deployment.
 - Revert only this narrow patch if release checks fail; preserve learner work and all prior release changes.
+
+## Follow-up verification on the same branch
+
+A CSS-only version change failed both test-course.cjs and test-release-boundary.cjs on f3327a9.
+Use one cache key for all coupled runtime files on both entries. Keep the original checks.
+At 640 and 901 px wide the initial spacing change still left 9 and 4 of the 66 chapter diagrams below 900 px respectively (headless Chromium 152).
+For graph tasks reserve additional space at 601–1100 px by tightening margins and line spacing without changing font size, axes or controls.
+Also track learning/site-return.js, dynamically loaded by the navigator, in both existing event lists.
+No change to instructional content, grading, records, canonical URLs or indexability.
