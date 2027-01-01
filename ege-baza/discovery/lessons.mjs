@@ -339,4 +339,3 @@ function order(a, exponents, answer, interval, trap, hint) {
     });
   return {...task,code:true};
 }
-

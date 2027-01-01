@@ -59,6 +59,8 @@
     try {
       const prev = JSON.parse(localStorage.getItem(key));
       if (prev?.traps && typeof prev.traps === 'object' && !Array.isArray(prev.traps)) data.traps = prev.traps;
+      // A practice session may follow an EGE diagnostic. Retain its return records.
+      if (prev?.incomingBridges && typeof prev.incomingBridges === 'object') data.incomingBridges = prev.incomingBridges;
       data.diagnosticCompleted = !!prev?.diagnosticCompleted;
       if (prev?.lastRentgen?.total === 8 && Number.isInteger(prev.lastRentgen.score)) data.lastRentgen = prev.lastRentgen;
       for (const name of Object.keys(labels)) {

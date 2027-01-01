@@ -1,0 +1,31 @@
+body:has(dialog.kim-sheet[open]){overflow:hidden}
+dialog.kim-sheet {
+  position:fixed; inset:auto 0 0; margin:auto; padding:14px clamp(12px,3vw,22px) max(12px,env(safe-area-inset-bottom));
+  max-height:64vh; max-height:64dvh; width:min(100%,720px); max-width:100%;
+  box-sizing:border-box; overflow:hidden; border:none; border-radius:20px 20px 0 0;
+  color:#173e3c; background:#fffef9; font:16px/1.36 system-ui,sans-serif;
+}
+dialog.kim-sheet[open]{display:flex;flex-direction:column;gap:8px}
+dialog.kim-sheet::backdrop{background:#122c3059}
+dialog.kim-sheet .ks-bar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:4px}
+dialog.kim-sheet button{color:#174f43;background:white;border:1px solid #b1c8be;padding:7px 10px;min-height:38px;min-width:0;width:auto;border-radius:10px;cursor:pointer;margin:0;font:600 14px/1.25 system-ui,sans-serif;white-space:normal}
+dialog.kim-sheet .ks-bar button{flex-shrink:0}
+dialog.kim-sheet button[aria-pressed=true]{color:white;background:#136150;border-color:#136150}
+dialog.kim-sheet :focus-visible{outline:3px solid #945006;outline-offset:-3px}
+dialog.kim-sheet p{margin:0;color:inherit}
+dialog.kim-sheet .ks-summary{flex:none;border-left:3px solid #d9a535;padding-left:10px;font:15px/1.35 system-ui,sans-serif;max-height:13vh;overflow:auto;overflow-wrap:anywhere}
+dialog.kim-sheet .ks-body{overflow:auto;overscroll-behavior:contain}
+.kim-sheet .ks-body>button{display:block;text-align:left;width:100%;margin:8px 0;min-height:44px;font-size:16px}
+.kim-sheet .ks-row{display:flex;flex-wrap:wrap;gap:5px}
+.kim-sheet .ks-row button{flex:auto}
+.kim-sheet .ks-cards>section{background:transparent;color:inherit;margin:8px 0 0;padding:10px 0;border:0;border-top:1px solid #d1ded9;border-radius:0;box-shadow:none}
+dialog.kim-sheet h3{font:700 16px/1.25 system-ui,sans-serif;color:inherit;margin:6px 0}
+.kim-sheet .ks-cards p{font:19px/1.3 Georgia,serif;margin:7px 0}
+.kim-sheet .ks-cards small,.kim-sheet .ks-source{display:block;color:#405f57;font:14px/1.35 system-ui,sans-serif;margin:8px 0}
+.kim-sheet .ks-cards .ref-fraction{display:inline-grid;vertical-align:middle;text-align:center}
+.kim-sheet .ref-fraction span:first-child{border-bottom:1px solid currentColor}
+.kim-sheet .ks-cards table{width:100%;min-width:0;font-size:14px;border-collapse:collapse}
+.kim-sheet .ks-cards :is(td,th){text-align:center;border:1px solid #cee0d9;padding:2px}
+.kim-sheet .ks-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:10px 0;font:18px Georgia,serif}
+@media(prefers-reduced-motion:no-preference){dialog.kim-sheet[open]{animation:kim-show .18s ease-out}}
+@keyframes kim-show{from{transform:translateY(25%);opacity:.3}}

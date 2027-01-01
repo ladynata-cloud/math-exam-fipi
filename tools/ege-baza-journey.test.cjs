@@ -33,7 +33,7 @@ function activeRun(ctx, kind = 'exam', count = 1) {
 function find(snapshot, id) { return snapshot.lines.flatMap(line => line.items).find(item => item.id === id); }
 function actualPathValidator(ctx) {
   const source = fs.readFileSync(path.join(root, 'ege-baza/path/app.js'), 'utf8');
-  const start = source.indexOf('const integer='), end = source.indexOf('try{let raw=localStorage');
+  const start = source.indexOf('const integer='), end = source.indexOf('try{let raw=isolated?null:localStorage');
   assert(start >= 0 && end > start, 'locate the existing loader validation without rewriting it');
   vm.runInContext('window = globalThis;', ctx);
   vm.runInContext(fs.readFileSync(path.join(root, 'ege-baza/path/task-hints.js'), 'utf8'), ctx);
