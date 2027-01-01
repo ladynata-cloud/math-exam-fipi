@@ -548,382 +548,382 @@
       "placement": "before-head-close"
     },
     "geometry-course/atlas/angle-locus.html": {
-      "beforeSha256": "681835c7119a897b56721d57acf66d3fdde1258351489673d5901cb9dc3efa19",
-      "afterSha256": "e8313782aec05fd6cba0d6ca021531a647115e88fdcb2cda026030bc45383687",
+      "beforeSha256": "df9c2fd38697633e4d908caefbe36de87a7de57ff0dfe9be0f43eec12df8db64",
+      "afterSha256": "5db257fcd6ac31fa80283d6d57181df9c3859cfe6677b207623b1f470f1c1723",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/angles.html": {
-      "beforeSha256": "3de461ef8e016a3aabadada609cfa06f159e75c460b2940d4533b3b8ed3f4d0d",
-      "afterSha256": "7cdb162594ad6b58a30c76ff179add6a96e4957f2a40d0181ae53b07774a1f31",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0",
+      "beforeSha256": "14334f68e8f3957b1aee4ba9f5242ce47bb692f371862a1d23d78962dcb76ff4",
+      "afterSha256": "2ab9cf544816b9ba04d5f16604e42b99671f035507b4af6b8f82ec479c371f25",
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25",
       "placement": "before-head-close"
     },
     "geometry-course/atlas/area-basics.html": {
-      "beforeSha256": "823daec11a0119a80086fba37719fd857519cd3bf263a1fcee38da099f0e67b2",
-      "afterSha256": "7cd9b80b758325e904efc16959dfa636066a846a4f9f8b169f35e2e872c27d19",
+      "beforeSha256": "830faf0cd5c83381afd7c85cd3b86868056dd27708d83de5f69a09f37b9f47d4",
+      "afterSha256": "eb94d7831ee1306d8d39a6cd063f14e45ca8e2d8d847bbe29ec1cde356072dae",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/area-parallelogram.html": {
-      "beforeSha256": "9e61d05f4d87397bd277fd517e608f595ae1b2167b47715f2bcd8f1bfd583596",
-      "afterSha256": "d08efdd9bae78a25b000d874c377b85d04572c553de4a7a671cb285bfc6d7c1e",
+      "beforeSha256": "cdcf46e8abde208a1480e4c02e1f8f1206d3d673535640e35a59deb604a9ef64",
+      "afterSha256": "f6f96ef697284a90e5cecd4af65d931d059b88e4f3438d3a6e7d1ffdf95541e9",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/area-sine.html": {
-      "beforeSha256": "92e1bebbd9a7c5308a5a64a6a6ac0fb121b9057373c7dac1a52514b08a73d9ed",
-      "afterSha256": "c54ee792d227925ded26998145864c925046ad46820f93cd23f985bfe6dd5a06",
+      "beforeSha256": "46db90c1d80b56b336e1309e2724d57cf40327b279987ab21d6e4e239e5f20a0",
+      "afterSha256": "282a29e02c33f5afce89e0ab5146c818d766ee8294701293cefa2e5164cfef5b",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/area-trapezoid.html": {
-      "beforeSha256": "2057f0da23d9e8ef8b79c39b23671b54b2f9f05dd42951738742c979d1e62c32",
-      "afterSha256": "dc0d5aac5e0ed35263c990d661c7309ca3d1541eef28c812a8965a9d7fd1d42f",
+      "beforeSha256": "c0332763da36881ab594b5c287950528e09fb916591cb3ddd763772262b66491",
+      "afterSha256": "92de1940a43b89dd7406d817ed3a6c4e234fb840a8c39cfdecb3aacc2dfe91de",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/area-triangle.html": {
-      "beforeSha256": "8323502571a8d16c7f6d5b10f470aae15a75896a021b3c9c0b09938678caa2e0",
-      "afterSha256": "02c5c0185e0b393e626c65b51b3dcffce866b1d38d3c48f3e77983532c053974",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0",
+      "beforeSha256": "879a357f5588b230b65caaf852ebe60a238d69f6b3ef343626b14fdc7832a6a2",
+      "afterSha256": "3a607592d951aa62070e412fdfcba63faeed4d228d4342ce787cbb891117461e",
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25",
       "placement": "before-head-close"
     },
     "geometry-course/atlas/axis.html": {
-      "beforeSha256": "eb1f7ea0f0ddbfefeeb76648d4d5da6b909eaec09d4ee69056b206186819b479",
-      "afterSha256": "147e2307610bfd1762e75a83638e3d2562eb75326f7b9d7f28218afea9577603",
+      "beforeSha256": "5cf6a3d136d1d43355d946d1ff075c3588544506040817be562a9f6103a2bfa9",
+      "afterSha256": "d14614a89800d84a51306b57e030c654d609d57123db6005609324a4b1f5ecfb",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/centers.html": {
-      "beforeSha256": "4695e9a06f6071b4a3ab4772078b477a7d39994d95ddca5230324cfcf41fadfa",
-      "afterSha256": "055198f3c404d50a02bb1a4966184c2019d142700775e6cc675418fa21b35642",
+      "beforeSha256": "215837c8adef7f8070c2281c3606b3b452c8888716992b6eb1401c2735b304cf",
+      "afterSha256": "07bee5c00a6319e6d23d1fc8a0ee20b08e3471139ebb02accab078e604595f57",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/central.html": {
-      "beforeSha256": "173df4134654fe23c2ee3768b0e2cfd902c45140a03872509c126f6cc8ae28e7",
-      "afterSha256": "177afe65cdee2a93193183cf484986b3f9e82dd1294f586c05bb81373ee8ab23",
+      "beforeSha256": "691fe653ab42bf1490a83c239cf3172bb921cb478d142a69e5d17c944eb15352",
+      "afterSha256": "a6790c5dcc22ea207d920c31db02669f98b1483354079f4d360bb144d4baf0c1",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/cevians.html": {
-      "beforeSha256": "0d51a3969a379a3ab10b73f4eb3ad11e26c69cb62c2b73e5fc55b15dc5a3f3a4",
-      "afterSha256": "c2a9b12b27115e613ca04692845426436f35f9f088bbed35bfca82c29dfecfea",
+      "beforeSha256": "9638c558fd2e2a478767d97a5cfd209631e75039f6e0939240880e8d4fdb81d6",
+      "afterSha256": "f772d0ab3244420d7fb6c499abd2d150c3548d2f449b5960c020ef30dfaa8421",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/chord-angles.html": {
-      "beforeSha256": "180ff9627a54cde75eb83f1421e47c06ea983c0a2ba07c98a218a775be4df36f",
-      "afterSha256": "d10168e62849cb3c197e89e3606ba8665158e80ecf55d940392b4d3266d72170",
+      "beforeSha256": "6037748eb578f3f24b81bc48a2171fca97b4a5f61e35026d84ad767941391a56",
+      "afterSha256": "4346f8b626e107968a0736e1014609990c6408f89113bb6d54222b8563a6f4f5",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/chords-tangent.html": {
-      "beforeSha256": "53b8faca111ad4f133aacf8342ff4ce6923bb2af1e6c65d0560df76682ef5cf6",
-      "afterSha256": "0f7b5aa4d94292d47754991d42d7c2f20314ca03c5894fb6f31f89f6df073855",
+      "beforeSha256": "063351fd4029f5e72a10efacfcfa66abdb6955c9514ec972584011eeb50447db",
+      "afterSha256": "10aa332e79c879785790ae7378497a90d61e6f0352d56817616679328917f708",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/circle-metric.html": {
-      "beforeSha256": "6ce268ffaef46c49e0ab4c174443b618d999df0184553d6a012b92f00fd6f384",
-      "afterSha256": "89eba40a286131506ae6364abee85bf10b54bd8eebb128a4f2f4cd96c070c661",
+      "beforeSha256": "1d734f4209bbaeb0a3d3d9ef0be76a77e530ca6664bddb2b451f78ae96afa397",
+      "afterSha256": "4b5b10a786075fc6b08f5dbe4838857fec51ee7261b53bb5af10c96a7b93f58d",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/circle-position.html": {
-      "beforeSha256": "f4b2c0dfd770e88d0a78929d65e01eb8cf10766086c41f3a5e914c66a951dfa9",
-      "afterSha256": "9ad135374e4c651f702e8c3e46c452b3df295cb73cd5bc65982e9cdca7a9ed78",
+      "beforeSha256": "a0a576b9878e5b1228d2480b944d4a777e8595ef09ade376214d33d444b0b7ab",
+      "afterSha256": "306999b9ac866911e312fa8491a82ae63ef872408d64680d3383052fd515ef43",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/compass.html": {
-      "beforeSha256": "b89cc893c52a227b2ebfed434a35ebfc6e1a92fe32235310939519d5705fbd55",
-      "afterSha256": "f85f8d1c76a20c0d60adc317195de4170f73cf0f338cbd48db4b0c03ea7dbf79",
+      "beforeSha256": "f902ab8c7f508728d67ae8edfb2ffc13831f7acff142128e0b5f078119a0f228",
+      "afterSha256": "4b8cd55c59ff2d8a19322432b83e6767efb2869dd9305aadd8f29682619aa978",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/coordinates.html": {
-      "beforeSha256": "1de615988532a0543c641a5d7d5d28fcba8ccd2e1c3d024a95d1f4143423a2c9",
-      "afterSha256": "df08f2aea397685db68ff94a63e9ea31aa0852b8a94fc67cd16e2a9571289582",
+      "beforeSha256": "b66ced845ec72049e43274346b7eecd48b52c32a9d65c1c3625aa8859c271db6",
+      "afterSha256": "f5a0a01dbb14587153a49a102b0c7e0d1f1e1b59b42d1805d232091f0ca0f1f5",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/cosine-rule.html": {
-      "beforeSha256": "a1744d108e1ae2ceba9ee713e8a3bd098582c0706db0005c3a7d8f43e74b3843",
-      "afterSha256": "7198fa14e096d2e42f445da7b99404a208a8b5cbf1181ab7b4e70f5c12947ae8",
+      "beforeSha256": "8de0954a133a20e81ca94c9898947ffe553c26a03507dbf864bc4e834d4a810e",
+      "afterSha256": "94d2e06ce6522f14c803909ec33ef90f5ca7a863a538fd4f96f561d5c3eb5ea4",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/cyclic-quad.html": {
-      "beforeSha256": "0ee176f2ad1d66c76413cd21e220d34ca379e6d022d09d80131f18ec82c17349",
-      "afterSha256": "5283dee6d71042a676705d6c0dccbe04ba72c7e07041207ef8f1d5515a812699",
+      "beforeSha256": "1b9ca3357f7e1a6d3e0cd82057d989812598c58b25a872e2ef5bd3c78ef5d0af",
+      "afterSha256": "7f51142bf69f6afe541a80cfcb4bf0acd634966671ff7cd7c7290565b4bb5fdc",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/distance.html": {
-      "beforeSha256": "5e195a252b5ff2a6530e3d922afad09d6789a75508895bc273ee666d95b49b66",
-      "afterSha256": "b81035ecade70f380eba8171d8f757de929e15c5a5d816ca96de3a7ca5191c1a",
+      "beforeSha256": "0b1d6eb55689e69b1e72793a6c505b6261ad430caa19e1173e89f3dbd54d886f",
+      "afterSha256": "45244cb164f2204dffe0beb307bbab79523acc437827b14b9cbb9fbf29e01c45",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/dot-product.html": {
-      "beforeSha256": "0d5970b3614ea032fd25143ad33f5e6e33c7dcb153e1d620d400333f2d618271",
-      "afterSha256": "149708ca464690a25a26099f816185e79ef1c34e70642ab0cdb972fbcb59c94f",
+      "beforeSha256": "31fe6687be995c3b057be583595e75969de38a2f6abbd346fdb3cd37944c9598",
+      "afterSha256": "dcb0440e6881c9e2a2bafff876d3e2d2aa57ae245cbb81a6d93e788fef0a82c6",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/equality.html": {
-      "beforeSha256": "4b0c69b33b0ca9f1c9a5059ac660266bed5870f1c683e81e029e31cacdf57d9f",
-      "afterSha256": "30ce3ce4f027581fab7c0b1f0efd30752461290c8e148bb2bfd495b472d02100",
+      "beforeSha256": "9923e651ee524e5f4f0b84a10477a9f116bd186f43fbac1f7bcc364d0b9fefaa",
+      "afterSha256": "a053d3ecd3a4121fc29dc2cf16efc25736a954c08b4ddbd74d03fae01bef1899",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/heron.html": {
-      "beforeSha256": "d369e95fd280eb372690797642df8d0b5f98a231542f6e73dc800e96d82cc630",
-      "afterSha256": "cf302da167574206d129a2f2a8beed3460361ef20fdba9f56a0d2670f1c7e14f",
+      "beforeSha256": "1b799afff7ab61324e84491497a9664537bebc9865237f044cfa1758e03f6e55",
+      "afterSha256": "4b9e51ae5af9e8d9dbf0ad5c7e7b5228623b8e4a1c09a8d8e6a5b791f3a12d18",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/homothety.html": {
-      "beforeSha256": "bc03fae86438c3ad325c8f4874eb6e6886d006169fb877e3f16862ee552968b2",
-      "afterSha256": "f1bfcfff7179fffff52e20967ce5105cc624292bdc6be7dc12333753aecaf3e5",
+      "beforeSha256": "cb0605e947a287f04902002623e06001ce0ba9a79c451b061bd4a8f6c7654b13",
+      "afterSha256": "f60fbeaba57d11be7c2122ae47c1dfb6a1dceaeadc7a539a950c415ae5aee37a",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/inscribed.html": {
-      "beforeSha256": "e19053d90b47d0055c83b1f694d59d461952356056df9558cd14f4adf6afcd8c",
-      "afterSha256": "6e9bab0367655c173f114131d7f4b39fca01c14cd1614e8342016748e6e207ed",
+      "beforeSha256": "86ab70c43854e94ee7b7653adb7a093da2b726f72b8fa49e5d97abab205ae0f9",
+      "afterSha256": "e4f1795f60c4650d66748910560ae85f632f7534824258a9030fa153ecea32b0",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/length.html": {
-      "beforeSha256": "e9a392a47c1618bf405931b993bbaa8177523b6a0c028c731ac0bee4ea2248c6",
-      "afterSha256": "df9c5387fc62ff1659395c88ee1b8fe24825ecc904a0744f496dab1ef540b92b",
+      "beforeSha256": "e62f3185d1d7fa3c97e8fb45ff018a60fb84c64b1f33314d49d27403847c0d20",
+      "afterSha256": "2f6038639f036852b7ec9399c368fb23c40b935ecea5fbd64843d7bd318dad39",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/line-circle-equations.html": {
-      "beforeSha256": "602507e5b5003d1d895bfa3296258e48cf2c8ce4c88abd301e744f93751cf76e",
-      "afterSha256": "2bf3024dc4953ad0dc6afc1f28d00b3055c763cfe1e65fc4dda7f814134d0c4b",
+      "beforeSha256": "cdb2e48dcf95730bb1f542180bbe0b47ba716c7e409c8fcc7fa966c63a477e2c",
+      "afterSha256": "b109737f1ff0c922cd7b58e8ddecfd2c8a125a56df89d0345a360c0a61f5443c",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/measure-angle.html": {
-      "beforeSha256": "a9796b87804c640f901a9b5a959f731f1e2132891cd811b54beec178e0fa606b",
-      "afterSha256": "bbb8d640129cd0ceff2c74f56225a86e774687c98a4d654cbae08550d96ccd56",
+      "beforeSha256": "cd13fcc4db680cfde2e355d0fde690c88f8d07da1ef4c520369ca30a9a5d2a31",
+      "afterSha256": "f99a925d6f6b1cfc6c2b30fb072cc98633e6dd43511463a2814ccf3d2b78d1ba",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/midline.html": {
-      "beforeSha256": "0ffb0e774d9b6b2cf2bc920d7907431adff140d477d557482537ff1e441e7a88",
-      "afterSha256": "077a12dfff0047b1bd97201c73666d8d1b9461cabe5a3757989d349212f916d7",
+      "beforeSha256": "c973430778534a16ea66a248d2fac16d3419cba52833f8d8673b7631f7feb68e",
+      "afterSha256": "d3a62cb79060b139c23a69fe6a86f3bb939aecead7944555e48a55df16bb41a5",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/movement.html": {
-      "beforeSha256": "36aececda4e7b66e7031a79ee3a28a47676975b954e75edcb3ae90ec259a5899",
-      "afterSha256": "3b58fad62ae8c15b4b06e8c7d0492f79869f8b1d081f2282791125bee0072507",
+      "beforeSha256": "0f46623d4ae4cda693fe2dc0b51779859accdd56a6cd68506a83c3c884dccf66",
+      "afterSha256": "2358cdc1f02b672776d1d21fa40dd7c05f43c489bd8b815a2be5a258c767a3b9",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/parallel-angles.html": {
-      "beforeSha256": "addf2d0eaea5e63b6ef1da175b2708d391ae551e34d12cb37cacc1744f3b3ccd",
-      "afterSha256": "515e35322a5d329cdcd7f3faa3c5aa0d5853c3e0be9835e9f8e463025387f303",
+      "beforeSha256": "abdf210ee2d55f219afad232ea5e88cc26e9cfcaa429754302887074815ce15b",
+      "afterSha256": "e1b5d90229fed7abfd9112f6e28aa1b0292f1e91596fc5ad6efcd27a29355a0e",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/parallelogram.html": {
-      "beforeSha256": "5ba79672cac99f260dd4c08ca4700b38013b3b48a00434663e66e674cee2b5f9",
-      "afterSha256": "0626e40dac075522fdcaf0b6d66a2a97bd9858046fb0d3d43e946bb6c440f0c1",
+      "beforeSha256": "2c5a0e1cdaacf10a085ff8b114004d1f22424ad1b7ab7cc0018641537925eda1",
+      "afterSha256": "0d63d8be3e53a9c8ae3d61f73616b5b2a0b05481005bdfd6663abba0569a158c",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/parallels.html": {
-      "beforeSha256": "7ef0ac48937103f6ae2ceb951ba25fe4cc5317e51b8513ecaa11fee870a06ec3",
-      "afterSha256": "013d38e4bd22b52bfcf7c19b1837034450246c5686e5446a698f3a01ea1a67be",
+      "beforeSha256": "762b285d707986fceabcef45a3413838a51cc1711cde7073f79ee9c070df56c9",
+      "afterSha256": "7c0304798b5712695b6b0ade08f358536684963d286c842e54c4e9e1f0c3b1a3",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/perp-locus.html": {
-      "beforeSha256": "ead15185a31398bbf3c13321a83febfbb29161efaab2bab606c68487e07109fd",
-      "afterSha256": "40643fdf8ab7cce06f473d99a27b66c7e321d71bffde622d47442516c5cbf6b3",
+      "beforeSha256": "bef04acdd9f24f13c89c99c55fb00ad5b4615dd29d93aa8f0f972113aa07cdfd",
+      "afterSha256": "fcb0ee4229f7152b84c0ba5c1dbbe954bdc811acc36a6eaf6bfb3ce10c15f20f",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/perpendicular.html": {
-      "beforeSha256": "434d5317dce9a3e413c597e828dd9d0e0886e57a2a0160a04572fe1958e61621",
-      "afterSha256": "3cdbf5d02ccb0b60ae8e4c94351ede4149300577a61c36077406e28f01d4f06a",
+      "beforeSha256": "b7ca72e208557bc9d2d64d4c92853c0d4f1b9fa63d32ad823c05322ef5f10753",
+      "afterSha256": "b8f13b4f1a6e7d0f5af33834b43f23c73891362ea63c2197e20a069bf9500638",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/polygon-similarity.html": {
-      "beforeSha256": "856f063fc557f9576b8aa8e3d836f4d392a1184a28f536e351a1af4f3375bc55",
-      "afterSha256": "952e5dcad11791be8a06ce251f26400c8008b684d4578177c23eb4cecaf92bab",
+      "beforeSha256": "90a578ba3104c8cbb70840ea4020a6d57e4756d50ae20269df3867ce927f5429",
+      "afterSha256": "8b65a299378b0804b8418727fe51c27e0b341ba5e1299253bc395e59ae4afa1c",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/polygons.html": {
-      "beforeSha256": "1428755dee7d733e028e7703c67373f95a2d901011a2ceb80b06e54a022c6a96",
-      "afterSha256": "ad2a2eb09348a840f06878f7b4c51680b42b625e236665c2a7a7b0752182f199",
+      "beforeSha256": "83840f70b80e1add2ebd0f1ad592eefc8da0eadd00d018b786c6d02286edb994",
+      "afterSha256": "053b77ef4878266b9f6ef094995690d4aee23f1f936a5fe57308613ce55a212c",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/projections.html": {
-      "beforeSha256": "bf314278308d331f37c224c0c326bb1515831794aec2cc373d6cc1b338f9cec3",
-      "afterSha256": "26278c8125c2cbe0cab60147fe6989ccaaef8661c0d2ea3712b1fdeebb7112ce",
+      "beforeSha256": "33e5c1664f6f1c5f36f61621caaf28b2b6b5585cf3387394db6af59f5defb0dd",
+      "afterSha256": "6d2b69ef1b31a67eba3fb490de17a1bf3e5c55d34e24ed1f75319ea53a4ec95d",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/pythagoras.html": {
-      "beforeSha256": "3b54f2371a345e98f82a75ac20765b60463d8761bbd70aab850f7ec7c3730038",
-      "afterSha256": "3e7fe4b9044c2496e7e1fa901e7cd5e7810f24b6dd9db0abf62b9595c94b53be",
+      "beforeSha256": "c8db5c2f669d3a1535a36a699a2f679a4e3feb0d403d5b14e4f8b1825a19970d",
+      "afterSha256": "139441a0125d3b1245eeb0317c5d9ca525bddc25ccabf8a1b46aa8995ec53d48",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/rectangle.html": {
-      "beforeSha256": "9e9fc8122b640615b0d937ff993a5d7ebe889e97923d4edfd5702ef34b870946",
-      "afterSha256": "a3c5a97e6e7a461d7f331b3ce0a2513f960ac8c74a149dffbd2ce52c4bcb97ba",
+      "beforeSha256": "fcd651939b7b219661825b818df99feef49056923e788a13066b774e61d62b98",
+      "afterSha256": "304124570afd1192c1e288f3715c72a5c421f6d1efc4f3af06d0cf9c96e0f097",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/regular-polygons.html": {
-      "beforeSha256": "dbfacefdeeb96a296ca0e6a69415b3a193bc1a408b187a4db78cbd99fb8adb17",
-      "afterSha256": "5b148a233ed7f60756670eb848c4d440e54f3ef6db65da09b31731dfec04d372",
+      "beforeSha256": "64c15b00c2547d0cd29315b1cdf1b2668135d666301355650707c80aeba11123",
+      "afterSha256": "8fd2a064a934fb69b650bc24750b25519c7d26b4fa269e9a229ae9a63a38d0a1",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/rhombus.html": {
-      "beforeSha256": "7b721d7dec1ece8f79f904fbd8e7dd3ff7edbb46aadd9bedd319ead56b0bc724",
-      "afterSha256": "21aaa6010edfb8105c1800d074696266afb9465c17ebeda064063420f701c25e",
+      "beforeSha256": "93928c311392d85b9b6963e510dc1132cc834e365e62d4969ccad81d95e2b142",
+      "afterSha256": "18c9e6504c93321a1303bcb624016217f549f88e878552044d857f7edbaa3e38",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/right-triangle.html": {
-      "beforeSha256": "dca10f8fae2829291eea8147d7e9e50a3053d53442ff86c0ac0e23135410db18",
-      "afterSha256": "5e572b80dd89380172ad4f454e0ccd5960e495b84d37221fe0415b65142f5bbb",
+      "beforeSha256": "15ba98924edc4cbc21109ca097cc6996424139c251d42495dbecfa8a10091951",
+      "afterSha256": "aff2f2169e7626a0b1ff263501e39675e363bf13b5e8877a52ec95d6d41afb86",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/segments.html": {
-      "beforeSha256": "6cdfa347cdfdbf04ca4723b4f3e13c1bd53a41c31900feff3d4f3855757cdc6a",
-      "afterSha256": "1ba164b5cced189c9424aa2b4de47faa865638cd91e44419e3aca343ca27342c",
+      "beforeSha256": "d2d403900ffb1a7454176a36cc109e37619680312cb2173a9b86bebb90a8a809",
+      "afterSha256": "eb1280b5411e3dad17017bfa746a1b56ee5854c8f873c7567e6759857ae14b17",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/similarity-measure.html": {
-      "beforeSha256": "9ae6d164ab9f500605252a4b69292fe4b248516ee1ee6d90e11940c5b4f21e12",
-      "afterSha256": "acf360f78cba9d417fde9976727dc25d10be6057bdd247787a980d8958b71425",
+      "beforeSha256": "41427eee9f804b172d8d895d67fe2755daafb242a73e59124a01b0bf278722aa",
+      "afterSha256": "c8865d286309eb529630c4005763ddb2d761cbd09dbe2dde14cc3c61d919636c",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/similarity-method.html": {
-      "beforeSha256": "6bc910fe259a47ddb481f6081c99a1ed53dc2043d657630d510dbe265f4cfe8a",
-      "afterSha256": "9b331981f2cbe63429cd5c1e71a61a255c0678487f9082c3ae8013e98cfdc878",
+      "beforeSha256": "7d13fc1bab88b77db281ec0d2e847cc31ff2d8972e342740b8f2ab3d3e376ccd",
+      "afterSha256": "6c3d4a7c9076e62957ba380df538074fab19bcefac18dabda90fce080f220103",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/similarity-signs.html": {
-      "beforeSha256": "bf31d7036bc240ec3ff85587292063824b3859fc046e928787b24893d1f29f78",
-      "afterSha256": "d6342e48a110aab8736eb45b700beb7e157e718283959e24d02c27b879932a96",
+      "beforeSha256": "08607c592f44377e2d675101d29ce57f5ebe9f7dbd9a9399ed5fcff18d1c3e10",
+      "afterSha256": "043e2bde680c422b86ddfd6fd06b1fe1b257c0595004c08a21747610caabaa25",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/similarity.html": {
-      "beforeSha256": "3d5bc7d8943d45b8a85c0102473c048e4466040dffe2843f08ec27e8c654551c",
-      "afterSha256": "f7a4a86cf419a88e1f25d69bb4067949a15e6dbfa2c45146cae515a19c3cf882",
+      "beforeSha256": "cd9f1d619cb74bcba46d984eeff5f66cdf237c1fa4dd97774bb84c9cd604f84d",
+      "afterSha256": "ca6bc80f7fdb00d9675fc1a54d78a82cb6efe04aeffb2583e1b99139813af5ae",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/sine-rule.html": {
-      "beforeSha256": "948b664817cc460b11214bbdfdfb23e7fde3b464cf1ee3f419bd8d26860377da",
-      "afterSha256": "18fff202d32b6a7979ad3ade3c6f24509a524906514f75dde7c6b45e2662431a",
+      "beforeSha256": "c492708b46b80ac3ed8b8d689d79b8a45aa9e5a4397ec641651bd90ad8e1d835",
+      "afterSha256": "79e07b5d8421ff6c07da746bde99582c07b7123373131d6642f01661ef2c36b6",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/solve-triangle.html": {
-      "beforeSha256": "c5b27c7f73898ac3454f03580a461291e4f95f6043443e5a3d8454166c4d602c",
-      "afterSha256": "cb3c8e9d92d47fb1ea8fce1f1ab7b5c3a3084479937691f827dbf3d2a276dbdd",
+      "beforeSha256": "2a3a9319e0f041c5f8d691f25e7000580a36c19799690caa6c3a178ca8d2cf91",
+      "afterSha256": "1b73abe5cfad79c2a1fcf63becd1203e247160447898c738130e963fdbee579e",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/symmetry-method.html": {
-      "beforeSha256": "4cd7d6e85ee0dbd5b95525ac8229a5a793d41e075ae53fcdc081f45414f6e59b",
-      "afterSha256": "295a14b1526df6be0f997ec7cd496af9f13cab580587292c87ad1dd43ab478eb",
+      "beforeSha256": "25cf5c1c27a04e9283f5c1fcb62603ebc176209afb411a8c696ca8297bce4952",
+      "afterSha256": "1fd7f7940768893a045e5fe5ccbabcdc90a8334dd6cfeaaf26ff31dcd681ed0e",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/translation-rotation.html": {
-      "beforeSha256": "55ac8229ebea278d77cb399a8b115b99d025591b9e706b58adabf4b923a4fbed",
-      "afterSha256": "693e44c3053881006b85732e30a5cecbe0cea4a4766d3f668b04d600f603a013",
+      "beforeSha256": "6a87d3b771fa5e7d32a223e0ea39190bcb918e05c821c3a431abe83a4dd6ff68",
+      "afterSha256": "214542dc6577a436c182f8039118be47e60b3629d83b7bf642cd4bc64c2f66b2",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/trapezoid.html": {
-      "beforeSha256": "c70321583470d2f7e4ccfd569084a0b0a6df5a6163d14246042b799d641480c8",
-      "afterSha256": "f2921faeccd6fd2f07f6fc5329e075554b83fcf940b4ab89c6b5e6436d6cd255",
+      "beforeSha256": "85b6cccf6133338ed0e5c47849028d8b1b1f696b910aa5b0b242178d25a84711",
+      "afterSha256": "6cb5a5f3d24f5b4ff9c4a03ecee948976ffdfcca49ae3d0e2ddf0cec1695e90f",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/triangle-angles.html": {
-      "beforeSha256": "b1215580fca5924c7223803009bd731eafb27948ac8e861fe822e2aeb0a5de84",
-      "afterSha256": "5a0c2333da6aee131d76ae07bc6513b712db9d53ee2c9cf75d038c78dd00a148",
+      "beforeSha256": "c9380f07c0e91061b14250c33e0304af20a38ab82b994f13c9591057b2fab8f9",
+      "afterSha256": "ab378dcbc6324b9e23accaa1c4e110dbcb6993952bf4f897742ccf930a415625",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/triangle-circles.html": {
-      "beforeSha256": "19f6f973d7cac0c91c510065ed84c9d6d420fb38eb9cda1e1f04580b324d5acc",
-      "afterSha256": "d2432acd0861894b66b0dc6f6e69de868315bb497548b525237abff0025f9514",
+      "beforeSha256": "2221501605ee567993fc5f7d56ac3cae853ae6c0cc0041099062c336cb41e0c0",
+      "afterSha256": "0365a0ffec82f1ffe85b44c94facc76d9e65d0aa3ec52c0a7d780e652630be4d",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/triangle-sas.html": {
-      "beforeSha256": "1614e73f729d19fb8b725c55d4f46108381416bd253f2224d6ca600e7ab39ce7",
-      "afterSha256": "30dcfbf3a63f33d916b1829806957c1234bfc7e05938baa0ed2b3ea2ee67bd23",
+      "beforeSha256": "d9f0db7684d4f65b3b23753fc755225ecbe6b48a7b69eca32e988acc8472ed4d",
+      "afterSha256": "5101ffee20be5a8f0ce88a4cd97e4f133b6dc5aac2747b3a5d9d2bea5860fa7b",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/triangle-signs.html": {
-      "beforeSha256": "5067d44676e94471bbdbc4d75aaeb3c6635da4349e04f422328973b7b41704dc",
-      "afterSha256": "41dafa02a68f4e4cfb6eacb8bdb47639496f2470950ba414e7f16281cf3bec44",
+      "beforeSha256": "1d5ace848d25a0abe8f0d9dbe5518e08e3a174124b4734ff81ed1bd228b446dd",
+      "afterSha256": "ce6e4b452aab90147e2a9580fc4fff2c45a58f49e520cfaea1d1b4e3775ff153",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/trig-circle.html": {
-      "beforeSha256": "baa909900c3e57be2dfe60c3d01e9b2ef931ae3ad939b119dd1432bb49b23a49",
-      "afterSha256": "628287dedfc37d2dd980e2f07987e04b13f9dcd6dd0a27ca992c9078638d3e7c",
+      "beforeSha256": "2dbf1a6d53b515cf43368501627ce71a6661f8d4a1cfa384155fcea1ad37e03b",
+      "afterSha256": "44f44d930ed363f206c7606896cfa201e9e7ee026159649766373e61cd7f8136",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/trig-right.html": {
-      "beforeSha256": "ce841b258554375f1cdc59e0b92e91be5ed4681e57b56127794e10fc17bd91b6",
-      "afterSha256": "c81f26afc3492837f713eb91a8f2a18b5d04ee5332f0dd10e3aad47f74621201",
+      "beforeSha256": "0d3ebd8163e9da195b7af2c11402bc70508cd2b2caade933b51f23d74dcf113f",
+      "afterSha256": "5e39bbf131d1933e84f7a2073a8e6c174eb6d273ce984e1e665653aeec6a16fc",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/vector-add.html": {
-      "beforeSha256": "b0bcca92a5107869ad8d6bf87e7314ed7ff4677d8b13bf3e671fb8312bd8f1a6",
-      "afterSha256": "f88bf87fdfcfc09e32d5b4a245bff0d803cf3aa15aefcbaafbd0b4dfef54a7bf",
+      "beforeSha256": "137695283ede93c37c28af45c1faa77abd7ac250ef0356767eb19e0f67a78644",
+      "afterSha256": "1f784b8a8c09fb801071de71a11ffc17dbdc942e4365b9305b783979626ed010",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/vector-basis.html": {
-      "beforeSha256": "45b2be0a0130f4b384b75b689313781bc62345919ea839ff1e2cf0d647c32bb0",
-      "afterSha256": "2a8775e13e7696e14ce9426126ff1139870ebac75812fc081386f81210fc0449",
+      "beforeSha256": "50d0b16eadab8424e625aebdb150557c209f9d07cbe368686b3ea97e726ab816",
+      "afterSha256": "c0ef3dd0988f1e7a4c9d08c2dba0faec9d9cb2d070b1f9dcbe8607beb0c4704c",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/vector-scale.html": {
-      "beforeSha256": "64a79cbca8a58b21848c15c1657c8f09b12460f5596036c79c94102a070d4830",
-      "afterSha256": "0c7eef0982f5f8e1461f0da5e3a6b44be5903f5b4ca74b4a8f57876fa26191b1",
+      "beforeSha256": "6dd9e921169f5e1ed057fb1a9e1591e04117813fe77b97a2e23bacba864fc09d",
+      "afterSha256": "ab58014af0ac444e208e12e75e3720cb99b59d8fb7dd0bbf8000f1d80c35ba55",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/atlas/vectors.html": {
-      "beforeSha256": "2272a7d1ecb937500ce8fb7f55bf43433094c60eefa03572d1f6525da1bf69ca",
-      "afterSha256": "66d4b7fc7cc929fb8892cda70ca8b03d5064486f7cad489ee64d2dc129a3fd39",
+      "beforeSha256": "2dca9dc598e49632d7e36f993012f7ccf8794ff92ff9092cb2d96750b9175749",
+      "afterSha256": "d2b33b721f665e48fb23d2ddeeb1f6c4fcb086db68f705b49aad2f01fe74642b",
       "placement": "before-head-close",
-      "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+      "sourceSha": "83922c62bcae4648a19c69c4d35107fbec3fab25"
     },
     "geometry-course/first-steps/index.html": {
       "beforeSha256": "315a475aeae1078f1f2bf6832c67b4706e76f53abfffd11a44f18ebd2e383df3",
@@ -13766,6 +13766,457 @@
           "afterSha256": "c7e3da4973bfad8bbf5420aea0e4d2416f1502e370e5bf74e40a065e90f279d4",
           "placement": "before-head-close",
           "sourceSha": "31a48eb2d6f85067c9d0a0c259d70aa1b790cedb"
+        }
+      },
+      "reason": "Обновление курса геометрии, кабинета и практики. Обе вставки навигации сохранены без изменений.",
+      "bindingScope": "Geometry pages listed here only."
+    },
+    {
+      "sourceBaseSha": "83922c62bcae4648a19c69c4d35107fbec3fab25",
+      "task": "docs/tasks/GEOMETRY_REVIEW_20270101.md",
+      "changedPaths": [
+        "geometry-course/atlas/angle-locus.html",
+        "geometry-course/atlas/angles.html",
+        "geometry-course/atlas/area-basics.html",
+        "geometry-course/atlas/area-parallelogram.html",
+        "geometry-course/atlas/area-sine.html",
+        "geometry-course/atlas/area-trapezoid.html",
+        "geometry-course/atlas/area-triangle.html",
+        "geometry-course/atlas/axis.html",
+        "geometry-course/atlas/centers.html",
+        "geometry-course/atlas/central.html",
+        "geometry-course/atlas/cevians.html",
+        "geometry-course/atlas/chord-angles.html",
+        "geometry-course/atlas/chords-tangent.html",
+        "geometry-course/atlas/circle-metric.html",
+        "geometry-course/atlas/circle-position.html",
+        "geometry-course/atlas/compass.html",
+        "geometry-course/atlas/coordinates.html",
+        "geometry-course/atlas/cosine-rule.html",
+        "geometry-course/atlas/cyclic-quad.html",
+        "geometry-course/atlas/distance.html",
+        "geometry-course/atlas/dot-product.html",
+        "geometry-course/atlas/equality.html",
+        "geometry-course/atlas/heron.html",
+        "geometry-course/atlas/homothety.html",
+        "geometry-course/atlas/inscribed.html",
+        "geometry-course/atlas/length.html",
+        "geometry-course/atlas/line-circle-equations.html",
+        "geometry-course/atlas/measure-angle.html",
+        "geometry-course/atlas/midline.html",
+        "geometry-course/atlas/movement.html",
+        "geometry-course/atlas/parallel-angles.html",
+        "geometry-course/atlas/parallelogram.html",
+        "geometry-course/atlas/parallels.html",
+        "geometry-course/atlas/perp-locus.html",
+        "geometry-course/atlas/perpendicular.html",
+        "geometry-course/atlas/polygon-similarity.html",
+        "geometry-course/atlas/polygons.html",
+        "geometry-course/atlas/projections.html",
+        "geometry-course/atlas/pythagoras.html",
+        "geometry-course/atlas/rectangle.html",
+        "geometry-course/atlas/regular-polygons.html",
+        "geometry-course/atlas/rhombus.html",
+        "geometry-course/atlas/right-triangle.html",
+        "geometry-course/atlas/segments.html",
+        "geometry-course/atlas/similarity-measure.html",
+        "geometry-course/atlas/similarity-method.html",
+        "geometry-course/atlas/similarity-signs.html",
+        "geometry-course/atlas/similarity.html",
+        "geometry-course/atlas/sine-rule.html",
+        "geometry-course/atlas/solve-triangle.html",
+        "geometry-course/atlas/symmetry-method.html",
+        "geometry-course/atlas/translation-rotation.html",
+        "geometry-course/atlas/trapezoid.html",
+        "geometry-course/atlas/triangle-angles.html",
+        "geometry-course/atlas/triangle-circles.html",
+        "geometry-course/atlas/triangle-sas.html",
+        "geometry-course/atlas/triangle-signs.html",
+        "geometry-course/atlas/trig-circle.html",
+        "geometry-course/atlas/trig-right.html",
+        "geometry-course/atlas/vector-add.html",
+        "geometry-course/atlas/vector-basis.html",
+        "geometry-course/atlas/vector-scale.html",
+        "geometry-course/atlas/vectors.html"
+      ],
+      "previousBindings": {
+        "geometry-course/atlas/angle-locus.html": {
+          "beforeSha256": "681835c7119a897b56721d57acf66d3fdde1258351489673d5901cb9dc3efa19",
+          "afterSha256": "e8313782aec05fd6cba0d6ca021531a647115e88fdcb2cda026030bc45383687",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/angles.html": {
+          "beforeSha256": "3de461ef8e016a3aabadada609cfa06f159e75c460b2940d4533b3b8ed3f4d0d",
+          "afterSha256": "7cdb162594ad6b58a30c76ff179add6a96e4957f2a40d0181ae53b07774a1f31",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0",
+          "placement": "before-head-close"
+        },
+        "geometry-course/atlas/area-basics.html": {
+          "beforeSha256": "823daec11a0119a80086fba37719fd857519cd3bf263a1fcee38da099f0e67b2",
+          "afterSha256": "7cd9b80b758325e904efc16959dfa636066a846a4f9f8b169f35e2e872c27d19",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/area-parallelogram.html": {
+          "beforeSha256": "9e61d05f4d87397bd277fd517e608f595ae1b2167b47715f2bcd8f1bfd583596",
+          "afterSha256": "d08efdd9bae78a25b000d874c377b85d04572c553de4a7a671cb285bfc6d7c1e",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/area-sine.html": {
+          "beforeSha256": "92e1bebbd9a7c5308a5a64a6a6ac0fb121b9057373c7dac1a52514b08a73d9ed",
+          "afterSha256": "c54ee792d227925ded26998145864c925046ad46820f93cd23f985bfe6dd5a06",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/area-trapezoid.html": {
+          "beforeSha256": "2057f0da23d9e8ef8b79c39b23671b54b2f9f05dd42951738742c979d1e62c32",
+          "afterSha256": "dc0d5aac5e0ed35263c990d661c7309ca3d1541eef28c812a8965a9d7fd1d42f",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/area-triangle.html": {
+          "beforeSha256": "8323502571a8d16c7f6d5b10f470aae15a75896a021b3c9c0b09938678caa2e0",
+          "afterSha256": "02c5c0185e0b393e626c65b51b3dcffce866b1d38d3c48f3e77983532c053974",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0",
+          "placement": "before-head-close"
+        },
+        "geometry-course/atlas/axis.html": {
+          "beforeSha256": "eb1f7ea0f0ddbfefeeb76648d4d5da6b909eaec09d4ee69056b206186819b479",
+          "afterSha256": "147e2307610bfd1762e75a83638e3d2562eb75326f7b9d7f28218afea9577603",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/centers.html": {
+          "beforeSha256": "4695e9a06f6071b4a3ab4772078b477a7d39994d95ddca5230324cfcf41fadfa",
+          "afterSha256": "055198f3c404d50a02bb1a4966184c2019d142700775e6cc675418fa21b35642",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/central.html": {
+          "beforeSha256": "173df4134654fe23c2ee3768b0e2cfd902c45140a03872509c126f6cc8ae28e7",
+          "afterSha256": "177afe65cdee2a93193183cf484986b3f9e82dd1294f586c05bb81373ee8ab23",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/cevians.html": {
+          "beforeSha256": "0d51a3969a379a3ab10b73f4eb3ad11e26c69cb62c2b73e5fc55b15dc5a3f3a4",
+          "afterSha256": "c2a9b12b27115e613ca04692845426436f35f9f088bbed35bfca82c29dfecfea",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/chord-angles.html": {
+          "beforeSha256": "180ff9627a54cde75eb83f1421e47c06ea983c0a2ba07c98a218a775be4df36f",
+          "afterSha256": "d10168e62849cb3c197e89e3606ba8665158e80ecf55d940392b4d3266d72170",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/chords-tangent.html": {
+          "beforeSha256": "53b8faca111ad4f133aacf8342ff4ce6923bb2af1e6c65d0560df76682ef5cf6",
+          "afterSha256": "0f7b5aa4d94292d47754991d42d7c2f20314ca03c5894fb6f31f89f6df073855",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/circle-metric.html": {
+          "beforeSha256": "6ce268ffaef46c49e0ab4c174443b618d999df0184553d6a012b92f00fd6f384",
+          "afterSha256": "89eba40a286131506ae6364abee85bf10b54bd8eebb128a4f2f4cd96c070c661",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/circle-position.html": {
+          "beforeSha256": "f4b2c0dfd770e88d0a78929d65e01eb8cf10766086c41f3a5e914c66a951dfa9",
+          "afterSha256": "9ad135374e4c651f702e8c3e46c452b3df295cb73cd5bc65982e9cdca7a9ed78",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/compass.html": {
+          "beforeSha256": "b89cc893c52a227b2ebfed434a35ebfc6e1a92fe32235310939519d5705fbd55",
+          "afterSha256": "f85f8d1c76a20c0d60adc317195de4170f73cf0f338cbd48db4b0c03ea7dbf79",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/coordinates.html": {
+          "beforeSha256": "1de615988532a0543c641a5d7d5d28fcba8ccd2e1c3d024a95d1f4143423a2c9",
+          "afterSha256": "df08f2aea397685db68ff94a63e9ea31aa0852b8a94fc67cd16e2a9571289582",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/cosine-rule.html": {
+          "beforeSha256": "a1744d108e1ae2ceba9ee713e8a3bd098582c0706db0005c3a7d8f43e74b3843",
+          "afterSha256": "7198fa14e096d2e42f445da7b99404a208a8b5cbf1181ab7b4e70f5c12947ae8",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/cyclic-quad.html": {
+          "beforeSha256": "0ee176f2ad1d66c76413cd21e220d34ca379e6d022d09d80131f18ec82c17349",
+          "afterSha256": "5283dee6d71042a676705d6c0dccbe04ba72c7e07041207ef8f1d5515a812699",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/distance.html": {
+          "beforeSha256": "5e195a252b5ff2a6530e3d922afad09d6789a75508895bc273ee666d95b49b66",
+          "afterSha256": "b81035ecade70f380eba8171d8f757de929e15c5a5d816ca96de3a7ca5191c1a",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/dot-product.html": {
+          "beforeSha256": "0d5970b3614ea032fd25143ad33f5e6e33c7dcb153e1d620d400333f2d618271",
+          "afterSha256": "149708ca464690a25a26099f816185e79ef1c34e70642ab0cdb972fbcb59c94f",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/equality.html": {
+          "beforeSha256": "4b0c69b33b0ca9f1c9a5059ac660266bed5870f1c683e81e029e31cacdf57d9f",
+          "afterSha256": "30ce3ce4f027581fab7c0b1f0efd30752461290c8e148bb2bfd495b472d02100",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/heron.html": {
+          "beforeSha256": "d369e95fd280eb372690797642df8d0b5f98a231542f6e73dc800e96d82cc630",
+          "afterSha256": "cf302da167574206d129a2f2a8beed3460361ef20fdba9f56a0d2670f1c7e14f",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/homothety.html": {
+          "beforeSha256": "bc03fae86438c3ad325c8f4874eb6e6886d006169fb877e3f16862ee552968b2",
+          "afterSha256": "f1bfcfff7179fffff52e20967ce5105cc624292bdc6be7dc12333753aecaf3e5",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/inscribed.html": {
+          "beforeSha256": "e19053d90b47d0055c83b1f694d59d461952356056df9558cd14f4adf6afcd8c",
+          "afterSha256": "6e9bab0367655c173f114131d7f4b39fca01c14cd1614e8342016748e6e207ed",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/length.html": {
+          "beforeSha256": "e9a392a47c1618bf405931b993bbaa8177523b6a0c028c731ac0bee4ea2248c6",
+          "afterSha256": "df9c5387fc62ff1659395c88ee1b8fe24825ecc904a0744f496dab1ef540b92b",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/line-circle-equations.html": {
+          "beforeSha256": "602507e5b5003d1d895bfa3296258e48cf2c8ce4c88abd301e744f93751cf76e",
+          "afterSha256": "2bf3024dc4953ad0dc6afc1f28d00b3055c763cfe1e65fc4dda7f814134d0c4b",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/measure-angle.html": {
+          "beforeSha256": "a9796b87804c640f901a9b5a959f731f1e2132891cd811b54beec178e0fa606b",
+          "afterSha256": "bbb8d640129cd0ceff2c74f56225a86e774687c98a4d654cbae08550d96ccd56",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/midline.html": {
+          "beforeSha256": "0ffb0e774d9b6b2cf2bc920d7907431adff140d477d557482537ff1e441e7a88",
+          "afterSha256": "077a12dfff0047b1bd97201c73666d8d1b9461cabe5a3757989d349212f916d7",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/movement.html": {
+          "beforeSha256": "36aececda4e7b66e7031a79ee3a28a47676975b954e75edcb3ae90ec259a5899",
+          "afterSha256": "3b58fad62ae8c15b4b06e8c7d0492f79869f8b1d081f2282791125bee0072507",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/parallel-angles.html": {
+          "beforeSha256": "addf2d0eaea5e63b6ef1da175b2708d391ae551e34d12cb37cacc1744f3b3ccd",
+          "afterSha256": "515e35322a5d329cdcd7f3faa3c5aa0d5853c3e0be9835e9f8e463025387f303",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/parallelogram.html": {
+          "beforeSha256": "5ba79672cac99f260dd4c08ca4700b38013b3b48a00434663e66e674cee2b5f9",
+          "afterSha256": "0626e40dac075522fdcaf0b6d66a2a97bd9858046fb0d3d43e946bb6c440f0c1",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/parallels.html": {
+          "beforeSha256": "7ef0ac48937103f6ae2ceb951ba25fe4cc5317e51b8513ecaa11fee870a06ec3",
+          "afterSha256": "013d38e4bd22b52bfcf7c19b1837034450246c5686e5446a698f3a01ea1a67be",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/perp-locus.html": {
+          "beforeSha256": "ead15185a31398bbf3c13321a83febfbb29161efaab2bab606c68487e07109fd",
+          "afterSha256": "40643fdf8ab7cce06f473d99a27b66c7e321d71bffde622d47442516c5cbf6b3",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/perpendicular.html": {
+          "beforeSha256": "434d5317dce9a3e413c597e828dd9d0e0886e57a2a0160a04572fe1958e61621",
+          "afterSha256": "3cdbf5d02ccb0b60ae8e4c94351ede4149300577a61c36077406e28f01d4f06a",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/polygon-similarity.html": {
+          "beforeSha256": "856f063fc557f9576b8aa8e3d836f4d392a1184a28f536e351a1af4f3375bc55",
+          "afterSha256": "952e5dcad11791be8a06ce251f26400c8008b684d4578177c23eb4cecaf92bab",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/polygons.html": {
+          "beforeSha256": "1428755dee7d733e028e7703c67373f95a2d901011a2ceb80b06e54a022c6a96",
+          "afterSha256": "ad2a2eb09348a840f06878f7b4c51680b42b625e236665c2a7a7b0752182f199",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/projections.html": {
+          "beforeSha256": "bf314278308d331f37c224c0c326bb1515831794aec2cc373d6cc1b338f9cec3",
+          "afterSha256": "26278c8125c2cbe0cab60147fe6989ccaaef8661c0d2ea3712b1fdeebb7112ce",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/pythagoras.html": {
+          "beforeSha256": "3b54f2371a345e98f82a75ac20765b60463d8761bbd70aab850f7ec7c3730038",
+          "afterSha256": "3e7fe4b9044c2496e7e1fa901e7cd5e7810f24b6dd9db0abf62b9595c94b53be",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/rectangle.html": {
+          "beforeSha256": "9e9fc8122b640615b0d937ff993a5d7ebe889e97923d4edfd5702ef34b870946",
+          "afterSha256": "a3c5a97e6e7a461d7f331b3ce0a2513f960ac8c74a149dffbd2ce52c4bcb97ba",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/regular-polygons.html": {
+          "beforeSha256": "dbfacefdeeb96a296ca0e6a69415b3a193bc1a408b187a4db78cbd99fb8adb17",
+          "afterSha256": "5b148a233ed7f60756670eb848c4d440e54f3ef6db65da09b31731dfec04d372",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/rhombus.html": {
+          "beforeSha256": "7b721d7dec1ece8f79f904fbd8e7dd3ff7edbb46aadd9bedd319ead56b0bc724",
+          "afterSha256": "21aaa6010edfb8105c1800d074696266afb9465c17ebeda064063420f701c25e",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/right-triangle.html": {
+          "beforeSha256": "dca10f8fae2829291eea8147d7e9e50a3053d53442ff86c0ac0e23135410db18",
+          "afterSha256": "5e572b80dd89380172ad4f454e0ccd5960e495b84d37221fe0415b65142f5bbb",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/segments.html": {
+          "beforeSha256": "6cdfa347cdfdbf04ca4723b4f3e13c1bd53a41c31900feff3d4f3855757cdc6a",
+          "afterSha256": "1ba164b5cced189c9424aa2b4de47faa865638cd91e44419e3aca343ca27342c",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/similarity-measure.html": {
+          "beforeSha256": "9ae6d164ab9f500605252a4b69292fe4b248516ee1ee6d90e11940c5b4f21e12",
+          "afterSha256": "acf360f78cba9d417fde9976727dc25d10be6057bdd247787a980d8958b71425",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/similarity-method.html": {
+          "beforeSha256": "6bc910fe259a47ddb481f6081c99a1ed53dc2043d657630d510dbe265f4cfe8a",
+          "afterSha256": "9b331981f2cbe63429cd5c1e71a61a255c0678487f9082c3ae8013e98cfdc878",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/similarity-signs.html": {
+          "beforeSha256": "bf31d7036bc240ec3ff85587292063824b3859fc046e928787b24893d1f29f78",
+          "afterSha256": "d6342e48a110aab8736eb45b700beb7e157e718283959e24d02c27b879932a96",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/similarity.html": {
+          "beforeSha256": "3d5bc7d8943d45b8a85c0102473c048e4466040dffe2843f08ec27e8c654551c",
+          "afterSha256": "f7a4a86cf419a88e1f25d69bb4067949a15e6dbfa2c45146cae515a19c3cf882",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/sine-rule.html": {
+          "beforeSha256": "948b664817cc460b11214bbdfdfb23e7fde3b464cf1ee3f419bd8d26860377da",
+          "afterSha256": "18fff202d32b6a7979ad3ade3c6f24509a524906514f75dde7c6b45e2662431a",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/solve-triangle.html": {
+          "beforeSha256": "c5b27c7f73898ac3454f03580a461291e4f95f6043443e5a3d8454166c4d602c",
+          "afterSha256": "cb3c8e9d92d47fb1ea8fce1f1ab7b5c3a3084479937691f827dbf3d2a276dbdd",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/symmetry-method.html": {
+          "beforeSha256": "4cd7d6e85ee0dbd5b95525ac8229a5a793d41e075ae53fcdc081f45414f6e59b",
+          "afterSha256": "295a14b1526df6be0f997ec7cd496af9f13cab580587292c87ad1dd43ab478eb",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/translation-rotation.html": {
+          "beforeSha256": "55ac8229ebea278d77cb399a8b115b99d025591b9e706b58adabf4b923a4fbed",
+          "afterSha256": "693e44c3053881006b85732e30a5cecbe0cea4a4766d3f668b04d600f603a013",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/trapezoid.html": {
+          "beforeSha256": "c70321583470d2f7e4ccfd569084a0b0a6df5a6163d14246042b799d641480c8",
+          "afterSha256": "f2921faeccd6fd2f07f6fc5329e075554b83fcf940b4ab89c6b5e6436d6cd255",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/triangle-angles.html": {
+          "beforeSha256": "b1215580fca5924c7223803009bd731eafb27948ac8e861fe822e2aeb0a5de84",
+          "afterSha256": "5a0c2333da6aee131d76ae07bc6513b712db9d53ee2c9cf75d038c78dd00a148",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/triangle-circles.html": {
+          "beforeSha256": "19f6f973d7cac0c91c510065ed84c9d6d420fb38eb9cda1e1f04580b324d5acc",
+          "afterSha256": "d2432acd0861894b66b0dc6f6e69de868315bb497548b525237abff0025f9514",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/triangle-sas.html": {
+          "beforeSha256": "1614e73f729d19fb8b725c55d4f46108381416bd253f2224d6ca600e7ab39ce7",
+          "afterSha256": "30dcfbf3a63f33d916b1829806957c1234bfc7e05938baa0ed2b3ea2ee67bd23",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/triangle-signs.html": {
+          "beforeSha256": "5067d44676e94471bbdbc4d75aaeb3c6635da4349e04f422328973b7b41704dc",
+          "afterSha256": "41dafa02a68f4e4cfb6eacb8bdb47639496f2470950ba414e7f16281cf3bec44",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/trig-circle.html": {
+          "beforeSha256": "baa909900c3e57be2dfe60c3d01e9b2ef931ae3ad939b119dd1432bb49b23a49",
+          "afterSha256": "628287dedfc37d2dd980e2f07987e04b13f9dcd6dd0a27ca992c9078638d3e7c",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/trig-right.html": {
+          "beforeSha256": "ce841b258554375f1cdc59e0b92e91be5ed4681e57b56127794e10fc17bd91b6",
+          "afterSha256": "c81f26afc3492837f713eb91a8f2a18b5d04ee5332f0dd10e3aad47f74621201",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/vector-add.html": {
+          "beforeSha256": "b0bcca92a5107869ad8d6bf87e7314ed7ff4677d8b13bf3e671fb8312bd8f1a6",
+          "afterSha256": "f88bf87fdfcfc09e32d5b4a245bff0d803cf3aa15aefcbaafbd0b4dfef54a7bf",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/vector-basis.html": {
+          "beforeSha256": "45b2be0a0130f4b384b75b689313781bc62345919ea839ff1e2cf0d647c32bb0",
+          "afterSha256": "2a8775e13e7696e14ce9426126ff1139870ebac75812fc081386f81210fc0449",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/vector-scale.html": {
+          "beforeSha256": "64a79cbca8a58b21848c15c1657c8f09b12460f5596036c79c94102a070d4830",
+          "afterSha256": "0c7eef0982f5f8e1461f0da5e3a6b44be5903f5b4ca74b4a8f57876fa26191b1",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
+        },
+        "geometry-course/atlas/vectors.html": {
+          "beforeSha256": "2272a7d1ecb937500ce8fb7f55bf43433094c60eefa03572d1f6525da1bf69ca",
+          "afterSha256": "66d4b7fc7cc929fb8892cda70ca8b03d5064486f7cad489ee64d2dc129a3fd39",
+          "placement": "before-head-close",
+          "sourceSha": "91522d1a5108dddb6bf53f2d2e823bf2a7ecc8a0"
         }
       },
       "reason": "Обновление курса геометрии, кабинета и практики. Обе вставки навигации сохранены без изменений.",
