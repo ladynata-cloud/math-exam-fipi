@@ -82,6 +82,7 @@ def test(archive,repo,tutor_test,chrome):
                 position=card_links.index(href)
                 page.locator('#exam').select_option(card_exams[position])
                 page.locator('.route h3 a').nth(position).click()
+                page.wait_for_url(href, wait_until="domcontentloaded")
                 check(page.url==href and page.locator('main').count()>0,'open map card '+href)
             legacy_widgets={'oge25-parallel.html':'#condition','base21-bounded-search.html':'#heading','profile-two-draws.html':'#card h1','profile-fraction-bridge.html':'#question','profile16-repayment-plans.html':'#heading','profile18-critical-levels.html':'#formula','profile18-preimages.html':'#points','index.html':'#task'}
             for name in (n for n in names if n.endswith('.html')):
@@ -92,12 +93,14 @@ def test(archive,repo,tutor_test,chrome):
                 if school_page:
                     check(src.count(NAVIGATOR)==1 and 'navigator-widget.js' not in bundled,name+' offline navigator removal')
                     src=src.replace(NAVIGATOR,'',1)
-                if name in LAB_PAGES:
+                if school_page or name == 'docs/exam-lab/profile16-repayment-plans.html':
                     check(src.count(CLASSROOM) == 1 and '/learning/classroom.' not in bundled,
                           name+' classroom assets are web-only')
+                    without_classroom=src.replace(CLASSROOM,'',1)
+                    check(scripts(src) == [''] + scripts(without_classroom), name+' one extra classroom script')
+                    src=without_classroom
+                if name in LAB_PAGES:
                     check((repo/'exam-lab/lab-route.css').read_text() in bundled, name+' route styles embedded')
-                    check(scripts(src) == [''] + scripts(bundled), name+' one extra classroom script')
-                    src=src.replace(CLASSROOM,'',1)
                 if name == 'methods/examples.html':
                     # Verify the added resource separately AND keep byte-for-byte
                     # equality of all exercise scripts (including empty scripts).
@@ -120,6 +123,7 @@ def test(archive,repo,tutor_test,chrome):
                 if name in LEGACY_HTML:
                     check(bool(page.locator(legacy_widgets[Path(name).name]).inner_text()),name+' active original exercise')
                     page.locator('.offline-nav a').click()
+                    page.wait_for_url(index, wait_until="domcontentloaded")
                     check(page.url==index,name+' working back link')
                 for width in [320,1240] if school_page else []:
                     page.set_viewport_size({'height':800,'width':width})

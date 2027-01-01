@@ -39,6 +39,8 @@ def main(site,archive,assets,exe):
             scripts=lambda text:re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script\s*>',text,re.I|re.S)
             check(scripts(source_html)==scripts(offline_html),source+' lesson scripts')
             check('/assets/assistant/navigator-' not in offline_html,name+' offline assets')
+            check(source_html.count('/learning/classroom.js') == 1 and '/learning/classroom.' not in offline_html,
+                  name+' classroom controls stay on the site')
             canonical='https://mathexam.space/'+(source.removesuffix('index.html') if name=='index.html' else source)
             check(f'rel="canonical" href="{canonical}"' in source_html,source+' canonical')
             check(bool(re.search(r'<a href="/"[^>]*data-mathexam-home-link',source_html)),source+' home')
@@ -98,11 +100,13 @@ def main(site,archive,assets,exe):
                     if not link.is_visible():card.locator('summary').click()
                     target=link.evaluate('a=>a.href')
                     link.click()
+                    page.wait_for_url(target, wait_until="domcontentloaded")
                     check(page.url==target,code+' '+phase+' navigation')
                     check(page.locator('#title').inner_text()==title,'right task '+title)
                     back=page.get_by_role('link',name=re.compile('Карта.*стратег'))
                     check(back.count()==1,'one back control '+code)
                     back.click()
+                    page.wait_for_load_state("domcontentloaded")
                     check(page.locator('.method').count()==10,code+' return to map')
             if offline:
                 check(not [u for u in calls if u.startswith(('http:','https:','ws:','wss:'))],'zero network requests')

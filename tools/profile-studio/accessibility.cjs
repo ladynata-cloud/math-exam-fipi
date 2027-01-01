@@ -6,7 +6,8 @@ const http=require('node:http'),assert=require('node:assert/strict');
 const {handler}=require('./preview.cjs');
 const {transfer}=require('../../ege-profil/masterskaya/transfer.js');
 const nums=[14,17,18,19];
-const pages=['home','lab','review','repeat',
+const pages=[...[13,15,16].map(n=>'lab/'+n),
+ ...Object.keys(require('../../ege-profil/masterskaya/variations.js').variations).map(key=>'beyond/'+key),'home','lab','review','repeat',
  ...nums.flatMap(n=>['try','steps','solve','quick','pair-a','pair-b',...n>=18?['bridge']:[],'again'].map(s=>'lesson/'+n+'/'+s)),
  ...nums.flatMap(n=>[1,2,3].map(i=>'review/'+n+'/'+i)),
  ...Object.values(transfer).flat().map(c=>'repeat/'+c.code.slice(2)),
@@ -25,7 +26,7 @@ async function audit(browser,base,width){
      if(route==='home')await p.locator('#wonder').click();
      if(route.startsWith('beyond/')||route.startsWith('repeat/')||route.startsWith('review/'))await p.evaluate(()=>document.querySelectorAll('main details').forEach(d=>d.open=true));
      if(route==='repeat')await p.locator('details.grouping summary').click();
-     if(route.startsWith('lab/')){
+     if(route.startsWith('lab/')&&await p.locator('.compare-lab').count()){
        await p.locator('.compare-lab summary').click();
        if(await p.locator('.gx-show').count())await p.locator('.gx-show').click();
        if(route==='lab/18')await p.locator('[data-nx=solve]').click();

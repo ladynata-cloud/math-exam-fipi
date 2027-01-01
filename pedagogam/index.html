@@ -79,12 +79,13 @@
 <main class="workshop-school">
 <section class="hero teacher-home" id="teacher-start">
   <div class="container">
+  <div class="hero-inner">
     <div class="desk-title">
       <div>
         <h1 id="prepare-title">Что нужно к уроку?</h1>
         <p class="trust"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z"/><path d="m8 12 3 3 5-6"/></svg>По ссылке ученик видит только задание. Без регистрации и рекламы.</p>
       </div>
-      <div class="desk-assistant"><span class="work-label">Для учителя</span><div class="work-search"></div></div>
+      <div class="desk-assistant"><span class="work-label">Для учителя</span></div>
     </div>
     <nav class="route-tabs" aria-label="Формат занятия">
       <a href="#school" data-route="school" aria-current="location">
@@ -132,7 +133,7 @@
       </div>
       <div class="catalog-head">
         <h2>Материалы к уроку <span id="result-count" role="status"></span></h2>
-        <label class="catalog-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="lesson-search" type="search" placeholder="Найти тему" aria-label="Поиск по теме"></label>
+        <label class="catalog-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="lesson-search" type="text" role="searchbox" enterkeyhint="search" inputmode="search" placeholder="Найти тему" aria-label="Поиск по теме"></label>
       </div>
       <div id="lesson-catalog">
         <p>Выберите задание на экран или откройте готовые материалы для печати.</p>
@@ -226,6 +227,8 @@
         <a class="primary" href="/books/ponimanie/exam/">Собрать лист по темам →</a>
       </section>
     </section>
+    <div class="work-search"><h2>Поиск по всему сайту</h2></div>
+  </div>
     <dialog id="catalog-dialog" aria-labelledby="dialog-title">
       <form method="dialog"><button aria-label="Закрыть">×</button></form>
       <h2 id="dialog-title"></h2>

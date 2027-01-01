@@ -173,7 +173,27 @@ function mount(options){
  }
  function remember(url){try{const key=canonical(url);recent=[key,...recent.filter(x=>x!==key)].slice(0,12);localStorage.setItem(RECENT_KEY,JSON.stringify(recent));}catch(_){}renderRecent();}
  function choose(url){if(options.open(url)){remember(url);dialog.close();}}
- function button(entry){const b=document.createElement('button');b.type='button';b.className='picker-item';const title=document.createElement('strong');title.textContent=entry.title;const detail=document.createElement('span');detail.textContent=entry.group||'Недавно открытые';b.append(title,detail);if(typeof options.mirrorCapability==='function'){const mode=options.mirrorCapability(entry.href),badge=document.createElement('span');badge.className='picker-capability';badge.dataset.mirrorCapability=mode;badge.textContent=mode==='supported'?'Совместные действия':mode==='unsupported'?'Без синхронизации действий':'Синхронизация ещё не проверена';b.append(badge);}b.onclick=()=>choose(entry.href);return b;}
+ function button(entry){
+  const b=document.createElement('button');
+  b.type='button';b.className='picker-item';
+  const title=document.createElement('strong');
+  title.textContent=entry.title;
+  b.append(title);
+  if(entry.title!==entry.group){
+   const detail=document.createElement('span');
+   detail.textContent=entry.group||'Недавно открытые';
+   b.append(detail);
+  }
+  if(typeof options.mirrorCapability==='function'){
+   const mode=options.mirrorCapability(entry.href),badge=document.createElement('span');
+   badge.className='picker-capability';
+   badge.dataset.mirrorCapability=mode;
+   badge.textContent=mode==='supported'?'Совместные действия':mode==='unsupported'?'Без синхронизации действий':'Откройте, чтобы проверить совместный режим';
+   b.append(badge);
+  }
+  b.onclick=()=>choose(entry.href);
+  return b;
+ }
  function renderRecent(){const el=$('recentTrainers');el.replaceChildren();for(const href of recent.slice(0,3)){const b=document.createElement('button');b.type='button';b.className='recent-item';b.textContent=titleFor(href);b.title=b.textContent;b.onclick=()=>choose(href);el.append(b);}el.hidden=!recent.length||options.role()!=='teacher';}
  function render(){const words=search.value.toLocaleLowerCase('ru').trim().split(/\s+/).filter(Boolean),selected=group.value;let list=selected==='recent'?recent.map(href=>({href,title:titleFor(href),group:'Недавно открытые'})):entries.filter(x=>!selected||x.group===selected);list=list.filter(x=>words.every(w=>(x.title+' '+x.group+' '+x.href).toLocaleLowerCase('ru').includes(w)));results.replaceChildren(...list.slice(0,limit).map(button));$('pickerCount').textContent=list.length?'Найдено: '+list.length:'Ничего не найдено. Попробуйте тему, класс или номер задания.';$('pickerMore').hidden=list.length<=limit;}
  function openDialog(recentOnly=false){if(options.role()!=='teacher')return;group.value=recentOnly?'recent':'';limit=60;render();if(!dialog.open)dialog.showModal();search.focus();}

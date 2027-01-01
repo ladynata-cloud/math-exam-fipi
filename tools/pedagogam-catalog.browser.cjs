@@ -20,6 +20,14 @@ async function check() {
     const first = page.locator('.lesson-item').first();
     await page.goto(hub);
     await page.waitForFunction(() => Number(document.querySelector('#result-count').textContent) > 140);
+    // The topic filter and the cross-site teacher search have separate jobs.
+    const globalSearch = page.locator('#mx-school-query');
+    await globalSearch.fill('Рабочий лист по процентам');
+    await globalSearch.press('Enter');
+    const result = page.locator('#mx-school-answer a').first();
+    assert.equal(await result.getAttribute('href'),'/pedagogam/materialy/procenty/');
+    assert.equal(await page.locator('#lesson-search').inputValue(),'');
+    await page.locator('#mx-school-answer .mx-reset').click();
     const data = await page.evaluate(() => window.MathExamCatalog);
     assert.equal(new Set(data.map(x => x.id)).size,data.length);
     for (const lesson of data.filter(t => t.grades)) {

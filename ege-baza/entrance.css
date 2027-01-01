@@ -1,0 +1,121 @@
+/* The top line stays in place as the router swaps the catalogue and lessons. */
+body {background:#f8f7f0}
+.shell {display:block;max-width:1210px;margin:auto;padding:0 32px 36px}
+.top {max-width:1210px;margin:auto;padding:18px 32px;gap:20px;align-items:center;justify-content:flex-start;border-bottom:1px solid #dadfd6}
+.top .top-links {margin-left:auto;display:flex;gap:24px}
+.top a {display:inline-flex;align-items:center;min-height:42px;text-decoration:none}
+.top a:hover,.quick-ideas a:hover,.base-support a:hover {text-decoration:underline}
+.top .base-home {padding-left:20px;border-left:1px solid #cbd9d0;gap:.25em;font-size:15px;font-weight:650}
+.exam-heading .exam-intro {margin:32px 0 30px;grid-template-columns:1fr 1fr}
+.exam-copy h1 span {display:block;font:650 clamp(22px,2.1vw,30px)/1.22 system-ui,sans-serif;letter-spacing:-.03em;margin:12px 0}
+.exam-copy .exam-actions {display:grid;grid-template-columns:1fr 1fr;max-width:510px}
+.exam-copy .exam-actions a {text-align:center;justify-content:center;line-height:1.3;font-size:16px;min-height:48px;padding:12px}
+.exam-copy .exam-actions a:first-child {grid-column:1/-1;min-height:54px;font-size:18px}
+.exam-copy .resume-course {display:block;margin-top:14px;font-weight:650}
+.grade-guide {max-width:510px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:#416157;margin-top:20px}
+.grade-guide b {margin-right:auto}
+.grade-guide span {white-space:nowrap}
+.quick-ideas,.base-support {display:grid;grid-template-columns:repeat(3,1fr);gap:16px 24px;margin:26px 0}
+.quick-ideas h2 {grid-column:1/-1;margin:0}
+.quick-ideas a {display:flex;align-items:center;gap:14px;padding:14px 18px;border-left:3px solid #b79554;border-radius:0 14px 14px 0;background:#f1eddf;font-size:16px;font-weight:620;line-height:1.4;text-decoration:none}
+.quick-ideas a::after {content:"→";margin-left:auto;font-size:20px}
+.catalogue-tools {display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:38px;scroll-margin-top:20px}
+.catalogue-tools h2 {margin:0 auto 0 0}
+.catalogue-tools input {font:inherit;font-size:16px;padding:10px 14px;min-width:0;max-width:100%;border:1px solid #93afa6;border-radius:12px;background:white}
+.catalogue-tools [role=group] {display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.catalogue-tools button,.topic-summary button {font:600 14px system-ui;color:#11533f;background:transparent;border:1px solid #9db4a9;border-radius:22px;padding:9px 14px;min-height:42px}
+.catalogue-tools button[aria-pressed=true] {background:#144b40;color:#fff;border-color:transparent}
+.filter-result {font-size:16px;margin:0}
+.filter-result:empty {display:none}
+.exam-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:18px}
+.exam-cards .exam-card {display:flex;flex-direction:column;gap:11px;min-width:0;scroll-margin-top:18px}
+.exam-card h2,.exam-card p {margin:0}
+.exam-card .actions {margin-top:0}
+.topic-summary {display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:14px}
+.topic-summary button {padding:4px 10px;min-height:34px}
+.exam-card .base-count {font-size:13px;color:var(--muted)}
+.topic-fold {border-block:1px solid var(--line);font-size:16px}
+.topic-fold summary,.base-teachers summary {font-weight:650;color:var(--green);cursor:pointer;min-height:44px;padding:9px 0}
+.topic-fold ul {padding-left:20px;margin:4px 0 15px}
+.topic-fold li+li {margin-top:6px}
+.topic-fold h4 {margin:12px 0 4px}
+[data-more-pos] {display:grid;gap:6px;font-size:15px;margin-top:6px}
+[data-more-pos] a[href^="discovery/"] {font-weight:700;display:block;background:#e0f0ee;padding:12px 14px;border-radius:12px;color:#14594d;text-decoration:none}
+[data-more-pos] a[href^="discovery/"]::after {content:" →"}
+[data-exam-task] [data-more-pos] {display:flex;flex-wrap:wrap;align-items:center;gap:15px;margin:20px 0}
+.base-support {padding-top:30px;border-top:1px solid #d8dfd5;font-size:15px;line-height:1.4}
+.base-support a,.base-teachers a {display:block;padding:5px 0}
+.base-support .sidebar {padding:0}
+.base-support summary {cursor:pointer;color:var(--green);padding:5px 0}
+.base-support h2 {font-size:19px;margin-bottom:6px}
+.base-support .exam-books {font-size:0}
+.exam-books a {font-size:15px}
+.base-teachers,.base-footer {font-size:16px}
+.base-footer {display:flex;flex-wrap:wrap;gap:10px 20px;margin-bottom:14px}
+.base-choice {width:min(440px,94%);border:0;border-radius:20px;padding:24px;color:#143f36;background:#fffcf4}
+.base-choice::backdrop {background:#0a2428a8}
+.base-choice button {float:right;color:var(--green);font-size:15px;background:transparent;border:none;padding:5px}
+.base-choice h2 {font-size:22px;margin:0 0 16px}
+.base-choice a {display:block;margin-top:12px;padding:12px 16px;font-size:16px;line-height:1.45;background:#e6f0ea;border-radius:14px;text-decoration:none}
+.base-choice b {display:block;font-size:18px}
+.base-choice a:hover {background:#cce3db}
+.base-history {font-size:16px;padding:16px 22px;background:#fff;border-radius:16px;margin:20px 0}
+.base-history h2 {font-size:20px}
+.base-history ul {padding:0}
+.base-history li {display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:9px 0}
+.ce-catalog .base-sections {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:24px}
+.ce-catalog .base-sections a {display:inline;padding:0;border:0}
+.ce-catalog .base-sections li {padding:5px 0}
+.base-mobile {display:none!important}
+@media(max-width:1000px) {
+ .exam-heading .exam-intro {grid-template-columns:1fr}
+ .exam-intro>* {width:100%;max-width:600px;margin:auto}
+ .exam-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:750px) {
+ .top {padding:8px 16px;gap:10px}
+ .top .base-home {border:none;padding:0}
+ .top .base-home span,.base-desktop {display:none!important}
+ .base-mobile {display:block!important}
+ .top .top-links {gap:12px}
+ .shell {padding:0 16px 24px}
+ .quick-ideas,.base-support,.exam-cards {grid-template-columns:minmax(0,1fr);gap:10px}
+ .exam-heading .exam-intro {margin:22px 0;gap:22px}
+ .exam-heading .exam-copy h1 {font-size:clamp(32px,9vw,42px)}
+ .exam-copy h1 span {font-size:21px;max-width:22ch;margin-top:9px}
+ .exam-heading .exam-actions a {font-size:15px;padding:9px}
+ .exam-copy .exam-actions a:first-child {font-size:17px;min-height:48px}
+ .grade-guide {margin-top:14px;justify-content:space-between}
+ .grade-guide b {width:100%}
+ .exam-heading h2 {font-size:21px}
+ .catalogue-tools input {width:100%}
+ .catalogue-tools button {font-size:13px;padding:8px 12px}
+}
+@media(max-width:520px) {
+ .top .top-links,.top .base-home {font-size:13px;white-space:nowrap}
+ .top .brand {font-size:15px;gap:5px}
+ .top .brand span {width:24px;height:24px}
+}
+@media(max-width:374px) {
+ .top {padding-inline:10px;gap:7px}
+ .top .brand span {display:none}
+ .top .top-links {gap:7px}
+ .top .top-links,.top .base-home {font-size:12px}
+}
+.workspace {display:flex;flex-direction:column;min-width:0}
+.workspace>#planimetry {order:1}
+.workspace>.base-support,.workspace>.base-teachers,.workspace>footer {order:2}
+.workspace {container-type:inline-size}
+@container (max-width:255px) {
+  #content,.base-support,.base-footer {overflow-wrap:anywhere}
+  .exam-heading .exam-intro,.exam-copy .exam-actions,.exam-card .actions {grid-template-columns:minmax(0,1fr)}
+  .exam-card .card-top,.exam-card .actions {flex-wrap:wrap}
+  .exam-heading .exam-intro *,.exam-card .btn {min-width:0;max-width:100%;white-space:normal}
+  .exam-card,.quick-ideas a {padding-inline:6px}
+}
+.top .top-links {max-width:none}
+.top .top-links a:nth-child(2) {display:inline-flex}
+.exam-actions a {text-wrap:balance}
+@media(max-width:520px){.exam-heading .exam-actions a:not(:first-child) {padding:9px 5px;font-size:14px}}
+
+.base-count {font-variant-numeric:tabular-nums}

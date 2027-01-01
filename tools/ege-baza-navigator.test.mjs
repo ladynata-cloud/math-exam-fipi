@@ -72,7 +72,17 @@ raw.runs.diagnostic.finishedAt=-1;ok(!snap(raw).runs.diagnostic.finished,'Invali
 
 let dom,w,stored,writes=0,requests=0;const errors=[];
 const scripts=['registry','foundation-reference','data-reference','course-definitions','course-state','app'].map(f=>read('ege-baza/'+f+'.js'));
-const tick=()=>new Promise(r=>setTimeout(r,10));
+// JSDOM schedules both the link's default action and hashchange. Wait for
+// the actual navigation, including history traversal, before inspecting DOM.
+async function navigate(expected, action){
+ const changed=new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>reject(Error('Missing hashchange to '+expected)),2000);
+  w.addEventListener('hashchange',()=>{clearTimeout(timer);resolve();},{once:true});
+ });
+ action();
+ await changed;
+ assert.equal(w.location.hash,expected);
+}
 const q=s=>w.document.querySelector(s),text=()=>q('#content').textContent;
 function boot(value=null,hash='#today',blocked=false){
  dom?.window.close();stored=value;
@@ -86,8 +96,13 @@ function boot(value=null,hash='#today',blocked=false){
  for(const method of ['setItem','removeItem','clear'])w.Storage.prototype[method]=()=>{writes++;throw Error('Navigator may not write storage');};
  for(const s of scripts)w.eval(s);
 }
-async function go(hash){w.location.hash=hash;await tick();}
-async function click(selector){assert.ok(q(selector),selector);q(selector).click();await tick();}
+async function go(hash){await navigate(hash,()=>{w.location.hash=hash;});}
+async function click(selector){
+ const element=q(selector);
+ assert.ok(element,selector);
+ if(element.hash && element.hash!=='#content')await navigate(element.hash,()=>element.click());
+ else element.click();
+}
 try{
  boot();ok(q('[data-recommendation="diagnostic"]'),'Today real entry action');
  await click('[data-nav="map"]');ok(q('[data-nav="map"]').getAttribute('aria-current')==='page','Active navigation');
@@ -116,7 +131,7 @@ try{
  ok(cabinetLink.parentElement.textContent.includes('постоянная история ученика, задания и групповая доска'),'Shared history and group board are explicitly scoped to the cabinet');
  ok(cabinetLink.parentElement.textContent.includes('самостоятельные модули в этом навигаторе продолжают хранить результаты в этом браузере'),'Standalone module results are not presented as synchronized cabinet results');
  ok(!q('#content [data-stat]'),'Teacher route does not fabricate a shared pupil journal');
- const before=w.location.hash;await go('#map');w.history.back();await tick();await tick();ok(w.location.hash===before&&text().includes('Один учебный цикл'),'Browser history renders previous route');
+ const before=w.location.hash;await go('#map');await navigate(before,()=>w.history.back());ok(w.location.hash===before&&text().includes('Один учебный цикл'),'Browser history renders previous route');
  boot('{broken','#progress');ok(!q('#storage-notice').hidden,'Malformed notice');
  ok(!q('[data-stat]')&&text().includes('не означает'),'Unreadable progress not represented as zero');
  await go('#map');ok(w.document.querySelectorAll('[data-module]').length===7,'Malformed storage does not block navigation');

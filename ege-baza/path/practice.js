@@ -147,6 +147,67 @@ add('graph-slope',7,'Наклон прямой по двум точкам','Из
 add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,k=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
 add('logic-all',8,'Все, некоторые и обратное утверждение','Включение одного множества в другое не означает их равенства. Существование нельзя додумывать.','logic',10,k=>{let claims=['Каждый участник кружка умеет решать уравнения.','Каждый, кто умеет решать уравнения, посещает кружок.','Есть хотя бы один участник кружка.','Никто из участников кружка не умеет решать уравнения.'],truth=[true,false,true,false],order=rotate([0,1,2,3],k),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`Все ${8+k%17} участников математического кружка умеют решать уравнения. Какие утверждения обязательно верны?`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1}: 1 — обязательно верно, 0 — не следует.`,truth[v]?1:0,truth[v]?'Это прямо задано условием.':'Обратное включение не задано; исходное условие не разрешает такой вывод.'])),'logic-all',{truth,order},{answerKind:'multi',choices:order.map(i=>claims[i]),model:{kind:'statements'}});});
 
+// An unversioned attempt owns its original four claims, steps and answer.
+// In a new attempt vary the quantifiers themselves as well as the display order.
+function statements(reference,seed,condition,claims,extra) {
+ const order=matchingOrder(seed,reference==='logic-all'?0x191a0049:0x292b2703,false);
+ const truth=claims.map(c=>c[1]);
+ const answer=order.flatMap((id,i)=>truth[id]?[i+1]:[]).join('');
+ const rows=order.map((id,i)=>[`Обязательно ли верно утверждение ${i+1}? «${claims[id][0].slice(0,-1)}».`,Number(truth[id]),claims[id][2]]);
+ return make(condition+' Выбери утверждения, которые обязательно верны. Запиши их номера.',
+  answer,steps(...rows),reference,{...extra,polarity:seed%2,truth,order},
+  {answerKind:'multi',choices:order.map(id=>claims[id][0]),model:{kind:'statements'}});
+}
+const savedOrder=factories['practice-logic-order'],savedAll=factories['practice-logic-all'];
+factories['practice-logic-order']=(seed,original)=>{
+ if(original)return savedOrder(seed);
+ const names=matchingOrder(Math.floor(seed/2),0x185cc717,false).map(i=>['Аня','Борис','Вера','Глеб'][i]);
+ const [a,b,c,d]=names;
+ const condition=`${a} выше, чем ${b}. ${b} выше, чем ${c}. ${d} выше, чем ${c}.`;
+ const claims=seed%2?[
+  [`Среди остальных троих выше, чем ${a}, не более одного человека.`,true,`${b} и ${c} ниже. Выше может оказаться только ${d}.`],
+  [`Каждый из остальных троих выше, чем ${c}.`,true,`${b} и ${d} выше по условию. ${a} выше по цепочке через второе сравнение.`],
+  [`Среди остальных троих выше, чем ${d}, не менее двух человек.`,false,`Если ${d} выше всех, все три сравнения в условии сохраняются.`],
+  [`${b} и ${d} разного роста.`,false,`Например, ${a} — 170 см, ${b} и ${d} — по 160 см, ${c} — 150 см. Все сравнения сохраняются.`]
+ ]:[
+  [`Среди остальных троих ниже, чем ${a}, не менее двух человек.`,true,`Из первых двух сравнений следует, что ${b} и ${c} ниже, чем ${a}.`],
+  [`Никто из остальных троих не ниже, чем ${c}.`,true,`${c} ниже, чем ${b} и ${d}. А ${b} ниже, чем ${a}.`],
+  [`Среди остальных троих выше, чем ${d}, не более одного человека.`,false,`Возможен такой порядок от высокого к низкому — ${a}, ${b}, ${d}, ${c}.`],
+  [`${b} и ${d} одного роста.`,false,`При таком порядке по убыванию роста условие тоже выполнено — ${a}, ${d}, ${b}, ${c}.`]
+ ];
+ return statements('logic-order',seed,condition,claims,{names});
+};
+factories['practice-logic-all']=(seed,original)=>{
+ if(original)return savedAll(seed);
+ const total=30,n=8+Math.floor(seed/2)%13,outside=total-n;
+ const condition=`В классе 30 учеников. Математический кружок посещают ровно ${n} из них. Все участники кружка умеют решать уравнения.`;
+ const claims=seed%2?[
+  ['Хотя бы один ученик класса умеет решать уравнения.',true,`В кружке есть участники, и все ${n} умеют решать уравнения.`],
+  ['Хотя бы один ученик этого класса умеет решать уравнения, хотя не посещает кружок.',false,'Возможно, этому пока научились только участники кружка.'],
+  [`В классе не умеют решать уравнения не более ${D.counted(outside,'ученика','учеников','учеников')}.`,true,`Те, кто не умеет решать уравнения, в кружок не ходят. Число таких учеников не превосходит 30 − ${n} = ${outside}.`],
+  [`Уравнения умеют решать не более ${D.counted(n+1,'ученика','учеников','учеников')} класса.`,false,'Возможно, уравнения умеют решать все 30 учеников класса.']
+ ]:[
+  ['Каждый участник кружка умеет решать уравнения.',true,'Об этом прямо сказано в условии.'],
+  ['Все ученики класса, которые умеют решать уравнения, посещают кружок.',false,'Кто-то мог научиться решать уравнения дома и не посещать кружок.'],
+  [`В классе не менее ${n} учеников умеют решать уравнения.`,true,`Все ${n} участников кружка умеют решать уравнения. Могут уметь и другие.`],
+  [`Уравнения умеют решать не менее ${D.counted(n+2,'ученика','учеников','учеников')} класса.`,false,`Может оказаться, что решать уравнения умеют ровно ${n} участников кружка и больше никто.`]
+ ];
+ return statements('logic-all',seed,condition,claims,{n,total});
+};
+// A learner can visit other lessons between attempts, so consecutive seeds
+// cannot be assumed. Even an exhausted bank must change the previous key.
+D.nextLogicSeed=(previous,start,seen)=>{
+ let fallback;
+ for(let i=0;i<256;i++){
+  const seed=(start+i)%1000000001;
+  const next=D.task(previous.id,seed);
+  if(next.params.polarity===previous.params.polarity||next.answer===previous.answer)continue;
+  fallback??=seed;
+  if(!seen(next))return seed;
+ }
+ return fallback??start;
+};
+
 add('grid-cut',9,'Площадь фигуры с вырезом','Дострой фигуру до прямоугольника и вычти недостающий прямоугольник.','fraction',11,k=>{let w=6+k%4,h=5+k%3,a=2+k%2,b=2,pts=[[0,0],[w,0],[w,h-b],[w-a,h-b],[w-a,h],[0,h]];return make('Сторона клетки равна 1. Найди площадь закрашенной фигуры.',w*h-a*b,steps(['Площадь внешнего прямоугольника?',w*h,'Число клеток по горизонтали умножь на число клеток по вертикали.'],['Площадь выреза?',a*b,'Вычитается только отсутствующий прямоугольник.'],['Площадь фигуры?',w*h-a*b,'Внешняя площадь минус вырез.']),'grid-cut',{w,h,a,b},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
 add('grid-parallelogram',9,'Наклонная сторона и высота','Площадь зависит от основания и перпендикулярной высоты. Наклонная сторона не заменяет высоту.','fraction',11,k=>{let a=3+k%6,h=2+k%5,d=2,pts=[[0,0],[a,0],[a+d,h],[d,h]];return make('Сторона клетки равна 1. Найди площадь параллелограмма.',a*h,steps(['Длина горизонтального основания?',a,'Считай клетки вдоль основания.'],['Перпендикулярная высота?',h,'Считай вертикальные промежутки между основаниями.'],['Площадь?',a*h,'Основание умножается на высоту.']),'grid-parallelogram',{a,h},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
 add('free-area',10,'Площадь участка без постройки','Вычитай площади, а не стороны. Все длины перед вычислением должны быть в одинаковых единицах.','units',11,k=>{let a=20+2*(k%8),b=6+k%4,c=4+k%3;return make(`Участок — квадрат со стороной ${a} м. Дом занимает прямоугольник ${b} м на ${c} м. Какова площадь свободной части участка в м²?`,a*a-b*c,steps(['Площадь участка?',a*a,'Квадрат стороны.'],['Площадь дома?',b*c,'Произведение сторон прямоугольника.'],['Свободная площадь?',a*a-b*c,'Участок минус дом.']),'free-area',{a,b,c});});
@@ -398,7 +459,7 @@ catalog.at(-1).trainingOnly = true;
 
 D.meta.push(...catalog);
 D.F=F;
-D.revisedFamily=id=>['probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
+D.revisedFamily=id=>['practice-logic-order','practice-logic-all','probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
 D.replayTask=(id,seed,version)=>version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
 D.task=(id,seed=1)=>makePractice(id,seed,false);
 function makePractice(id,seed,original){

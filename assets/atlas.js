@@ -196,7 +196,7 @@
     nav[data-atlas] a:first-child,nav[data-atlas] button{background:#e4f1eb;color:#086457}
     nav[data-atlas] :is(a,button):hover{background:#d8eae8}
     nav[data-atlas] button:focus-visible{outline:3px solid #a64710}
-    @media(max-width:560px){nav[data-atlas]{display:grid;grid-template-columns:1fr 1fr;gap:5px}nav[data-atlas] a{justify-content:center;text-align:center}}
+    @media(max-width:560px){nav[data-atlas]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(112px,40%)),1fr));gap:5px;overflow-wrap:anywhere}nav[data-atlas] a{justify-content:center;text-align:center}}
   `);
   shadow.append(sheet);
   nav.append(href('/trainers/','Темы и классы'),href('/#ekzameny','ОГЭ и ЕГЭ'),

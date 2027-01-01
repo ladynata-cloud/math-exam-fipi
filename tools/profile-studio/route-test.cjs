@@ -7,7 +7,8 @@ const assert=require('node:assert/strict');
 const {transfer}=require('../../ege-profil/masterskaya/transfer.js');
 const {proofs}=require('../../ege-profil/masterskaya/proofs.js');
 const nums=[14,17,18,19], cards=Object.values(transfer).flat();
-const routes=['home','lab','review','repeat','book',
+const routes=[...[13,15,16].map(n=>'lab/'+n),
+ ...Object.keys(require('../../ege-profil/masterskaya/variations.js').variations).map(key=>'beyond/'+key),'home','lab','review','repeat','book',
  ...nums.flatMap(n=>['try','steps','solve','quick','pair-a','pair-b',...n>=18?['bridge']:[],'again'].map(s=>'lesson/'+n+'/'+s)),
  ...nums.map(n=>'lab/'+n),...nums.map(n=>'beyond/'+n),
  ...nums.flatMap(n=>proofs[n].map((p,i)=>'review/'+n+'/'+(i+1))),
@@ -121,6 +122,7 @@ async function reasoning(p){
  console.log('PASS 12 proofs and extensions,',total,'diagnoses');
 }
 async function repeat(p){
+ await p.clock.install();
  let total=0;
  for(const t of cards){
    await visit(p,'repeat/'+t.code.slice(2));
@@ -152,12 +154,17 @@ async function repeat(p){
    for(const [v,msg] of Object.entries(t.mistakes)){
      await answer.fill(v);await answer.press('Enter');
      assert.equal(await p.locator('form .response').textContent(),msg);
+     if(await p.locator('form [type=submit]').isDisabled()){
+       assert.match(await p.locator('.boundary-pause').innerText(),/граничное значение/);
+       await p.clock.fastForward(12500);
+     }
      total++;
    }
    if(t.code==='К-71') {
      for(const [response,ok] of [['(4;6,5) ∪ (13/2;8]',0],['(4;6,5] ∪ (13/2;8]',1],['(4;6,5] ∪ [6;8]',1]]) {
        await answer.fill(response);await answer.press('Enter');
        assert.equal(await p.locator('form .success').count(),ok,response);
+       if(await p.locator('form [type=submit]').isDisabled())await p.clock.fastForward(12500);
      }
    }
    for(const [i,hint] of t.hints.entries()){
