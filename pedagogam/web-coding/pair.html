@@ -67,6 +67,7 @@ main{max-width:1000px}
 .pairs form label{flex-basis:100%}
 .pairs input{max-width:55%}
 @media(max-width:550px){.pairs{gap:0}.pairs p{font-size:1.1em}}
+[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px}
 </style>
 </head>
 <body>
@@ -100,10 +101,13 @@ main{max-width:1000px}
 </div>
 <div class="group"><button type="button" id="next">Другой пример</button></div>
 <p class="state" id="record"></p>
-<footer class="private"><span>По шаблону Натальи Алябьевой</span><a href="https://mathexam.space/pedagogam/web-coding/" target="_blank" rel="noopener">Мастерская веб-кодинга · MathExam</a></footer>
+<footer class="private"><a href="/" target="_self" data-mathexam-home-link>На главную MathExam</a><span>По шаблону Натальи Алябьевой</span><a href="https://mathexam.space/pedagogam/web-coding/" target="_blank" rel="noopener">Мастерская веб-кодинга · MathExam</a></footer>
 </main>
 <script>
 'use strict';
+const home = document.querySelector('[data-mathexam-home-link]');
+if(location.protocol==='file:')home.href='https://mathexam.space/';
+if(window.self!==window.top)home.closest('footer').hidden=true;
 const el = id => document.getElementById(id);
 const CONFIG = JSON.parse(el('config').textContent);
 const query = new URLSearchParams(location.search);

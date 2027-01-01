@@ -3,6 +3,11 @@
   const panels=[...document.querySelectorAll('section.pane')];
   const clean=params.getAll('mode').some(mode=>['class','projector'].includes(mode)) || params.get('wl')==='1';
   if(clean){
+    document.documentElement.dataset.viewMode='class';
+    document.body.classList.add('student-view');
+    window.addEventListener('DOMContentLoaded',()=>{
+      document.querySelectorAll('#mathexam-home-navigation,#maxexam-public-assistant').forEach(node=>node.remove());
+    },{once:true});
     document.body.classList.toggle('projector',params.has('mode','projector'));
     document.querySelectorAll('header,footer,.extra,details,section a,.eyebrow').forEach(node=>node.remove());
     function display(){

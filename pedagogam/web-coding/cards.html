@@ -91,6 +91,7 @@ td,th{text-align:center;border:1px solid #99b3af;padding:8px;white-space:nowrap}
   body[data-print=pupil] #keys,body[data-print=key] #sheet{display:none}
   body[data-print=key] #keys{break-before:auto}
 }
+[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px}
 </style>
 </head>
 <body>
@@ -109,10 +110,13 @@ td,th{text-align:center;border:1px solid #99b3af;padding:8px;white-space:nowrap}
 </div>
 <div id="sheet"></div>
 <section id="keys"></section>
-<footer class="private"><span>По шаблону Натальи Алябьевой</span><a href="https://mathexam.space/pedagogam/web-coding/" target="_blank" rel="noopener">Мастерская веб-кодинга · MathExam</a></footer>
+<footer class="private"><a href="/" target="_self" data-mathexam-home-link>На главную MathExam</a><span>По шаблону Натальи Алябьевой</span><a href="https://mathexam.space/pedagogam/web-coding/" target="_blank" rel="noopener">Мастерская веб-кодинга · MathExam</a></footer>
 </main>
 <script>
 'use strict';
+const home = document.querySelector('[data-mathexam-home-link]');
+if(location.protocol==='file:')home.href='https://mathexam.space/';
+if(window.self!==window.top)home.closest('footer').hidden=true;
 // Один номер серии всегда даёт одни и те же четыре варианта и ключи.
 const CONFIG=JSON.parse(document.getElementById('config').textContent);
 const el=id=>document.getElementById(id);
