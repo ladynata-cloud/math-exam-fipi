@@ -346,4 +346,5 @@ if __name__ == "__main__":
     check(builder.load_packs(school=False))
     published = json.loads(BANK.read_text(encoding="utf-8"))
     assert published == builder.load_packs(), "Published school bank differs from builder"
-    check(published)
+    from school_edition.required_steps import verified_main_questions
+    check(verified_main_questions(published))

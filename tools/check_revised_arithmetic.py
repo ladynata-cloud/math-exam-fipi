@@ -76,7 +76,13 @@ def check_solution(solution):
 
 def verify(topic, index, question, answer, solution):
     """Return True only for an independent calculation from the visible text."""
-    if re.fullmatch(r'Вычислите [0-9 +−·:/(),²³]+\.', question):
+    if topic == 'decimals' and question.startswith('При сложении столбиком'):
+        left, right, wrong = map(compute, re.findall(r'\d+,\d+',question))
+        assert wrong == left/10 + right != left + right
+        expected = left + right
+    elif topic == 'decimals' and question.startswith('Вычислите: '):
+        expected = compute(question[len('Вычислите: '):-1])
+    elif re.fullmatch(r'Вычислите [0-9 +−·:/(),²³]+\.', question):
         expected = compute(question[len('Вычислите '):-1])
     elif topic == 'common-denominator' and index == 5:
         values = list(map(Fraction,re.findall(r'\d+/\d+',question)))
@@ -243,7 +249,8 @@ def main(published):
                     if claim['kind'] == 'expression' and 'x' not in claim['expr']:
                         assert printed_number(answer) == Fraction(claim['expected']), (q, answer, claim)
                         checked['numeric'] += 1
-    assert len(packs) == 45 and len(questions) == 1620
+    decimal = next(p for p in packs if p['id'] == 'arith-decimals')
+    assert len(packs) == 45 and len(questions) == (1632 if len(decimal['variants'][0]['sr']) == 7 else 1620)
     assert checked['equalities'] >= 1200 and checked['independent'] >= 416, checked
     print(f"{len(questions)} distinct questions. {checked['numeric']} numeric keys checked. "
           f"{checked['independent']} recomputed from printed text. "
@@ -258,4 +265,5 @@ if __name__ == '__main__':
     source = Path(__file__).resolve().parents[1] / 'pedagogam/raboty/bank.json'
     published = json.loads(source.read_text(encoding='utf-8'))
     assert published == builder.load_packs(), 'Published school bank differs from builder'
-    main(published)
+    from school_edition.required_steps import verified_main_questions
+    main(verified_main_questions(published))

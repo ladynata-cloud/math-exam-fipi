@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "created": "2026-12-21",
   "bankPath": "pedagogam/raboty/bank.json",
-  "bankSha256": "0625cbafd6d289c9279b8761ce8aeb75982ee34fc656f76ab5aa331033f4f04c",
+  "bankSha256": "311e47eb8cc5fe5edd35310c42d821e8332ece841a421ff59c83d2971717e303",
   "authorship": "Independent MathExam assignments. Bank IDs specify topic links only. These are not official FIPI examination items.",
   "errorReviewFile": "rabota-nad-oshibkami.docx",
   "archive": "mathexam-raboty-word.zip",
@@ -985,6 +985,6 @@
   ],
   "preservedPdfCollection": {
     "files": 726,
-    "sha256": "662ba3feba0e9026ae651c6d527d147367ecd5445fdd2ddbd078731fc5aff727"
+    "sha256": "478463fd05187c34d47aabd1bbb85f385dec5eb579aff9107be240fb46ce63e2"
   }
 }
