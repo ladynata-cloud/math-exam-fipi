@@ -75,6 +75,11 @@ body[data-lesson-workspace] :is(#main .controls button,#main .answer-line button
 }
 body[data-lesson-workspace] :is(.mx-more,.mx-experiment) h2 {font:var(--mx-title);margin:0 0 12px}
 body[data-lesson-workspace] :is(.mx-more,.mx-experiment) a {color:var(--mx-leaf)}
+/* The optional maths keypad uses a fixed panel inside a shadow root.
+   While it is open, its Check button must sit above the floating navigator. */
+body[data-lesson-workspace=triangle] #main input[inputmode="none"] + #mx-atlas-keys {
+  position:relative; z-index:2147482002;
+}
 /* Geometry */
 body[data-lesson-workspace=triangle] #main {padding:16px 22px 20px}
 body[data-lesson-workspace=triangle] .head .stats {display:flex; gap:12px}

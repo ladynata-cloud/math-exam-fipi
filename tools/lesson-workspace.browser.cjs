@@ -187,6 +187,7 @@ async function geometry(browser) {
   try{
     await geometry(browser);
     await division(browser);
+    await touchKeys(browser);
     await offline(browser);
     assert.deepEqual(errors,[]);
   }finally{await browser.close();}
@@ -310,6 +311,26 @@ async function division(browser) {
   assert.equal(await p.locator('.mx-notebook:visible,.mx-home:visible').count(),0);
   await p.close();
   console.log('Division OK');
+}
+async function touchKeys(browser) {
+  const p=await browser.newPage({viewport:{width:768,height:844},hasTouch:true,isMobile:true});
+  p.setDefaultTimeout(5000);
+  p.on('pageerror',e=>errors.push(String(e)));
+  await p.route('**/*',r=>r.request().url().startsWith(host+'/') ? r.continue() : r.abort());
+  // The public keypad is loaded only on direct visits without a query.
+  await p.goto(host+oge.split('?')[0]);
+  await p.waitForSelector('.mx-topic');
+  await p.waitForFunction(()=>!!window.MathExamAtlasKeys);
+  await p.evaluate(()=>__oge15.trainWith('pythHyp',__oge15.SUBS.pythHyp.proto));
+  await p.waitForFunction(()=>performance.now()-__oge15.debug().tr.t0>400);
+  await p.tap('#ans');
+  await p.locator('#mx-atlas-keys-trigger').tap();
+  const group=p.getByRole('group',{name:'Математическая клавиатура'});
+  for (const name of ['1','7','Проверить']) await group.getByRole('button',{name,exact:true}).tap();
+  assert.match(await p.innerText('#fb'),/Верно.*17/);
+  assert.equal(await layout(p),0);
+  await p.close();
+  console.log('Tablet keypad OK');
 }
 async function offline(browser) {
   const p=await browser.newPage();
