@@ -36,6 +36,27 @@ async function open(browser, width, url, javaScriptEnabled = true) {
   };
   return {page, fits};
 }
+async function hyperbola(browser, width) {
+  const {page, fits} = await open(browser,width,'/trainers/oge-task11-graphs-trainer.html');
+  await page.locator('#task11-more > summary').click();
+  await page.locator('#tabs [data-m=m2]').click();
+  await page.locator('#m2-chips [data-k=hyp]').click();
+  assert.equal(await page.locator('#con-hyp input[type=range]:visible').count(),3);
+  assert.match(await page.locator('#m2 .intro').innerText(),/У гиперболы три ползунка/);
+  assert.match(await page.locator('#con-hyp .slbox:nth-child(2) .note').innerText(),/x\s*−\s*a/);
+  await page.locator('#ch-a').press('ArrowRight');
+  await fits();
+  await page.locator('#ch-b').press('ArrowDown');
+  assert.match(await page.locator('#ch-notice').innerText(),/x = 1 .*y = −1/);
+  // Moving just the labels would leave both dashed asymptotes on the axes.
+  assert.deepEqual(await page.locator('#ch-graph svg').evaluate(svg=>{
+    const [vertical,horizontal]=svg.querySelectorAll('line[stroke-dasharray]');
+    return [+vertical.getAttribute('x1'),+vertical.getAttribute('x2'),
+      +horizontal.getAttribute('y1'),+horizontal.getAttribute('y2')];
+  }),[195,195,195,195]);
+  await fits();
+  await page.close();
+}
 async function formats(browser, width, js) {
   const {page, fits} = await open(browser,width,'/lessons/',js);
   const expected = [];
@@ -147,9 +168,10 @@ async function quiz(browser,width) {
   const browser=await chromium.launch();
   try {
     for (const width of [320,360,1280]) {
+      await hyperbola(browser,width);
       await quiz(browser,width);
       for (const js of [true,false]) await formats(browser,width,js);
-      console.log('PASS',width,'quiz and correction, two booking formats with/without JavaScript');
+      console.log('PASS',width,'hyperbola shifts, quiz and correction, two booking formats with/without JavaScript');
     }
   } finally { await browser.close(); }
 })().catch(e=>{console.error(e);process.exitCode=1;});
