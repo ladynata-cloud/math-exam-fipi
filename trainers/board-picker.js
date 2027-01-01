@@ -255,7 +255,7 @@ function mount(options){
  search.placeholder=pickerText.searchHint;
  grade.replaceChildren(new Option(pickerText.allGrades,''),...[...schoolGrades,'college','ungraded'].map(n=>new Option(gradeName(n),n)));
  subject.replaceChildren(new Option(pickerText.allSubjects,''),...Object.entries(pickerText.subjects).map(([id,title])=>new Option(title,id)));
- const byUrl=new Map();
+ let byUrl=new Map();
  function entryFor(url){
   let key=canonical(url);
   if(key.startsWith('/trainers/lesson-lab.html?')){
@@ -383,13 +383,12 @@ function mount(options){
  frame.addEventListener('load',()=>{try{frame.contentWindow.addEventListener('hashchange',followLocation);frame.contentWindow.addEventListener('mathexam:lesson-selection',followLocation);followLocation();}catch(_){}try{if(frame.contentWindow.location.href==='about:blank')return;}catch(_){}loaded=true;clearTimeout(timeout);update();});frame.addEventListener('error',()=>show('error','Не удалось загрузить тренажёр. Повторите попытку или откройте отдельно.'));new MutationObserver(loading).observe(frame,{attributes:true,attributeFilter:['src']});
  $('retryOpenedTrainer').onclick=()=>{if(!active)return;checks.delete(headerKey(active));loading();options.retry();};loading();
  function setEntries(list){
-  entries=[];
-  byUrl.clear();
+  const nextEntries=[],nextByUrl=new Map();
   for(const row of list){
-   if(typeof row?.title!=='string'||typeof row.href!=='string'||typeof row.group!=='string')continue;
+   if(![row?.title,row?.href,row?.group].every(value=>typeof value==='string'&&value.trim()))continue;
    let key;
    try{key=canonical(row.href);}catch(_){continue;}
-   const entry=indexedEntry(row,key),original=byUrl.get(key);
+   const entry=indexedEntry(row,key),original=nextByUrl.get(key);
    if(original?.group===entry.group){
     // The geometry wrappers distinguish the first and second triangle tests.
     // Keep the course address and allow a search by either of their titles.
@@ -397,22 +396,26 @@ function mount(options){
     original.search+=' '+entry.search;
     continue;
    }
-   entries.push(entry);
-   if(!original)byUrl.set(key,entry);
+   nextEntries.push(entry);
+   if(!original)nextByUrl.set(key,entry);
   }
+  // Keep the quick list and recent URL lookup if no valid row survived.
+  if(!nextEntries.length)return false;
+  entries=nextEntries;
+  byUrl=nextByUrl;
   for(const shortcut of shortcuts)shortcut.disabled=!entries.some(row=>row.group===shortcut.dataset.coursePicker);
   updateOptions();
   renderRecent();
   refresh();
   if(active)$('openedTrainerTitle').textContent=titleFor(active);
+  return true;
  }
  setEntries(options.fallback.map(x=>({href:'/'+x.file,title:x.title,group:x.group})));
  fetch('board-picker-data.json?v=20261220-lesson-lab').then(r=>{
   if(!r.ok)throw Error();
   return r.json();
  }).then(data=>{
-  if(!Array.isArray(data.entries)||!data.entries.length)throw Error();
-  setEntries(data.entries);
+  if(!Array.isArray(data.entries)||!setEntries(data.entries))throw Error();
   followLocation();
  }).catch(()=>{
   $('pickerNotice').textContent=pickerText.fallback;

@@ -20,14 +20,14 @@ const shots=process.env.BOARD_FILTER_SHOTS;
  try{
   const page=await browser.newPage({viewport:{width:1366,height:900},serviceWorkers:'block'});
   const problems=[];
-  let failCatalog=false;
+  let catalogError;
   page.on('pageerror',e=>problems.push(e.message));
   await page.route('**/*',route=>{
    const req=route.request(),url=new URL(req.url());
    if(!['GET','HEAD'].includes(req.method())){problems.push(req.method()+' '+url.pathname);return route.abort();}
    if(url.pathname==='/api/trainer-registry')return route.fulfill({json:registry});
    if(url.origin!==origin)return route.abort();
-   if(failCatalog&&url.pathname==='/trainers/board-picker-data.json')return route.fulfill({status:503});
+   if(catalogError&&url.pathname==='/trainers/board-picker-data.json')return route.fulfill(catalogError);
    const file=path.resolve(root,'.'+url.pathname);
    if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return route.fulfill({status:404});
    return route.fulfill({path:file});
@@ -160,15 +160,20 @@ const shots=process.env.BOARD_FILTER_SHOTS;
   await page.keyboard.press('Escape');
   assert.equal(await loc('trainerPicker').isVisible(),false);
 
-  failCatalog=true;
-  await page.goto(board);
-  await open();
-  await loc('pickerNotice').waitFor({state:'visible'});
-  assert.match(await loc('pickerNotice').innerText(),/Полный каталог недоступен/);
-  assert.ok(await count()>0);
-  await select('Subject','geometry');
-  assert.ok(await count()>0);
-  assert.equal(await loc('pickerNotice').isVisible(),true);
+  let quickList;
+  for(const response of [{status:503},{json:{entries:[{}]}}]){
+   catalogError=response;
+   await page.goto(board);
+   await open();
+   await loc('pickerNotice').waitFor({state:'visible'});
+   assert.match(await loc('pickerNotice').innerText(),/Полный каталог недоступен/);
+   assert.ok(await count()>0);
+   if(quickList)assert.deepEqual(await titles(),quickList);
+   else quickList=await titles();
+   await select('Subject','geometry');
+   assert.ok(await count()>0);
+   assert.equal(await loc('pickerNotice').isVisible(),true);
+  }
   await page.goto(board+'?role=student');
   assert.equal(await loc('chooseTrainer').isVisible(),false);
   assert.deepEqual(problems,[]);

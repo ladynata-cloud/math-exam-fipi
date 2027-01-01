@@ -177,7 +177,7 @@ for(const p of routes.pages){
     assert.equal(actualScripts.length,1,p+' one current engine');
     const digest=source=>createHash('sha256').update(source).digest('hex');
     assert.equal(digest(previous[0]),'e7866a1e52d551cd84c2607f8b2acea48ca4f7054884d5ada4d7e47fad64bc0f',p+' exact historical arithmetic engine');
-    assert.equal(digest(actualScripts[0]),'362eacf1f5ac2a83e0282379f167d989bcd6f9ef832cc84aa709124552d41070',p+' exact counting engine');
+    assert.equal(digest(actualScripts[0]),'67686d3c3e5adccf1fe07f0a97283f0e85931086d73e384c38b25c8aea497101',p+' exact counting engine');
     const board=d.querySelectorAll('section#counters');
     assert.equal(board.length,1,p+' one transfer model');
     assert.equal(digest(board[0].outerHTML),'7525f1f062c7be9e7da8a4a0dcd0e395d79f9b0be3de2aeab82979ed5d56e7c9',p+' exact chip controls');

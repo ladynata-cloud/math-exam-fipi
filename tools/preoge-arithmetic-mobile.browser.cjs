@@ -103,6 +103,11 @@ async function exercise(browser,width,height) {
     }));
     assert.deepEqual(await state(page),before);
     assert.match(await el('fb').textContent(),/^Из 3 .* 1\./);
+    for (const id of ['fb','move','undo-chip']) await inView(page,id);
+    assert(await el('undo-chip').evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      return document.elementFromPoint(rect.right-16,rect.bottom-16)===button;
+    }),'the floating launcher must not overlap a wrapped label');
     await frame(page,'translation');
     await tap('check');
     assert.equal((await state(page)).reason,'incomplete');

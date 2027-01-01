@@ -1309,7 +1309,12 @@ var counting = (function(){
  });
  return {handles,begin,render,retry,toggle,showResponse,
    invalid(key){error=key;showResponse();},
-   setMessages(replacements){words = Object.assign({},ru,replacements);render();}
+   setMessages(replacements){
+     words = Object.assign({},ru,replacements);
+     render();
+     // A longer label may wrap after the controls have already scrolled into view.
+     if (guide && !finished) el('chip-controls').scrollIntoView?.({block:'nearest'});
+   }
  };
 })();
 function setInstr(){var t='';
