@@ -59,7 +59,7 @@ for (const c of cards){
 if(refresh)writeFileSync('src/timing.json',JSON.stringify(media,null,2))
 let css=replace(read('src/style.css'),'@@FONT@@',readFileSync('src/main.woff2').toString('base64'))
 css=replace(css,'@@LICENSE@@',read('src/Manrope-OFL.txt'))
-const js=['spatial','plane-repeat','coordinate-repeat','spatial-repeat','review','app'].map(name=>read('src/'+name+'.js')).join(';\n')
+const js=['spatial','plane-repeat','coordinate-repeat','spatial-repeat','spatial-transfer','review','app'].map(name=>read('src/'+name+'.js')).join(';\n')
 assert(!/<\/script\s*>/i.test(js))
 new vm.Script(js)
 let html=read('src/document.in')

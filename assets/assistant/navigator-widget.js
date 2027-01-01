@@ -970,7 +970,9 @@
     if (path.endsWith('/textbook/')) {
       add(document.querySelector('nav.course-nav'), '');
     } else if (track === 'p') {
-      add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
+      const topics = document.querySelector('.hero #all-topics');
+      if (topics) add(topics.closest('nav'), '');
+      else add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
     } else {
       const app = document.getElementById('app');
       if (!app) return;

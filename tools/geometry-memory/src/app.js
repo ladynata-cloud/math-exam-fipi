@@ -92,7 +92,12 @@ const dueList=()=>cards.filter(due).sort((a,b)=>(record(a)?.due??0)-(record(b)?.
 const status=c=>!record(c)?(atlasQueue.has(c.id)?'Из Атласа':'Новая тема'):due(c)?'Пора повторить':record(c).level===0?'Ещё раз · '+day(record(c).due):'Повтор · '+day(record(c).due)
 function assess(c,variant,pass,exam=false){
  const r=record(c),at=today()
- if(exam&&pass&&r)return
+ // A passed retest rotates the exercise without accelerating spaced review.
+ if(exam&&pass&&r){
+  db.records[c.id]={...r,last:at,tries:r.tries+1,variant}
+  save()
+  return
+ }
  const early=r&&!due(c)
  const level=pass?early?r.level:Math.min(5,(r?.level||0)+1):0
  const date=new Date(at)
