@@ -141,8 +141,8 @@ function readAngle(token,d){
 function fresh(){return {first:'',proof:'',raw:'',tries:0,tips:0,model:false,teacher:false,done:false,independent:false,feedback:''}}
 const attemptId=new URLSearchParams(location.search).get('attempt')||'';
 const storage='mathexam.profile13.arrows.v1'+(/^[a-z0-9-]{1,80}$/.test(attemptId)?'.'+attemptId:'');let records={};
-try{const r=JSON.parse(localStorage.getItem(storage)||'{}');if(r&&typeof r==='object')records=r}catch{}
-function save(){try{localStorage.setItem(storage,JSON.stringify(records))}catch{}}
+try{const r=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(storage)||'{}');if(r&&typeof r==='object')records=r}catch{}
+function save(){try{(window.MathExamLessonStorage || localStorage).setItem(storage,JSON.stringify(records))}catch{}}
 let id,t,s;
 function labelNumber(v){return Math.abs(v)<0.000001?'0':String(Math.round(v*1000)/1000).replace('.',',').replace('-','−')}
 function showModel(){
@@ -215,4 +215,11 @@ $('showKey').onclick=()=>{
 $('copy').onclick=async()=>{const card=t.title+'\n'+t.eq+'\n'+(id==='week'?'Найдите все абсциссы пересечений.':'Решите уравнение.')+' Отберите значения на отрезке ['+angle(t.lo,t.d)+'; '+angle(t.hi,t.d)+'].\nПокажите первый ход, все серии и обоснование отбора.';try{await navigator.clipboard.writeText(card);$('copyNote').textContent='Условие скопировано.'}catch{$('copyFallback').hidden=false;$('copyFallback').value=card;$('copyFallback').select();$('copyNote').textContent='Выделенный текст можно скопировать вручную.'}};
 $('print').onclick=()=>window.print();rendering();
 window.mxLabReview?.(records.transfer?.checkedAt);
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return t.tips[0]; },
+    get solution() { return t.general.replace(/\{([^|]+)\|([^}]+)\}/g,'$1/$2') + ', k ∈ ℤ. На отрезке получаем ' + all(t).map(n=>angle(n,t.d)).join('; ') + '.'; }
+  };
+}
 </script></body></html>

@@ -49,6 +49,8 @@ module.exports=async function verifyDesk(browser,out,packs) {
       };
       try {
         await tab.goto(base);
+        await at('#library-tools > summary').click();
+        await at('#library-creator > summary').click();
         await at('.md-feature a').first().waitFor();
         assert.equal(await at('.work-map a').count(),4);
         await view('atelier');

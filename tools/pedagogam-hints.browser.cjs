@@ -66,6 +66,7 @@ async function download(page,selector){
   const p=await context.newPage();
   p.on('pageerror',e=>errors.push(e.message)); p.setDefaultTimeout(5000);
   await p.goto(base+'/pedagogam/');
+  for (const group of ['tools','creator','reading']) await p.locator('#library-'+group+' > summary').click();
   await p.waitForSelector('.md-feature');
   assert.equal(await p.locator('a[href="/partners/"]:visible').count(),0);
   for(const width of [320,390,768,1024,1280]){

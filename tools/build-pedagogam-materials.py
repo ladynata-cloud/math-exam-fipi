@@ -187,13 +187,13 @@ def catalog_fragment():
                                         '<a href="/pedagogam/compact/procenty/samostoyatelnaya.pdf" download>Компактно</a>')
     return '''<!-- ready-materials:start -->
 <section class="section alt" id="materialy"><div class="container">
-<h2>Готовые материалы для урока</h2>
+<h2>Дополнительные варианты и тренажёры</h2>
 <p class="work-crosslink"><a href="/pedagogam/raboty/#search">Выбрать контрольную по классу и учебнику →</a></p>
 <p>Выберите тему, распечатайте задания и после проверки дайте ученику подходящую тренировку. В работе «Проценты и целое» четыре варианта, в остальных комплектах по два. К каждому комплекту есть ответы, критерии проверки и рекомендации по работе с ошибками.</p>
 <p><strong>5 комплектов · 76 заданий · бесплатно и без регистрации.</strong> На страницах есть версия для просмотра, печати и скачивания в HTML. Её можно адаптировать под свой класс.</p>
 <div class="entry-grid">'''+''.join(cards)+'''</div>
 <p style="margin-top:24px"><a class="btn" style="background:#246246" href="/pedagogam/materialy/mathexam-5-komplektov.zip" download>Скачать все 5 комплектов ZIP</a></p>
-<p class="byline">В архиве: 10 PDF, 5 страниц HTML и памятка. Задания составлены для MathExam; результаты применения в реальных классах пока не собирались.</p>
+<p class="byline">В архиве: 10 PDF, 5 страниц HTML и памятка.</p>
 </div></section>
 <!-- ready-materials:end -->'''
 

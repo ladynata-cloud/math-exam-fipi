@@ -25,10 +25,12 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
-<body><nav><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html?exam=oge">Школа решения сложных задач</a></nav>
+<body><nav data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html?exam=oge">Школа решения сложных задач</a></nav>
 <main><header><p>ОГЭ · №25 · Планиметрия</p><h1>Где поставить ворота?</h1></header><div id="tabs" class="bar"></div>
-<details id="lessonTools" hidden><summary>Сегодня на уроке · ссылка для ученика</summary>
+<details id="lessonTools" hidden data-role="teacher-only"><summary>Сегодня на уроке · ссылка для ученика</summary>
 <p>Выберите вариант выше. Ссылка откроет его с чертежа и вопроса о положении ворот. Когда ученик запишет свою догадку, появятся построение и поле для доказательства.</p>
 <div class="bar"><a id="lessonLink" href="?view=lesson">Открыть экран ученика</a><button type="button" id="copyLesson">Скопировать ссылку ученику</button></div>
 <p role="status" id="lessonLinkInfo"></p><input type="text" readonly hidden id="lessonLinkText" aria-label="Ссылка ученику"></details>
@@ -40,7 +42,7 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 <button type="button" id="saveGuess" class="primary" hidden>Записать догадку</button>
 <p id="savedGuess" role="status" hidden></p>
 <details id="fullStatement" hidden><summary>Полное условие задачи</summary></details>
-<div class="bar" id="paperTools"><button id="copy">Карточка для доски</button><button id="print">Печать условия</button></div><p role="status" id="copyInfo"></p><textarea id="copyText" readonly aria-label="Карточка для доски" hidden></textarea></section>
+<div class="bar" id="paperTools" data-role="teacher-only"><button id="copy">Карточка для доски</button><button id="print">Печать условия</button></div><p role="status" id="copyInfo"></p><textarea id="copyText" readonly aria-label="Карточка для доски" hidden></textarea></section>
 <section class="card" id="buildBox"><h2 id="buildHeading" tabindex="-1">Первый ход</h2><p>Поставьте вспомогательную точку P щелчком по сетке или задайте её положение числами. Допустим и свой способ.</p>
 <p class="note">Начало сетки — H. Вправо и вверх от H координаты положительны. Один шаг сетки — одна единица.</p>
 <div class="xy"><label>Вправо от H<br><input type="text" inputmode="text" id="px" aria-label="Горизонтальная координата P"></label><label>Вверх от H<br><input type="text" inputmode="text" id="py" aria-label="Вертикальная координата P"></label></div>
@@ -52,7 +54,7 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 <div id="answers"><label>HM<input id="xAns" type="text" inputmode="decimal"></label><label>AM + MB<input id="sumAns" type="text" inputmode="decimal"></label></div>
 <button id="check" class="primary">Проверить длины</button><p id="fb" aria-live="polite"></p></section>
 <section class="card" id="attemptBox"><h3>Моя попытка</h3><p id="record"></p><button id="retry">Повторить задачу</button> <a id="afterLesson" hidden></a></section>
-<details id="teacher"><summary>Преподавателю · сценарий и ключ</summary>
+<details id="teacher" data-role="teacher-only"><summary>Преподавателю · сценарий и ключ</summary>
 <p>Сначала предложите подвигать M и сформулировать догадку. Затем попросите построить отрезок, длина которого ограничивает все маршруты снизу. В самостоятельном переносе ученик встречает ограничение на положение ворот.</p>
 <p>Оцените первый ход, доказательство и расчёт отдельно. Для доказательства поставьте 2 за обоснованную оценку с доказательством достижимости, 1 за правильное построение с пробелом, 0 при отсутствии обоснования. В задаче с границей попросите обосновать, почему нельзя улучшить результат движением вдоль разрешённого участка.</p>
 <button id="keyBtn">Открыть ключ к этой задаче (учтётся помощь)</button><div id="key" hidden></div>
@@ -66,7 +68,7 @@ details>summary{cursor:pointer;font-weight:650}details[open]>summary{margin-bott
 <button id="trialNext">Перейти ко второму действию</button><button id="trialTransfer" hidden>Дать отдельную задачу переноса</button>
 <p id="trialHoldout" hidden></p><button id="trialReset">Начать пробу заново</button>
 <p class="note">На каждый из первых двух этапов дайте по две минуты. На самостоятельный перенос — три минуты без измерений и подсказок. В обычном журнале пробы отметьте первый предложенный ход, запросы помощи, попадание в допустимый участок и доказательство по шкале 0–2 выше. Сравнивайте только одинаковые показатели и время.</p>
-<details><summary>Преподавателю · ответы пробы</summary><p>Продлите путь от отражения A к B. В форме 1 прямая пересечёт ограду при p = 4, в форме 2 — при p = 8. Минимальная длина в обеих формах равна 15. В задаче переноса эти положения запрещены. Минимум достигается в ближайшем разрешённом конце — p = 7 для формы 1 и p = 5 для формы 2. Длина в обоих случаях равна √58 + √61. Довод о границе можно провести по двум неравенствам треугольника, как в решении задачи «Участок ограды закрыли».</p></details></details><label>Доказательство <select id="grade"><option value="">Ещё не проверено</option><option value="0">0 · нет обоснования</option><option value="1">1 · есть пробел</option><option value="2">2 · доказано</option></select></label></details>
+<details data-role="teacher-only"><summary>Преподавателю · ответы пробы</summary><p>Продлите путь от отражения A к B. В форме 1 прямая пересечёт ограду при p = 4, в форме 2 — при p = 8. Минимальная длина в обеих формах равна 15. В задаче переноса эти положения запрещены. Минимум достигается в ближайшем разрешённом конце — p = 7 для формы 1 и p = 5 для формы 2. Длина в обоих случаях равна √58 + √61. Довод о границе можно провести по двум неравенствам треугольника, как в решении задачи «Участок ограды закрыли».</p></details></details><label>Доказательство <select id="grade"><option value="">Ещё не проверено</option><option value="0">0 · нет обоснования</option><option value="1">1 · есть пробел</option><option value="2">2 · доказано</option></select></label></details>
 </main><section id="printCard"></section><script>
 'use strict';
 const tasks=[
@@ -75,7 +77,7 @@ const tasks=[
  {id:'later',tab:'Через 1–3 дня',name:'Окно допуска',a:3,b:9,L:16,lo:3,hi:9,ans:[4,20]},
  {id:'week',tab:'Через неделю',name:'Ворота у другого края',a:12,b:5,L:21,lo:4,hi:9,ans:[9,28]}];
 const $=id=>document.getElementById(id);
-const lessonView=new URLSearchParams(location.search).get('view')==='lesson';
+const lessonView=document.documentElement.dataset.viewMode==='class' || new URLSearchParams(location.search).get('view')==='lesson';
 const keyName=lessonView?'mathexam.oge25.reflect.classroom.v1':'mathexam.oge25.reflect.v1';
 if(lessonView){
  document.querySelector('main').after(document.querySelector('nav'));
@@ -94,7 +96,7 @@ let t,s;
 const fresh=()=>({p:null,to:'',m:null,guess:null,initialMove:null,first:'',last:'',builds:0,ideas:'',h:0,tries:0,proof:'',oral:false,ans:['',''],out:'',fb:'',solved:false,key:false,grade:'',replays:0,seenHelp:false,diagnosed:0});
 function readSaved(){
  if(!storageWritable)return {};
- try{return JSON.parse(localStorage.getItem(keyName)||'{}')||{}}catch{return {}}
+ try{return JSON.parse((window.MathExamLessonStorage || localStorage).getItem(keyName)||'{}')||{}}catch{return {}}
 }
 // Another tab can open the key or submit a proof before this tab's next action.
 // Update the model before reading counters or deciding whether a result was independent.
@@ -110,7 +112,7 @@ function save(){
  if(prior?.key)s.key=true;
  if(prior?.seenHelp)s.seenHelp=true;
  all={...all,...latest,[t.id]:s};
- try{localStorage.setItem(keyName,JSON.stringify(all))}catch{storageWritable=false}
+ try{(window.MathExamLessonStorage || localStorage).setItem(keyName,JSON.stringify(all))}catch{storageWritable=false}
 }
 const ru=n=>Number(n.toFixed(2)).toLocaleString('ru-RU');
 function statement(){return 'Точки A и B лежат по одну сторону прямой. AH и BK — перпендикуляры к ней, AH = '+t.a+', BK = '+t.b+', HK = '+t.L+'. '+(t.lo||t.hi!==t.L?'Ворота M должны лежать на HK, причём '+t.lo+' ≤ HM ≤ '+t.hi+'. ':'Ворота M можно поставить в любой точке отрезка HK. ')+'Найдите HM и наименьшую длину ломаной AMB. Докажите минимальность.'}
@@ -287,5 +289,12 @@ function resetTrial(){trialStep=0;$('trialSlider').value=6;showTrial()}
 $('trialForm').onchange=resetTrial;$('trialRoute').onchange=resetTrial;$('trialReset').onclick=resetTrial;
 $('trialNext').onclick=()=>{trialStep=1;showTrial()};$('trialTransfer').onclick=()=>{trialStep=2;showTrial()};$('trialSlider').oninput=showTrial;
 resetTrial();
+}
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return hints()[0]; },
+    get solution() { return 'После отражения проверьте, попадает ли точка пересечения на разрешённый участок. HM = '+t.ans[0]+', AM + MB = '+t.ans[1]+'.'; }
+  };
 }
 </script></body></html>

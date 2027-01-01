@@ -24,8 +24,10 @@ button,summary{min-height:44px;cursor:pointer}button{border:1px solid #739184;bo
 details{margin:.6em 0}summary{display:list-item;padding:8px 0;color:var(--teal);font-weight:650}#menuTitle{font-size:16px}noscript{display:block;padding:10px}footer{margin:18px 0 30px}
 
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
-</style></head>
-<body><nav aria-label="Навигация"><a href="./index.html">Карта методов</a><a href="/" target="_self" data-mathexam-home-link>На главную</a></nav>
+</style><script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+</head>
+<body><nav aria-label="Навигация" data-class-hide><a href="./index.html">Карта методов</a><a href="/" target="_self" data-mathexam-home-link>На главную</a></nav>
 <main>
 <!-- web-practice:start -->
 <noscript><style>
@@ -61,7 +63,7 @@ main > header, main > .card, .tp a[href="#discover"], .tp a[href="#recognise"]{d
 </div>
 <div id="tp-paper"><h2>Проверь себя в тетради</h2><ol><li>«Каждое двузначное нечётное число делится на 3». Придумай двузначное нечётное число, которое опровергает это утверждение.</li><li>«Любое натуральное число от 2 до 50, которое делится на 4, делится и на 8». Введи контрпример.</li><li>«Всякое двузначное число, оканчивающееся на 5, делится на 15». Найди контрпример.</li><li>«Каждое натуральное число от 1 до 50, которое делится на 6 и на 4, делится на 24». Введи контрпример.</li></ol>
 <details><summary>Сверить решения</summary><p>Например, 11. Оно двузначное, нечётное, а 11 = 3 · 3 + 2. Остаток отличен от нуля.</p><p>Например, 12 = 4 · 3. При делении 12 на 8 остаётся 4.</p><p>Например, 25. Оно заканчивается на 5, но 25 = 15 · 1 + 10. Вывод нарушен.</p><p>Подходят 12 и 36. Оба числа делятся и на 6, и на 4. При делении каждого на 24 остаётся 12.</p></details></div>
-<details><summary>Родителям и учителю</summary><p>После проверки числа попроси произнести две отдельные фразы. Почему число подходит под условие? Почему вывод ложен? Для обратного задания замени «каждое» на «хотя бы одно» и обсуди, какое доказательство теперь понадобится. Числа проверяет программа. Полноту объяснения оценивает учитель.</p><p><a href="/exam-lab/methods/ideas-proof.html#counterexample">Упражнения на проверку утверждений</a></p></details>
+<details data-role="teacher-only"><summary>Родителям и учителю</summary><p>После проверки числа попроси произнести две отдельные фразы. Почему число подходит под условие? Почему вывод ложен? Для обратного задания замени «каждое» на «хотя бы одно» и обсуди, какое доказательство теперь понадобится. Числа проверяет программа. Полноту объяснения оценивает учитель.</p><p><a href="/exam-lab/methods/ideas-proof.html#counterexample">Упражнения на проверку утверждений</a></p></details>
 <div class="tp-row tp-gap"><a data-full-practice href="#recognise">Найти исключение в ряду чисел →</a></div>
 </section></div></div>
 <p class="tp-nav" id="tp-back" hidden><a href="#topic-lesson">← Что такое контрпример</a></p>
@@ -80,9 +82,9 @@ main > header, main > .card, .tp a[href="#discover"], .tp a[href="#recognise"]{d
 <div class="row"><button id="microCheck">Проверить шаг</button></div><p id="microMsg" role="status"></p></div>
 <div class="row"><button id="next" class="primary" hidden>Следующее занятие →</button></div><p id="record" class="sub"></p></section>
 <section class="card" id="reasonSection" hidden><h3>Обоснование</h3><label id="whyLabel" for="reason"></label><textarea id="reason" maxlength="3600"></textarea><p class="sub">Доказательство проверяет преподаватель. Запись хранится в этом браузере, если доступно сохранение.</p></section>
-<details class="card" id="board"><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
-<details class="card" id="teacher"><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
-<footer class="links"><a href="./ideas-proof.html#counterexample">Проверка утверждений</a> · <a href="../base21.html">База №21</a> · <a href="../../ege-profil/trainers/numbers-t19.html">Профиль №19</a></footer>
+<details class="card" id="board" data-role="teacher-only"><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
+<details class="card" id="teacher" data-role="teacher-only"><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
+<footer class="links" data-class-hide><a href="./ideas-proof.html#counterexample">Проверка утверждений</a> · <a href="../base21.html">База №21</a> · <a href="../../ege-profil/trainers/numbers-t19.html">Профиль №19</a></footer>
 </main><script>
 'use strict';
 const byId=id=>document.getElementById(id);
@@ -184,10 +186,10 @@ function check(id,v,start){
 const key='mx-methods-row-witness-v1';
 let progress={};
 try{
- const saved=JSON.parse(localStorage.getItem(key)||'{}');
+ const saved=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(key)||'{}');
  if(saved&&typeof saved==='object'&&!Array.isArray(saved))progress=saved;
 }catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(progress));}catch{}}
+function save(){try{(window.MathExamLessonStorage || localStorage).setItem(key,JSON.stringify(progress));}catch{}}
 let task,state;
 function repairFor(t,values){
  const normal=[t.micro,t.ma], row=integers(values[0]||'');
@@ -317,4 +319,11 @@ byId('next').onclick=()=>{
  if(next){location.hash=next.id;window.scrollTo(0,0);byId('stage').focus();}
 };
 render();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return task.hint; },
+    get solution() { return task.key; }
+  };
+}
 </script></body></html>

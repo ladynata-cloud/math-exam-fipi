@@ -299,6 +299,12 @@
       }
 
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+      html[data-presentation="on"] #heading + p {
+        font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+      }
+      html[data-presentation="on"] :is(.firstmove, #respond, #feedback, .actions) {
+        display: none;
+      }
 </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -573,9 +579,10 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
           notes: {},
         };
       }
+      const classroom = document.documentElement.dataset.viewMode === "class";
       let saved = {};
       try {
-        saved = JSON.parse(localStorage.getItem(KEY)) || {};
+        if (!classroom) saved = JSON.parse(localStorage.getItem(KEY)) || {};
       } catch {}
       if (!saved || typeof saved !== "object" || Array.isArray(saved))
         saved = {};
@@ -604,6 +611,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
           saved[id].notes = {};
       }
       function save() {
+        if (classroom) return;
         try {
           localStorage.setItem(KEY, JSON.stringify(saved));
         } catch {}
@@ -1120,6 +1128,20 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
         focusHeading();
       });
       selectRoute();
+      const firstQuestions = {
+        probability: "Какое множество исходов осталось после уточнения?",
+        speed: "Как найти общее время пути? Нужно ли включать остановки?",
+        extremum: "Какие точки достаточно проверить на данном отрезке?"
+      };
+      window.MathExamProjection = {
+        get trap() {
+          return firstQuestions[current];
+        },
+        get solution() {
+          const t = task();
+          return t ? t.work + " Ответ: " + t.ans + "." : "Три задачи пройдены.";
+        }
+      };
     </script>
   </body>
 </html>

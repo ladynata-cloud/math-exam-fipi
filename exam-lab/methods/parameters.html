@@ -182,10 +182,10 @@ const storageKey='mx-critical-parameters-course-v1';
 function blank(){return {values:[],first:'',proof:'',started:false,frozen:false,helped:false,attempts:0,done:false,message:'',microValue:'',microMessage:'',repair:false,height:null}}
 let state=lessons.map(blank);
 try{
-  const saved=JSON.parse(sessionStorage.getItem(storageKey)||'null');
+  const saved=JSON.parse((window.MathExamLessonStorage || sessionStorage).getItem(storageKey)||'null');
   if(Array.isArray(saved)&&saved.length===lessons.length)state=saved.map(item=>({...blank(),...item}));
 }catch{/* The page still works in restricted/offline contexts. */}
-function save(){try{sessionStorage.setItem(storageKey,JSON.stringify(state))}catch{}}
+function save(){try{(window.MathExamLessonStorage || sessionStorage).setItem(storageKey,JSON.stringify(state))}catch{}}
 const formatHint='Для нескольких чисел используйте точку с запятой или пробел.';
 function parseNum(raw){
   const s=raw.trim().replace(/−/g,'-').replace(/,/g,'.');
@@ -394,4 +394,11 @@ byId('next').onclick=()=>{
   else{byId('stats').open=true;byId('stats').querySelector('summary').focus()}
 };
 render();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return L().micro[0]; },
+    get solution() { return L().solution; }
+  };
+}
 </script></body></html>

@@ -7,7 +7,8 @@
       ['embed', 'embedded', 'print', 'board'].some(key => /^(1|true)$/.test(params.get(key)))) return;
 
   function mount() {
-    if (!document.body || document.getElementById('mx-site-return')) return;
+    if (!document.body || document.documentElement.dataset.viewMode === 'class' ||
+        document.getElementById('mx-site-return')) return;
     const cabinet = location.pathname.startsWith('/learning/');
     const section = location.pathname.split('/')[1];
     const hubs = ['books', 'courses', 'ege-baza', 'ege-profil', 'equations', 'exam-lab',
@@ -24,7 +25,7 @@
       nav{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;background:#fffefa;padding:0 12px;font:600 14px/1.2 system-ui;color:#122e42}
       button{cursor:pointer;border:0;background:transparent;padding:0;font:inherit}
       a,button{display:inline-flex;align-items:center;min-height:44px;color:#07594e;text-decoration:underline;text-underline-offset:3px}
-      .brand{gap:9px;font:bold 25px/1 Georgia,serif;letter-spacing:-1px;color:#122e42;text-decoration:none}
+      .brand{max-width:100%;flex-wrap:wrap;gap:4px 9px;font:bold 25px/1 Georgia,serif;letter-spacing:-1px;color:#122e42;text-decoration:none}
       .mark{display:grid;place-items:center;width:33px;height:33px;border-radius:8px;background:#086457;color:white;box-shadow:0 3px #e4a456;transform:rotate(-6deg);font:bold 23px/1 Georgia,serif}
       :is(a,button):focus-visible{outline:3px solid #a64710;outline-offset:1px}
       :host([data-compact]) nav{padding:0;background:transparent}

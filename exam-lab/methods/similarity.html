@@ -24,8 +24,10 @@ details.panel{margin:12px 0}#nearby{margin-top:24px}#stage{min-width:0}fieldset{
 @media(max-width:700px){.grid{grid-template-columns:1fr}.card{padding:14px}header{padding-bottom:4px}svg.svg{max-height:270px}.row{gap:7px 12px}}
 
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
-</style></head>
-<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
+</style><script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+</head>
+<body><header><nav aria-label="Навигация" data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
 <main><h1>Как увидеть подобные треугольники?</h1>
 <label for="stage">Шаг маршрута</label><select id="stage"></select>
 <div class="grid"><section class="card"><h2 id="heading"></h2><p id="condition"></p>
@@ -45,7 +47,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 </div></section></div>
 <section class="card" id="proofCard"><h2>Обоснование</h2><label for="proof" id="proofQuestion"></label><textarea id="proof" maxlength="1600"></textarea><p class="small">Запись сохраняется на этом устройстве. Письменное или устное доказательство оценивает преподаватель.</p>
 <p id="record" aria-live="polite"></p><button id="next" class="primary" hidden>Следующая задача</button></section>
-<details class="panel" id="tutor"><summary>Репетитору · вопросы и разбор</summary><p id="teacher"></p><button id="key">Посмотреть разбор этой задачи</button><p id="solution" hidden></p>
+<details class="panel" id="tutor" data-role="teacher-only"><summary>Репетитору · вопросы и разбор</summary><p id="teacher"></p><button id="key">Посмотреть разбор этой задачи</button><p id="solution" hidden></p>
 <label for="grade">Оценка доказательства преподавателем</label><select id="grade"><option value="">Ещё не проверено</option><option>Нужен первый довод</option><option>Есть идея, нужно уточнить переход</option><option>Обосновано полностью</option></select></details>
 <details class="panel"><summary>Какие навыки повторить</summary><div class="row"><a href="/geometry-course/atlas/similarity-signs.html">Признаки подобия</a><a href="/geometry-course/atlas/chord-angles.html">Углы в окружности</a><a href="/learning/grade6-ratios-proportions.html">Пропорции</a><a href="/oge/skills/">Карта навыков ОГЭ</a><a href="../profile17.html">Планиметрия ЕГЭ №17</a></div></details><noscript>Для подвижных чертежей и проверки ответов включите JavaScript. Предварительные темы доступны по ссылкам выше.</noscript>
 </main><script>
@@ -65,10 +67,10 @@ const tasks = [
 const $ = id => document.getElementById(id);
 const storageKey = 'mx-similarity-route-v1';
 let memory = {};
-try { memory = JSON.parse(localStorage.getItem(storageKey)) || {}; } catch {}
+try { memory = JSON.parse((window.MathExamLessonStorage || localStorage).getItem(storageKey)) || {}; } catch {}
 let index = 0, targetBox = 'left', currentPoints = {}, sliderValue = 4;
 const state = () => memory[index] || (memory[index] = {});
-function save() { try { localStorage.setItem(storageKey,JSON.stringify(memory)); } catch {} }
+function save() { try { (window.MathExamLessonStorage || localStorage).setItem(storageKey,JSON.stringify(memory)); } catch {} }
 function lengthValue(s) {
   const clean = s.trim().replaceAll(',','.');
   if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(clean)) return NaN;
@@ -226,4 +228,11 @@ $('key').onclick=()=>{state().key=true;noteHelp();$('solution').hidden=false;};
 $('slider').oninput=()=>{sliderValue=Number($('slider').value);state().sliderValue=sliderValue;save();draw();};
 $('next').onclick=()=>{if(index<tasks.length-1){location.hash=index+2;$('stage').focus();}};
 applyStage();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return tasks[index].hint; },
+    get solution() { return tasks[index].sol; }
+  };
+}
 </script></body></html>
