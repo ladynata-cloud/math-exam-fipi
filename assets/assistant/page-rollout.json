@@ -251,10 +251,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "28f3d2820143a3ddf5fd96339bc4233e9404aaefacad561278662498be14ddeb",
-      "afterSha256": "75c271fc24e7b0f821a21686003499fafc5845efdf52e04f6a0ca34b0c57c513",
+      "beforeSha256": "7f495ca2c2e9937f6436d8d92171eb7fde7b06a831a2ddf4f033fe19ae5ef1e3",
+      "afterSha256": "d2e6b1e4a05f768509a56b4940c973cec862eaf25d8bbcc2dfae8b348e84fb76",
       "placement": "before-head-close",
-      "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
+      "sourceSha": "dd3232cfaa8e69eff9fc6018a396b2b82886b313"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -262,9 +262,9 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "049959fa7e2eef1718ea38355d58f06fef580a3c3ca11500596afefeb8f54116",
-      "afterSha256": "56b82dd09189ed01f16e69e2c20122c94f27b0f1a5eb2c3dd39eccd95362c38f",
-      "sourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+      "beforeSha256": "078004361344d640d6649453fce8e6d969b92e17767829cad80328afeddff275",
+      "afterSha256": "c6d494bc3b7503446b0e436f2ce0ac72162a28a39393edb47b73f384ec093f8e",
+      "sourceSha": "dd3232cfaa8e69eff9fc6018a396b2b82886b313",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
@@ -11545,6 +11545,38 @@
       },
       "reason": "Shared EGE strategy and classroom navigation for the two existing course entrances.",
       "bindingScope": "Only the page in changedPaths. No change to shared scripts or global baseline."
+    },
+    {
+      "previousSourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62",
+      "sourceBaseSha": "dd3232cfaa8e69eff9fc6018a396b2b82886b313",
+      "task": "docs/tasks/EGE_BASE_INTERACTIVE_LESSONS.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "28f3d2820143a3ddf5fd96339bc4233e9404aaefacad561278662498be14ddeb",
+        "afterSha256": "75c271fc24e7b0f821a21686003499fafc5845efdf52e04f6a0ca34b0c57c513",
+        "placement": "before-head-close",
+        "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
+      },
+      "reason": "Integrate the Basic EGE topic catalogue, diagnostics and interactive lessons. The exact navigation scripts are unchanged.",
+      "bindingScope": "Only this page. All other page bindings and the global baseline stay unchanged."
+    },
+    {
+      "previousSourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+      "sourceBaseSha": "dd3232cfaa8e69eff9fc6018a396b2b82886b313",
+      "task": "docs/tasks/EGE_BASE_INTERACTIVE_LESSONS.md",
+      "changedPaths": [
+        "ege-baza/path/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "049959fa7e2eef1718ea38355d58f06fef580a3c3ca11500596afefeb8f54116",
+        "afterSha256": "56b82dd09189ed01f16e69e2c20122c94f27b0f1a5eb2c3dd39eccd95362c38f",
+        "sourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+        "placement": "before-head-close"
+      },
+      "reason": "Integrate the Basic EGE topic catalogue, diagnostics and interactive lessons. The exact navigation scripts are unchanged.",
+      "bindingScope": "Only this page. All other page bindings and the global baseline stay unchanged."
     },
     {
       "previousSourceSha": "66062dbc30a938786965e84049eee0ce32be8907",
