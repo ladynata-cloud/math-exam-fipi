@@ -57,6 +57,8 @@ function course() {
 function parent(child, boardOrigin = origin) {
   const context = vm.createContext({window: {}, location: new URL(boardOrigin + '/trainers/trainer-board.html'), URL, frame: {contentWindow: child}});
   vm.runInContext(read('trainers/board-picker.js'), context);
+  // Include the production delivery dependency of createRoom; keep its guards real.
+  vm.runInContext(read('trainers/board-delivery-ui.js'), context);
   context.normalizeTrainer = context.window.BoardPicker.normalize;
   // Execute the production URL guards and room handler, not copies of them.
   vm.runInContext([
@@ -81,7 +83,7 @@ test('continuing work retains the selected exercise while adding its normal seed
     const p = parent(f.w), navigations = [], savedSettings = [];
     Object.assign(p, {
       state: {trainerUrl: wrapper + '?from=assigned&note=%2B+%26'}, shared: {role: 'teacher', server: 'https://room-fixture.invalid'}, trainerRegistry: {server: 'https://room-fixture.invalid'},
-      creatingRoom: false, roomConnectGeneration: 0, sheetRoom: null, privateDraftId: '',
+      drawing:false, textDraft:null, pendingHistory:null, creatingRoom: false, roomConnectGeneration: 0, sheetRoom: null, privateDraftId: '',
       timer: null, setTimeout, clearTimeout, AbortController, Blob, persistLocalBoard: () => true,
       serverCheckGeneration: 0, teacherSessionUnavailable: false, roomFeedback() {}, logConnection() {},
       publicSnapshot: () => ({currentPage: 0, trainerUrl: p.state.trainerUrl, pages: [{id: 'fixture-page', bg: 'grid', strokes: []}]}),
