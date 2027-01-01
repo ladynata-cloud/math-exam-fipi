@@ -55,7 +55,7 @@ test('entrance exposes nineteen official routes, extra topics and original cours
   const href=entry.source+'/index.html'+examMap.hash(entry);
   const link=d.querySelector('#profile-2027 a[href="'+href+'"]');assert.ok(link,href);assert.equal(link.closest('details:not([open])'),null,href);
  }
- assert.ok(d.querySelector('#legacy-course[open]'));assert.ok(d.querySelector('a[href="trigonometry/index.html"]'));assert.ok(d.querySelector('a[href="atanasyan-10-11/index.html"]'));
+ assert.ok(d.querySelector('#legacy-course[open]'));assert.equal(d.querySelectorAll('a[href="trigonometry/"]').length,2);assert.ok(d.querySelector('a[href="atanasyan-10-11/index.html"]'));
  assert.ok(d.querySelector('a[href="/"]'));dom.window.close();
 });
 

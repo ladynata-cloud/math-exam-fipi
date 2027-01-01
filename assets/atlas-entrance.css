@@ -10,6 +10,16 @@
   margin-inline:auto;
   padding:22px 26px 28px;
 }
+.math-home #vybor #home-heading {
+  margin:0 0 10px;
+  color:var(--mx-ink,#142e42);
+  font:700 clamp(20px,3vw,30px)/1.15 Georgia,serif;
+  letter-spacing:-.02em;
+  text-wrap:balance;
+}
+@media (max-width:600px) {
+  .math-home #vybor #home-heading {margin:6px 0 2px}
+}
 #atlas-entrance {
   --at-ink:var(--mx-ink,#142e42);
   --at-sea:var(--mx-sea,#06665c);
@@ -346,6 +356,8 @@
   .math-home:has(#atlas-entrance:not([hidden])) .atlas-header .container:has(.mx-menu-toggle[aria-expanded=false]) {
     padding-inline:6px;gap:3px;
   }
+  /* The assistant already has a sigma button. Keep the wordmark and menu in one row. */
+  .math-home .atlas-header .container:has(#maxexam-public-assistant[data-small-launcher]) .logo-mark {display:none}
   .math-home:has(#atlas-entrance:not([hidden])) .atlas-header .logo {font-size:19px}
   .math-home:has(#atlas-entrance:not([hidden])) .atlas-header .mx-menu-toggle[aria-expanded=false]+.atlas-menu {
     gap:6px;flex-wrap:nowrap;

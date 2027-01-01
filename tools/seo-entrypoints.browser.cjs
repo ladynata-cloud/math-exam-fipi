@@ -33,6 +33,50 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
+async function checkSearchEntries(page, origin, js) {
+  const trainer = '/trainers/oge-basics/fraction-common-denominator.html';
+  const topic = '/topics/obyknovennye-drobi/';
+  const route = '/route/fractions/';
+  await page.setViewportSize({width: 320, height: 640});
+  for (const [url, heading] of [
+    ['/', 'Тренажёры по математике'],
+    [trainer, 'Дроби: общий знаменатель, сложение и вычитание'],
+    [route, 'Сложение дробей'],
+  ]) {
+    await page.goto(origin + url);
+    // The enhanced fractions view replaces the static panel, leaving its title hidden.
+    const h1 = page.locator('h1:visible');
+    assert(await h1.isVisible(), url);
+    assert.equal(await h1.innerText(), heading);
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://mathexam.space' + url);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url);
+    if (url === '/' && js) {
+      const button = page.locator('#atlas-part-5-6 article .at-main');
+      const box = await button.boundingBox();
+      assert(box && box.y + box.height <= 640, 'First answer fits on a 320×640 phone');
+    } else if (url !== '/') {
+      assert(await page.locator('a[href="' + topic + '"]').count() > 0, url);
+      if (!js) {
+        const exercise = page.locator(url === trainer ? '.hero-copy details' : '#work details');
+        await exercise.locator('summary').press('Enter');
+        assert(await exercise.locator('p').isVisible());
+        assert.match(await exercise.innerText(), url === trainer ? /30 см|30 сантиметров/ : /пять двенадцатых/);
+      }
+    }
+  }
+  const base = '/trainers/oge-basics/multiplication-division/';
+  for (const from of ['/foundations/', '/mcko/', '/trainers/tablica-umnozheniya-trainer.html', base + 'division-path.html']) {
+    await page.goto(origin + from);
+    const target = base + (from.endsWith('/') ? 'multiplication-mixed.html' : '#multiplication-table');
+    assert.equal(await page.locator('a[href="/trainers/multiplication-table/"]').count(), 0, from);
+    const link = page.locator('a[href="' + target + '"]').first();
+    await link.click();
+    await page.waitForURL(origin + target);
+    if (target.includes('#')) assert.match(await page.locator(':target h2').innerText(), /таблицу умножения/);
+  }
+  console.log('SEARCH_ENTRIES_OK: headings, fractions, multiplication, JS', js);
+}
+
 async function checkNews(page, origin, javaScriptEnabled) {
   const { items } = JSON.parse(fs.readFileSync(path.join(root, 'tools/novinki.json'), 'utf8'));
   await page.goto(origin + '/novinki/');
@@ -276,6 +320,7 @@ async function checkLearningEntries(page, origin, javaScriptEnabled) {
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
+      await checkSearchEntries(page, origin, javaScriptEnabled);
       await checkNews(page, origin, javaScriptEnabled);
       await checkRootSelection(page, origin, javaScriptEnabled);
       await checkWorkshopEntrance(page, origin, javaScriptEnabled);

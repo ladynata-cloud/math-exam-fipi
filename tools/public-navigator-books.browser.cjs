@@ -30,7 +30,7 @@ async function test(browser,width) {
     await field.waitFor();
   }
   await open('/');
-  assert.equal(await page.locator('h1').first().innerText().then(x=>x.replace(/\s+/g,' ')),'Что сейчас трудно?');
+  assert.equal(await page.locator('h1').innerText(),'Тренажёры по математике');
   await check('Петерсон 7',p7[0]);
   assert.deepEqual(await results.locator('a').evaluateAll(rows=>rows.map(a=>a.getAttribute('href'))),p7);
   assert.match(await results.innerText(),/Упражнения по темам класса/);

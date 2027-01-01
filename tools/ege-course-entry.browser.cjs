@@ -502,7 +502,7 @@ async function checkParameterProofReview(page,origin,width){
     }
     const legacyLinks=page.locator('#legacy-course a[href]');
     for(let index=0;index<await legacyLinks.count();index++)assert(await legacyLinks.nth(index).isVisible(),'existing profile link '+index+' visible without expanding a section');
-    assert(await page.locator('#profile-2027 a[href="trigonometry/index.html"]').isVisible(),'earlier trigonometry course remains directly visible');
+    assert(await page.locator('#profile-2027 a[href="trigonometry/"]').isVisible(),'earlier trigonometry course remains directly visible');
    }
    else {
     assert.equal(await page.locator('[data-exam-position]').count(),21,'base entrance includes all 21 exam tasks');
