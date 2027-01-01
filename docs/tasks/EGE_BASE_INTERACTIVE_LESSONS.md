@@ -55,3 +55,7 @@ node tools/build-base-catalog.cjs --check
 node --test tools/diagnostic.test.cjs tools/quick-lessons.test.cjs tools/contrast.test.cjs
 node tools/ege-baza-workshop.browser.cjs
 ```
+
+## Сверка исходных страниц
+
+В `assets/assistant/page-rollout.json` обновляются только записи для `ege-baza/index.html` и `ege-baza/path/index.html`. Проверяемая версия HTML находится в коммите `dd3232cfaa8e69eff9fc6018a396b2b82886b313`. Для обеих страниц сохранены прежние контрольные суммы и исходные привязки. Общая версия навигатора и его теги не меняются. Проверка восстанавливает полный текст каждой страницы без пары подключений навигатора и сравнивает его с исходным коммитом.
