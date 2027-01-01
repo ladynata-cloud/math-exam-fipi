@@ -23,13 +23,16 @@ test('the inverse rejects an altered grade, extra code, duplicates, changed bank
     ['guidedTasks.add(id);','guidedTasks.add(id);\n  guidedTasks.clear();'],
     ['  rememberGuidance();','  rememberGuidance();\n  rememberGuidance();'],
     ['097E41','097E42'],
+    ['  if(task6Lesson)return false;',''],
+    ['setupTask6Lesson();',''],
+    ['  task6Lesson=true;','  task6Lesson=false;'],
     ['.dot.h{background:#4367a5}','.dot.h{background:red}'],
     ['↻ после ошибок · ◇ с помощью · 👁','↻ после ошибок · 👁'],
   ]){
     const tampered=html.replace(from,to);assert.notEqual(tampered,html,from);
     assert.throws(()=>restoreTask6Page(tampered),/task 6/i);
   }
-  for(const change of [support.replace('rememberGuidance();',''),support+'\nvoid 0;']){
+  for(const change of [support.replace('if(temporary)return null;',''),support.replace('if(temporary)return false;',''),support.replace('rememberGuidance();',''),support+'\nvoid 0;']){
     assert.notEqual(change,support);assert.throws(()=>restoreTask6Return(change),/task 6/i);
   }
 });

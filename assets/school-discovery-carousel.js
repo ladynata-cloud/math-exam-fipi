@@ -185,16 +185,17 @@ root.addEventListener('keydown',event=>{if(event.target===prev||event.target===n
 const requestedScene = new URLSearchParams(location.search).get('discovery');
 const requestedIndex = panels.findIndex(panel => panel.id === requestedScene);
 show(Math.max(0,requestedIndex),false);
-// Only a return to a specific workshop action should move keyboard focus.
+// Only a return to a specific practice or experiment should move keyboard focus.
 // This also handles a cold #otkryt-N bookmark, before any scene was selected.
-function returnToWorkshop(){
-  const action=root.querySelector('.mx-paths > a[id]:target');
+function returnToExercise(){
+  const target=root.querySelector('.scene:target, .mx-paths > a[id]:target');
+  const action=target?.matches('.scene')?target.querySelector('.mx-practice'):target;
   if(!action)return;
   const slot=panels.indexOf(action.closest('.scene'));
   if(slot<0)return;
   if(slot!==index)show(slot,false);
   requestAnimationFrame(()=>{
-    if(!action.matches(':target')||!action.getClientRects().length)return;
+    if(!target.matches(':target')||!action.getClientRects().length)return;
     // The picker can restore focus synchronously. Do not take it back
     // if a pupil has already moved to an arrow or another visible control.
     const current=document.activeElement;
@@ -203,7 +204,7 @@ function returnToWorkshop(){
     action.scrollIntoView({block:'center',behavior:'instant'});
   });
 }
-window.addEventListener('hashchange',returnToWorkshop);
+window.addEventListener('hashchange',returnToExercise);
 const hero=root.closest('#school-discovery');
 if (requestedIndex >= 0) {
   const overview = hero.querySelector('.gallery-back');
@@ -236,5 +237,5 @@ title.innerHTML='Не заучивай.<br><em>Открой сам.</em>';
 hero.querySelector('.mx-intro').hidden=false;
 root.hidden=false;
 hero.classList.add('mx-carousel-ready');
-returnToWorkshop();
+returnToExercise();
 })();
