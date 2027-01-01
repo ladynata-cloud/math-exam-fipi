@@ -955,10 +955,10 @@
       "sourceSha": "31a48eb2d6f85067c9d0a0c259d70aa1b790cedb"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "589ef040b956225f1ce3da5478afa268f020112674cf57c082a34cfca64b9204",
-      "afterSha256": "c313725db1702d57785ac8759ed994de3337973931a1e569d95d1ca0be05f101",
+      "beforeSha256": "141d27b7fbf956e9282a69f87a730c2f6977e0452c0c5fa7c0acce7b36e4f516",
+      "afterSha256": "8384661ff4b0b3ab822073aa29d385e43c111972534524c185fbc07df216e3a6",
       "placement": "before-head-close",
-      "sourceSha": "55a3ccdb675f59b8dc8921a00cb5b34230aee5e5"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "c7147dc2ed9eea76110eaa85a8350af6a37f11632d3959b3132c749f6aecc9cd",
@@ -2489,10 +2489,10 @@
       "placement": "before-head-close"
     },
     "trainers/arifmetika.html": {
-      "beforeSha256": "16dfe383af4880536a540a03de7ac78404223a83d643c15db8f7f6c365a35717",
-      "afterSha256": "637e94e72762e28e368ddd11cc7d0373ac9f762d5f37babd714967a0accdbd27",
+      "beforeSha256": "03f2aa5367a064f15e3b653661b4364ccbd9262c7ece662083f85b7b3b610f3d",
+      "afterSha256": "22e9c217905489e6aef5b6cfcd84fd8515dd43d7f338cf61042ed1a5664ef0da",
       "placement": "before-head-close",
-      "sourceSha": "55a3ccdb675f59b8dc8921a00cb5b34230aee5e5"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "trainers/attestaciya-1-kurs.html": {
       "beforeSha256": "e412f468cdf7ab983e0f3743307d6a827794b61db055e24558e191d74ccd631d",
@@ -3366,7 +3366,7 @@
       "beforeSha256": "09c1c8e33d6a571812701d6dafa9c7b544399d01b958fca26307f9af47bc0a66",
       "afterSha256": "261bd7396d80f045f3b5ff71d509864a9834a63cfb35c43e726aaa0a8049af04",
       "placement": "before-head-close",
-      "sourceSha": "55a3ccdb675f59b8dc8921a00cb5b34230aee5e5"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "c9f518c057dd2acb2f46a0a9a8dcb20149c9d3a9636e778dc5b486e88935a8cc",
@@ -3560,7 +3560,7 @@
       "beforeSha256": "81b85b54508cd12419ecf7ab3b22883d5429f8ac41639c3ee88fee1aec32600b",
       "afterSha256": "c612c5e5e902040b5af493e587bddcc6b95cb363d2269fd6f6b57ad904ea3ce5",
       "placement": "before-head-close",
-      "sourceSha": "55a3ccdb675f59b8dc8921a00cb5b34230aee5e5"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "trainers/peterson6-workshop/index.html": {
       "beforeSha256": "aff5a4686e3a522eb30af65b8e89b325a77ea2798f61c203c7ca06a2755d2aea",
