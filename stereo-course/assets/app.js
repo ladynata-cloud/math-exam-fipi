@@ -12,7 +12,7 @@ window.addEventListener('load',()=>{
  if(!navigator||!nav||!window.matchMedia)return;
  const mobile=window.matchMedia('(max-width: 600px)');
  function place(){
-  if(mobile.matches){navigator.setAttribute('data-oge-inline','');nav.prepend(navigator);}
+  if(mobile.matches){navigator.setAttribute('data-oge-inline','stereo');nav.prepend(navigator);}
   else if(navigator.parentNode===nav){navigator.removeAttribute('data-oge-inline');document.body.append(navigator);}
  }
  mobile.addEventListener('change',place);place();

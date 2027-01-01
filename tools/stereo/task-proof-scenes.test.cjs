@@ -23,6 +23,7 @@ for(const key of exactKeys){
   for(const edge of [...m.edges,...m.arrows]){assert.equal(edge.length,2);edge.forEach(n=>assert(p[n],'missing edge '+n));}
   for(const face of m.faces)coplanar(face.map(n=>{assert(p[n]);return p[n];}));
   for(const [name,v] of Object.entries(m.views)){assert(v.label);for(const e of v.segments){assert.equal(e.length,2);e.forEach(n=>assert(p[n],key+'/'+name+' missing segment '+n));}for(const n of v.points)assert(p[n]);if(v.polygon.length)coplanar(v.polygon.map(n=>{assert(p[n]);return p[n];}));}
+  assert.equal(m.explicitLabelsOnly,true,key+' hides unlabelled mesh points even on a focused step');
   for(const n of m.labelNames){assert(p[n]);assert.equal(typeof m.labels[n],'string');}
   for(const name of s.stepViews)assert(m.views[name]);
   // No proof statement or justification is used to populate a scene. The

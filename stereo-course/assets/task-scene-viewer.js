@@ -683,9 +683,9 @@
       lines.sort((a, b) => Number(b.hidden) - Number(a.hidden)).forEach(line => drawing.append(line.node));
       const focused = new Set([...view.segments.flat(), ...view.polygon, ...view.points]);
       const visible = [...new Set([...data.baseNames, ...focused])].filter(name =>
-        // Focus changes line and face emphasis, never the author's decision
-        // to leave mesh vertices and auxiliary intersections unlabelled.
-        source.labelNames ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);
+        // Task meshes opt into authored labels. In textbooks labelNames only
+        // describes the initial view, so later steps may introduce new points.
+        source.explicitLabelsOnly ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);
       const projected = visible.map(name => ({ name, point: project(data.points[name]), focused: focused.has(name) }));
       // Measure the rendered font, including subscripts and mathematical labels.
       // The measurement group is attached but invisible; JSDOM uses a deliberately

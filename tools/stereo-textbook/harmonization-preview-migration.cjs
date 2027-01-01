@@ -9,7 +9,7 @@ const BEFORE = '91ef00cd15e0e831fa835c089116e5150813ce0bd6554280d3e9f76a5c547f64
 const AFTER = '7681c481f3ee217a06e6714e01b113873494cb1e28ed712bec7bcbba5d7c3cea';
 const AFTER_RIGHT_ANGLES = '2571e7958fde3156d768fdcd53d1f5242d48f95ecb37256aec8f46ec47265fe6';
 const AFTER_INCIDENT_EDGES = 'c9938e754ddb0b7e7a2a43e3a820ffdc2312a7f4dfebe712dd504c4aa7e9f5ec';
-const AFTER_PROOF_LABELS = '4280f3dc61c5b07b1f8fe2b873e566c6cf1ba0d4aef955b7d9a10806cdcb1859';
+const AFTER_PROOF_LABELS = 'dbf5d316e6a550dbbb8809a79a03da29636c6579acdae2f5cf13e65c7050a751';
 const STYLE = 'stereo-course/assets/task-scenes.css';
 const BEFORE_PROOF_LAYOUT = '1100ff4d47f419db531fc8f08d923e910c297413de4ccc572abe340a18fe972d';
 const AFTER_PROOF_LAYOUT = '2a573156d2fda93ab87159e609fcdefb8bcff58142787cd77801e7d2113bd1ea';
@@ -34,9 +34,9 @@ function beforeProofPresentation(file, bytes) {
   if (file !== FILE) return bytes;
   assert.equal(hash(bytes), AFTER_PROOF_LABELS, 'exact reviewed visibility migration / authored labels: ' + file);
   const predicate = `      const visible = [...new Set([...data.baseNames, ...focused])].filter(name =>
-        // Focus changes line and face emphasis, never the author's decision
-        // to leave mesh vertices and auxiliary intersections unlabelled.
-        source.labelNames ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);`;
+        // Task meshes opt into authored labels. In textbooks labelNames only
+        // describes the initial view, so later steps may introduce new points.
+        source.explicitLabelsOnly ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);`;
   const previous = "      const visible = [...new Set([...data.baseNames, ...focused])].filter(name => !name.startsWith('_') || source.labels?.[name]);";
   const source = bytes.toString('utf8');
   assert.equal(source.split(predicate).length, 2, 'one authored-label predicate');

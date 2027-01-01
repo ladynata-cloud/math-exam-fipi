@@ -10,7 +10,7 @@
  .atlas-strip a{display:flex;align-items:center;height:44px;color:#fff;text-decoration:none;white-space:nowrap}
  .atlas-strip .show-class{color:#ffdb9a}
  .atlas-strip button{border:none;background:transparent;color:white;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 7px}
- body.thematic-lesson:not(.atlas-tools) .topbar,
+ body.thematic-lesson:not(.atlas-tools) .topbar:not(:has(#maxexam-public-assistant)),
  body.thematic-lesson:not(.atlas-tools) .lesson-head{display:none}
  body.thematic-lesson .container{padding:6px 9px;margin-top:0}
  body.thematic-lesson .stage-nav{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;margin:0 0 6px;padding:0 0 4px;position:static;scrollbar-width:thin}
