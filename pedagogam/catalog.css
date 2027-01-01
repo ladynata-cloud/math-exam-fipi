@@ -26,6 +26,10 @@ body[data-atlas=hub][data-mx-school][data-persona]:not([data-theme=dark]){backgr
 .desk-title,.catalog-head,.catalog-meta,.catalog-end,.check-understanding,.personal-sheet,#exam-pair{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .teacher-home .trust{display:flex;align-items:center;gap:7px;font-size:1rem;margin:0}
 .trust svg{color:#147567}
+.teacher-home .work-search:not(:has(.mx-find)){display:none}
+.teacher-home .work-search{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center;gap:12px;margin-top:24px;border:1px solid var(--edge);padding:16px;background:white;border-radius:16px}
+.teacher-home .work-search .mx-find{width:100%;background:transparent}
+.teacher-home .work-search .mx-go{color:#fff}
 .desk-assistant .work-label{display:none}
 .desk-assistant .md-head{margin:0;padding:0;border:0}
 .route-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#e4eaf3;border-radius:16px;padding:6px;margin:22px 0 0}
@@ -163,7 +167,7 @@ body[data-atlas=hub][data-mx-school][data-persona]:not([data-theme=dark]){backgr
   .resource-shelf .work-map span{font-size:1rem}
 }
 @media print{
-  .site-header,.site-footer,.desk-assistant,.catalog-filters,.catalog-head,.catalog-meta,.catalog-end,.route-tabs,.lesson-item>div,.resource-shelf>details:not([open]){display:none!important}
+  .site-header,.site-footer,.desk-assistant,.work-search,.catalog-filters,.catalog-head,.catalog-meta,.catalog-end,.route-tabs,.lesson-item>div,.resource-shelf>details:not([open]){display:none!important}
   #lesson-catalog{grid-template-columns:1fr 1fr}
   .lesson-item{break-inside:avoid}
 }
