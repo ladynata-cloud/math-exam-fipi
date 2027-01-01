@@ -251,10 +251,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "c94a42dfe82e6f22985e0b543df7f06f1127e25ecb352d4878f8d90dbaa8e5d1",
-      "afterSha256": "687f426df31e98d5e4612cc6942ca3ce6ae982571e5fec52fc7ead1a2115a7e3",
+      "beforeSha256": "da026a9ab0085d02bf78421768f60c24d5fe6b9c53d845c4e3d8adaca54bab44",
+      "afterSha256": "aaef041e50038256b51b7ce4375547e2b16e003ee2c598ff05dac081f20b89d0",
       "placement": "before-head-close",
-      "sourceSha": "a776b2742a40e191880f71542927406f241d9418"
+      "sourceSha": "1876fb1fb4ec5f65f119f1b135498738cf5057dd"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -12406,6 +12406,22 @@
         "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
       },
       "reason": "Basic EGE catalogue, linked lessons and contrast practice. Both shared navigator scripts remain identical.",
+      "bindingScope": "Only the listed page. No change to other sources or the global baseline."
+    },
+    {
+      "previousSourceSha": "a776b2742a40e191880f71542927406f241d9418",
+      "sourceBaseSha": "1876fb1fb4ec5f65f119f1b135498738cf5057dd",
+      "task": "docs/tasks/EGE_BAZA_DISCOVERY.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "c94a42dfe82e6f22985e0b543df7f06f1127e25ecb352d4878f8d90dbaa8e5d1",
+        "afterSha256": "687f426df31e98d5e4612cc6942ca3ce6ae982571e5fec52fc7ead1a2115a7e3",
+        "placement": "before-head-close",
+        "sourceSha": "a776b2742a40e191880f71542927406f241d9418"
+      },
+      "reason": "Basic EGE catalogue and cabinet route labels. Both shared navigator scripts remain identical.",
       "bindingScope": "Only the listed page. No change to other sources or the global baseline."
     }
   ],
