@@ -61,6 +61,25 @@ for (const [file, selector, heading, link] of cases) {
     baseline.window.close();
   }
   if (file === 'trainers/index.html') {
+    // Search visitors can go from a short explanation to real practice even
+    // without the catalogue's JavaScript. Keep the guide outside its filters.
+    const guideLinks = [
+      '/route/fractions/', '/trainers/simple-equations-stepwise.html',
+      '/trainers/percent-proportion-word-problems-6.html', '/trainers/long-division-stepwise.html',
+      '/route/fractions/check/', '/trainers/oge-task9-equations.html', '/courses/',
+    ];
+    for (const dom of [source, enabled]) {
+      const doc = dom.window.document;
+      assert.equal(doc.querySelectorAll('main h1').length, 1);
+      assert.match(doc.querySelector('main h1').textContent, /Каталог тренажёров по математике/);
+      assert.match(doc.querySelector('meta[name="description"]').content, /Бесплатные интерактивные тренажёры по математике/);
+      assert.deepEqual([...doc.querySelectorAll('link[rel="canonical"]')].map(x => x.href), [origin + '/trainers/']);
+      const guide = doc.getElementById('kak-zanimatsya');
+      assert(guide && !guide.closest('#catalog') && !guide.hidden);
+      assert.equal(guide.querySelectorAll('ol li').length, 3);
+      assert.deepEqual([...guide.querySelectorAll('a')].map(x => x.getAttribute('href')), guideLinks);
+      for (const href of guideLinks) assertDestination(href, options.url, 'catalog practice guide');
+    }
     assert.equal(Number(source.window.document.getElementById('countCards').textContent), fallback.length);
     assert.equal(Number(source.window.document.getElementById('countSections').textContent),
       source.window.document.querySelectorAll('#catalog [data-section]').length);
