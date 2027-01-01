@@ -241,9 +241,10 @@
       "sourceSha": "0b1001d3510c76373adec07ca7b322ec22b4ad55"
     },
     "credit-payment-table-trainer.html": {
-      "beforeSha256": "321684a8622747f39ac9932d95bf898d498ac0a3af9e18afc9ef91b93352aa5b",
-      "afterSha256": "ae26644055797e4ec03c05f35827cb9073223c7f7853e4975bae9a51c21fa40c",
-      "placement": "before-head-close"
+      "beforeSha256": "1f6b347a401df92f67d2025060ca27eb21a8467cb232c46764b609a8501f2608",
+      "afterSha256": "43bb765c4a491739305b2f6589b72174ec2b0cf24e5dfba5eb3eba7834f7fcb9",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "ege-baza/algebra/index.html": {
       "beforeSha256": "da427d8a6509ee836ec92088ae57eaa5fa81ee897f45ae23606dff36b945553d",
@@ -954,10 +955,10 @@
       "sourceSha": "31a48eb2d6f85067c9d0a0c259d70aa1b790cedb"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "fc9d4988029f27db82d5280140b5d9432a5e473bf55ef456ea4db5ec814e92da",
-      "afterSha256": "9e932f6e17f4a33ad5f50b97d9b5bac4b94a4017c8b7f7de3ac0d563c3210361",
+      "beforeSha256": "ed1d55cc84b73cec8cf78ee2a44f6acc22c9423df9dbef0ca93663a74e914c09",
+      "afterSha256": "9d9d2192b8ccebf9a1f577f5e2c21fe16cd192d1ccaeed53a08b0d8053e28408",
       "placement": "before-head-close",
-      "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "c7147dc2ed9eea76110eaa85a8350af6a37f11632d3959b3132c749f6aecc9cd",
@@ -2520,9 +2521,10 @@
       "placement": "before-head-close"
     },
     "trainers/credit-differential-payment-trainer.html": {
-      "beforeSha256": "07eefa330ea58b5228662758c06fdc8ea4cab06b6a022490169715e38466477f",
-      "afterSha256": "e1b384b1b4bfdbf45b1b2fb9340425c6eae2c7dfc5819f31f33ab1c4d4b93cc1",
-      "placement": "before-head-close"
+      "beforeSha256": "e7e6399b80faaa681e870e19400237052d01d7c9a406ab651c9b439f75bd2b4b",
+      "afterSha256": "df33f247fa4cc99715f0ccf59f4bc22d5d51b3c2c0f5fdcf15ec8ee1f61a25b5",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/decimal-cash-trainer.html": {
       "beforeSha256": "9473a27974a0f7f0df35560128f61946393e66cce3951fed7aba066b830106b5",
@@ -2638,9 +2640,10 @@
       "placement": "before-head-close"
     },
     "trainers/finance-nonstandard-trainer.html": {
-      "beforeSha256": "90696cf35d363c0f3a6c367899867a19c757ecf860d81f0bb535c0b03fa4b2b6",
-      "afterSha256": "71f8e50347a0095c0c7761537f831c6d565b89c2643671238380fd710e7165b0",
-      "placement": "before-head-close"
+      "beforeSha256": "78a369604f1c4b55a4dedca712d6a6a859d06fd7d56bc2968c9b30f5a4ac9165",
+      "afterSha256": "91f49d4212bb0fc0d0a3b6684f24065b809fe6d4f0dbdef6a3783ffbb8b5c884",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/formuly-sokrashchennogo-umnozheniya-trainer.html": {
       "beforeSha256": "3c78bbf9c193de5d0ec88b9de001483441f759dc4fa7515d6ecd215610c4d3b2",
@@ -2675,9 +2678,10 @@
       "placement": "before-head-close"
     },
     "trainers/inequalities-number-line.html": {
-      "beforeSha256": "15776767697105730deb7a119ec1d04a8660d62452ea49736a0adc41607f9ac0",
-      "afterSha256": "54e064d30d8e7e2a7d39b9f1130ca5023bd3b590038c4c3b7cd2a990f917f9db",
-      "placement": "before-head-close"
+      "beforeSha256": "d66c458d61ee24a41bba3b5035aee67f2ffc75ee285938322f01976fcf66e4cb",
+      "afterSha256": "cd7c39f7cbe4935f4e099d6168fe1fc9ef256f95d523c388591c7eb866e0bc84",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/jsxgraph-midpoint.html": {
       "beforeSha256": "9e91193a7cee8b5b7b9967823a8f5b3e6e777d4bf7cecadb005e779362084298",
@@ -2691,9 +2695,10 @@
       "sourceSha": "72b8c03dcdd824979500c02ed662344394e8ee65"
     },
     "trainers/like-terms-lab.html": {
-      "beforeSha256": "55169ed27f752261292ec325c2474eec994dee7653e5bf371a50cacb8cfe4da9",
-      "afterSha256": "7410c5cf13ef86efb43ce980d13bef1d656439cdf9fbdc654d688d4c5eedd9b8",
-      "placement": "before-head-close"
+      "beforeSha256": "2e5e7313ca2fde4a0125582bf31401f1cf0f829289057e35f6b1c810d426fffc",
+      "afterSha256": "26fbfdbb0090703c184da2b3cda9328ee4488db44d524e82a17d17e5790da03a",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/like-terms-trainer.html": {
       "beforeSha256": "78df1a4af6802fbe19673f8da0a08195d861db0bb97df56443b338b8e990ea41",
@@ -2706,9 +2711,10 @@
       "placement": "before-head-close"
     },
     "trainers/linear-inequalities-basic.html": {
-      "beforeSha256": "089c01cbdae71dae99757b3be08b460d5aaf3e03ed2a9796228d8538449fc49f",
-      "afterSha256": "27916abe069bff80a6be0a71acfcd66486eebf1a1e33c4cad8ed13d2febf73d5",
-      "placement": "before-head-close"
+      "beforeSha256": "5042bda7a3f6d2469e8352d5f7cc61dfbcd2d97f039ef5f9d7fa45f2f110bbd5",
+      "afterSha256": "82480618cdc14588a370a860224b30f03cee6044bcad20162b3b697c6922bfcf",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/linear-inequalities-stepwise.html": {
       "beforeSha256": "597c672741db4d6d14d433836b9dbc466b0b7bc8bca6a7b73dabd6d416183b20",
@@ -3385,9 +3391,10 @@
       "placement": "before-head-close"
     },
     "trainers/quadratic-inequalities-lab.html": {
-      "beforeSha256": "9eafbf360be7c60395a187c8283b7ad266b5e980aa090c347f535380a37be3a7",
-      "afterSha256": "d04868daa1caaa0024819361f53e1f1ea69f59211d3f1ff65e5653c9397dd512",
-      "placement": "before-head-close"
+      "beforeSha256": "cb3a3945080e365cea5ecb13907d322b9e6ec1487335fd113bfd50111a38443b",
+      "afterSha256": "ac60dffb1d0a4392b3016042151aedf871ec874be7ffe3578810d5bf9d5a2374",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/quadratic-inequalities-visual.html": {
       "beforeSha256": "4b33d9db8808c087ab1b6b9f76a769dd63af3c80ab9b55c41f38f296670efa14",
@@ -3395,9 +3402,10 @@
       "placement": "before-head-close"
     },
     "trainers/recursion_ladder_paths.html": {
-      "beforeSha256": "11d6687d03ad6062f62dd3252744ab1112d04b2b5e6ef47ed4b2505bc8094c1a",
-      "afterSha256": "4872d834dcc2171a2f30595abb5d0fc39cfbe29dcc7600c0f1e816529263215a",
-      "placement": "before-head-close"
+      "beforeSha256": "9baf355187fb78895d9b1c5345e2d0f00fdc0958bcc1f4f1ed0a11731f5bc7b7",
+      "afterSha256": "63f295999997029a97f02e155a30da678c44a83fc17db1d1242a05262da8ae4d",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/rounding-stepwise.html": {
       "beforeSha256": "89a86df38be611951a9ff057c7fa99155d20262dc9328ed93fedcfe37c613478",
@@ -3412,9 +3420,10 @@
       "sourceSha": "abc311bec4c91e2909d3caa03dd979e0af7b81d3"
     },
     "trainers/task14-progressions-trainer.html": {
-      "beforeSha256": "680917b8579d70cfb5320173666e2cc9a6650a8406d157d5909e0c707a85d568",
-      "afterSha256": "f9e36d83228f4b4a874aa687cce5ed202ef7eb24099acec5512c63db69100a75",
-      "placement": "before-head-close"
+      "beforeSha256": "6b638302483bffe853d94a48cedf23a93dcd445c1bc3596bd223bb78321daa2e",
+      "afterSha256": "07d559afdc337ee75293074126dc8ba7b93c948e25e1140f900657895314a214",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/task19-trainer.html": {
       "beforeSha256": "531ec23c046938b0ffb3f0d60ba3b06b52c4eb36ad316a9c3c1d18a6868770d8",
@@ -3438,9 +3447,10 @@
       "placement": "before-head-close"
     },
     "trainers/turing-trainer-modular-v3.html": {
-      "beforeSha256": "858c58f6987d8444d471c3d139d4736d43d98c62087aea86fb6652a9418be7ac",
-      "afterSha256": "2225c5a2153e1af164115ebd9ca52c26d7c60172d56ca41c2c8d75a5f5e2674e",
-      "placement": "before-head-close"
+      "beforeSha256": "435ab5c0a8a8eb9b9598b4c5e4a0706643c1dca9f26cefb595310fccaee62488",
+      "afterSha256": "49c6b528a066614aca29dbbfcc5bc744f7edf5d634e5b7a3b3a2d54d0de7fcfa",
+      "placement": "before-head-close",
+      "sourceSha": "11ed8fb2c637d3e0f94d421e79dd1edd43c8209c"
     },
     "trainers/turing-trainer-polish.html": {
       "beforeSha256": "c5b466c9fa4e956e6e0c680a296d96994738a58a8bfd73dfbb0a4b81849f1877",
@@ -3448,14 +3458,16 @@
       "placement": "before-head-close"
     },
     "trainers/turing-trainer-universal.html": {
-      "beforeSha256": "eb5d6b6bb992942f7371f553a91e73ae42ba36db89869baff13323b49392bcb1",
-      "afterSha256": "d1dac6b89f08286717269ae60ef537f1617849759c0a047188b30ea59ff2a102",
-      "placement": "before-head-close"
+      "beforeSha256": "ca6c07270b5d669c51abf360fb52cbb97926c2c5afa7ba5e70124e42af9fd2df",
+      "afterSha256": "4ec98ab818bdebfa508e409bbf3b748a372a2ee742f3f19b197492c565cf0b8a",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/turing-trainer-upgrade.html": {
-      "beforeSha256": "d89657fdc273d50760dd0f7d2e810fa66e008b6d15da97dfc03450e8da78a073",
-      "afterSha256": "9963eb90758819fc66d04acdb4b8dbf7e514bc4f120acae42bc8789b8a6ea05f",
-      "placement": "before-head-close"
+      "beforeSha256": "73350b2f6df06c97713ea2fca287fcb78ddeaf4440dfd846ac6d7f3c4710cda7",
+      "afterSha256": "2524b250737aff3ebc97edbe357eb14499d9f01eec0e920f404e069ed000efd3",
+      "placement": "before-head-close",
+      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
     },
     "trainers/veronika-logarithms.html": {
       "beforeSha256": "5d0e2436394772ed5a1f63c13a7aff1884505c093efa4ec3da7c40c049b10b79",
@@ -3635,10 +3647,10 @@
       "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
     },
     "stereo-course/guide/index.html": {
-      "beforeSha256": "669bfa7757030751e3b4c4f1ab1d6f36a4ee4c7cefedcd1875a11efa123de87b",
-      "afterSha256": "297e88aa8dae7a09f1b7ef80e5169acbc5879ebabd0e414b44b744edb3cd29cb",
+      "beforeSha256": "4ec6a12ed87a2ae245ac7f193f2c6e195a5768b754dba316b962472aa6263df2",
+      "afterSha256": "2bf61bc6edd5248143eed08056a9e2dcaf6620c057e83b40f84b0293dcb742e1",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "7fe324b2467ff6db0b5e7ad20e2e32e586404859"
     },
     "trainers/college-stereometry/sphere/index.html": {
       "beforeSha256": "95b5a95df6150188e2c901c87bf91be8ba3231c9916d110e9d98107ed3449cbe",
@@ -9877,6 +9889,22 @@
       "bindingScope": "Only this page. Both navigator scripts and the global baseline are unchanged."
     },
     {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "7fe324b2467ff6db0b5e7ad20e2e32e586404859",
+      "task": "docs/tasks/STEREO_SECTION_SIDES_20270101.md",
+      "changedPaths": [
+        "stereo-course/guide/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "669bfa7757030751e3b4c4f1ab1d6f36a4ee4c7cefedcd1875a11efa123de87b",
+        "afterSha256": "297e88aa8dae7a09f1b7ef80e5169acbc5879ebabd0e414b44b744edb3cd29cb",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Identify sides of the tetrahedron section by their faces. Retain the existing navigator scripts.",
+      "bindingScope": "Only the stereometry guide. Global base and other routes unchanged."
+    },
+    {
       "previousSourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef",
       "sourceBaseSha": "ac45a216e72db70119c17ca56d604c777655b23b",
       "task": "docs/tasks/FRACTION_STUDIO_METHOD_20261225.md",
@@ -12445,6 +12473,218 @@
         "sourceSha": "55db63ccfc451a4dd52caf0dc80cacebe0269942"
       },
       "reason": "VPR 2027 direct start, offline check, lesson experiments and notebook review. Existing public navigator pair preserved.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "credit-payment-table-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "321684a8622747f39ac9932d95bf898d498ac0a3af9e18afc9ef91b93352aa5b",
+        "afterSha256": "ae26644055797e4ec03c05f35827cb9073223c7f7853e4975bae9a51c21fa40c",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "geometry-course/textbook/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "fc9d4988029f27db82d5280140b5d9432a5e473bf55ef456ea4db5ec814e92da",
+        "afterSha256": "9e932f6e17f4a33ad5f50b97d9b5bac4b94a4017c8b7f7de3ac0d563c3210361",
+        "placement": "before-head-close",
+        "sourceSha": "2b1165f32a69b140cb7ea13a4513e28ca5f3b8e5"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/credit-differential-payment-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "07eefa330ea58b5228662758c06fdc8ea4cab06b6a022490169715e38466477f",
+        "afterSha256": "e1b384b1b4bfdbf45b1b2fb9340425c6eae2c7dfc5819f31f33ab1c4d4b93cc1",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/finance-nonstandard-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "90696cf35d363c0f3a6c367899867a19c757ecf860d81f0bb535c0b03fa4b2b6",
+        "afterSha256": "71f8e50347a0095c0c7761537f831c6d565b89c2643671238380fd710e7165b0",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/inequalities-number-line.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "15776767697105730deb7a119ec1d04a8660d62452ea49736a0adc41607f9ac0",
+        "afterSha256": "54e064d30d8e7e2a7d39b9f1130ca5023bd3b590038c4c3b7cd2a990f917f9db",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/like-terms-lab.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "55169ed27f752261292ec325c2474eec994dee7653e5bf371a50cacb8cfe4da9",
+        "afterSha256": "7410c5cf13ef86efb43ce980d13bef1d656439cdf9fbdc654d688d4c5eedd9b8",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/linear-inequalities-basic.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "089c01cbdae71dae99757b3be08b460d5aaf3e03ed2a9796228d8538449fc49f",
+        "afterSha256": "27916abe069bff80a6be0a71acfcd66486eebf1a1e33c4cad8ed13d2febf73d5",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/quadratic-inequalities-lab.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "9eafbf360be7c60395a187c8283b7ad266b5e980aa090c347f535380a37be3a7",
+        "afterSha256": "d04868daa1caaa0024819361f53e1f1ea69f59211d3f1ff65e5653c9397dd512",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/recursion_ladder_paths.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "11d6687d03ad6062f62dd3252744ab1112d04b2b5e6ef47ed4b2505bc8094c1a",
+        "afterSha256": "4872d834dcc2171a2f30595abb5d0fc39cfbe29dcc7600c0f1e816529263215a",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/task14-progressions-trainer.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "680917b8579d70cfb5320173666e2cc9a6650a8406d157d5909e0c707a85d568",
+        "afterSha256": "f9e36d83228f4b4a874aa687cce5ed202ef7eb24099acec5512c63db69100a75",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/turing-trainer-modular-v3.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "858c58f6987d8444d471c3d139d4736d43d98c62087aea86fb6652a9418be7ac",
+        "afterSha256": "2225c5a2153e1af164115ebd9ca52c26d7c60172d56ca41c2c8d75a5f5e2674e",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/turing-trainer-universal.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "eb5d6b6bb992942f7371f553a91e73ae42ba36db89869baff13323b49392bcb1",
+        "afterSha256": "d1dac6b89f08286717269ae60ef537f1617849759c0a047188b30ea59ff2a102",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/turing-trainer-upgrade.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "d89657fdc273d50760dd0f7d2e810fa66e008b6d15da97dfc03450e8da78a073",
+        "afterSha256": "9963eb90758819fc66d04acdb4b8dbf7e514bc4f120acae42bc8789b8a6ea05f",
+        "placement": "before-head-close"
+      },
+      "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "sourceBaseSha": "11ed8fb2c637d3e0f94d421e79dd1edd43c8209c",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/turing-trainer-modular-v3.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "331c0a97171a2531c32671dee8f73df155ea0656cce653bc36c91cfe60d34421",
+        "afterSha256": "c8965a547f63d574873b9723ba077851f37cd5dfebace703dc7b09e555943df3",
+        "placement": "before-head-close",
+        "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
+      },
+      "reason": "Reviewed responsive CSS only. Unchanged lesson body, scripts and public navigator.",
       "bindingScope": "Only this page. Global base, widget and other routes unchanged."
     },
     {

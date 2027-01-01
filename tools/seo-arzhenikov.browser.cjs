@@ -212,11 +212,15 @@ async function clickAndReturn(page, link, target, verify) {
 async function checkEntrances(page, origin, width) {
   for (const source of entrances) {
     await page.goto(origin + source, {waitUntil: 'domcontentloaded'});
-    const link = await visibleLink(page, entry);
+    // The school header can insert links after DOMContentLoaded. Track the
+    // destination across updates instead of the position among all anchors.
+    const link = page.locator(`body a[href="${entry}"]:visible`).first();
+    await link.waitFor({state: 'visible'});
     await linkFits(link, width, source + ' guide entrance');
     await clickAndReturn(page, link, entry, () => guideIdentity(page));
     assert.equal(new URL(page.url()).pathname, source, source + ': browser Back preserves the source page');
-    assert.equal(await (await visibleLink(page, entry)).isVisible(), true);
+    await link.waitFor({state: 'visible'});
+    assert.equal(await link.isVisible(), true);
     entryClicks++;
   }
 }
