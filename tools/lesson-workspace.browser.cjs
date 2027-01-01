@@ -96,6 +96,22 @@ async function geometry(browser) {
   const share=await printTest(p,'oge');
   assert.equal(await p.evaluate(()=>__oge15.debug().tr.t.ans),41);
   await p.waitForFunction(()=>performance.now()-__oge15.debug().tr.t0>400);
+  await p.click('.mx-legs summary');
+  await p.waitForSelector('.mx-leg',{state:'attached'});
+  assert(await p.evaluate(()=>__oge15.debug().tr.hinted));
+  await p.getByRole('button',{name:'Отметить сторону AB'}).click();
+  assert.match(await p.innerText('.mx-response'),/напротив/);
+  await p.getByRole('button',{name:'Отметить сторону AC'}).click();
+  // A vertical SVG line has zero box width but a 16-unit hit stroke.
+  const point=await p.locator('.mx-leg').last().evaluate(line=>{
+    const box=line.getBoundingClientRect();
+    return [box.left+box.width/2,box.top+box.height/2];
+  });
+  await p.mouse.click(...point);
+  assert.equal(await p.locator('.mx-chosen').count(),2);
+  assert.equal(await p.inputValue('#ans'),'');
+  await shot(p,'oge-legs');
+  await p.click('.mx-legs summary');
   await answer(p,'#ans','49');
   assert.match(await p.innerText('#fb'),/катет|гипотенуз|квадрат|слож/i);
   await p.click('#ladBtn');
@@ -229,6 +245,13 @@ async function division(browser) {
   await p.setViewportSize(desktop);
   await p.evaluate(()=>scrollTo(0,0));
   await shot(p,'division-result');
+  await p.click('.mx-review summary');
+  await p.locator('.mx-review button').first().click();
+  assert.match(await p.innerText('.mx-response'),/шаг верный/);
+  await p.locator('.mx-review button').last().click();
+  assert.match(await p.innerText('.mx-response'),/22 × 2 = 44/);
+  assert.equal(await p.inputValue('#answer'),'202');
+  await shot(p,'division-review');
   await p.click(next);
   assert.equal((await scene(p)).mode,'practice');
   assert.deepEqual(await written(),[]);
@@ -254,6 +277,7 @@ async function division(browser) {
       await p.click(mode('check'));
       assert.deepEqual(await checkScene(p),c);
       assert.equal((await scene(p)).assisted,true);
+      assert(await p.locator('.v5-media > summary').isVisible());
     }
     await answer(p,'#answer',c.answer);
     assert((await scene(p)).correct);

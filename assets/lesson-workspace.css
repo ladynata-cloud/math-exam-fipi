@@ -109,7 +109,7 @@ body[data-lesson-workspace=division] #mx-site-return {display:none!important}
 body[data-lesson-workspace=division] header.top {width:var(--mx-page);padding:6px 12px;min-height:56px;max-width:none;gap:8px!important}
 body[data-lesson-workspace=division] #main {padding:0;margin:0;max-width:100%}
 body[data-lesson-workspace=division] #main .lesson-head {padding-bottom:0}
-body[data-lesson-workspace=division]:is([data-mx-work=check],[data-mx-work=review]) .v5-media {display:none!important}
+body[data-lesson-workspace=division].mx-testing .v5-media {display:none!important}
 body[data-lesson-workspace=division] #main .lesson-head :is(.eyebrow,.lesson-jumps) {display:none}
 body[data-lesson-workspace=division] #main .lesson-head > a {flex:1 1 auto;font:var(--mx-small)}
 body[data-lesson-workspace=division] #main .lesson-head h1 {order:3;flex:1 1 55%}
@@ -148,6 +148,23 @@ body[data-lesson-workspace=division] .mx-notebook {
 .mx-sum .mx-written,.mx-sum .mx-remainder {color:var(--mx-leaf)}
 .mx-sum .mx-slot:before {content:"";width:.23em;height:.23em;border-radius:50%;background:#466e67}
 .mx-proof {font-weight:700}
+body[data-lesson-workspace] #main .mx-mini {
+  border:1px solid var(--mx-edge);padding:0 12px;border-radius:12px;margin-top:10px;
+  background:#f8faf6; font:16px/1.45 system-ui,sans-serif;
+}
+body[data-lesson-workspace] #main .mx-mini summary {font:var(--mx-small);color:var(--mx-leaf);padding:12px 0;min-height:44px;cursor:pointer}
+.mx-mini p {margin:0 0 10px}
+.mx-mini .mx-response {font-weight:600}
+.mx-mini .mx-choices {display:flex;gap:8px}
+body[data-lesson-workspace] #main .mx-mini button {
+  flex:1 1 0; min-height:44px; padding:7px; margin:0 0 8px; white-space:normal;
+  border:1px solid var(--mx-edge);background:white;color:var(--mx-ink);font:var(--mx-small);
+}
+body[data-lesson-workspace] #main .mx-review button {width:100%;text-align:left}
+body[data-lesson-workspace] #main .mx-mini button[aria-pressed=true] {background:var(--mx-leaf);color:white;opacity:1}
+body[data-lesson-workspace] .diagram .mx-leg {pointer-events:stroke;cursor:pointer;stroke:transparent;stroke-width:16}
+body[data-lesson-workspace] .diagram .mx-leg.mx-chosen {stroke:#0f8268;stroke-width:6}
+body[data-lesson-workspace] .diagram .mx-leg.mx-retry {stroke:#aa390e;stroke-width:5;stroke-dasharray:7 4}
 body[data-lesson-workspace].mx-projecting :is(#main .task,#main #task-panel .question,#main #answer-form .label) {font-size:clamp(19px,2vw,30px)}
 body[data-lesson-workspace].mx-projecting .mx-notebook {--cell:clamp(30px,3.6vw,52px)}
 
@@ -201,9 +218,20 @@ body[data-lesson-workspace].mx-projecting .mx-notebook {--cell:clamp(30px,3.6vw,
 }
 @media(max-width:410px) {
   body[data-lesson-workspace=division] .top .mx-home {display:none}
-  body[data-lesson-workspace=triangle] .app .tabs {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+
   body[data-lesson-workspace=division] #main .lesson-head .mx-modes {display:grid;grid-template-columns: .9fr 1.05fr 1.05fr}
   body[data-lesson-workspace=division] #main .mx-modes .v5q-mode {font-size:13px;padding-inline:2px;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:369px) {
+  body[data-lesson-workspace=triangle] .app .tabs {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-lesson-workspace=triangle] .app .head h1 {font-size:17px}
+  body[data-lesson-workspace=triangle] .diagram svg {max-height:148px}
+  body[data-lesson-workspace=triangle] #main .grid {gap:7px}
+  body[data-lesson-workspace=triangle] #main .grid .task {font-size:17px}
+  body[data-lesson-workspace=triangle] #main .grid .diagram {padding:2px}
+  body[data-lesson-workspace=triangle] #main .mx-legs summary {font-size:14px}
+  body[data-lesson-workspace=triangle] #main .mx-legs {margin-top:4px}
+  body[data-lesson-workspace=triangle] .mx-topics {margin-bottom:4px}
 }
 .mx-worksheet {display:none}
 @media print {

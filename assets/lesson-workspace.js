@@ -33,6 +33,14 @@
     accepted:'Верно! {message}', retry:'Пока неверно. Проверь вычисления и попробуй ещё раз.', answer:'{answer} × {divisor} = {total}',
     independent:'Реши самостоятельно. Чтобы разобрать пример, перейди в тренировку.',
     again:'Проверь своё частное умножением на {divisor}.', supported:'Ты вернулся после помощи. Для самостоятельной проверки будет новый пример.',
+    mark:'Отметить катеты · помощь', markPrompt:'Выбери две стороны, которые образуют прямой угол. Нажми на чертеже или на кнопках.',
+    markFirst:'Найди второй катет. У обеих сторон должна быть общая вершина C.',
+    markMistake:'AB лежит напротив прямого угла. Где сходятся стороны этого угла?',
+    markDone:'Оба катета отмечены. Какую роль играет оставшаяся сторона AB?',
+    markSide:'Отметить сторону {name}', inspect:'Проверь чужое решение', inspectPrompt:'Где впервые появилась ошибка? Выбери строку.',
+    inspectFirst:'Цифра сотен в частном — {a}.', inspectMiddle:'Цифра десятков — 0, цифра единиц — {b}.',
+    inspectLast:'Значит, частное равно {wrong}.', inspectGood:'Здесь потеряно место десятков. {wrong} × {divisor} = {product}, а нужно получить {total}.',
+    inspectTry:'Этот шаг верный. Проверь, как из разрядов собрали число.',
     classroom:'Совместная работа · без записи в личный прогресс', solution:'Место для решения'
   };
   const t = (key, values={}) => ru[key].replace(/\{(\w+)\}/g, (_, k) => String(values[k]));
@@ -187,7 +195,58 @@
     delete body.dataset.lessonWorkspace;
     delete body.dataset.mxWork;
     toolsOpen = false;
-    body.classList.remove('mx-projecting','mx-teaching');
+    body.classList.remove('mx-projecting','mx-teaching','mx-testing');
+  }
+
+  // The drawing stays the exercise's own SVG. Selecting sides is optional
+  // assistance, recorded by the same mechanism as the existing trig model.
+  function markLegs(tr) {
+    if (!['pythLeg','pythHyp'].includes(tr?.t.k) || tr.done) return;
+    const drawing = main.querySelector('.diagram');
+    const svg = drawing?.querySelector('svg');
+    if (!svg || drawing.parentElement.querySelector('.mx-legs')) return;
+    const details = el('details','mx-mini mx-legs');
+    const choices = el('div','mx-choices');
+    const response = el('p','mx-response');
+    response.setAttribute('role','status');
+    details.append(el('summary','',t('mark')),el('p','',t('markPrompt')),choices,response);
+    const layer = document.createElementNS(svg.namespaceURI,'g');
+    layer.setAttribute('aria-hidden','true');
+    const selected = new Set();
+    let used = false;
+    const assist = () => {
+      if (!used && bank.debug().tr===tr && !tr.done) {
+        window.trHelp('model');
+        used = true;
+      }
+    };
+    for (const name of ['AC','AB','BC']) {
+      const line = document.createElementNS(svg.namespaceURI,'line');
+      [...name].forEach((letter,i)=>{
+        const point = svg.querySelector('[data-v="'+letter+'"]');
+        for (const a of ['x','y']) line.setAttribute(a+(i+1),point.getAttribute('c'+a));
+      });
+      const b = button(name,()=>{
+        assist();
+        const leg = name.includes('C');
+        if (leg) selected.add(name);
+        for (const other of layer.children) other.classList.remove('mx-retry');
+        line.classList.add(leg?'mx-chosen':'mx-retry');
+        b.setAttribute('aria-pressed',String(leg));
+        response.textContent = t(!leg?'markMistake':selected.size===2?'markDone':'markFirst');
+      });
+      b.setAttribute('aria-label',t('markSide',{name}));
+      b.setAttribute('aria-pressed','false');
+      choices.append(b);
+      line.classList.add('mx-leg');
+      line.addEventListener('click',()=>b.click());
+      layer.append(line);
+    }
+    details.addEventListener('toggle',()=>{
+      if (details.open) { assist();svg.append(layer); }
+      else layer.remove();
+    });
+    drawing.after(details);
   }
 
   function triangles() {
@@ -237,6 +296,7 @@
           body.classList.remove('mx-teaching');
         }
       }
+      if (mode==='train') markLegs(bank.debug().tr);
       const filters = main.querySelector('.filters');
       if (!filters || filters.querySelector('.mx-topic')) return;
       const select = el('select','mx-topic');
@@ -380,6 +440,31 @@
     new MutationObserver(contextualize).observe(panel,{childList:true,subtree:true});
   }
 
+  // A short oral check after the worked example. It never awards credit
+  // or shows the next exercise. The same place-value error can occur in a
+  // correct list of digits when that list is written as a number.
+  function inspectQuotient(panel, data, rows) {
+    if (rows.length!==3 || rows[1].digit!==0) return;
+    const a=rows[0].digit, b=rows[2].digit, wrong=10*a+b;
+    const card=el('details','mx-mini mx-review');
+    const response=el('p','mx-response');
+    response.setAttribute('role','status');
+    card.append(el('summary','',t('inspect')),el('p','',t('inspectPrompt')));
+    for (const key of ['inspectFirst','inspectMiddle','inspectLast']) {
+      const item=button(t(key,{a,b,wrong}),()=>{
+        const ok=key==='inspectLast';
+        response.textContent=t(ok?'inspectGood':'inspectTry',{...data,wrong,product:wrong*data.divisor});
+        if(ok) {
+          item.setAttribute('aria-pressed','true');
+          card.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+        }
+      });
+      card.append(item);
+    }
+    card.append(response);
+    panel.append(card);
+  }
+
   function renderDivision() {
     if (location.hash!=='#lesson/'+lesson || main.dataset.v5Quality!=='lesson') return leave();
     const head = main.querySelector('.lesson-head');
@@ -395,6 +480,7 @@
     const walk = s.mode==='learn';
     enter();
     body.dataset.mxWork = s.mode;
+    body.classList.toggle('mx-testing',independent && !s.assisted);
     if (!find('.top .mx-home')) {
       const home = link(t('home'),'/');
       home.classList.add('mx-home');
@@ -441,6 +527,7 @@
       if (!s.correct) panel.append(el('p','mx-independent',t(s.assisted?'supported':'independent')));
     }
     feedback(s,task,rows,panel);
+    if (walk && s.correct && s.step===rows.length) inspectQuotient(panel,task.data,rows);
     // Restore focus only following an explicit interaction. A direct visit
     // never opens the mobile keyboard and never scrolls past the diagram.
     if (focusAfter) {
