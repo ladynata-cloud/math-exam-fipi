@@ -1,0 +1,115 @@
+[data-lesson-lab] {
+  --ll-pine: #14745b;
+  --ll-ink: #173d34;
+  --ll-accent: #ac4518;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  container-type: inline-size;
+  min-width: 0;
+  margin: 10px 0 18px;
+  color: var(--ll-ink);
+  border: 1px solid #c4d8c6;
+  background: var(--paper);
+  border-radius: 18px;
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.ll-figure {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 10px;
+  background: radial-gradient(circle, #316e4e22 1px, transparent 1px) 0 0 / 14px 14px, #e5efe1;
+  border-radius: 17px 0 0 17px;
+}
+.ll-figure svg {
+  width: 100%;
+  max-width: 360px;
+  display: block;
+  font: bold 14px Arial, sans-serif;
+  fill: var(--ll-ink);
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ll-figure .ink, .ll-figure .corner { stroke: var(--ll-ink); stroke-width: 1.6 }
+.ll-figure .segment { stroke: var(--ll-pine); stroke-width: 3.3 }
+.ll-figure .focus { stroke: var(--ll-accent); stroke-width: 2.5 }
+.ll-figure .guide { stroke: #466959; stroke-width: 1.6; stroke-dasharray: 4 4 }
+.ll-figure .grid { stroke: #a8c5b1; stroke-width: 1 }
+.ll-figure .large { font-size: 19px }
+.ll-figure .deep { fill: var(--ll-ink) }
+.ll-figure .pine { fill: var(--ll-pine) }
+.ll-figure .sun, .ll-figure .extra { fill: #ffc967 }
+.ll-figure .foam { fill: #bcd9c9 }
+.ll-figure .seat, .ll-figure .white { fill: #fffef9 }
+.ll-figure .point { fill: var(--ll-accent); stroke: white; stroke-width: 1.5 }
+.ll-figure .tick { fill: #3b6453 }
+.ll-figure .empty { fill: white; stroke: var(--ll-ink); stroke-width: 2.4 }
+.ll-figure .triangle, .ll-figure .lime { fill: #d9ef9b; stroke: var(--ll-ink); stroke-width: 1.8 }
+.ll-figure .slice { fill: #ffc95fca; stroke: #9d390e; stroke-width: 2 }
+.ll-figure .outline { fill: none; stroke: #466959; stroke-width: 1.5; stroke-dasharray: 4 5 }
+.ll-figure .set-a { fill: #9adac1b3; stroke: var(--ll-pine); stroke-width: 2 }
+.ll-figure .set-b { fill: #ffce6e8c; stroke: #96500c; stroke-width: 2 }
+.ll-panel { min-width: 0; padding: 20px clamp(14px, 3cqi, 26px) 8px }
+.ll-panel h3 { font-size: 20px; line-height: 1.2; margin: 0 0 7px }
+.ll-panel p { font-size: 15px; color: var(--ll-ink); margin: 0 }
+.ll-panel button, .ll-panel a {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  gap: 6px;
+  background: none;
+  color: var(--ll-pine);
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+  padding: 4px 0;
+  line-height: 1.35;
+}
+.ll-panel label, .ll-choices, .ll-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 14px;
+}
+.ll-panel label, .ll-footer { justify-content: space-between }
+.ll-panel label, .ll-choices { margin: 14px 0 0 }
+.ll-choices b { flex-basis: 100% }
+.ll-choices [data-lab-value] { background: #edf4e8; padding: 8px 11px; border-radius: 12px }
+.ll-choices [aria-pressed="true"] { background: var(--ll-pine); color: white }
+.ll-panel [data-lab-range] {
+  flex: 1 0 100%;
+  height: 44px;
+  min-width: 0;
+  margin: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+  accent-color: var(--ll-pine);
+  outline-offset: 0;
+}
+.ll-panel [data-lab-range]::-webkit-slider-thumb { transform: scale(1.35) }
+.ll-panel .ll-result:not(:empty) {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  background: #eff7da;
+  border-radius: 11px;
+}
+.ll-footer { margin-top: 4px }
+.ll-footer span { font-size: 19px }
+.ll-footer :is(a,button):hover { text-decoration: underline }
+@container (max-width: 670px) {
+  .ll-figure, .ll-panel { grid-column: 1 / -1 }
+  .ll-figure { border-radius: 17px 17px 0 0; padding: 6px }
+  .ll-panel { padding-block: 14px 5px }
+  .ll-figure svg { max-width: 326px }
+}
+@media (max-width: 680px) {
+  [data-lesson-lab] { grid-template-columns: minmax(0, 1fr) }
+}
+@media print {
+  [data-lesson-lab] { display: none }
+}

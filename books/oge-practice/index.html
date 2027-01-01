@@ -379,10 +379,16 @@ header{padding:8px 0;gap:6px}
 #book-note .actions{display:grid;grid-template-columns:repeat(3,1fr)}
 
 </style>
+<style>
+.book-home{display:inline-flex;align-items:center;gap:8px;font:bold 24px/1 Georgia,serif;text-decoration:none}
+.book-home span{display:grid;place-items:center;width:29px;height:29px;border-radius:7px;background:#086457;color:white;box-shadow:0 3px #e4a456;transform:rotate(-6deg)}
+#book-history-back{margin-left:6px;border:0;background:transparent;font-size:14px;text-decoration:underline}
+@media print{#book-history-back{display:none}}
+</style>
 </head>
 <body>
 <header>
-  <div><div class="brand">MathExam</div><div class="badge">ОГЭ · ПО КНИГЕ</div></div>
+  <div><nav data-mx-return aria-label="Навигация по сайту"><a class="book-home" href="https://mathexam.space/" aria-label="На главную MathExam" title="На главную MathExam"><span aria-hidden="true">∑</span>MathExam</a><button id="book-history-back" type="button" hidden>← Назад</button></nav><div class="badge">ОГЭ · ПО КНИГЕ</div></div>
   <button id="school-home" type="button">Мой курс</button>
   <button id="choose" type="button" aria-expanded="false" aria-controls="picker">Найти тему</button>
   <a class="reader-full-course" href="https://mathexam.space/oge/#all-topics">Весь курс ОГЭ — 25 заданий</a>
@@ -4456,6 +4462,20 @@ if(matches.length===1){
 routeFromAddress();
 window.addEventListener('popstate',routeFromAddress);
 
+</script>
+<script>
+(() => {
+  const back = document.getElementById('book-history-back');
+  function updateBack() {
+    const previous = window.navigation?.canGoBack;
+    const localReferrer = document.referrer && new URL(document.referrer).origin === location.origin;
+    back.hidden = !(previous || (previous == null && history.length > 1 && localReferrer));
+  }
+  back.addEventListener('click', () => history.back());
+  window.addEventListener('pageshow', updateBack);
+  window.navigation?.addEventListener('currententrychange', updateBack);
+  updateBack();
+})();
 </script>
 </body>
 </html>

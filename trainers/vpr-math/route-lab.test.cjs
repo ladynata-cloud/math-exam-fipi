@@ -133,9 +133,53 @@ test('a solo proof keeps explanations behind self-check, including intermediate 
     assert.equal(ui.find('.solution-note'),null);
     assert.equal(ui.w.document.querySelectorAll('.step.done').length,index+1);
   }
+  const previous=ui.snapshot();
   assert.equal(ui.find('.written-solution').hidden,true);
   ui.click('[data-written-action=check]');
+  assert.equal(ui.find('.written-solution').open,false);
+  assert.equal(ui.find('[data-written-action=compare]').hidden,false);
+  ui.click('[data-written-action=compare]');
   assert.equal(ui.find('.written-solution').open,true);
+  ui.click('[data-wrong=true]');
+  ui.click('[data-written-action=confirm-peer]');
+  assert.equal(ui.snapshot().written[id],undefined);
+
+  ui.click('input[value=setup]');
+  ui.click('input[value=reason]');
+  ui.click('[data-line=trap]');
+  ui.click('[data-line="1"]');
+  ui.click('[data-line="2"]');
+  assert.equal(ui.find('.written-feedback').textContent,'');
+  ui.click('[data-written-action=check]');
+  assert.equal(ui.find('.written-solution').open,false);
+  assert.equal(ui.find('.written-proof li'),null);
+  ui.click('[data-line="0"]');
+  ui.click('[data-written-action=again]');
+  for(const value of ['0','1','2']) {
+    const selector='[data-line="'+value+'"]';
+    assert.equal(ui.find(selector).hidden,false);
+    ui.click(selector);
+  }
+  ui.click('[data-written-action=check]');
+  assert.equal(ui.find('.written-solution').open,true);
+  ui.click('[data-wrong=false]');
+  ui.click('[data-written-action=confirm-peer]');
+  assert.equal(ui.snapshot().written[id],undefined);
+  ui.click('[data-wrong=true]');
+  assert.equal(ui.snapshot().written[id],undefined);
+  ui.click('[data-written-action=confirm-peer]');
+  assert.equal(ui.find('.written-fix').hidden,false);
+  assert.match(ui.find('[data-writing]').textContent,/Запись проверена/);
+  const reviewed=ui.snapshot();
+  assert.ok(reviewed.written[id]>0);
+  assert.deepEqual(reviewed.achievements,previous.achievements);
+  assert.deepEqual(reviewed.learning.verified,previous.learning.verified);
+  const raw=JSON.parse(ui.w.localStorage.getItem(key));
+  assert.equal(raw.written[id],reviewed.written[id]);
+  const restored=open(t,'route=g7u&task='+id+'&mode=solo',raw);
+  assert.equal(restored.snapshot().written[id],reviewed.written[id]);
+  assert.match(restored.find('[data-writing]').textContent,/Запись проверена/);
+  assert.equal(restored.find('.written-solution').open,false);
 });
 
 test('a worked solution shows its final calculation once', t=>{
@@ -144,7 +188,9 @@ test('a worked solution shows its final calculation once', t=>{
   field.value='40';
   field.dispatchEvent(new ui.w.Event('input',{bubbles:true}));
   ui.click('[data-action=check]');
+  ui.click('input[value=setup]');
   ui.click('[data-written-action=check]');
+  assert.match(ui.find('.written-feedback').textContent,/1 из 2/);
   const solution=ui.find('.written-solution').textContent;
   assert.equal(solution.split(tasks.get('g5-parts-4').finalExplanation).length,2);
 });

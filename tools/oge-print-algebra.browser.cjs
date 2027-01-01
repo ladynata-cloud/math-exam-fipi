@@ -54,9 +54,14 @@ async function checkLauncher(page, id, width) {
   if (!compact) return;
   const row = await page.locator('nav.oge-wayfinding').boundingBox();
   const box = await launcher.boundingBox();
-  const first = await page.locator('nav.oge-wayfinding > a').first().boundingBox();
+  const home = await page.locator('nav.oge-wayfinding > a[href="/"]').boundingBox();
+  const controls = await page.locator('nav.oge-wayfinding').locator('a:visible,button:visible').all();
   assert(row.height <= 58 && box.y >= row.y && box.y + box.height <= row.y + row.height);
-  assert(box.width >= 44 && box.height >= 44 && box.x + box.width <= first.x);
+  assert(box.width >= 44 && box.height >= 44 && box.x + box.width <= row.x + row.width);
+  for (const control of controls) {
+    const rect = await control.boundingBox();
+    assert(rect.x >= home.x && rect.x + rect.width <= box.x, 'Home stays left and help stays clear of navigation');
+  }
   const action = page.locator(id === 'd05' ? '#estimate-check' : '.task-card:visible input.ans').first();
   assert((await action.boundingBox()).y >= box.y + box.height);
   await launcher.tap();
