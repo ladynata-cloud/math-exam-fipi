@@ -162,11 +162,22 @@ async function checkCatalogPracticeGuide(page, origin, javaScriptEnabled) {
     const jump = page.locator('nav.topic-index a[href="#kak-zanimatsya"]');
     await jump.click();
     assert.equal(new URL(page.url()).hash, '#kak-zanimatsya');
-    await page.waitForFunction(() => {
-      const title = document.getElementById('kak-zanimatsya-title').getBoundingClientRect();
-      const header = document.querySelector('header.site-header').getBoundingClientRect();
-      return title.top >= header.bottom - 1 && title.bottom <= innerHeight;
-    });
+    // A native anchor scrolls even when page scripts are off. Poll from Node
+    // so the assertion does not rely on requestAnimationFrame in that page.
+    const deadline = Date.now() + 30000;
+    let previous, visibleAndSettled = false;
+    do {
+      const view = await page.evaluate(() => {
+        const title = document.getElementById('kak-zanimatsya-title').getBoundingClientRect();
+        const header = document.querySelector('header.site-header').getBoundingClientRect();
+        return {top: title.top, bottom: title.bottom, header: header.bottom, height: innerHeight, scrollY};
+      });
+      visibleAndSettled = view.top >= view.header - 1 && view.bottom <= view.height &&
+        view.bottom > view.top && view.top === previous?.top && view.scrollY === previous?.scrollY;
+      previous = view;
+      if (!visibleAndSettled) await new Promise(resolve => setTimeout(resolve, 80));
+    } while (!visibleAndSettled && Date.now() < deadline);
+    assert(visibleAndSettled, 'catalog guide obscured: ' + JSON.stringify({width, javaScriptEnabled, ...previous}));
     const guide = page.locator('#kak-zanimatsya');
     const links = guide.locator('a');
     assert.equal(await links.count(), 7);
