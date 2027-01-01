@@ -245,6 +245,7 @@ async function checkLearningEntries(page, origin, javaScriptEnabled) {
   assert.equal(new URL(page.url()).pathname, decimal);
   assert.equal(await page.locator('#quiz').isVisible(), javaScriptEnabled);
   if (javaScriptEnabled) {
+    await page.locator('#task').filter({hasText:'7,6 + 4,8'}).waitFor();
     await page.locator('#ans').fill('12,4');
     await page.locator('#check').click();
     assert.equal(await page.locator('#fb').innerText(), 'Верно!');
