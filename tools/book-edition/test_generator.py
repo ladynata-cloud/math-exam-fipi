@@ -430,6 +430,8 @@ class GeneratorTests(unittest.TestCase):
     def _startup_home(self):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
+        self.assertEqual(hashlib.sha256(current).hexdigest(), builder.PUBLIC_MCKO_HOME_SHA)
+        current = builder._undo_home_mcko(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
                          "91ef840e668dd2fc205c51651e087c7688d5e05f33e87aadca315e2cbb22e8e3")
         current = builder._undo_home_teacher(current.decode("utf-8")).encode()
@@ -465,7 +467,14 @@ class GeneratorTests(unittest.TestCase):
         return previous
 
     def test_home_public_cache_keys_restore_only_reviewed_versions(self):
-        teacher = (ROOT / "index.html").read_text(encoding="utf-8")
+        live = (ROOT / "index.html").read_text(encoding="utf-8")
+        teacher = builder._undo_home_mcko(live)
+        self.assertEqual(builder.sha(teacher.encode()), builder.PUBLIC_TEACHER_HOME_SHA)
+        self.assertEqual(builder.strip_public_school_home(live), builder.strip_public_school_home(teacher))
+        for change in ("atlas-entrance.js?v=20270101mcko", "school-journey-home.js?v=20270101mcko",
+                       "Выбрать ВПР, МЦКО, ОГЭ или ЕГЭ", 'href="/mcko/"'):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                builder.strip_public_school_home(live.replace(change, change + "x", 1))
         discovery = builder._undo_home_teacher(teacher)
         current = builder._undo_home_discovery(discovery)
         self.assertEqual(builder.strip_public_school_home(discovery), builder.strip_public_school_home(current))
@@ -525,7 +534,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_home_teacher_links_require_the_matching_script_and_order(self):
         live = (ROOT / "index.html").read_text(encoding="utf-8")
-        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(live))
+        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(builder._undo_home_mcko(live)))
         pairs = builder._undo_home_ribbon(ribbon)
         author = builder._undo_home_pairs(pairs)
         editor = '      <a href="/pedagogam/konstruktor/">Конструктор тренажёров без кода</a>\n'
@@ -546,7 +555,7 @@ class GeneratorTests(unittest.TestCase):
 
     def test_home_lesson_references_must_match_together(self):
         live = (ROOT / "index.html").read_text(encoding="utf-8")
-        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(live))
+        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(builder._undo_home_mcko(live)))
         author = builder._undo_home_pairs(builder._undo_home_ribbon(ribbon))
         current = builder._undo_home_proof(builder._undo_home_author(author))
         previous = builder._undo_home_lesson(current)
@@ -687,7 +696,7 @@ class GeneratorTests(unittest.TestCase):
 
     def _picker_versions(self, live):
         resume = builder.PUBLIC_PICKER_ASSETS.replace("picker.js?v=20261204", "picker.js?v=20270101resume")
-        discovery = builder._undo_home_teacher(live)
+        discovery = builder._undo_home_teacher(builder._undo_home_mcko(live))
         return ((live, resume), (discovery, resume),
                 (builder._undo_home_discovery(discovery), builder.PUBLIC_PICKER_ASSETS),
                 (self._startup_home(), builder.PUBLIC_PICKER_ASSETS))

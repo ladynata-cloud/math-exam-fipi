@@ -157,7 +157,8 @@ async function check(browser,width){
   await page.goto(origin+'/oge/');
   const field=page.locator('#oge-reader-page');
   await noOverflow();
-  assert((await field.boundingBox()).y<550);
+  const fieldBox=await field.boundingBox();
+  assert(fieldBox.y<550,'Book page lookup at '+width+'px: '+JSON.stringify(fieldBox));
   await picture('home');
   for(const bad of ['76','5e0','0','05','5,0']){
     await field.fill(bad);await field.press('Enter');

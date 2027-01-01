@@ -93,3 +93,39 @@ test('lessons logos and explicit menu return home even when its fragment is open
   assert.equal(dom.window.document.querySelector('.showcase-nav a[href="/"]').textContent, 'На главную');
   dom.window.close();
 });
+
+test('the top-left logo goes home and a direct trainer entry returns to its section', () => {
+  const dom = page('/trainers/negative-numbers.html');
+  const { window } = dom;
+  window.eval(fs.readFileSync('learning/site-return.js', 'utf8'));
+  window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  const host = window.document.getElementById('mx-site-return');
+  assert.equal(host, window.document.body.firstElementChild);
+  assert.equal(host.shadowRoot.querySelector('.brand').href, 'https://mathexam.space/');
+  assert.equal(host.shadowRoot.querySelector('a:last-child').href, 'https://mathexam.space/trainers/');
+  dom.window.close();
+});
+
+test('Back traverses the previous visit without duplicating its catalog link', () => {
+  const dom = page('/topics/', '<main><a href="/trainers/">Открыть каталог</a></main>');
+  const { window } = dom;
+  const entry = { index: 0, url: 'https://mathexam.space/trainers/' };
+  window.navigation = Object.assign(new window.EventTarget(), {
+    entries: () => [entry], currentEntry: { index: 1 }
+  });
+  let returns = 0;
+  window.history.back = () => { returns++; };
+  window.eval(fs.readFileSync('learning/site-return.js', 'utf8'));
+  window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
+  const nav = window.document.querySelector('#mx-site-return').shadowRoot;
+  assert.equal(nav.querySelector('a[href="/trainers/"]'), null);
+  assert.equal(nav.querySelector('button').textContent, '← Назад');
+  nav.querySelector('button').click();
+  assert.equal(returns, 1);
+  // Referrer-Policy: no-referrer hides the URL of a real same-origin entry.
+  entry.url = null;
+  window.navigation.dispatchEvent(new window.Event('currententrychange'));
+  nav.querySelector('button').click();
+  assert.equal(returns, 2);
+  dom.window.close();
+});
