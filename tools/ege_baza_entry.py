@@ -93,7 +93,7 @@ def course_entry(items, titles, topics, discovery):
 <div class="grade-guide"><b>Ориентиры из 21 балла</b><span>«3» от 7</span><span>«4» от 12</span><span>«5» от 17</span></div>
 </div>
 <nav class="quick-ideas" aria-label="Сравни два примера"><h2>Сравни два примера</h2>{examples}</nav>
-<h2 id="catalogue">Карта заданий №1–21</h2>
+<h2 id="catalogue">Все задания №1–21</h2>
 <div class="ce-links base-sections">
 {chr(10).join(sections)}
 </div>

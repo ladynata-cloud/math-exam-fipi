@@ -45,7 +45,7 @@
   window.EgeClassroom={active,share,link,prepare};
   if (!active) return;
   const style=document.createElement('style');
-  style.textContent=`body>header,body>footer,.base-support,.base-teachers,.workspace>footer,.download-panel,.journey-lesson-nav,.task-first-options,.task-first-note,[data-ege-book],.path-extra-nav,[data-bridges],.assistant-launcher{display:none!important}
+  style.textContent=`.assistant-launcher,#maxexam-public-assistant,#mathexam-home-navigation,body>header,body>footer,.base-support,.base-teachers,.workspace>footer,.download-panel,.journey-lesson-nav,.task-first-options,.task-first-note,[data-ege-book],.path-extra-nav,[data-bridges]{display:none!important}
     #classTools{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:12px auto}
     #classTools button{font:600 16px system-ui;padding:10px 15px;background:#134d41;color:white;border:0;border-radius:12px;cursor:pointer}
     body.projector main{font-size:1.25em;zoom:1.2}

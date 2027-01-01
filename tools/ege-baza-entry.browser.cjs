@@ -18,6 +18,7 @@ const save=process.env.ENTRY_SHOTS;
     for(const s of ['h1','.exam-actions a:last-child','.top-links a:last-child']){
       const box=await el(s).boundingBox();assert(box&&box.y+box.height<height,s);
     }
+    assert(await p.getByRole('heading',{name:'Все задания №1–21',exact:true}).isVisible());
     assert.equal(await el('[data-topic-list] a').count(),113);
     assert.equal(await el('.resume-course').count(),0);
   }
@@ -68,6 +69,17 @@ const save=process.env.ENTRY_SHOTS;
   await go('path/index.html?mode=class#lesson=round');await el('#answer').fill('22');await el('#answer').press('Enter');
   await go('');await el('.resume-course').waitFor();
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
+  for(const [width,height,mode] of [[320,568,'base'],[360,640,'grade5']]) {
+    await p.setViewportSize({width,height});
+    await go('diagnostics/?mode='+mode);
+    await el('#pad button').first().click();
+    await el('#pad [aria-label="Очистить ответ"]').click();
+    assert.equal(await el('#response').innerText(),'');
+    await el('#maxexam-public-assistant .launcher').click();
+    await el('#maxexam-public-assistant .panel').waitFor();
+    await p.keyboard.press('Escape');
+    await fit();
+  }
   assert.deepEqual(errors,[]);
   console.log('Course, picker, sheet, search, in-place model, retries, teacher and return OK');
  } finally {await browser.close();}

@@ -43,7 +43,7 @@
     return intro.outerHTML;
   }
   function tools() {
-    return '<div class="catalogue-tools" id="catalogue" tabindex="-1"><h2>Карта заданий №1–21</h2>' +
+    return '<div class="catalogue-tools" id="catalogue" tabindex="-1"><h2>Все задания №1–21</h2>' +
       '<input type="search" placeholder="Номер или тема" aria-label="Поиск по номеру или теме">' +
       '<div role="group" aria-label="Отбор заданий">' + filters.map(([id,label]) =>
         '<button type="button" data-filter="'+id+'" aria-pressed="'+(id==='all')+'">'+label+'</button>').join('') +
