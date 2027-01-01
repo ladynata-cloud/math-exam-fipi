@@ -108,6 +108,10 @@ const cases = [
  {id:'oge-course-entry', turns:['ОГЭ'], first:'/trainers/oge-course/'},
  {id:'choice-followup', turns:['Покажи графики для ОГЭ','Подобрать формулу'], first:'/trainers/oge-task11-graphs-trainer.html'},
  {id:'textbook', turns:['Макарычев 8 класс упражнение 53'], first:'/school/makarychev8/'},
+ {id:'peterson5-nok-topic', turns:['Петерсон 5 класс НОК'], first:'/school/peterson5/topics/nok/'},
+ {id:'peterson5-nod-topic', turns:['Петерсон 5 класс НОД'], first:'/school/peterson5/topics/nod/'},
+ {id:'peterson5-fraction-topic', turns:['Петерсон 5 класс сравнение дробей'], first:'/school/peterson5/topics/sravnenie-drobey/'},
+ {id:'peterson5-edition-unknown', turns:['Петерсон 5 класс № 123 НОК'], first:'/school/peterson5/',text:/издания/},
 ];
 const results = cases.map(c => {
  let state={}, r; const transcript=[];

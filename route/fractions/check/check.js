@@ -215,12 +215,40 @@
     group.push({ op, j: 6, p: bank[6][op] });
     return group;
   }
+  const storageKey = 'mathexam.fractions.check.v1';
+  let phase = 'questions';
+  function restoreSession() {
+    try {
+      const s = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+      if (!s || s.v !== 1 || !Array.isArray(s.items) || s.items.length !== 7 ||
+          !s.items.every((x,i)=>Array.isArray(x)&&x.length===2&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<=6&&[0,1].includes(x[1])&&(i===6?x[0]===6:x[0]<6)) ||
+          new Set(s.items.map(x=>x[0])).size!==7 || ![2,3,4].includes(s.items.slice(0,6).reduce((sum,x)=>sum+x[1],0)) ||
+          !Number.isInteger(s.idx)||s.idx<0||s.idx>6||!['questions','results'].includes(s.phase)||
+          (s.phase==='results'&&s.idx!==6)||!Array.isArray(s.answers)||s.answers.length!==7 ||
+          !s.answers.every(a=>a&&[null,0,1].includes(a.op)&&typeof a.n==='string'&&a.n.length<=64&&typeof a.d==='string'&&a.d.length<=64&&typeof a.skip==='boolean')) return false;
+      tasks=s.items.map(([j,op])=>({j,op,p:bank[j][op]}));
+      idx=s.idx;phase=s.phase;
+      // Free-text notes deliberately stay in the page and are not persisted.
+      answers=s.answers.map(({op,n,d,skip})=>({op,n,d,skip,note:''}));
+      return true;
+    } catch { return false; }
+  }
+  function persist() {
+    try {
+      const numeric=s=>/^[\d\s+−-]{0,64}$/.test(s)?s:'';
+      const safeAnswers=answers.map(({op,n,d,skip})=>({op,n:numeric(n),d:numeric(d),skip}));
+      sessionStorage.setItem(storageKey,JSON.stringify({v:1,items:tasks.map(({j,op})=>[j,op]),idx,answers:safeAnswers,phase}));
+    } catch {
+      if (footer) footer.textContent='Хранилище браузера недоступно. При обновлении страницы проверка начнётся заново.';
+    }
+  }
   function restart() {
+    phase = 'questions';
     tasks = generate();
     idx = 0;
     answers = tasks.map(() => ({ op: null, n: '', d: '', note: '', skip: false }));
     $('title').textContent = 'Сложить или вычесть?';
-    show(false);
+    persist(); show(false);
   }
   function focusTitle() {
     let el = $('current');
@@ -287,18 +315,18 @@
         den.focus();
       }
     });
-    form.addEventListener('input', clear);
+    form.addEventListener('input', () => { clear(); store(); persist(); });
     if (idx)
       $('back').onclick = () => {
         store();
         idx--;
-        show();
+        persist(); show();
       };
     const advance = () => {
       if (last) results();
       else {
         idx++;
-        show();
+        persist(); show();
       }
     };
     $('skip').onclick = () => {
@@ -370,6 +398,7 @@
     });
   }
   function results() {
+    phase='results'; persist();
     const review = tasks.map((t, k) => assess(t, answers[k]));
     const six = review.slice(0, 6);
     const counts = [
@@ -392,7 +421,7 @@
     $('title').textContent = 'Разбор решений';
     app.innerHTML = `<div class="results"><h2 id="current" tabindex="-1" style="margin-bottom:16px">Шесть задач</h2>
  <div class="summaryGrid">${counts.map(([label, num]) => '<div class="score">' + label + '<b>' + num + '</b></div>').join('')}</div>
- <p class="next">Открой задачу и сравни решения. Здесь проверены только знак и дробь. Объяснения обсуди с учителем.</p>
+ <p class="next">Открой задачу и сравни решения. Здесь проверены только знак и дробь. Сокращение дроби и объяснение способа проверяются отдельно с учителем.</p>
  ${blocks.slice(0, 6).join('')}
  <h3 class="next">Отдельная задача на сравнение</h3>${blocks[6]}
  <div class="submit"><button id="print" class="outline">Распечатать разбор</button><button class="go" id="again">Новый набор</button></div>
@@ -417,5 +446,8 @@
     closedBeforePrint.forEach((e) => (e.open = false));
     closedBeforePrint = [];
   });
-  restart();
+  const footer=document.querySelector('footer span');
+  if (footer) footer.textContent='Порядок задач и числовые ответы сохраняются при обновлении этой вкладки. Объяснения остаются только на открытой странице.';
+  if (restoreSession()) { if (phase==='results') results(); else show(false); }
+  else restart();
 })();
