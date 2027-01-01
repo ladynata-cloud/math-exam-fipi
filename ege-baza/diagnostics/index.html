@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Диагностика по математике · Базовый ЕГЭ | MathExam</title>
+  <meta name="description" content="Выбери 10 задач на основу или 8 задач посложнее. Проверь ответы и получи маршрут по темам базового ЕГЭ с короткими тренировками счёта.">
+  <link rel="canonical" href="https://mathexam.space/ege-baza/diagnostics/">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"LearningResource","learningResourceType":"Quiz","educationalLevel":"11 класс","name":"Диагностика по математике. Базовый ЕГЭ","inLanguage":"ru","isAccessibleForFree":true,"url":"https://mathexam.space/ege-baza/diagnostics/"}
+  </script>
+  <script defer src="/ege-baza/progress.js"></script>
+  <script defer src="/ege-baza/kim/sheet.js"></script>
+  <script defer src="/learning/qr.js"></script>
+  <script type="module" src="app.mjs"></script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script defer src="/ege-baza/practice-nav.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/" aria-label="Главная MathExam"><span>∑</span> MathExam</a>
+    <a id="course" href="/ege-baza/">← Курс ЕГЭ база</a>
+  </header>
+  <main>
+    <p id="storage" role="status" hidden>Сохранение недоступно. До закрытия страницы можно продолжать здесь.</p>
+    <p id="class-note" hidden>Показ без сохранения <button id="share" hidden>QR для класса</button></p>
+    <section id="intro">
+      <h1>С чего начать подготовку?</h1>
+      <p>Выбери одну проверку. В конце увидишь разбор своих ответов и ссылки на нужные уроки. Таймера нет.</p>
+      <div class="cards">
+        <a class="choice" data-mode="base" href="?mode=base">
+          <svg viewBox="0 0 210 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+            <path d="M5 66H204M10 44H28M22 31H41M17 55H35" stroke-width="2"/>
+            <path d="M45 63V27Q45 15 58 15H146Q158 15 160 28L166 45V63Z" fill="#f3ca6a"/>
+            <path d="M54 23H116V42H54ZM130 23H151L157 42H130Z" fill="white"/>
+            <path d="M75 23V42M96 23V42M45 51H156"/>
+            <circle cx="69" cy="64" r="10" fill="#fffdf9"/><circle cx="142" cy="64" r="10" fill="#fffdf9"/>
+            <path d="M186 66V37M179 23a7 7 0 1 0 14 0a7 7 0 1 0-14 0Z"/>
+          </svg>
+          <strong>Экспресс-разведка основы</strong>
+          <span>10 задач · 12–15 минут</span>
+          <p>Проверь счёт, проценты, графики и задачу №21 на смекалку.</p>
+          <b>Начать проверку →</b>
+        </a>
+        <a class="choice" data-mode="grade5" href="?mode=grade5">
+          <svg viewBox="0 0 210 90" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round">
+            <path d="M15 74L87 12L141 74Z" fill="#cbe4db"/>
+            <path d="M51 43L87 12L114 43Z" fill="#f3ca6a"/>
+            <path d="M47 54L51 43L40 40M117 53L114 43L125 40" stroke-width="1.5"/>
+            <circle cx="51" cy="43" r="3"/><circle cx="114" cy="43" r="3"/>
+            <path d="M151 20V70a22 6 0 0 0 44 0V20" fill="#fffdf9"/>
+            <ellipse cx="173" cy="20" rx="22" ry="6"/>
+            <path d="M151 43V70a22 6 0 0 0 44 0V43" fill="#99c9bd"/>
+            <ellipse cx="173" cy="43" rx="22" ry="6" fill="#d9f3e8"/>
+          </svg>
+          <strong>Разведка на 5</strong>
+          <span>8 задач · 15–18 минут</span>
+          <p>Попробуй геометрию, логарифмы, отбор корней и задачи №19–21.</p>
+          <b>Начать проверку →</b>
+        </a>
+      </div>
+      <noscript>Для проверки ответов нужен JavaScript. <a href="/ege-baza/">Открыть каталог тем</a>.</noscript>
+      <nav class="personal"><a href="/ege-baza/path/index.html#diagnostic">Полная диагностика №1–21</a>
+        <a id="class-link" href="?mode=class">Показать в классе</a></nav>
+    </section>
+    <section id="quiz" hidden>
+      <div class="row">
+        <a class="mode-link" href="./"></a>
+        <button id="review">К итогу</button>
+      </div>
+      <nav id="steps" aria-label="Выбрать вопрос"></nav>
+      <article>
+        <div class="row">
+          <strong id="counter"></strong>
+          <button id="reference">Справочный лист</button>
+        </div>
+        <h1 id="question" tabindex="-1"></h1>
+        <div id="picture"></div>
+        <div id="response" tabindex="0" aria-live="polite" role="textbox" inputmode="none" aria-label="Числовой ответ" aria-describedby="notice"></div>
+        <p id="notice" role="status"></p>
+        <div id="pad" role="group" aria-label="Ввод ответа"></div>
+        <div class="actions">
+          <button id="skip">Пропустить</button>
+          <button id="next" class="primary">Ответить →</button>
+        </div>
+      </article>
+    </section>
+    <section id="review-screen" hidden>
+      <h1 tabindex="-1">Проверь свои ответы</h1>
+      <p>Нажми на строку, чтобы исправить ответ. Пропуски можно оставить пустыми.</p>
+      <div id="answers"></div>
+      <button class="primary" id="finish">Завершить и построить маршрут</button>
+    </section>
+    <section id="report" hidden>
+      <div class="row"><a class="mode-link" href="./"></a><button id="again">Пройти заново</button></div>
+      <h1 tabindex="-1">Что повторить</h1>
+      <div id="totals"></div>
+      <p>Эта проверка помогает выбрать темы. По ней нельзя предсказать оценку на экзамене.</p>
+      <div id="groups"></div>
+      <nav class="personal"><a href="/ege-baza/#map">Все темы курса</a> <a href="/ege-baza/path/index.html#exam">Пробная работа</a></nav>
+    </section>
+  </main>
+  <dialog id="class-qr">
+    <form method="dialog"><button>Закрыть ×</button></form>
+    <h2>Откройте проверку</h2>
+    <div id="code"></div>
+    <a id="variant"></a>
+  </dialog>
+</body>
+</html>

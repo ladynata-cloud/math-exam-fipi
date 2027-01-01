@@ -10,7 +10,7 @@ const server = http.createServer((req,res)=>{
   if (!file.startsWith(root+path.sep)) return res.writeHead(403).end();
   try {
     if (fs.statSync(file).isDirectory()) file=path.join(file,'index.html');
-    res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp'})[path.extname(file)] || 'application/octet-stream');
+    res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.webp':'image/webp'})[path.extname(file)] || 'application/octet-stream');
     res.end(fs.readFileSync(file));
   } catch { res.writeHead(404).end(); }
 });
@@ -38,18 +38,21 @@ const server = http.createServer((req,res)=>{
     const row=()=>page.evaluate(()=>BaseWorkshop.read()['lesson.budget']);
     await page.goto(base);
     await snap('home');
-    assert.equal(await page.locator('.base-topics li').count(),113);
+    assert.equal(await page.locator('[data-topic-list] li').count(),113);
     assert.equal(await page.locator('.base-return').count(),0);
-    await page.locator('[data-to-catalog]').click();
-    await page.locator('.base-search input').fill('№17');
+    await page.locator('[href="#catalogue"]').click();
+    await page.locator('.catalogue-tools input').fill('№17');
     assert.equal(await page.locator('[data-exam-position]:visible').count(),1);
-    await page.locator('.base-search input').fill('дробный ответ');
+    await page.locator('.catalogue-tools input').fill('дробный ответ');
     await page.locator('[data-exam-position="17"] details[open]').first().waitFor();
-    await page.locator('.base-search input').fill('');
-    await page.locator('[data-set=geo]').click();
+    await page.locator('.catalogue-tools input').fill('');
+    await page.locator('[data-filter=geometry]').click();
     assert.equal(await page.locator('[data-exam-position]:visible').count(),5);
     assert.equal(await saved(),'[]');
-    await page.locator('[data-workshop=diagnostic]').first().click();
+    await page.locator('[data-diagnose]').click();
+    await page.locator('.base-choice a[href*="mode=base"]').waitFor();
+    await page.keyboard.press('Escape');
+    await page.goto(base+'?workshop=diagnostic');
     await page.locator('[data-workshop=basic]').click();
     await page.locator('[data-bd-key="7"]').click();
     await snap('diagnostic');
@@ -139,24 +142,43 @@ const server = http.createServer((req,res)=>{
       }
     }
     await page.goto(base+'#progress');
-    await page.locator('.bw-results').waitFor();
+    // The unified report must include an actual link to the earlier attempt.
+    const prior=page.locator('.base-history a[href*="?experience=1#lesson=round"]');
+    await prior.waitFor();
+    const history=()=>page.evaluate(()=>localStorage.getItem('mathexam_ege_baza_progress_v1'));
+    const original=await history();
+    assert.equal(JSON.parse(original)['lesson.budget'].status,'solved_independent');
+    await prior.click();
+    await page.locator('dialog.bw-window[open] .bw-bets').waitFor();
+    await page.goto(base);
+    await page.evaluate(()=>EgeProgress.record('discovery-9',{pos:9,status:'needs_review',answer:'7'}));
+    assert.equal(await history(),original);
+    await page.goto(base+'#progress');
+    await prior.waitFor();
+    await page.locator('.base-history a[href*="discovery/9/"]').waitFor();
+    for (const flag of ['mode=class','clean=1','challenge=1']) {
+      await page.goto(base+'?'+flag+'#progress');
+      assert.equal(await page.locator('.base-history,.resume-course').count(),0);
+    }
+    assert.equal(await history(),original);
     await page.setViewportSize({width:1280,height:850});
     await page.goto(base);
     await snap('desktop');
     await page.setViewportSize({width:320,height:700});
     await page.goto(base+'path/index.html#lesson=box');
-    const reference=await page.locator('.bw-links [data-workshop=sheet]').boundingBox();
+    const reference=await page.locator('.task-first-help-actions').getByRole('button',{name:'Лист КИМ',exact:true}).boundingBox();
     const submit=await page.locator('#answerForm button[type=submit]').boundingBox();
     assert(reference.y>=submit.y+submit.height,'reference must follow the main answer even on a narrow screen');
     await page.goto(base+'path/index.html#lesson=round');
     await page.locator('#answer').fill('123');
-    await page.locator('.bw-links [data-workshop=budget]').click();
+    await page.locator('.task-first-help-actions a[href*="/discovery/1/"]').click();
+    await page.locator('dialog article').first().waitFor();
     await fit('embedded');
-    await page.locator('dialog [data-close]').click();
+    await page.getByText('Вернуться к условию',{exact:true}).first().click();
     assert.equal(await page.locator('#answer').inputValue(),'123');
     const reader=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:700}});
     await reader.goto(base);
-    assert.equal(await reader.locator('.base-groups li').count(),113);
+    assert.equal(await reader.locator('.base-sections li').count(),113);
     const schema=JSON.parse(await reader.locator('script[type="application/ld+json"]').first().textContent());
     assert.equal(schema['@graph'].filter(item=>item['@type']==='LearningResource').length,15);
     await reader.goto(base+'path/index.html#lesson=round');
