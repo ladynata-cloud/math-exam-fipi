@@ -12,6 +12,7 @@ from docx import Document
 from docx.shared import Mm, Pt
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph
+from reportlab.lib.styles import ParagraphStyle
 from xml.sax.saxutils import escape
 
 HERE = Path(__file__).resolve().parent
@@ -66,8 +67,16 @@ def render(w, mode):
             y = paragraph(c,f"Вариант {letter}    /    {w['grade']}    /    {w['minutes']}     ·     MathExam    /    Имя __________________", y-5,9,13)-8
             qs = [f"{s['num']}. {s['variants'][i]['prompt']}  ({s['points']} б.)" for s in w['slots']]
             if half:
+                # Use the available half sheet for legible type and working space.
+                for font, leading in [(12,17),(11,15),(10,13)]:
+                    face = ParagraphStyle('card',parent=style,fontSize=font,leading=leading)
+                    height = sum(Paragraph(escape(q),face).wrap(layout['CONTENT'],1000)[1] for q in qs)
+                    gap = min(22,(y-max(48,bottom)-height)/len(qs))
+                    if gap >= 5:
+                        break
+                assert gap >= 5, (w['id'],letter,gap)
                 for q in qs:
-                    y = paragraph(c,q,y,10,13)-5
+                    y = paragraph(c,q,y,font,leading)-gap
             else:
                 y = paragraph(c,'Покажите первый шаг и запишите решение. В задачах с величинами укажите единицы.',y,10,14)-9
                 room = y - bottom - sum(Paragraph(escape(q),style).wrap(layout['CONTENT'],1000)[1] for q in qs)
