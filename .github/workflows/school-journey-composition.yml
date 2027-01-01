@@ -4,6 +4,11 @@ on:
     branches: ['staging/mathexam-school-board-20261129']
   pull_request:
     paths:
+      - 'learning/site-return.js'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/atlas.js'
+      - 'assets/assistant/widget.css'
       - 'index.html'
       - 'learning/school-journey.js'
       - 'learning/preparation-map.js'

@@ -3,6 +3,13 @@ name: Public SEO and sitemap
 on:
   pull_request:
     paths:
+      - 'learning/site-return.js'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/atlas.js'
+      - 'assets/atlas-keys.js'
+      - 'assets/atlas-family.js'
+      - 'assets/assistant/widget.css'
       - '**/*.html'
       - 'sitemap.xml'
       - 'robots.txt'

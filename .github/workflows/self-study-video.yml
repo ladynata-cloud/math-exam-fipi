@@ -3,6 +3,7 @@ name: Self-study video — local contracts and browser
 on:
   pull_request:
     paths:
+      - 'assets/assistant/widget.css'
       - 'video-worker/**'
       - 'video-lessons/**'
       - 'trainers/dvi/math-18-20*.html'

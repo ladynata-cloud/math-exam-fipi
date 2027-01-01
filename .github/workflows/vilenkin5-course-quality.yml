@@ -2,6 +2,7 @@ name: Vilenkin 5 full course and shared board
 on:
   pull_request:
     paths:
+      - 'assets/assistant/widget.css'
       - 'school/**'
       - 'courses/vilenkin-5/**'
       - 'courses/vilenkin-5-part-1/**'
@@ -22,6 +23,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'assets/assistant/widget.css'
       - 'school/**'
       - 'courses/vilenkin-5/**'
       - 'courses/vilenkin-5-part-1/**'

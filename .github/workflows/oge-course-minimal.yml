@@ -2,6 +2,8 @@ name: OGE course minimal interface
 on:
   pull_request:
     paths:
+      - 'assets/assistant/widget.css'
+      - 'assets/atlas-family.js'
       - 'trainers/oge-task*.html'
       - 'trainers/oge13-inequalities-series.html'
       - 'trainers/oge-2027-analogue-1.html'
