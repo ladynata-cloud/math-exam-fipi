@@ -27,6 +27,31 @@ const items=construction?[
 const list=doc.createElement('ol');for(const text of items){const li=doc.createElement('li');li.textContent=text;list.append(li);}details.append(list);section.append(details);
 for(const [key,text]of [['givens','Дано и что нужно доказать'],['reasons','Ход решения: утверждение — его основание'],['conclusion','Вывод и проверка условий']]){const label=doc.createElement('label');label.textContent=text;const input=doc.createElement('textarea');input.id='geometry7-'+key;input.maxLength=2000;input.rows=3;label.append(input);section.append(label);}
 const note=doc.createElement('p');note.textContent='Записи помогают обсудить решение с преподавателем. Совпадение ответа или собранные карточки ещё не означают, что самостоятельное доказательство проверено.';section.append(note);doc.body.append(section);
+// Board frames use their private in-memory journal. Direct visits retain the
+// pupil's work alongside the original trainer entry, without marking it passed.
+const journal='mathExamCourseProgress.v1',activity=name.replace(/\.html$/,'');
+const fields=section.querySelectorAll('textarea');
+function reportFailure(){note.textContent='Не удалось сохранить запись в браузере. Скопируй её до закрытия страницы.';}
+try{
+  const record=JSON.parse(localStorage.getItem(journal)||'{}')[activity];
+  for(const field of fields){
+    const saved=record?.written?.[field.id.slice('geometry7-'.length)];
+    if(typeof saved==='string')field.value=saved.slice(0,field.maxLength);
+  }
+}catch{reportFailure();}
+section.addEventListener('input',event=>{
+  const field=event.target;
+  if(!Array.from(fields).includes(field))return;
+  try{
+    const all=JSON.parse(localStorage.getItem(journal)||'{}');
+    const record=all[activity]||{runs:0,best:0,events:[]};
+    const key=field.id.slice('geometry7-'.length);
+    record.written={...record.written,[key]:field.value.slice(0,field.maxLength)};
+    record.updated=Date.now();
+    all[activity]=record;
+    localStorage.setItem(journal,JSON.stringify(all));
+  }catch{reportFailure();}
+});
 // Keep the printed proof activity and its scoring engine intact.
 if (name === 'ch2-p1-t3-proof-sas.html') {
   const theorem = doc.querySelector('#fin .law');

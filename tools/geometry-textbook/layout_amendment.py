@@ -51,6 +51,10 @@ def before_quantity_check(path, raw):
     amendment = json.loads(PATCH.with_name('quantity-amendment.json').read_text())
     if sha(raw) != amendment['afterSha256']:
         return raw
+    for edit in reversed(amendment['changes']):
+        old, new = edit['before'].encode(), edit['after'].encode()
+        assert raw.count(new) == 1
+        raw = raw.replace(new, old, 1)
     start, end, call = (amendment[key].encode() for key in ('start', 'end', 'call'))
     assert all(raw.count(part) == 1 for part in (start, end, call))
     first, last = raw.index(start), raw.index(end) + len(end)

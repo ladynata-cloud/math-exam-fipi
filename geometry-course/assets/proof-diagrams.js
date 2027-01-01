@@ -149,9 +149,43 @@
   function regular(m,n,r=3,o=[0,0],prefix=''){const ids=[];for(let i=0;i<n;i++){const id=prefix+String.fromCharCode(65+i);m.points[id]=polar(r,90+i*360/n,o);ids.push(id);}polygon(m,ids);return ids;}
   const ids=['segment','angles','vertical','sas','iso','sss','bisector-locus','parallel','triangle-sum','hyp-median','distance','angle-locus','tangent','centers','reflection','polygon','parallelogram','trapezoid','rectangle','rhombus','central','area','area-parallelogram','area-triangle','area-trapezoid','pythagoras','heron','similarity','similarity-signs','midline','centroid','projection','shadow','trig','inscribed','chords','cyclic','vectors','vector-sum','vector-midline','coordinate-midpoint','equation-locus','trig-identity','area-sine','sine-rule','cosine-rule','dot','regular','sector','translation','reflection-path','homothety'];
   ids.push('line-uniqueness','angle-name','rigid-equality','circles-intersection','basis-unique','triangle-solvability','polygon-scale');
+  ids.push('alternate-interior','compass-bisector','median-length','heron-general','isometry','half-scale');
   function model(id,value=0){
     if(!ids.includes(id))return null;
     const s=Math.max(0,Math.floor(Number(value)||0)),m=base();m.id=id;m.step=s;
+    if(id==='alternate-interior'){
+      m.points={A:[-1,0],B:[1,3]};
+      segment(m,[-4,0],[4,0]);segment(m,[-4,3],[4,3]);segment(m,[-5/3,-1],[5/3,4]);
+      annotate(m,[-4,.4],'a');annotate(m,[-4,3.4],'b');
+      m.arcs=[{center:'A',radius:.75,start:0,end:56.31},{center:'B',radius:.75,start:180,end:236.31}];
+      m.caption='a ∥ b. Совпадение построенной прямой с b нужно обосновать.';
+    }
+    if(id==='compass-bisector'){
+      m.points={O:[0,0],A:[3,2],B:[3,-2],P:[6,0]};
+      polygon(m,['O','A','P','B']);segment(m,'O','P',{accent:true});
+      m.arcs=[{center:'A',radius:Math.sqrt(13),start:-60,end:-10},{center:'B',radius:Math.sqrt(13),start:10,end:60}];
+    }
+    if(id==='median-length'){
+      tri(m,['A','B','C'],[[0,3],[5,0],[0,0]]);m.points.M=[2.5,1.5];
+      m.rightAngles=[{vertex:'C',a:'A',b:'B'}];segment(m,'C','M',{accent:true});
+      if(s){m.points.D=[5,3];segment(m,'M','D',{dashed:true});segment(m,'B','D');}
+      if(s>=3)m.rightAngles.push({vertex:'B',a:'C',b:'D'});
+    }
+    if(id==='heron-general'){
+      tri(m,['A','B','C'],[[0,0],[8,0],[3,4]]);m.points.H=[3,0];segment(m,'C','H',{dashed:true,accent:true});
+      m.rightAngles=[{vertex:'H',a:'B',b:'C'}];
+      for(const [at,t] of [[[1,2.5],'b'],[[6,2.3],'a'],[[1.5,-.7],'x'],[[5.5,-.7],'c−x'],[[3.5,2],'h']])annotate(m,at,t);
+    }
+    if(id==='isometry'){
+      m.axes=true;m.points={A:[1,2],B:[5,3],'A′':[1,-2],'B′':[5,-3]};
+      segment(m,'A','B');segment(m,'A′','B′',{accent:true});
+      segment(m,'A','A′',{dashed:true});segment(m,'B','B′',{dashed:true});
+      m.caption='Прямая l — ось x. Отрази оба конца отрезка.';
+    }
+    if(id==='half-scale'){
+      tri(m);m.points.M=mid(m.points.C,m.points.A);m.points.N=mid(m.points.C,m.points.B);
+      segment(m,'M','N',{accent:true});m.caption='Центр гомотетии C. Сопоставь лучи CA и CB.';
+    }
     if(id==='segment'){m.points={A:[0,0],M:[5,0],B:[10,0]};segment(m,'A','B');annotate(m,[5,1],'AB = 10; AM = MB');}
     if(id==='angles'){m.points={C:[0,0],A:polar(4,0),B:polar(4,70),M:polar(4,35)};['A','B','M'].forEach(n=>segment(m,'C',n,{accent:n==='M'}));m.arcs=[{center:'C',radius:1.1,start:0,end:70}];annotate(m,[2.7,3.2],'∠ACB = 70°');}
     if(id==='vertical'){m.points={O:[0,0],A:[-3,0],B:[3,0],C:polar(3,55),D:polar(3,235)};segment(m,'A','B');segment(m,'C','D');if(s)m.arcs=[{center:'O',radius:.8,start:55,end:180},{center:'O',radius:.9,start:235,end:360}];}
@@ -186,7 +220,7 @@
     if(id==='vectors'){m.points={A:[0,0],B:[4,2],C:[1,-2],D:[5,0]};segment(m,'A','B',{arrow:true});segment(m,'C','D',{arrow:true,accent:true});annotate(m,[5.5,2],'AB = CD');}
     if(id==='vector-sum'){m.points={A:[0,0],B:[4,0],C:[6,3]};segment(m,'A','B',{arrow:true});segment(m,'B','C',{arrow:true});if(s>=2)segment(m,'A','C',{arrow:true,accent:true});}
     if(id==='coordinate-midpoint'){m.points={A:[1,1],B:[7,5],M:[4,3]};segment(m,'A','B',{accent:true});m.axes=true;annotate(m,[1,-.2],'(x₁; y₁)');annotate(m,[7,6],'(x₂; y₂)');if(s>=1){segment(m,[1,1],[7,1],{dashed:true});segment(m,[7,1],[7,5],{dashed:true});}}
-    if(id==='equation-locus'){m.points={O:[2,2],P:[5,6]};m.circles=[{center:'O',radius:5}];segment(m,'O','P',{accent:true});m.axes=true;if(s>=1){m.points.H=[5,2];segment(m,'O','H',{dashed:true});segment(m,'H','P',{dashed:true});m.rightAngles=[{vertex:'H',a:'O',b:'P'}];}annotate(m,[1,3],'(a; b)');m.pointOffsets={P:[-12,18]};annotate(m,[5.5,7.5],'(x; y)');}
+    if(id==='equation-locus'){m.points={O:[2,2],P:[5,6]};m.circles=[{center:'O',radius:5}];segment(m,'O','P',{accent:true});m.axes=true;if(s>=1){m.points.H=[5,2];segment(m,'O','H',{dashed:true});segment(m,'H','P',{dashed:true});m.rightAngles=[{vertex:'H',a:'O',b:'P'}];}m.pointLabels={O:'O (a; b)'};m.pointOffsets={P:[-12,18]};annotate(m,[5.5,7.5],'(x; y)');}
     if(id==='trig-identity'){m.points={O:[0,0],P:polar(1,125),H:[Math.cos(125*Math.PI/180),0]};m.axes=true;m.circles=[{center:'O',radius:1}];segment(m,'O','P',{accent:true});segment(m,'P','H',{dashed:true});segment(m,'O','H',{dashed:true});m.caption='Единичная окружность. Для тупого угла P слева от оси y: первая координата отрицательна.';}
     if(id==='area-sine'||id==='cosine-rule'){tri(m,['A','B','C'],[[0,0],[6,0],[2,4]]);m.points.H=[2,0];segment(m,'C','H',{dashed:true,accent:true});m.rightAngles=[{vertex:'H',a:'B',b:'C'}];annotate(m,[3,-.9],'c');annotate(m,[.4,2.2],'b');annotate(m,[.7,.4],'α');if(id==='cosine-rule')m.axes=true;}
     if(id==='sine-rule'){tri(m);annotate(m,[4.4,2.3],'a');annotate(m,[.4,2.3],'b');annotate(m,[3,-.8],'c');if(s>=1){m.points.H=[2,0];segment(m,'C','H',{dashed:true,accent:true});}}
@@ -354,7 +388,7 @@
       }
     }
     for(const label of placed){
-      d+=`<text data-label-kind="${label.kind}" data-label-for="${E(label.key)}" data-label-box="${[label.rect.left,label.rect.top,label.rect.right,label.rect.bottom].map(num).join(' ')}"${label.crowded?' data-label-crowded="true"':''} x="${num(label.x)}" y="${num(label.y)}" text-anchor="middle"${label.kind==='note'?' class="diagram-note" font-size="20"':''} paint-order="stroke" stroke="#f3f7f5" stroke-width="3" stroke-linejoin="round">${label.rows.length===1?E(label.rows[0]):label.rows.map((row,index)=>`<tspan x="${num(label.x)}" dy="${index?label.lineHeight:0}">${E(row)}</tspan>`).join('')}</text>`;
+      d+=`<text data-label-kind="${label.kind}" data-label-for="${E(label.key)}" data-label-box="${[label.rect.left,label.rect.top,label.rect.right,label.rect.bottom].map(num).join(' ')}"${label.crowded?' data-label-crowded="true"':''} x="${num(label.x)}" y="${num(label.y)}" text-anchor="middle"${label.kind==='note'?' class="diagram-note" font-size="20"':''} paint-order="stroke" stroke="#f3f7f5" stroke-width="4" stroke-linejoin="round">${label.rows.length===1?E(label.rows[0]):label.rows.map((row,index)=>`<tspan x="${num(label.x)}" dy="${index?label.lineHeight:0}">${E(row)}</tspan>`).join('')}</text>`;
     }
     const alt=title||m.title||'Чертёж к условию и текущему шагу рассуждения',cap=caption===undefined?m.caption:caption;
     return `<figure class="lesson-figure" data-figure-kind="${E(kind)}" data-figure-id="${E(id)}" data-figure-step="${step}" style="margin:8px 0;max-width:380px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${E(alt)}" style="display:block;width:100%;max-height:230px;height:auto;background:#f3f7f5;border-radius:8px;font:600 20px system-ui;fill:${ink};stroke-linecap:round;stroke-linejoin:round">${d}</svg>${cap?`<figcaption style="font-size:14px;line-height:1.35;margin-top:3px">${E(cap)}</figcaption>`:''}</figure>`;

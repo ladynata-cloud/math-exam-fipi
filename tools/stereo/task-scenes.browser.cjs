@@ -48,7 +48,7 @@ async function assertMobileScene(page,name){
    assert(await page.locator('#stepq').isVisible());await page.locator('#help>summary').click();
   }
   const proofs=await page.evaluate(()=>Object.entries(StereoSceneFixture.proofs).map(([key,p])=>({key,given:p.given,goal:p.goal,steps:p.steps.length})));
-  assert.equal(proofs.length,19);
+  assert.equal(proofs.length,39);
   for(const proof of proofs){
    await selectScene(page,'proof:'+proof.key);await assertMobileScene(page,'proof:'+proof.key);
    const text=await page.locator('#model').innerText();assert(text.includes(proof.given));assert(text.includes(proof.goal));
@@ -92,6 +92,6 @@ async function assertMobileScene(page,name){
   }
   if(shots)fs.writeFileSync(path.join(shots,'label-bounds.json'),JSON.stringify(labelEvidence,null,2));
   assert.deepEqual(errors,[]);
-  console.log('TASK_SCENES_BROWSER_OK: 38 numeric families +19 proofs/60 steps at320, readable responsive labels, actual banks, keyboard camera, same-page help, expand/Escape, no overflow/errors; ten bounded screenshots with label geometry');
+  console.log('TASK_SCENES_BROWSER_OK: 38 numeric families +39 proofs at320, readable responsive labels, actual banks, keyboard camera, same-page help, expand/Escape, no overflow/errors; ten bounded screenshots with label geometry');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>server.close());

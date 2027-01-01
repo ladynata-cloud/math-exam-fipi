@@ -45,16 +45,134 @@
         theoryCount:theory.length,availableTheory:count(theory)};
     });
   }
+  // Keep the original ninth-grade URLs usable for bookmarks, lessons and
+  // no-JS links. Load just the requested chapter into this same reader.
+  const ninth = [
+    [10,926,997,84,92], [11,998,1097,93,99], [12,1098,1166,100,112],
+    [13,1167,1239,113,121], [14,1240,1295,122,129], [15,1296,1367,130,137],
+    [16,1368,1431]
+  ];
+  function ninthRange(kind,n){
+    return ninth.find(([,start,end,from,to])=>kind==='theory' ? n>=from&&n<=to : n>=start&&n<=end);
+  }
+  const ref=/^#atanasyan-7-9-(main|theory)-(\d+)-part-(\d+)$/;
+  async function loadNinth(base){
+    if(!/^https?:$/.test(root.location.protocol))return;
+    const {hash,search}=root.location;
+    const id=ref.exec(hash);
+    const range=id?ninthRange(id[1],Number(id[2])):ninth.find(([n])=>String(n)===new URLSearchParams(search).get('chapter'));
+    if(!range)return;
+    const [chapter]=range;
+    const source=base.sourceInventory.chapters.find(c=>c.chapter===chapter);
+    const title=source?.title||'Задачи повышенной трудности';
+    const request=await root.fetch('/learning/atanasyan-grade9/data/chapter-'+chapter+'.json');
+    if(!request.ok)throw Error('Chapter unavailable');
+    const [bank]=await Promise.all([request.json(),import('/learning/atanasyan-grade9/grid.js'),import('/learning/atanasyan-grade9/figure-marks.js')]);
+    if(bank.book.id!==base.catalog.book.id)throw Error('Unexpected edition');
+    const lessons=bank.lessons.concat(bank.supportingTheory);
+    root.addGrade9RightAngles(lessons);
+    const entries=lessons.map(({id,revision,kind,title,status,source})=>({id,revision,kind,title,status,source}));
+    return {catalog:{schemaVersion:1,inventoryComplete:true,book:bank.book,entries},lessons,
+      sceneViewer:root.GradeNineViewer,sourceInventory:bank.sourceInventory,
+      ninth:{range,title,ownChapter:bank.lessons[0].source.chapter}};
+  }
+  function chapterUrl(chapter,id=''){
+    return '?chapter='+chapter+(id?'#'+id:'');
+  }
+  function ninthNavigation(doc,main,bundle,available,el){
+    const {title,range,ownChapter}=bundle.ninth;
+    // Keep a deep link's chapter selected when returning to the catalogue.
+    const search = new URLSearchParams(root.location.search);
+    if (search.get('chapter') !== String(range[0])) {
+      search.set('chapter',range[0]);
+      root.history.replaceState(null,'','?'+search+root.location.hash);
+    }
+    const nav=el('nav',undefined,{class:'grade-route-links','aria-label':'По задачнику', 'data-ninth-nav':''});
+    const link=(label,href)=>el('a',label,{href});
+    main.before(nav);
+    function update(){
+      const hash=root.location.hash;
+      const row=available.get(hash.slice(1));
+      const home=link('← Все классы',root.location.pathname);
+      nav.replaceChildren(home);
+      const back=main.querySelector('.textbook-lesson-header button');
+      if(row&&back){
+        back.textContent='← К списку главы';
+        const id=ref.exec(hash);
+        if(!id||!ninthRange(id[1],+id[2]))return;
+        try {root.localStorage.setItem('mathexam.atanasyan9.last.v1',row.id);} catch {}
+        const kind=id[1],n=+id[2],part=+id[3],label=kind==='main'?'№ ':'п. ';
+        const key=(number,p)=>'atanasyan-7-9-'+kind+'-'+number+'-part-'+p;
+        const go=(text,number,p=1)=>{
+          const group=ninthRange(kind,number);
+          if(group)nav.append(link(text,chapterUrl(group[0],key(number,p))));
+        };
+        if(part>1)go('← Часть '+(part-1),n,part-1);
+        else go('← '+label+(n-1),n-1);
+        if(available.has(key(n,part+1)))go('Часть '+(part+1)+' →',n,part+1);
+        else go(label+(n+1)+' →',n+1);
+      }else{
+        const heading=main.querySelector(':scope > h1');
+        if(!heading)return;
+        heading.textContent='9 класс · '+title;
+        const count=main.querySelector('.course-coverage');
+        count.textContent='Задачи № '+range[1]+'–'+range[2]+(range[3]?' · Теория, пункты '+range[3]+'–'+range[4]:'');
+        if(count.nextElementSibling?.matches('p'))count.nextElementSibling.remove();
+        main.querySelector('.book-inventory')?.remove();
+        const filter=doc.getElementById('catalog-chapter');
+        filter.value=ownChapter;
+        filter.dispatchEvent(new root.Event('change'));
+      }
+    }
+    update();
+    new root.MutationObserver(update).observe(main,{childList:true});
+  }
+  function ninthEntry(doc,section,bundle,el){
+    if(!/^https?:$/.test(root.location.protocol))return;
+    const grade=el('details',undefined,{'data-grade-nine':''});
+    grade.append(el('summary','9 класс · № 926–1431'));
+    for(const [chapter,start,end,from,to] of ninth){
+      const source=bundle.sourceInventory.chapters.find(c=>c.chapter===chapter);
+      const name=source?.title||'Задачи повышенной трудности';
+      const line=el('div',undefined,{class:'grade-route-links'});
+      line.append(el('a',name+' · № '+start+'–'+end+(from?' · п. '+from+'–'+to:''),{href:chapterUrl(chapter)}));
+      grade.append(line);
+    }
+    grade.append(el('a','Уроки и короткие проверки за 9 класс',{href:'/school/atanasyan9/'}));
+    section.append(grade);
+    // Preserve the old anchor destinations as a fallback and for new tabs.
+    doc.addEventListener('click',event=>{
+      const a=event.target.closest?.('a[href^="/school/atanasyan9/"]');
+      if(!a||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      if(a.id==='grade9-course'){
+        event.preventDefault();
+        grade.open=true;
+        grade.querySelector('summary').focus();
+        grade.scrollIntoView({block:'start'});
+      }else if(a.search.startsWith('?chapter=')){
+        event.preventDefault();
+        root.location.assign(a.search+a.hash);
+      }
+    });
+  }
   function mount(container, bundle, app, available) {
     const doc=container.ownerDocument, main=container.querySelector('main');
     if(!main) return;
-    const routes=plan(bundle,available);
     const el=(tag,text,attrs={})=>{
       const n=doc.createElement(tag);
       if(text!==undefined)n.textContent=text;
       for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
       return n;
     };
+    root.addEventListener('hashchange',()=>{
+      const id=ref.exec(root.location.hash);
+      if(!id||available.has(id[0].slice(1)))return;
+      const next=ninthRange(id[1],Number(id[2]));
+      if(next&&next!==bundle.ninth?.range)root.location.assign(chapterUrl(next[0])+id[0]);
+      else if(!next&&bundle.ninth)root.location.assign(root.location.pathname+id[0]);
+    });
+    if(bundle.ninth)return ninthNavigation(doc,main,bundle,available,el);
+    const routes=plan(bundle,available);
     const section=el('section',undefined,{class:'grade-route','aria-label':'Маршруты по учебнику','data-grade-routes':''});
     section.append(el('h2','Выбери класс и тему'),el('p','Сначала теория, затем задачи. Все номера соответствуют изданию 2023 года.'));
     function links(parent,items,kind,title) {
@@ -115,6 +233,7 @@
       grade.append(advanced);
       section.append(grade);
     }
+    ninthEntry(doc,section,bundle,el);
     function attach() {
       const heading=main.querySelector(':scope > h1');
       if(heading&&!section.isConnected)heading.after(section);
@@ -125,7 +244,7 @@
     const observer=new root.MutationObserver(attach);
     observer.observe(main,{childList:true});
   }
-  const api={plan,mount};
+  const api={plan,mount,loadNinth,ninthRange};
   root.GeometryGradeRoutes=api;
   if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

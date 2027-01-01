@@ -517,10 +517,47 @@ body.sm-lesson{
  .sm-lesson .sm-copy .sm-prompt{margin:6px 0;line-height:1.31}
  .sm-lesson .sm-split .research-predict{margin-top:5px;gap:6px}
 }
+.atlas-strip{display:none}
+.binary-answer{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.binary-answer button{min-height:46px;background:#e8f2ed;color:#134844;font-weight:700}
+.binary-answer button:hover{background:#ceeadf}
+#format-help,.score-note{font-size:.84rem;color:var(--muted);margin:5px 0}
+#answer-feedback:empty,.guided-history:empty{display:none}
+.thematic-lesson .lesson-figure text,.research-svg text{stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
+@media screen and (max-width:640px){
+ body.thematic-lesson .atlas-strip{height:48px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 10px;background:#163c52;font:600 14px/1.25 system-ui;color:white}
+ .atlas-strip a{display:flex;align-items:center;height:44px;color:#fff;text-decoration:none;white-space:nowrap}
+ .atlas-strip .show-class{color:#ffdb9a}
+ .atlas-strip button{border:none;background:transparent;color:white;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:4px 7px}
+ body.thematic-lesson:not(.atlas-tools) .topbar,
+ body.thematic-lesson:not(.atlas-tools) .lesson-head{display:none}
+ body.thematic-lesson .container{padding:6px 9px;margin-top:0}
+ body.thematic-lesson .stage-nav{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;overflow-x:auto;margin:0 0 6px;padding:0 0 4px;position:static;scrollbar-width:thin}
+ body.thematic-lesson .stage-nav button{width:auto;min-width:max-content;min-height:40px;font-size:14px;line-height:1.2;padding:6px 10px;white-space:nowrap;margin:0}
+ body.thematic-lesson .layout{margin-top:0}
+ body.thematic-lesson #lesson{padding:12px;border-radius:16px}
+ body.thematic-lesson #lesson:is([data-lesson-stage="3"],[data-lesson-stage="4"]){font:16px/1.34 system-ui}
+ body.thematic-lesson #lesson:is([data-lesson-stage="3"],[data-lesson-stage="4"])>:is(.step-label,h2){display:none}
+ body.thematic-lesson #lesson .task-question{margin:0 0 6px;font:600 16px/1.35 system-ui;white-space:normal}
+ #lesson:is([data-lesson-stage="3"],[data-lesson-stage="4"])>figure{margin:5px auto!important;max-width:100%}
+ #lesson:is([data-lesson-stage="3"],[data-lesson-stage="4"])>figure svg{max-height:190px!important;max-width:100%;display:block;margin:auto}
+ #lesson:is([data-lesson-stage="3"],[data-lesson-stage="4"])>figure figcaption{font:14px/1.24 system-ui!important;margin:2px 0 0!important}
+ body.thematic-lesson #lesson .callout{margin:6px 0;padding:8px 10px;font:15px/1.35 system-ui}
+ body.thematic-lesson #lesson .callout p{margin:0}
+ body.thematic-lesson #lesson #answer-form{margin-top:6px}
+ body.thematic-lesson #lesson #answer-form label{font-size:14px}
+ body.thematic-lesson #lesson .answer-row{margin:3px 0}
+ body.thematic-lesson #lesson details.score-note{padding:0;border:0;margin:0 0 7px}
+ body.thematic-lesson #lesson details.score-note summary{font-size:14px;line-height:20px;min-height:0;padding:0}
+}
+@media screen and (max-width:640px){
+ body.thematic-lesson .stage-footer{display:flex;flex-wrap:wrap;gap:6px}
+ body.thematic-lesson .stage-footer>*{font-size:14px;padding:8px;flex:1 0 auto;max-width:100%;min-height:44px}
+}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
-</head><body><header class="topbar"><a class="brand" href="../index.html">MathExam <span class="muted">/ Геометрия</span></a><nav class="toplinks"><a href="../../">На главную</a><a href="../index.html">Все темы</a><a href="../teacher-atlas.html">Учителю</a><button id="export-progress" aria-label="Скачать прогресс"><span class="progress-full">Скачать прогресс</span><span class="progress-compact" aria-hidden="true">Прогресс ↓</span></button></nav></header><div class="container"><p id="storage-notice" class="warning" hidden role="alert"></p><div class="lesson-head"><p class="eyebrow">8 класс · глава 8</p><h1>Как доказать подобие</h1><span class="pill">Двигаем → строим → объясняем</span></div><nav class="stage-nav" aria-label="Этапы урока"></nav><div class="layout"><section class="panel" id="lesson"></section><aside class="panel sidebar"><p class="eyebrow">Путь к пониманию</p><h3>Если есть пробел</h3><a href="similarity.html">Подобие: длины и площади меняются по-разному</a><a href="triangle-angles.html">Сумма углов, большая сторона, существование</a><p>Открой нужную тему, затем вернись кнопкой браузера: текущий шаг сохраняется.</p><details><summary>Нужна помощь с вычислениями?</summary><p><strong>Знаки.</strong> Разность a−(−b)=a+b. Квадрат отрицательного числа положителен: (−3)²=9.</p><p><strong>Дроби.</strong> 2/3+1/4=8/12+3/12=11/12. При делении умножай на обратную дробь: (2/3):(4/5)=5/6.</p><p><strong>Пропорция.</strong> Из a/b=c/d при ненулевых b,d следует ad=bc. Сначала сопоставь одинаковые роли сторон.</p><p><strong>Корни.</strong> √(a²)=модуль a. Длина положительна. √(a+b) обычно не равен √a+√b.</p><p><strong>Формулы.</strong> (a±b)²=a²±2ab+b², a²−b²=(a−b)(a+b).</p><p><strong>Единицы.</strong> 1 м=100 см, но 1 м²=10000 см². Сначала переведи к одним единицам.</p></details><details><summary>Связь с учебником</summary><p>п. 66 «Первый признак подобия треугольников», с. 167; п. 67 «Второй признак подобия треугольников», с. 168; п. 68 «Третий признак подобия треугольников», с. 169</p><p>Разборы и числовые варианты авторские. Это не сборник решений всех упражнений.</p></details><a href="../legacy7.html">Ранее созданные тренажёры 7 класса</a></aside></div><footer>Авторские объяснения и задачи по темам учебника Атанасяна и др., 7–9 классы, 2023. Измерение на чертеже помогает исследовать; доказательство объясняет общий случай. Прогресс хранится в этом браузере — скачивай файл для переноса.</footer></div><script>/*qrcode-generator@1.4.4
+</head><body><div class="atlas-strip"><a href="../index.html#course">← Темы</a><button type="button" aria-expanded="false" aria-label="Меню урока">Как доказать подобие ▾</button><a class="show-class" href="similarity-signs.html?demo=1" target="_blank" rel="noopener">Показ классу</a></div><header class="topbar"><a class="brand" href="../index.html">MathExam <span class="muted">/ Геометрия</span></a><nav class="toplinks"><a href="../../">На главную</a><a href="../index.html">Все темы</a><a href="../teacher-atlas.html">Учителю</a><button id="export-progress" aria-label="Скачать прогресс"><span class="progress-full">Скачать прогресс</span><span class="progress-compact" aria-hidden="true">Прогресс ↓</span></button></nav></header><div class="container"><p id="storage-notice" class="warning" hidden role="alert"></p><div class="lesson-head"><p class="eyebrow">8 класс · глава 8</p><h1>Как доказать подобие</h1><span class="pill">Двигаем → строим → объясняем</span></div><nav class="stage-nav" aria-label="Этапы урока"></nav><div class="layout"><section class="panel" id="lesson"></section><aside class="panel sidebar"><p class="eyebrow">Путь к пониманию</p><h3>Если есть пробел</h3><a href="similarity.html">Подобие: длины и площади меняются по-разному</a><a href="triangle-angles.html">Сумма углов, большая сторона, существование</a><p>Открой нужную тему, затем вернись кнопкой браузера: текущий шаг сохраняется.</p><details><summary>Нужна помощь с вычислениями?</summary><p><strong>Знаки.</strong> Разность a−(−b)=a+b. Квадрат отрицательного числа положителен: (−3)²=9.</p><p><strong>Дроби.</strong> 2/3+1/4=8/12+3/12=11/12. При делении умножай на обратную дробь: (2/3):(4/5)=5/6.</p><p><strong>Пропорция.</strong> Из a/b=c/d при ненулевых b,d следует ad=bc. Сначала сопоставь одинаковые роли сторон.</p><p><strong>Корни.</strong> √(a²)=модуль a. Длина положительна. √(a+b) обычно не равен √a+√b.</p><p><strong>Формулы.</strong> (a±b)²=a²±2ab+b², a²−b²=(a−b)(a+b).</p><p><strong>Единицы.</strong> 1 м=100 см, но 1 м²=10000 см². Сначала переведи к одним единицам.</p></details><details><summary>Связь с учебником</summary><p>п. 66 «Первый признак подобия треугольников», с. 167; п. 67 «Второй признак подобия треугольников», с. 168; п. 68 «Третий признак подобия треугольников», с. 169</p><p>Разборы и числовые варианты авторские. Это не сборник решений всех упражнений.</p></details><a href="../legacy7.html">Ранее созданные тренажёры 7 класса</a></aside></div><footer>Авторские объяснения и задачи по темам учебника Атанасяна и др., 7–9 классы, 2023. Измерение на чертеже помогает исследовать; доказательство объясняет общий случай. Прогресс хранится в этом браузере — скачивай файл для переноса.</footer></div><script>/*qrcode-generator@1.4.4
 https://github.com/kazuhikoarase/qrcode-generator
 https://github.com/kazuhikoarase/qrcode-generator/blob/master/LICENSE
 Package: https://registry.npmjs.org/qrcode-generator/-/qrcode-generator-1.4.4.tgz
@@ -2912,7 +2949,7 @@ var qrcode = function() {
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.QR = api;
 }(typeof window !== 'undefined' ? window : globalThis));
-</script><script>window.COURSE_CONFIG={"unit": {"id": "similarity-signs", "points": [66, 67, 68], "title": "Как доказать подобие", "figure": "triangle", "goal": "parallel", "calc": "similarity-signs", "proof": "similarity-signs", "idea": "Первый признак: два угла соответственно равны. Второй: две стороны пропорциональны и углы между ними равны. Третий: три пары сторон пропорциональны.", "bridge": "Для первого признака третьи углы равны по сумме 180°. Пропорциональность только двух сторон без угла недостаточна. При доказательстве отношение ещё неизвестной стороны — заключение, не посылка.", "trap": "Для подобия достаточно любых двух пропорциональных сторон.", "chapter": 8, "grade": 8, "requires": ["similarity", "triangle-angles"], "source": [{"point": 66, "chapter": 8, "page": 167, "title": "Первый признак подобия треугольников"}, {"point": 67, "chapter": 8, "page": 168, "title": "Второй признак подобия треугольников"}, {"point": 68, "chapter": 8, "page": 169, "title": "Третий признак подобия треугольников"}], "tid": "atlas-similarity-signs"}, "proof": {"id": "similarity-signs", "title": "Распознать подобные треугольники", "given": "M на CA, N на CB, MN∥AB.", "goal": "Доказать △CMN∼△CAB с правильным соответствием.", "steps": [{"id": "s1", "text": "∠MCN=∠ACB", "reason": "Лучи CM и CA, CN и CB совпадают.", "depends": []}, {"id": "s2", "text": "∠CMN=∠CAB", "reason": "Соответственные углы при MN∥AB и секущей CA.", "depends": ["s1"]}, {"id": "s3", "text": "△CMN∼△CAB", "reason": "Первый признак подобия по двум углам: C↔C, M↔A, N↔B.", "depends": ["s2"]}, {"id": "s4", "text": "CM/CA=CN/CB=MN/AB", "reason": "Отношения соответствующих сторон подобных треугольников.", "depends": ["s3"]}]}, "topicProof": null, "catalog": [{"id": "segments", "title": "Прямая: что задают две точки", "grade": 7, "chapter": 1, "points": [1, 2], "requires": []}, {"id": "angles", "title": "Читаем угол и выбираем его вершину", "grade": 7, "chapter": 1, "points": [3, 4], "requires": ["segments"]}, {"id": "equality", "title": "Совместить, сравнить, объяснить", "grade": 7, "chapter": 1, "points": [5, 6], "requires": ["segments", "angles"]}, {"id": "length", "title": "Части отрезка и единая мера", "grade": 7, "chapter": 1, "points": [7, 8], "requires": ["segments"]}, {"id": "measure-angle", "title": "Измеряем и складываем углы", "grade": 7, "chapter": 1, "points": [9, 10], "requires": ["angles"]}, {"id": "perpendicular", "title": "Смежные, вертикальные, прямые", "grade": 7, "chapter": 1, "points": [11, 12, 13], "requires": ["measure-angle"]}, {"id": "triangle-sas", "title": "Какие данные удерживают треугольник", "grade": 7, "chapter": 2, "points": [14, 15], "requires": ["equality", "angles"]}, {"id": "cevians", "title": "Три линии из вершины: не путать роли", "grade": 7, "chapter": 2, "points": [16, 17, 18], "requires": ["triangle-sas", "perpendicular"]}, {"id": "triangle-signs", "title": "Признаки равенства и соответствие вершин", "grade": 7, "chapter": 2, "points": [19, 20], "requires": ["triangle-sas"]}, {"id": "compass", "title": "Циркуль и линейка: создаём точные связи", "grade": 7, "chapter": 2, "points": [21, 22, 23], "requires": ["length", "triangle-signs"]}, {"id": "parallels", "title": "Параллельность: свойство и признак", "grade": 7, "chapter": 3, "points": [24, 25, 26, 27, 28], "requires": ["perpendicular"]}, {"id": "parallel-angles", "title": "Углы при секущей и направление лучей", "grade": 7, "chapter": 3, "points": [29, 30], "requires": ["parallels"]}, {"id": "triangle-angles", "title": "Сумма углов, большая сторона, существование", "grade": 7, "chapter": 4, "points": [31, 32, 33, 34], "requires": ["parallel-angles"]}, {"id": "right-triangle", "title": "Прямоугольный треугольник: особые связи", "grade": 7, "chapter": 4, "points": [35, 36], "requires": ["triangle-angles", "cevians"]}, {"id": "distance", "title": "Кратчайшее расстояние и три элемента", "grade": 7, "chapter": 4, "points": [37, 38], "requires": ["right-triangle"]}, {"id": "angle-locus", "title": "Почему биссектриса — место равноудалённых точек", "grade": 7, "chapter": 5, "points": [39], "requires": ["right-triangle", "cevians"]}, {"id": "perp-locus", "title": "Серединный перпендикуляр: две стороны утверждения", "grade": 7, "chapter": 5, "points": [40], "requires": ["triangle-signs", "compass"]}, {"id": "chords-tangent", "title": "Радиус, хорда и касательная", "grade": 7, "chapter": 5, "points": [41, 42], "requires": ["distance", "compass"]}, {"id": "triangle-circles", "title": "Где искать центры двух окружностей", "grade": 7, "chapter": 5, "points": [43], "requires": ["angle-locus", "perp-locus"]}, {"id": "axis", "title": "Отразить фигуру и сохранить расстояния", "grade": 7, "chapter": 5, "points": [44, 45], "requires": ["perp-locus"]}, {"id": "polygons", "title": "Многоугольник: внутренняя область и диагонали", "grade": 8, "chapter": 6, "points": [46, 47], "requires": ["triangle-angles"]}, {"id": "parallelogram", "title": "Параллелограмм: что дано и что следует", "grade": 8, "chapter": 6, "points": [48, 49], "requires": ["parallel-angles", "triangle-signs"]}, {"id": "trapezoid", "title": "Трапеция: основания и средняя линия", "grade": 8, "chapter": 6, "points": [50], "requires": ["parallelogram"]}, {"id": "rectangle", "title": "Прямоугольник и равные диагонали", "grade": 8, "chapter": 6, "points": [51], "requires": ["parallelogram"]}, {"id": "rhombus", "title": "Ромб, квадрат и иерархия фигур", "grade": 8, "chapter": 6, "points": [52], "requires": ["parallelogram", "triangle-signs"]}, {"id": "central", "title": "Центральная симметрия и середина", "grade": 8, "chapter": 6, "points": [53], "requires": ["parallelogram", "axis"]}, {"id": "area-basics", "title": "Площадь: единичный квадрат и разрезание", "grade": 8, "chapter": 7, "points": [54, 55, 56], "requires": ["length", "rectangle"]}, {"id": "area-parallelogram", "title": "Почему работает основание на высоту", "grade": 8, "chapter": 7, "points": [57], "requires": ["area-basics", "parallelogram"]}, {"id": "area-triangle", "title": "Половина параллелограмма", "grade": 8, "chapter": 7, "points": [58], "requires": ["area-parallelogram"]}, {"id": "area-trapezoid", "title": "Собираем площадь трапеции", "grade": 8, "chapter": 7, "points": [59], "requires": ["area-triangle", "trapezoid"]}, {"id": "pythagoras", "title": "Пифагор и обратная проверка", "grade": 8, "chapter": 7, "points": [60, 61], "requires": ["area-triangle", "right-triangle"]}, {"id": "heron", "title": "Три стороны дают площадь", "grade": 8, "chapter": 7, "points": [62], "requires": ["pythagoras", "area-triangle"]}, {"id": "similarity", "title": "Подобие: длины и площади меняются по-разному", "grade": 8, "chapter": 8, "points": [63, 64, 65], "requires": ["area-triangle", "triangle-signs"]}, {"id": "similarity-signs", "title": "Как доказать подобие", "grade": 8, "chapter": 8, "points": [66, 67, 68], "requires": ["similarity", "triangle-angles"]}, {"id": "midline", "title": "Средняя линия и метод параллельной", "grade": 8, "chapter": 8, "points": [69], "requires": ["similarity-signs"]}, {"id": "centers", "title": "Четыре центра: каждому своя роль", "grade": 8, "chapter": 8, "points": [70], "requires": ["midline", "cevians"]}, {"id": "projections", "title": "Высота к гипотенузе и три подобных треугольника", "grade": 8, "chapter": 8, "points": [71], "requires": ["similarity-signs", "pythagoras"]}, {"id": "similarity-measure", "title": "Дотянуться до недоступной высоты", "grade": 8, "chapter": 8, "points": [72, 73], "requires": ["similarity-signs", "distance"]}, {"id": "trig-right", "title": "Синус и косинус: сначала выбери угол", "grade": 8, "chapter": 8, "points": [74, 75], "requires": ["similarity-signs", "pythagoras"]}, {"id": "circle-position", "title": "Две окружности: когда они встретятся", "grade": 8, "chapter": 9, "points": [76, 77, 78], "requires": ["distance", "compass"]}, {"id": "inscribed", "title": "Вписанный угол видит дугу", "grade": 8, "chapter": 9, "points": [79, 80], "requires": ["triangle-angles", "compass"]}, {"id": "chord-angles", "title": "Углы и произведения отрезков", "grade": 8, "chapter": 9, "points": [81], "requires": ["inscribed", "similarity-signs"]}, {"id": "cyclic-quad", "title": "Когда у четырёхугольника есть окружность", "grade": 8, "chapter": 9, "points": [82, 83], "requires": ["inscribed", "chords-tangent"]}, {"id": "vectors", "title": "Вектор: переносим направление и длину", "grade": 9, "chapter": 10, "points": [84, 85, 86], "requires": ["axis", "parallelogram"]}, {"id": "vector-add", "title": "Маршрут векторов и его итог", "grade": 9, "chapter": 10, "points": [87, 88, 89, 90], "requires": ["vectors"]}, {"id": "vector-scale", "title": "Число меняет длину и направление вектора", "grade": 9, "chapter": 10, "points": [91, 92], "requires": ["vector-add"]}, {"id": "vector-basis", "title": "Два направления как система отсчёта", "grade": 9, "chapter": 11, "points": [93, 94], "requires": ["vector-scale"]}, {"id": "coordinates", "title": "Координаты помогают доказать геометрию", "grade": 9, "chapter": 11, "points": [95, 96], "requires": ["vector-basis", "pythagoras"]}, {"id": "line-circle-equations", "title": "Уравнение как условие принадлежности", "grade": 9, "chapter": 11, "points": [97, 98, 99], "requires": ["coordinates", "compass"]}, {"id": "trig-circle", "title": "Тригонометрия выходит за пределы острого угла", "grade": 9, "chapter": 12, "points": [100, 101, 102, 103], "requires": ["trig-right", "coordinates"]}, {"id": "area-sine", "title": "Площадь через две стороны и угол", "grade": 9, "chapter": 12, "points": [104], "requires": ["trig-circle", "area-triangle"]}, {"id": "sine-rule", "title": "Теорема синусов и описанная окружность", "grade": 9, "chapter": 12, "points": [105], "requires": ["area-sine", "inscribed"]}, {"id": "cosine-rule", "title": "Пифагор с поправкой на угол", "grade": 9, "chapter": 12, "points": [106], "requires": ["trig-circle", "coordinates"]}, {"id": "solve-triangle", "title": "Выбираем метод для целого треугольника", "grade": 9, "chapter": 12, "points": [107, 108], "requires": ["sine-rule", "cosine-rule"]}, {"id": "dot-product", "title": "Скалярное произведение видит угол", "grade": 9, "chapter": 12, "points": [109, 110, 111, 112], "requires": ["cosine-rule", "vector-basis"]}, {"id": "regular-polygons", "title": "Правильный многоугольник из равных секторов", "grade": 9, "chapter": 13, "points": [113, 114, 115, 116, 117], "requires": ["triangle-circles", "trig-right"]}, {"id": "circle-metric", "title": "Дуга, радиан и сектор", "grade": 9, "chapter": 13, "points": [118, 119, 120, 121], "requires": ["regular-polygons", "area-basics"]}, {"id": "movement", "title": "Что мы раньше называли наложением", "grade": 9, "chapter": 14, "points": [122, 123, 124], "requires": ["axis", "central"]}, {"id": "translation-rotation", "title": "Перенос и поворот: один закон для всех точек", "grade": 9, "chapter": 14, "points": [125, 126], "requires": ["movement", "vectors"]}, {"id": "symmetry-method", "title": "Симметрия как способ найти короткий путь", "grade": 9, "chapter": 14, "points": [127, 128, 129], "requires": ["movement", "distance"]}, {"id": "polygon-similarity", "title": "От треугольников к подобным фигурам", "grade": 9, "chapter": 15, "points": [130, 131, 132], "requires": ["similarity-signs", "area-basics"]}, {"id": "homothety", "title": "Гомотетия: центр и коэффициент", "grade": 9, "chapter": 15, "points": [133, 134, 135], "requires": ["vector-scale", "polygon-similarity"]}, {"id": "similarity-method", "title": "Одна задача на нескольких языках", "grade": 9, "chapter": 15, "points": [136, 137], "requires": ["homothety", "midline"]}], "investigation": "Проведи через C параллельную AB. Передвинь A, B и C. Чем это отличается от линии, поставленной на глаз?", "experiment": null, "simCards": [[640, 1, ""], [641, 1, "а"], [641, 2, "б"], [641, 3, "в"], [642, 1, ""], [643, 1, "а"], [643, 2, "б"], [644, 1, ""], [645, 1, ""], [646, 1, ""], [647, 1, ""], [648, 1, ""], [649, 1, ""], [650, 1, ""], [651, 1, ""], [652, 1, ""], [653, 1, ""], [654, 1, ""], [655, 1, ""], [656, 1, ""], [657, 1, ""], [658, 1, "а"], [658, 2, "б"], [659, 1, "а"], [659, 2, "б"], [659, 3, "в"], [660, 1, "а"], [660, 2, "б"], [660, 3, "в"], [661, 1, ""], [662, 1, "а"], [662, 2, "б"], [663, 1, ""], [664, 1, "а"], [664, 2, "б"], [664, 3, "в"], [665, 1, ""], [666, 1, ""], [667, 1, "а"], [667, 2, "б"], [668, 1, ""], [669, 1, ""], [670, 1, ""], [671, 1, "а"], [671, 2, "б"], [672, 1, ""], [673, 1, ""], [674, 1, ""], [675, 1, ""], [676, 1, ""], [677, 1, ""], [678, 1, "а"], [678, 2, "б"], [678, 3, "в"], [678, 4, "г"], [678, 5, "д"], [679, 1, ""], [680, 1, "а"], [680, 2, "б"], [681, 1, ""], [682, 1, ""], [683, 1, ""], [684, 1, ""], [685, 1, ""], [686, 1, ""], [687, 1, ""], [688, 1, ""], [689, 1, ""], [690, 1, ""], [691, 1, "а"], [691, 2, "б"], [691, 3, "в"], [692, 1, ""], [693, 1, ""], [694, 1, ""], [695, 1, ""], [696, 1, ""], [697, 1, "а"], [697, 2, "б"], [697, 3, "в"], [697, 4, "г"], [698, 1, "а"], [698, 2, "б"], [698, 3, "в"], [698, 4, "г"], [698, 5, "д"], [698, 6, "е"], [699, 1, "а"], [699, 2, "б"], [699, 3, "в"], [699, 4, "г"], [700, 1, "а"], [700, 2, "б"], [701, 1, "а"], [701, 2, "б"], [702, 1, ""], [703, 1, ""], [704, 1, "а"], [704, 2, "б"], [705, 1, ""], [706, 1, ""], [707, 1, ""], [708, 1, ""], [709, 1, ""], [710, 1, ""], [711, 1, ""], [712, 1, ""], [713, 1, ""], [714, 1, ""], [715, 1, ""], [716, 1, ""], [717, 1, ""], [718, 1, "а"], [718, 2, "б"], [719, 1, "а"], [719, 2, "б"], [720, 1, ""], [721, 1, ""], [722, 1, ""], [723, 1, ""], [724, 1, ""], [725, 1, ""], [726, 1, ""], [727, 1, ""], [728, 1, ""], [729, 1, ""], [730, 1, ""], [731, 1, ""], [732, 1, ""], [733, 1, ""], [734, 1, ""], [735, 1, ""], [736, 1, ""]], "simUnits": [{"id": "similarity", "title": "Подобие: длины и площади меняются по-разному", "grade": 8, "chapter": 8, "points": [63, 64, 65], "requires": ["area-triangle", "triangle-signs"]}, {"id": "similarity-signs", "title": "Как доказать подобие", "grade": 8, "chapter": 8, "points": [66, 67, 68], "requires": ["similarity", "triangle-angles"]}, {"id": "midline", "title": "Средняя линия и метод параллельной", "grade": 8, "chapter": 8, "points": [69], "requires": ["similarity-signs"]}, {"id": "centers", "title": "Четыре центра: каждому своя роль", "grade": 8, "chapter": 8, "points": [70], "requires": ["midline", "cevians"]}, {"id": "projections", "title": "Высота к гипотенузе и три подобных треугольника", "grade": 8, "chapter": 8, "points": [71], "requires": ["similarity-signs", "pythagoras"]}, {"id": "similarity-measure", "title": "Дотянуться до недоступной высоты", "grade": 8, "chapter": 8, "points": [72, 73], "requires": ["similarity-signs", "distance"]}, {"id": "trig-right", "title": "Синус и косинус: сначала выбери угол", "grade": 8, "chapter": 8, "points": [74, 75], "requires": ["similarity-signs", "pythagoras"]}]};</script><script>(function(root){'use strict';
+</script><script>window.COURSE_CONFIG={"unit": {"id": "similarity-signs", "points": [66, 67, 68], "title": "Как доказать подобие", "figure": "triangle", "goal": "parallel", "calc": "similarity-signs", "proof": "similarity-signs", "idea": "Первый признак: два угла соответственно равны. Второй: две стороны пропорциональны и углы между ними равны. Третий: три пары сторон пропорциональны.", "bridge": "Для первого признака третьи углы равны по сумме 180°. Пропорциональность только двух сторон без угла недостаточна. При доказательстве отношение ещё неизвестной стороны — заключение, не посылка.", "trap": "Для подобия достаточно любых двух пропорциональных сторон.", "chapter": 8, "grade": 8, "requires": ["similarity", "triangle-angles"], "source": [{"point": 66, "chapter": 8, "page": 167, "title": "Первый признак подобия треугольников"}, {"point": 67, "chapter": 8, "page": 168, "title": "Второй признак подобия треугольников"}, {"point": 68, "chapter": 8, "page": 169, "title": "Третий признак подобия треугольников"}], "tid": "atlas-similarity-signs"}, "proof": {"id": "similarity-signs", "title": "Распознать подобные треугольники", "given": "M на CA, N на CB, MN∥AB.", "goal": "Доказать △CMN∼△CAB с правильным соответствием.", "steps": [{"id": "s1", "text": "∠MCN=∠ACB", "reason": "Лучи CM и CA, CN и CB совпадают.", "wrongReasons": ["Одна пара равных углов уже гарантирует подобие треугольников.", "При подобии площади изменяются в том же отношении, что и длины."], "depends": []}, {"id": "s2", "text": "∠CMN=∠CAB", "reason": "Соответственные углы при MN∥AB и секущей CA.", "wrongReasons": ["При подобии площади изменяются в том же отношении, что и длины.", "Две пары пропорциональных сторон достаточны без сравнения углов."], "depends": ["s1"]}, {"id": "s3", "text": "△CMN∼△CAB", "reason": "Первый признак подобия по двум углам: C↔C, M↔A, N↔B.", "wrongReasons": ["Две пары пропорциональных сторон достаточны без сравнения углов.", "Одна пара равных углов уже гарантирует подобие треугольников."], "depends": ["s2"]}, {"id": "s4", "text": "CM/CA=CN/CB=MN/AB", "reason": "Отношения соответствующих сторон подобных треугольников.", "wrongReasons": ["Одна пара равных углов уже гарантирует подобие треугольников.", "При подобии площади изменяются в том же отношении, что и длины."], "depends": ["s3"]}]}, "topicProof": null, "catalog": [{"id": "segments", "title": "Прямая: что задают две точки", "grade": 7, "chapter": 1, "points": [1, 2], "requires": []}, {"id": "angles", "title": "Читаем угол и выбираем его вершину", "grade": 7, "chapter": 1, "points": [3, 4], "requires": ["segments"]}, {"id": "equality", "title": "Совместить, сравнить, объяснить", "grade": 7, "chapter": 1, "points": [5, 6], "requires": ["segments", "angles"]}, {"id": "length", "title": "Части отрезка и единая мера", "grade": 7, "chapter": 1, "points": [7, 8], "requires": ["segments"]}, {"id": "measure-angle", "title": "Измеряем и складываем углы", "grade": 7, "chapter": 1, "points": [9, 10], "requires": ["angles"]}, {"id": "perpendicular", "title": "Смежные, вертикальные, прямые", "grade": 7, "chapter": 1, "points": [11, 12, 13], "requires": ["measure-angle"]}, {"id": "triangle-sas", "title": "Какие данные удерживают треугольник", "grade": 7, "chapter": 2, "points": [14, 15], "requires": ["equality", "angles"]}, {"id": "cevians", "title": "Три линии из вершины: не путать роли", "grade": 7, "chapter": 2, "points": [16, 17, 18], "requires": ["triangle-sas", "perpendicular"]}, {"id": "triangle-signs", "title": "Признаки равенства и соответствие вершин", "grade": 7, "chapter": 2, "points": [19, 20], "requires": ["triangle-sas"]}, {"id": "compass", "title": "Циркуль и линейка: создаём точные связи", "grade": 7, "chapter": 2, "points": [21, 22, 23], "requires": ["length", "triangle-signs"]}, {"id": "parallels", "title": "Параллельность: свойство и признак", "grade": 7, "chapter": 3, "points": [24, 25, 26, 27, 28], "requires": ["perpendicular"]}, {"id": "parallel-angles", "title": "Углы при секущей и направление лучей", "grade": 7, "chapter": 3, "points": [29, 30], "requires": ["parallels"]}, {"id": "triangle-angles", "title": "Сумма углов, большая сторона, существование", "grade": 7, "chapter": 4, "points": [31, 32, 33, 34], "requires": ["parallel-angles"]}, {"id": "right-triangle", "title": "Прямоугольный треугольник: особые связи", "grade": 7, "chapter": 4, "points": [35, 36], "requires": ["triangle-angles", "cevians"]}, {"id": "distance", "title": "Кратчайшее расстояние и три элемента", "grade": 7, "chapter": 4, "points": [37, 38], "requires": ["right-triangle"]}, {"id": "angle-locus", "title": "Почему биссектриса — место равноудалённых точек", "grade": 7, "chapter": 5, "points": [39], "requires": ["right-triangle", "cevians"]}, {"id": "perp-locus", "title": "Серединный перпендикуляр: две стороны утверждения", "grade": 7, "chapter": 5, "points": [40], "requires": ["triangle-signs", "compass"]}, {"id": "chords-tangent", "title": "Радиус, хорда и касательная", "grade": 7, "chapter": 5, "points": [41, 42], "requires": ["distance", "compass"]}, {"id": "triangle-circles", "title": "Где искать центры двух окружностей", "grade": 7, "chapter": 5, "points": [43], "requires": ["angle-locus", "perp-locus"]}, {"id": "axis", "title": "Отразить фигуру и сохранить расстояния", "grade": 7, "chapter": 5, "points": [44, 45], "requires": ["perp-locus"]}, {"id": "polygons", "title": "Многоугольник: внутренняя область и диагонали", "grade": 8, "chapter": 6, "points": [46, 47], "requires": ["triangle-angles"]}, {"id": "parallelogram", "title": "Параллелограмм: что дано и что следует", "grade": 8, "chapter": 6, "points": [48, 49], "requires": ["parallel-angles", "triangle-signs"]}, {"id": "trapezoid", "title": "Трапеция: основания и средняя линия", "grade": 8, "chapter": 6, "points": [50], "requires": ["parallelogram"]}, {"id": "rectangle", "title": "Прямоугольник и равные диагонали", "grade": 8, "chapter": 6, "points": [51], "requires": ["parallelogram"]}, {"id": "rhombus", "title": "Ромб, квадрат и иерархия фигур", "grade": 8, "chapter": 6, "points": [52], "requires": ["parallelogram", "triangle-signs"]}, {"id": "central", "title": "Центральная симметрия и середина", "grade": 8, "chapter": 6, "points": [53], "requires": ["parallelogram", "axis"]}, {"id": "area-basics", "title": "Площадь: единичный квадрат и разрезание", "grade": 8, "chapter": 7, "points": [54, 55, 56], "requires": ["length", "rectangle"]}, {"id": "area-parallelogram", "title": "Почему работает основание на высоту", "grade": 8, "chapter": 7, "points": [57], "requires": ["area-basics", "parallelogram"]}, {"id": "area-triangle", "title": "Половина параллелограмма", "grade": 8, "chapter": 7, "points": [58], "requires": ["area-parallelogram"]}, {"id": "area-trapezoid", "title": "Собираем площадь трапеции", "grade": 8, "chapter": 7, "points": [59], "requires": ["area-triangle", "trapezoid"]}, {"id": "pythagoras", "title": "Пифагор и обратная проверка", "grade": 8, "chapter": 7, "points": [60, 61], "requires": ["area-triangle", "right-triangle"]}, {"id": "heron", "title": "Три стороны дают площадь", "grade": 8, "chapter": 7, "points": [62], "requires": ["pythagoras", "area-triangle"]}, {"id": "similarity", "title": "Подобие: длины и площади меняются по-разному", "grade": 8, "chapter": 8, "points": [63, 64, 65], "requires": ["area-triangle", "triangle-signs"]}, {"id": "similarity-signs", "title": "Как доказать подобие", "grade": 8, "chapter": 8, "points": [66, 67, 68], "requires": ["similarity", "triangle-angles"]}, {"id": "midline", "title": "Средняя линия и метод параллельной", "grade": 8, "chapter": 8, "points": [69], "requires": ["similarity-signs"]}, {"id": "centers", "title": "Четыре центра: каждому своя роль", "grade": 8, "chapter": 8, "points": [70], "requires": ["midline", "cevians"]}, {"id": "projections", "title": "Высота к гипотенузе и три подобных треугольника", "grade": 8, "chapter": 8, "points": [71], "requires": ["similarity-signs", "pythagoras"]}, {"id": "similarity-measure", "title": "Дотянуться до недоступной высоты", "grade": 8, "chapter": 8, "points": [72, 73], "requires": ["similarity-signs", "distance"]}, {"id": "trig-right", "title": "Синус и косинус: сначала выбери угол", "grade": 8, "chapter": 8, "points": [74, 75], "requires": ["similarity-signs", "pythagoras"]}, {"id": "circle-position", "title": "Две окружности: когда они встретятся", "grade": 8, "chapter": 9, "points": [76, 77, 78], "requires": ["distance", "compass"]}, {"id": "inscribed", "title": "Вписанный угол видит дугу", "grade": 8, "chapter": 9, "points": [79, 80], "requires": ["triangle-angles", "compass"]}, {"id": "chord-angles", "title": "Углы и произведения отрезков", "grade": 8, "chapter": 9, "points": [81], "requires": ["inscribed", "similarity-signs"]}, {"id": "cyclic-quad", "title": "Когда у четырёхугольника есть окружность", "grade": 8, "chapter": 9, "points": [82, 83], "requires": ["inscribed", "chords-tangent"]}, {"id": "vectors", "title": "Вектор: переносим направление и длину", "grade": 9, "chapter": 10, "points": [84, 85, 86], "requires": ["axis", "parallelogram"]}, {"id": "vector-add", "title": "Маршрут векторов и его итог", "grade": 9, "chapter": 10, "points": [87, 88, 89, 90], "requires": ["vectors"]}, {"id": "vector-scale", "title": "Число меняет длину и направление вектора", "grade": 9, "chapter": 10, "points": [91, 92], "requires": ["vector-add"]}, {"id": "vector-basis", "title": "Два направления как система отсчёта", "grade": 9, "chapter": 11, "points": [93, 94], "requires": ["vector-scale"]}, {"id": "coordinates", "title": "Координаты помогают доказать геометрию", "grade": 9, "chapter": 11, "points": [95, 96], "requires": ["vector-basis", "pythagoras"]}, {"id": "line-circle-equations", "title": "Уравнение как условие принадлежности", "grade": 9, "chapter": 11, "points": [97, 98, 99], "requires": ["coordinates", "compass"]}, {"id": "trig-circle", "title": "Тригонометрия выходит за пределы острого угла", "grade": 9, "chapter": 12, "points": [100, 101, 102, 103], "requires": ["trig-right", "coordinates"]}, {"id": "area-sine", "title": "Площадь через две стороны и угол", "grade": 9, "chapter": 12, "points": [104], "requires": ["trig-circle", "area-triangle"]}, {"id": "sine-rule", "title": "Теорема синусов и описанная окружность", "grade": 9, "chapter": 12, "points": [105], "requires": ["area-sine", "inscribed"]}, {"id": "cosine-rule", "title": "Пифагор с поправкой на угол", "grade": 9, "chapter": 12, "points": [106], "requires": ["trig-circle", "coordinates"]}, {"id": "solve-triangle", "title": "Выбираем метод для целого треугольника", "grade": 9, "chapter": 12, "points": [107, 108], "requires": ["sine-rule", "cosine-rule"]}, {"id": "dot-product", "title": "Скалярное произведение видит угол", "grade": 9, "chapter": 12, "points": [109, 110, 111, 112], "requires": ["cosine-rule", "vector-basis"]}, {"id": "regular-polygons", "title": "Правильный многоугольник из равных секторов", "grade": 9, "chapter": 13, "points": [113, 114, 115, 116, 117], "requires": ["triangle-circles", "trig-right"]}, {"id": "circle-metric", "title": "Дуга, радиан и сектор", "grade": 9, "chapter": 13, "points": [118, 119, 120, 121], "requires": ["regular-polygons", "area-basics"]}, {"id": "movement", "title": "Что мы раньше называли наложением", "grade": 9, "chapter": 14, "points": [122, 123, 124], "requires": ["axis", "central"]}, {"id": "translation-rotation", "title": "Перенос и поворот: один закон для всех точек", "grade": 9, "chapter": 14, "points": [125, 126], "requires": ["movement", "vectors"]}, {"id": "symmetry-method", "title": "Симметрия как способ найти короткий путь", "grade": 9, "chapter": 14, "points": [127, 128, 129], "requires": ["movement", "distance"]}, {"id": "polygon-similarity", "title": "От треугольников к подобным фигурам", "grade": 9, "chapter": 15, "points": [130, 131, 132], "requires": ["similarity-signs", "area-basics"]}, {"id": "homothety", "title": "Гомотетия: центр и коэффициент", "grade": 9, "chapter": 15, "points": [133, 134, 135], "requires": ["vector-scale", "polygon-similarity"]}, {"id": "similarity-method", "title": "Одна задача на нескольких языках", "grade": 9, "chapter": 15, "points": [136, 137], "requires": ["homothety", "midline"]}], "investigation": "Проведи через C параллельную AB. Передвинь A, B и C. Чем это отличается от линии, поставленной на глаз?", "experiment": null, "simCards": [[640, 1, ""], [641, 1, "а"], [641, 2, "б"], [641, 3, "в"], [642, 1, ""], [643, 1, "а"], [643, 2, "б"], [644, 1, ""], [645, 1, ""], [646, 1, ""], [647, 1, ""], [648, 1, ""], [649, 1, ""], [650, 1, ""], [651, 1, ""], [652, 1, ""], [653, 1, ""], [654, 1, ""], [655, 1, ""], [656, 1, ""], [657, 1, ""], [658, 1, "а"], [658, 2, "б"], [659, 1, "а"], [659, 2, "б"], [659, 3, "в"], [660, 1, "а"], [660, 2, "б"], [660, 3, "в"], [661, 1, ""], [662, 1, "а"], [662, 2, "б"], [663, 1, ""], [664, 1, "а"], [664, 2, "б"], [664, 3, "в"], [665, 1, ""], [666, 1, ""], [667, 1, "а"], [667, 2, "б"], [668, 1, ""], [669, 1, ""], [670, 1, ""], [671, 1, "а"], [671, 2, "б"], [672, 1, ""], [673, 1, ""], [674, 1, ""], [675, 1, ""], [676, 1, ""], [677, 1, ""], [678, 1, "а"], [678, 2, "б"], [678, 3, "в"], [678, 4, "г"], [678, 5, "д"], [679, 1, ""], [680, 1, "а"], [680, 2, "б"], [681, 1, ""], [682, 1, ""], [683, 1, ""], [684, 1, ""], [685, 1, ""], [686, 1, ""], [687, 1, ""], [688, 1, ""], [689, 1, ""], [690, 1, ""], [691, 1, "а"], [691, 2, "б"], [691, 3, "в"], [692, 1, ""], [693, 1, ""], [694, 1, ""], [695, 1, ""], [696, 1, ""], [697, 1, "а"], [697, 2, "б"], [697, 3, "в"], [697, 4, "г"], [698, 1, "а"], [698, 2, "б"], [698, 3, "в"], [698, 4, "г"], [698, 5, "д"], [698, 6, "е"], [699, 1, "а"], [699, 2, "б"], [699, 3, "в"], [699, 4, "г"], [700, 1, "а"], [700, 2, "б"], [701, 1, "а"], [701, 2, "б"], [702, 1, ""], [703, 1, ""], [704, 1, "а"], [704, 2, "б"], [705, 1, ""], [706, 1, ""], [707, 1, ""], [708, 1, ""], [709, 1, ""], [710, 1, ""], [711, 1, ""], [712, 1, ""], [713, 1, ""], [714, 1, ""], [715, 1, ""], [716, 1, ""], [717, 1, ""], [718, 1, "а"], [718, 2, "б"], [719, 1, "а"], [719, 2, "б"], [720, 1, ""], [721, 1, ""], [722, 1, ""], [723, 1, ""], [724, 1, ""], [725, 1, ""], [726, 1, ""], [727, 1, ""], [728, 1, ""], [729, 1, ""], [730, 1, ""], [731, 1, ""], [732, 1, ""], [733, 1, ""], [734, 1, ""], [735, 1, ""], [736, 1, ""]], "simUnits": [{"id": "similarity", "title": "Подобие: длины и площади меняются по-разному", "grade": 8, "chapter": 8, "points": [63, 64, 65], "requires": ["area-triangle", "triangle-signs"]}, {"id": "similarity-signs", "title": "Как доказать подобие", "grade": 8, "chapter": 8, "points": [66, 67, 68], "requires": ["similarity", "triangle-angles"]}, {"id": "midline", "title": "Средняя линия и метод параллельной", "grade": 8, "chapter": 8, "points": [69], "requires": ["similarity-signs"]}, {"id": "centers", "title": "Четыре центра: каждому своя роль", "grade": 8, "chapter": 8, "points": [70], "requires": ["midline", "cevians"]}, {"id": "projections", "title": "Высота к гипотенузе и три подобных треугольника", "grade": 8, "chapter": 8, "points": [71], "requires": ["similarity-signs", "pythagoras"]}, {"id": "similarity-measure", "title": "Дотянуться до недоступной высоты", "grade": 8, "chapter": 8, "points": [72, 73], "requires": ["similarity-signs", "distance"]}, {"id": "trig-right", "title": "Синус и косинус: сначала выбери угол", "grade": 8, "chapter": 8, "points": [74, 75], "requires": ["similarity-signs", "pythagoras"]}]};</script><script>(function(root){'use strict';
 const EPS=1e-8, add=(a,b)=>({x:a.x+b.x,y:a.y+b.y}),sub=(a,b)=>({x:a.x-b.x,y:a.y-b.y}),mul=(a,k)=>({x:a.x*k,y:a.y*k}),dot=(a,b)=>a.x*b.x+a.y*b.y,cross=(a,b)=>a.x*b.y-a.y*b.x,norm=a=>Math.hypot(a.x,a.y),dist=(a,b)=>norm(sub(a,b)),unit=a=>mul(a,1/(norm(a)||1)),rot=a=>({x:-a.y,y:a.x});
 function foot(p,a,b){const v=sub(b,a),q=dot(v,v);return q<EPS?null:add(a,mul(v,dot(sub(p,a),v)/q));}
 function angle(a,o,b){const u=sub(a,o),v=sub(b,o);if(norm(u)*norm(v)<EPS)return null;return Math.acos(Math.max(-1,Math.min(1,dot(u,v)/norm(u)/norm(v))))*180/Math.PI;}
@@ -3203,8 +3240,24 @@ function mount(el,kind){
 }
 root.GeoExperiments={mount};})(window);
 </script><script>(function(root){'use strict';
-const T=(q,a,steps,meta)=>({question:q,answer:a,steps:steps.map(s=>({question:s[0],answer:s[1],reason:s[2]})),meta:meta||{}}), S=(q,a,w)=>[q,a,w];
-function task(kind,seed){seed=Math.abs(Math.floor(seed||0));const x=2+seed%7,y=3+(seed*3)%5,k=2+(seed*5)%3,v=seed%3,tr=[[3,4,5],[5,12,13],[8,15,17]][v],a=tr[0]*k,b=tr[1]*k,c=tr[2]*k,A=20+seed%10*5,B=35+(seed*2)%9*5;let q,r,n,h,p;
+function answerFormat(a){
+ if(Array.isArray(a))return 'coords';
+ if(typeof a==='string')return ['да','нет'].includes(a)?'boolean':'text';
+ if(!Number.isInteger(a)){
+  if(Math.abs(a/Math.PI-Math.round(a/Math.PI))<1e-9)return 'pi';
+  if(Math.abs(a*a-Math.round(a*a))<1e-8)return 'radical';
+ }
+ return 'rational';
+}
+const T=(q,a,steps,meta)=>({question:q,answer:a,steps:steps.map(s=>({question:s[0],answer:s[1],reason:s[2]})),meta:{format:answerFormat(a),...meta}}), S=(q,a,w)=>[q,a,w];
+function task(kind,seed){seed=Math.abs(Math.floor(seed||0));const x=2+seed%7,rawY=3+(seed*3)%5,k=2+(seed*5)%3,v=seed%3,tr=[[3,4,5],[5,12,13],[8,15,17]][v],a=tr[0]*k,b=tr[1]*k,c=tr[2]*k,angle=20+seed%10*5,A=angle===30&&kind==="rhombus"?35:angle===60&&['parallel-angles','cyclic'].includes(kind)?55:angle,B=35+(seed*2)%9*5;let q,r,n,h,p;
+let y=rawY;
+if(['projection','parallelogram','shadow','length','area','compare','vector-add'].includes(kind)){
+ // Keep the original residue mod 5. Moving to the next integer would duplicate
+ // another condition in the same cycle for this x.
+ while(y===x || (kind==='parallelogram'&&x*y===2*(x+y)) ||
+       (kind==='shadow'&&(y===x*k || x+y===x*k || y*k===x+y))) y+=5;
+}
 switch(kind){
 case 'segment':return T('Точка M — середина AB, AM = '+x+' см. Найди AB.',2*x,[S('Сколько равных частей образует середина?',2,'AM=MB по определению.'),S('Умножь длину части на их количество.',2*x,'AB=AM+MB.')]);
 case 'angle':return T('Луч CD делит угол ACB на углы ACD = '+A+'° и DCB = '+B+'°. Найди ACB.',A+B,[S('Какой угол является целым: ACB или ACD?','ACB','Вершина у обоих C; луч CD расположен внутри целого угла.'),S('Сложи две части.',A+B,'Сложение допустимо именно для внутренних неперекрывающихся частей.')]);
@@ -3216,13 +3269,18 @@ case 'perimeter':return T('Стороны треугольника '+a+', '+b+' 
 case 'isosceles':return T('В треугольнике ABC стороны CA и CB равны. CD — биссектриса, D лежит на AB. AD = '+x+' см. Найди AB.',2*x,[S('Равны ли треугольники ACD и BCD? Ответ: да или нет.','да','CA=CB, CD общая, углы ACD и BCD равны; первый признак равенства.'),S('Найди DB.',x,'Соответствующие стороны AD и DB равных треугольников равны.'),S('Найди AB.',2*x,'D лежит между A и B, поэтому AB=AD+DB.')]);
 case 'congruence':q=v===0?'две стороны и угол между ними':v===1?'три стороны':'две стороны и угол, не лежащий между ними';r=v===2?'нет':'да';return T('У двух невырожденных треугольников соответственно равны '+q+'. Всегда ли они равны? Ответ: да или нет.',r,[S('Нужно ли проверять расположение данного угла? Ответ: да или нет.',v===1?'нет':'да','В первом признаке существенно слово «между»; в третьем углы не требуются.'),S('Достаточны ли указанные данные? Ответ: да или нет.',r,'Случай двух сторон и неприлежащего угла неоднозначен.')]);
 case 'radius':return T('Радиус окружности '+x+' см. Хорда проходит через центр. Найди её длину.',2*x,[S('Как называется хорда через центр?','диаметр','Диаметр состоит из двух радиусов.'),S('Удвой радиус.',2*x,'Это самая длинная хорда.')]);
-case 'parallel':return T('Накрест лежащие углы при двух прямых и секущей равны '+A+'° и '+A+'°. Параллельны ли прямые? Ответ: да или нет.','да',[S('Равны ли сравниваемые углы? Ответ: да или нет.','да','Численные значения совпали.'),S('Применим ли признак параллельности? Ответ: да или нет.','да','Нужна именно указанная пара накрест лежащих углов.')]);
+case 'parallel':{
+ const other=seed%2?A:A+10, verdict=other===A?'да':'нет';
+ return T(`Накрест лежащие углы при двух прямых и секущей равны ${A}° и ${other}°. Параллельны ли прямые?`,verdict,[
+  S('Найди разность большего и меньшего углов.',other-A,'Сравни оба угла из условия.'),
+  S('Могут ли прямые быть параллельны?',verdict,'При параллельных прямых накрест лежащие углы равны. Верно и обратное утверждение.')]);
+}
 case 'parallel-angles':return T('Две параллельные прямые пересечены секущей. Один односторонний внутренний угол равен '+(A+30)+'°. Найди другой.',150-A,[S('Чему равна сумма односторонних внутренних углов?',180,'При параллельности сумма равна развёрнутому углу.'),S('Вычти известное значение.',150-A,'Не перепутай односторонние углы с накрест лежащими.')]);
 case 'triangle-angle':return T('Два угла треугольника равны '+A+'° и '+B+'°. Найди внешний угол при третьей вершине.',A+B,[S('Найди третий внутренний угол.',180-A-B,'Сумма внутренних углов равна 180°.'),S('Найди смежный с ним внешний угол.',A+B,'Получилась сумма двух удалённых внутренних углов.')]);
 case 'right30':return T('В прямоугольном треугольнике гипотенуза '+(2*x)+' см, один острый угол 30°. Найди катет против 30°.',x,[S('Какую долю гипотенузы составляет искомый катет?',.5,'Это специальное свойство угла 30°.'),S('Найди длину катета.',x,'Не применяй это к прилежащему катету.')]);
 case 'distance':return T('Из P на прямую проведён перпендикуляр PH = '+x+' см и наклонная PA = '+(x+y)+' см. Чему равно расстояние от P до прямой?',x,[S('Какой отрезок задаёт расстояние: PH или PA?','PH','Расстояние измеряется по перпендикуляру.'),S('Запиши его длину.',x,'Наклонная нужна для сравнения, а не для определения расстояния.')]);
-case 'locus':return T('Точка P внутри угла лежит на биссектрисе. Перпендикуляр от P к одной стороне равен '+x+' см. Найди расстояние до другой стороны.',x,[S('Равны ли расстояния до сторон? Ответ: да или нет.','да','Используем свойство точки биссектрисы.'),S('Запиши второе расстояние.',x,'Оба отрезка должны быть перпендикулярами.')]);
-case 'midpoint':return T('P лежит на серединном перпендикуляре к AB. PA = '+(x+y)+' см. Найди PB.',x+y,[S('Какие длины равны: PA и PB или PA и AB?','PA и PB','Это расстояния от P до концов отрезка.'),S('Запиши PB.',x+y,'Серединный перпендикуляр — место точек с равными расстояниями до A и B.')]);
+case 'locus':return T('Точка P внутри угла лежит на биссектрисе. Перпендикуляр от P к одной стороне равен '+x+' см. Найди сумму расстояний от P до обеих сторон.',2*x,[S('Равны ли расстояния до сторон? Ответ: да или нет.','да','Используем свойство точки биссектрисы.'),S('Сложи оба расстояния.',2*x,'Оба отрезка должны быть перпендикулярами.')]);
+case 'midpoint':return T('P лежит на серединном перпендикуляре к AB. PA = '+(x+y)+' см. Найди PA + PB.',2*(x+y),[S('Какие длины равны: PA и PB или PA и AB?','PA и PB','Это расстояния от P до концов отрезка.'),S('Сложи расстояния до концов отрезка.',2*(x+y),'Серединный перпендикуляр — место точек с равными расстояниями до A и B.')]);
 case 'tangent':return T('PA и PB — отрезки касательных к окружности из одной точки P. PA = '+(x+y)+' см. Найди PA+PB.',2*(x+y),[S('Найди PB.',x+y,'Отрезки касательных из одной точки равны.'),S('Сложи отрезки.',2*(x+y),'Нужна сумма, а не длина одного касательного отрезка.')]);
 case 'inradius':return T('I — центр вписанной окружности треугольника ABC. Перпендикуляр IH к стороне AB имеет длину '+x+' см. Найди сумму расстояний от I до трёх сторон.',3*x,[S('Чему равно расстояние от I до каждой из двух других сторон?',x,'Центр вписанной окружности лежит на биссектрисах и равноудалён от всех трёх сторон.'),S('Найди сумму трёх расстояний.',3*x,'Каждое расстояние равно радиусу вписанной окружности.')]);
 case 'reflection':return T('Точки P и P′ симметричны относительно прямой l. H — основание перпендикуляра из P к l, PH = '+x+' см. Найди PP′.',2*x,[S('Найди HP′.',x,'Ось симметрии делит отрезок PP′ пополам.'),S('Сложи PH и HP′.',2*x,'H лежит между P и P′, по разные стороны оси.')]);
@@ -3239,7 +3297,13 @@ case 'area-trapezoid':return T('Основания трапеции '+x+' и '+(
 case 'pythagoras':return T('Гипотенуза прямоугольного треугольника '+c+' см, один катет '+a+' см. Найди второй катет.',b,[S('Найди квадрат неизвестного катета.',c*c-a*a,'Вычитаем квадрат известного катета из квадрата гипотенузы.'),S('Извлеки положительный квадратный корень.',b,'Длина положительна.')]);
 case 'heron':return T('Стороны треугольника '+(13*k)+', '+(14*k)+', '+(15*k)+' см. Найди площадь по формуле Герона.',84*k*k,[S('Найди полупериметр.',21*k,'Сначала сложи три стороны и раздели на два.'),S('Найди произведение p(p−a)(p−b)(p−c).',Math.pow(84*k*k,2),'Все множители положительны.'),S('Извлеки квадратный корень.',84*k*k,'Получаем площадь, единица квадратная.')]);
 case 'similarity':return T('Большой треугольник подобен малому, его стороны в '+k+' раза длиннее. Площадь малого '+x+' см². Найди площадь большого.',x*k*k,[S('Во сколько раз различаются площади?',k*k,'Линейный коэффициент возводится в квадрат.'),S('Умножь площадь малого на этот коэффициент.',x*k*k,'Направление сравнения — от малого к большому.')]);
-case 'similarity-signs':return T('У первого треугольника углы '+A+'° и '+B+'°, у второго '+A+'° и '+(180-A-B)+'°. Подобны ли треугольники? Ответ: да или нет.','да',[S('Найди третий угол второго треугольника.',B,'Сумма его углов равна 180°.'),S('Есть ли две пары равных углов? Ответ: да или нет.','да','Подобие по двум углам; порядок перечисления не задаёт соответствие автоматически.')]);
+case 'similarity-signs':{
+ const first=30+seed%4*5, second=50+seed%3*5;
+ const other=180-first-second-(seed%2?0:5);
+ return T(`У первого треугольника углы ${first}° и ${second}°, у второго ${first}° и ${other}°. Подобны ли треугольники?`,seed%2?'да':'нет',[
+  S('Найди третий угол второго треугольника.',180-first-other,'Вычти оба известных угла из 180°.'),
+  S('Есть ли две пары равных углов?',seed%2?'да':'нет','Сопоставь углы по величине. Порядок их перечисления может различаться.')]);
+}
 case 'midline':return T('M и N — середины сторон AC и BC. AB = '+(2*x)+' см. Найди MN.',x,[S('Во сколько раз AB длиннее MN?',2,'Теорема о средней линии.'),S('Раздели AB на два.',x,'MN также параллельна AB.')]);
 case 'centroid':return T('Медиана AM = '+(3*x)+' см. G — пересечение медиан. Найди AG.',2*x,[S('На сколько частей отношения 2:1 делится вся медиана?',3,'От вершины берём две части, от середины — одну.'),S('Найди две части.',2*x,'Не раздели медиану пополам.')]);
 case 'projection':return T('Высота прямоугольного треугольника делит гипотенузу на отрезки '+(x*x)+' и '+(y*y)+' см. Найди высоту.',x*y,[S('Найди квадрат высоты.',x*x*y*y,'h²=pq по подобию треугольников.'),S('Извлеки положительный корень.',x*y,'Корень из x²y² для положительных x,y равен xy.')]);
@@ -3257,13 +3321,44 @@ case 'coordinates':return T('A('+x+'; '+y+'), B('+(x+2*k)+'; '+(y-4*k)+'). На�
 case 'circle-equation':return T('Окружность задана (x−'+x+')²+(y+'+y+')²='+k*k+'. Найди координаты её центра.',[x,-y],[S('Найди первую координату центра.',x,'Сравни с (x−a)².'),S('Найди вторую координату центра.',-y,'Плюс y в скобке означает отрицательную координату центра.')]);
 case 'trig-circle':return T('Угол α тупой, sinα = '+a+'/'+c+'. Найди cosα.',-b/c,[S('Найди cos²α.',b*b/(c*c),'cos²α=1−sin²α.'),S('Выбери корень с правильным знаком.',-b/c,'Во второй четверти косинус отрицателен.')]);
 case 'area-sine':return T('Две стороны треугольника '+(2*x)+' и '+(2*y)+' см, угол между ними 30°. Найди площадь.',x*y,[S('Чему равен sin30°?',.5,'Это точное табличное значение.'),S('Вычисли половину произведения сторон и синуса.',x*y,'В формуле две половины: коэффициент 1/2 и sin30°.')]);
-case 'sine-rule':return T('Сторона a='+x+' см лежит против угла 30°. Найди радиус описанной окружности.',x,[S('Найди диаметр 2R=a/sin30°.',2*x,'Расширенная теорема синусов.'),S('Найди радиус.',x,'Не оставляй в ответе диаметр.')]);
-case 'cosine-rule':return T('Две стороны треугольника равны '+x+' и '+x+' см, угол между ними 60°. Найди третью сторону.',x,[S('Найди её квадрат по теореме косинусов.',x*x,'x²+x²−2x²·cos60°=x².'),S('Найди положительный корень.',x,'Получился равносторонний треугольник.')]);
+case 'sine-rule':{
+ const alpha=[30,45,60,120,135,150][seed%6];
+ const factor=[1,2,3,3,2,1][seed%6], side=factor===1?String(x):x+'√'+factor;
+ const target=factor===1?'diameter':[60,135].includes(alpha)?'side':'radius';
+ const ask={diameter:'Найди диаметр описанной окружности.',radius:'Найди радиус описанной окружности.',side:'Найди сторону b против угла 30°.'};
+ const answer=target==='diameter'?2*x:x;
+ return T(`Сторона a = ${side} см лежит против угла ${alpha}°. ${ask[target]}`,answer,[
+  S('Найди квадрат синуса данного угла.',factor/4,'Используй табличный угол. Синусы дополнительных до 180° углов равны.'),
+  S('Найди диаметр описанной окружности.',2*x,'Раздели сторону a на синус противолежащего угла. Синус угла треугольника положителен.'),
+  ...(target==='diameter'?[]:[S(ask[target],x,target==='side'?'Умножь диаметр на синус угла, который лежит против b.':'Радиус составляет половину диаметра.')])
+ ],{alpha,side,target,factor,coefficient:x});
+}
+case 'cosine-rule':{
+ const scale=1+Math.floor(seed/6)%4;
+ if(v===2){
+  const [b,c,a]=(seed%2?[5,6,8]:[4,7,8]).map(n=>n*scale);
+  return T(`В треугольнике AB = ${b}, AC = ${c}, BC = ${a}. Найди cos ∠BAC.`,(b*b+c*c-a*a)/(2*b*c),[
+   S('Найди AB² + AC² − BC².',b*b+c*c-a*a,'BC лежит против искомого угла. Именно её квадрат вычитается.'),
+   S('Раздели результат на удвоенное произведение AB и AC.',(b*b+c*c-a*a)/(2*b*c),'Вырази косинус из теоремы косинусов.')],{target:'cosine',b,c,a});
+ }
+ const [b,c]=(v===0?(seed%2?[5,8]:[3,8]):(seed%2?[3,5]:[7,8])).map(n=>n*scale);
+ const angle=v===0?60:120, correction=v===0?-b*c:b*c, square=b*b+c*c+correction;
+ return T(`Две стороны треугольника равны ${b} и ${c} см, угол между ними ${angle}°. Найди третью сторону.`,Math.sqrt(square),[
+  S('Чему равен косинус угла между сторонами?',v===0?.5:-.5,'Проверь знак по положению угла на единичной окружности.'),
+  S('Найди квадрат третьей стороны.',square,'Из суммы квадратов вычти удвоенное произведение сторон и косинуса.'),
+  S('Найди длину стороны.',Math.sqrt(square),'Извлеки положительный корень.')],{target:'length',angle,b,c,correction});
+}
 case 'solve-triangle':return T('В треугольнике один угол 30°, второй 60°, сторона против 30° равна '+x+' см. Найди сторону против третьего угла.',2*x,[S('Найди третий угол.',90,'Сумма углов равна 180°.'),S('Найди гипотенузу.',2*x,'Катет против 30° — половина гипотенузы.')]);
 case 'dot':return T('u=('+x+'; '+y+'), v=('+y+'; '+(-x)+'). Найди скалярное произведение.',0,[S('Умножь первые координаты.',x*y,'Перемножаем координаты одинаковых направлений.'),S('Умножь вторые координаты.',-x*y,'У второго произведения знак отрицательный.'),S('Сложи произведения.',0,'Векторы ненулевые, значит они перпендикулярны.')]);
-case 'regular':n=4;r=x;return T('Периметр квадрата '+(8*x)+' см, радиус вписанной окружности '+r+' см. Найди площадь через разбиение на четыре центральных треугольника.',4*x*x,[S('Найди сумму оснований четырёх треугольников.',8*x,'Это периметр квадрата.'),S('Умножь её на общую высоту и раздели пополам.',4*x*x,'S=Pr/2. Радиус согласован со стороной: r=a/2.')]);
+case 'regular':{
+ n=[5,6,8,10,12][seed%5];
+ const side=3+Math.floor(seed/5)%6;
+ return T(`Центральный угол правильного многоугольника равен ${360/n}°, сторона ${side} см. Найди периметр.`,n*side,[
+  S('Сколько таких углов образуют полный оборот?',n,'Полный оборот разделён на равные центральные углы.'),
+  S('Найди периметр многоугольника.',n*side,'Умножь число сторон на длину каждой из них.')],{n,side});
+}
 case 'arc':return T('Радиус круга '+(6*x)+' см. Найди длину дуги в 60°. Можно использовать pi или π.',2*Math.PI*x,[S('Найди длину всей окружности.',12*Math.PI*x,'Длина 2πR.'),S('Возьми одну шестую окружности.',2*Math.PI*x,'60° — шестая часть полного оборота.')]);
-case 'movement':return T('Отображение переводит каждую точку (x;y) в ('+k+'x;'+k+'y). Это движение? Ответ: да или нет.','нет',[S('Во сколько раз меняются расстояния?',k,'Обе координаты увеличиваются в одинаковое число раз.'),S('Сохраняются ли все расстояния? Ответ: да или нет.','нет','Движение сохраняет длины без изменения масштаба.')]);
+case 'movement':if(seed%2)return T('Каждая точка (x; y) переходит в (−x; −y). Является ли это преобразование движением?','да',[S('Во сколько раз изменяется расстояние между двумя точками?',1,'Обе разности координат меняют знак. Сравни квадраты разностей.'),S('Сохраняются ли все расстояния?','да','Поворот на 180° сохраняет расстояния.')],{rotation:true});return T('Отображение переводит каждую точку (x;y) в ('+k+'x;'+k+'y). Это движение? Ответ: да или нет.','нет',[S('Во сколько раз меняются расстояния?',k,'Обе координаты увеличиваются в одинаковое число раз.'),S('Сохраняются ли все расстояния? Ответ: да или нет.','нет','Движение сохраняет длины без изменения масштаба.')]);
 case 'translation':return T('A('+x+'; '+y+') переносят на вектор ('+(-k)+'; '+(2*k)+'). Найди A′.',[x-k,y+2*k],[S('Найди x′.',x-k,'Прибавь первую координату вектора переноса.'),S('Найди y′.',y+2*k,'Прибавь вторую координату; правило одинаково для всех точек.')]);
 case 'reflection-path':return T('A(0;'+a+'), B('+b+';'+a+'). Путь A–M–B касается оси x в точке M. Найди минимальную длину. Ответ можно записать sqrt(...).',Math.hypot(b,2*a),[S('Отразим B относительно оси x. Какова координата y у B′?',-a,'Отражение сохраняет MB.'),S('Найди квадрат AB′.',b*b+4*a*a,'Горизонтальная разность b, вертикальная 2a.'),S('Найди длину AB′.',Math.hypot(b,2*a),'Прямая AB′ пересекает ось x, поэтому минимум достижим.')]);
 case 'scale-area':return T('Площади двух подобных многоугольников относятся как '+k*k+':1. Периметр меньшего '+(2*x)+' см. Найди периметр большего.',2*x*k,[S('Найди коэффициент подобия от меньшего к большему.',k,'Из отношения площадей извлекаем корень.'),S('Умножь периметр меньшего.',2*x*k,'Периметр — линейная величина.')]);
@@ -3292,26 +3387,53 @@ function number(value){
  function expr(){let v=term();while(tok[i]==='+'||tok[i]==='-'){const op=tok[i++],w=term();v=finite(op==='+'?v+w:v-w);}return v;}
  const out=expr();if(i!==tok.length)failure('format','Проверь порядок действий и скобки.');return finite(out);
 }
-function check(value,a){
+// The calculator remains available for exploration. Grading accepts final forms only.
+function finalNumber(raw,format){
+ const normalized=raw.toLowerCase().replace(/[,]/g,'.').replace(/[−–]/g,'-').replace(/[·×]/g,'*').replace(/π/g,'pi').replace(/√\s*(\d+)/g,'sqrt($1)').replace(/√/g,'sqrt');
+ const s=normalized.replace(/\s/g,'').replace(/(\d)(pi|sqrt)/g,'$1*$2');
+ const rational=/^[+-]?(?:\d+(?:\.\d*)?|\.\d+|\d+\/[+-]?\d+)$/.test(s);
+ const pi=format==='pi' && /^[+-]?(?:\d+(?:\.\d+)?\*)?pi(?:\/\d+)?$/.test(s);
+ const radical=format==='radical' && /^[+-]?(?:\d+\*)?sqrt\(\d+\)(?:\/\d+)?$/.test(s);
+ if(/\d\s+\d/.test(normalized)||!(rational||pi||radical)){
+  // Retain existing messages for division by zero and other undefined inputs.
+  try{number(s);}catch(e){if(e.kind==='domain')throw e;}
+  const e=new Error('Вычисли выражение до конца и запиши итоговое число.');e.kind='format';throw e;
+ }
+ return number(s);
+}
+function check(value,a,format=answerFormat(a)){
  const raw=String(value).trim();if(!raw)return {status:'empty',message:'Сначала введи ответ.'};
  if(Array.isArray(a)){const parts=raw.split(';');if(parts.length!==a.length)return {status:'format',message:'Раздели координаты точкой с запятой: например, 2; −3.'};const results=parts.map((x,i)=>check(x,a[i]));return results.find(x=>!['correct','wrong'].includes(x.status))||{status:results.every(x=>x.status==='correct')?'correct':'wrong'};}
  if(typeof a==='string'){const norm=x=>String(x).trim().toLowerCase().replace(/[′']/g,'').replace(/\s+/g,' ');const n=norm(value),wanted=norm(a);if(['да','нет'].includes(wanted)&&!['да','нет'].includes(n))return {status:'format',message:'Ответь «да» или «нет».'};return {status:n===wanted?'correct':'wrong'};}
- try{const n=number(raw);return {status:Math.abs(n-a)<=(Number.isInteger(a)?1e-8:0.00051)?'correct':'wrong',value:n};}catch(e){return {status:e.kind||'format',message:e.message};}
+ try{const n=finalNumber(raw,format);return {status:Math.abs(n-a)<=(Number.isInteger(a)?1e-8:0.00051)?'correct':'wrong',value:n};}catch(e){return {status:e.kind||'format',message:e.message};}
 }
 function equal(value,a){return check(value,a).status==='correct';}
 function format(a){return Array.isArray(a)?a.map(format).join('; '):typeof a==='number'?(Number.isInteger(a)?String(a):String(Number(a.toFixed(6)))):a;}
 function fingerprint(t){return JSON.stringify([t.question,t.answer]);}
-const api={task,number,equal,check,format,fingerprint};root.GeoTasks=api;if(typeof module!=='undefined')module.exports=api;
+const api={task,answerFormat,number,equal,check,format,fingerprint};root.GeoTasks=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>/* Additional authored conditions. Existing GeoTasks conditions remain available to saved attempts. */
 (function(root){'use strict';
+const formats=root.GeoTasks||(typeof require==='function'?require('./tasks.js'):null);
 const S=(question,answer,reason)=>({question,answer,reason});
 const scene=(points,segments=[],polygons=[],extra={})=>({points,segments,polygons,...extra});
 const tri=(a=4,b=3)=>scene({A:[0,0],B:[a,0],C:[0,b]},[],[['A','B','C']]);
 const pair=(ab=4,ac=5,bc=6)=>{const cx=(ab*ab+ac*ac-bc*bc)/(2*ab),cy=Math.sqrt(ac*ac-cx*cx),shift=2*ab+3;return scene({A:[0,0],B:[ab,0],C:[cx,cy],D:[shift,0],E:[shift+ab,0],F:[shift+cx,cy]},[],[['A','B','C'],['D','E','F']],{caption:'Соответствующие вершины A↔D, B↔E, C↔F. Используй данные из текста, а не измерение экрана.'});};
-const task=(q,a,steps,fig,type)=>({question:q,answer:a,steps,meta:{scene:fig,learningType:type}});
+const task=(q,a,steps,fig,type)=>({question:q,answer:a,steps,meta:{format:formats?.answerFormat(a),scene:fig,learningType:type}});
 const supported=['segments','triangle-sas','triangle-signs','pythagoras','heron','trig-right','trig-circle','movement','symmetry-method','dot-product','vector-basis','solve-triangle'];
 function make(id,seed){const n=Math.abs(Math.trunc(seed||0)),v=n%3,k=1+Math.floor(n/3)%5,x=2+Math.floor(n/3)%7;
+ // Keep the initial examples and alternate the assumptions on later attempts.
+ if(n%6>=3){
+  if(id==='segments'&&v===1)return task('Две прямые a и b проходят через разные точки P и Q, каждая через обе точки. Совпадают ли прямые?','да',[S('Сколько прямых проходит через обе точки?',1,'P и Q различны.'),S('Должны ли прямые совпасть?','да','И a, и b — прямая PQ.')],scene({P:[0,0],Q:[5,2]},[['P','Q']]),'uniqueness');
+  if(id==='segments'&&v===2)return task('Точки A и B различны. Определяют ли они единственную прямую?','да',[S('Сколько различных точек задано?',2,'A и B не совпадают.'),S('Однозначно ли определена прямая AB?','да','Достаточно двух различных точек.')],scene({A:[0,0],B:[3,1]},[['A','B']]),'distinct');
+  if(id==='triangle-sas'&&v===1)return task('AB = DE, AC = DF, ∠BAC = ∠EDF. Достаточно ли данных для равенства треугольников?','да',[S('Между заданными сторонами лежат равные углы?','да','Общие вершины сторон — A и D.'),S('Применим ли первый признак?','да','Совпали две стороны и угол между ними.')],pair(),'included-angle');
+  if(id==='triangle-signs'&&v===2)return task('В ABC и DEF все соответствующие углы равны. Известно, что AB = DE. Равны ли треугольники?','да',[S('Равны ли углы при концах этих сторон?','да','При A и D, при B и E углы попарно равны.'),S('Применим ли второй признак?','да','Задана сторона и два прилежащих угла.')],pair(),'asa');
+  if(id==='pythagoras'&&v===2)return task('Стороны треугольника '+3*k+', '+4*k+', '+5*k+'. Является ли он прямоугольным?','да',[S('Найди сумму квадратов меньших сторон.',25*k*k,'Возведи в квадрат каждую длину.'),S('Найди квадрат большей стороны.',25*k*k,'Сравни результаты.'),S('Применима ли обратная теорема Пифагора?','да','Квадрат большей стороны равен сумме квадратов двух других.')],tri(3*k,4*k),'converse');
+  if(id==='heron'&&v===2)return task('Можно ли найти положительную площадь треугольника со сторонами '+3*k+', '+4*k+', '+6*k+'?','да',[S('Чему равна сумма меньших длин?',7*k,'Сравни её с наибольшей длиной.'),S('Есть ли невырожденный треугольник?','да','Сумма меньших длин больше третьей.')],scene({A:[0,0],B:[6*k,0],C:[43*k/12,Math.sqrt(16-(43/12)**2)*k]},[],[['A','B','C']]),'existence');
+  if(id==='movement'&&v===0)return task('Точку A оставили на месте, а B перенесли на вектор ('+x+'; 0) вдоль луча AB вправо. Изменилось ли расстояние между A и B?','да',[S('Одинаковые ли перемещения у A и B?','нет','A неподвижна.'),S('Увеличилась ли длина отрезка?','да','Точка B сдвинулась дальше от A.')],scene({A:[0,0],B:[3,0],C:[3+x,0]},[['A','B'],['B','C',{arrow:true}]],[],{pointLabels:{C:'B′'}}),'one-end');
+  if(id==='vector-basis'&&v===1)return task('a = (1; 0), b = (2; 0). Можно ли получить p = (5; 0) как u·a + v·b?','да',[S('Пусть u = 1. Чему должно равняться v?',2,'По первой координате 1 + 2v = 5.'),S('Удовлетворяет ли пара второй координате?','да','Обе вторые координаты нулевые.')],scene({O:[0,0],A:[1,0],B:[2,0],P:[5,0]},[['O','P',{arrow:true}]]),'in-span');
+  if(id==='vector-basis'&&v===2)return task('a = (1; 0), b = (0; 2), p = (3; 4). Единственно ли разложение p = u·a + v·b?','да',[S('Чему равен u?',3,'Первая координата зависит только от u.'),S('Чему равен v?',2,'Сравни вторые координаты.'),S('Получилась ли единственная пара?','да','Векторы неколлинеарны.')],scene({O:[0,0],A:[1,0],B:[0,2],P:[3,4]},[['O','A',{arrow:true}],['O','B',{arrow:true}],['O','P',{arrow:true}]]),'unique');
+ }
  if(id==='segments'){
   if(v===0)return task('A и B — две различные точки. Сколько различных прямых можно провести через обе точки?',1,[S('Даны две различные точки? Ответь «да» или «нет».','да','Совпадение точек изменило бы условие.'),S('Сколько прямых проходит через две различные точки?',1,'Это основное свойство прямой.')],scene({A:[0,0],B:[5,2]},[['A','B']]),'two-points');
   if(v===1)return task('Прямые a и b проходят через две различные точки P и Q. Могут ли a и b быть различными? Ответь «да» или «нет».','нет',[S('Сколько прямых допускают две различные точки P и Q?',1,'Единственность относится к одной паре различных точек.'),S('Могут ли a и b различаться?','нет','Обе прямые должны совпасть с единственной прямой PQ.')],scene({P:[0,0],Q:[5,2]},[['P','Q']]),'uniqueness');
@@ -3344,9 +3466,9 @@ function make(id,seed){const n=Math.abs(Math.trunc(seed||0)),v=n%3,k=1+Math.floo
   if(v===1)return task(`Все координаты умножили на ${k+1}. Было AB=${x}. Найди A′B′ и реши, является ли преобразование движением. В ответ введи длину A′B′.`,x*(k+1),[S('Во сколько раз изменились расстояния?',k+1,'Масштабирование одинаково по двум осям.'),S('Найди A′B′.',x*(k+1),'Масштаб не равен 1: длины изменились, это не движение.')],scene({O:[0,0],A:[1,1],B:[1+x,1],A1:[k+1,k+1],B1:[(1+x)*(k+1),k+1]},[['A','B'],['A1','B1'],['O','A1',{dashed:true}],['O','B1',{dashed:true}]],[],{pointLabels:{A1:'A′',B1:'B′'}}),'scale-counterexample');
   return task(`Точка A(${x}; ${k}) отражается относительно оси x. Найди координаты A′.`,[x,-k],[S('Какая x-координата образа?',x,'Она остаётся прежней.'),S('Какая y-координата образа?',-k,'Меняется знак, расстояние до оси сохраняется.')],scene({A:[x,k],A1:[x,-k]},[['A','A1']],[],{axes:true,pointLabels:{A1:'A′'}}),'reflection');
  }
- if(id==='symmetry-method'){const d=6*k,h=3*k,j=4*k,base={A:[0,h],B:[d,j],M:[d*.3,0]},segments=[['A','M'],['M','B']],initial=(lastStep)=>scene(base,segments,[],{axes:true,caption:'M — произвольная точка оси, её нужное положение предстоит найти.',reveals:[{step:1,points:{D:[d,-j]},segments:[['M','D',{dashed:true}]]},{step:lastStep,points:{M0:[d*h/(h+j),0]},pointLabels:{M0:'M₀'},segments:[['A','D',{dashed:true}]]}]});
-  if(v===0)return task(`A(0;${h}), B(${d};${j}), M на оси x. Найди минимальное AM+MB. Можно записать корень.`,Math.hypot(d,h+j),[S('Какая y-координата отражения D точки B?',-j,'Ось x сохраняет x и меняет знак y.'),S('Найди квадрат AD.',d*d+(h+j)**2,'Разность y-координат равна h+j.'),S('Найди AD.',Math.hypot(d,h+j),'Отрезок AD пересекает ось: минимум достижим.')],initial(3),'minimum-length');
-  if(v===1)return task(`A(0;${h}), B(${d};${j}), M на оси x. Найди x точки M, при которой AM+MB минимально.`,d*h/(h+j),[S('Высоты A и отражённой B находятся в отношении h:(h+j). Чему равно h/(h+j)?',h/(h+j),'Ось делит отрезок между противоположными полуплоскостями.'),S('Умножь эту долю на горизонтальную разность координат.',d*h/(h+j),'M — пересечение AD с осью x.')],initial(2),'minimum-location');
+ if(id==='symmetry-method'){const d=6*k,h=3*k,j=4*k,base={A:[0,h],B:[d,j],M:[d*.3,0]},segments=[['A','M'],['M','B']],initial=(lastStep)=>scene(base,segments,[],{axes:true,caption:'M — произвольная точка оси, её нужное положение предстоит найти.',reveals:[{step:1,points:{D:[d,-j]},pointLabels:{D:"B′"},segments:[['M','D',{dashed:true}]]},{step:lastStep,points:{M0:[d*h/(h+j),0]},pointLabels:{M0:'M₀'},segments:[['A','D',{dashed:true}]]}]});
+  if(v===0)return task(`A(0;${h}), B(${d};${j}), M на оси x. Найди минимальное AM+MB. Можно записать корень.`,Math.hypot(d,h+j),[S('Какая y-координата отражения B′ точки B?',-j,'Ось x сохраняет x и меняет знак y.'),S('Найди квадрат AB′.',d*d+(h+j)**2,'Разность y-координат равна h+j.'),S('Найди AB′.',Math.hypot(d,h+j),'Отрезок AB′ пересекает ось: минимум достижим.')],initial(3),'minimum-length');
+  if(v===1)return task(`A(0;${h}), B(${d};${j}), M на оси x. Найди x точки M, при которой AM+MB минимально.`,d*h/(h+j),[S('Высоты A и отражённой B находятся в отношении h:(h+j). Чему равно h/(h+j)?',h/(h+j),'Ось делит отрезок между противоположными полуплоскостями.'),S('Умножь эту долю на горизонтальную разность координат.',d*h/(h+j),'M — пересечение AB′ с осью x.')],initial(2),'minimum-location');
   return task(`A(0;${h}), B(${d};−${j}) по разные стороны оси x. M на оси. Найди минимальное AM+MB.`,Math.hypot(d,h+j),[S('Пересекает ли отрезок AB ось x? Ответь «да» или «нет».','да','Его концы лежат в разных открытых полуплоскостях.'),S('Найди длину AB.',Math.hypot(d,h+j),'Прямой путь уже пересекает ось: дополнительное отражение здесь не требуется.')],scene({A:[0,h],B:[d,-j],M:[d*h/(h+j),0]},[['A','B']],[],{axes:true}),'opposite-halfplanes');
  }
  if(id==='dot-product'){
@@ -3449,7 +3571,7 @@ function model(id,v={}){
  if(id==='solve-triangle'){const mode=v.mode??'sss';if(mode==='sss'){c=v.c??5;s=fromSides(3,4,c);if(!s){s=scene({A:[0,0],B:[c,0]});line(s,'A','B');s.valid=false;return output(s,{solutions:0},'Стороны 3, 4 и c не образуют невырожденный треугольник.');}m=measures(s);return output(s,{solutions:1,...m},`Стороны 3, 4, ${fmt(c)}: один треугольник с точностью до движения. Угол C=${fmt(m.C)}°.`);}t=rad(v.angle??30);const A=[0,0],C=mul(unit(t),5),dis=9-C[1]*C[1];s=scene({A,C});line(s,'A','C');let roots=dis<-EPS?[]:[C[0]+Math.sqrt(Math.max(0,dis)),C[0]-Math.sqrt(Math.max(0,dis))].filter((z,i,a)=>z>EPS&&(i===0||Math.abs(z-a[0])>EPS));roots.forEach((z,i)=>{s.points[i?'D':'B']=[z,0];s.polygons.push(['A',i?'D':'B','C']);});s.valid=roots.length>0;return output(s,{solutions:roots.length},`AC=5, BC=3, ∠A=${fmt(deg(t))}°. Допустимых положений B: ${roots.length}.`,'Две стороны и неприлежащий угол могут давать два решения, одно или ни одного.');}
  if(id==='dot-product'){t=rad(v.angle??60);b=v.length??4;s=scene({O:[0,0],A:[3,0],B:mul(unit(t),b),H:[b*Math.cos(t),0]});s.arrows.push(['O','A'],['O','B']);line(s,'B','H','#c06c2a');return output(s,{dot:3*b*Math.cos(t),angle:deg(t)},`a·b = 3·${fmt(b)}·cos ${fmt(deg(t))}° = ${fmt(3*b*Math.cos(t))}.`,Math.abs(Math.cos(t))<EPS?'Ненулевые векторы перпендикулярны: произведение равно нулю.':Math.abs(t)<EPS?'Угол 0°: векторы сонаправлены, произведение положительно.':Math.abs(t-pi)<EPS?'Угол 180°: векторы противоположно направлены, произведение отрицательно.':Math.cos(t)>0?'Острый угол: произведение положительно.':'Тупой угол: произведение отрицательно.');}
  if(id==='circle-metric'){const alpha=v.angle??90,R=v.radius??3;s=scene({O:[0,0],A:[R,0],B:mul(unit(rad(alpha)),R)});s.circles.push({center:'O',r:R});line(s,'O','A');line(s,'O','B');s.sector={center:[0,0],r:R,angle:alpha};return output(s,{radians:rad(alpha),arc:R*rad(alpha),area:R*R*rad(alpha)/2},`α = ${fmt(rad(alpha))} радиан; длина дуги = ${fmt(R*rad(alpha))}; площадь сектора = ${fmt(R*R*rad(alpha)/2)}.`,'Длина измеряется в единицах длины, площадь — в квадратных единицах.');}
- if(id==='symmetry-method'){x=v.x??0;s=scene({A:[-3,3],B:[3,4],D:[3,-4],M:[x,0],H:[-3/7,0],L:[-5,0],R:[5,0]});s.lines.push(['L','R']);line(s,'A','M');line(s,'M','B');line(s,'M','D','#c06c2a');line(s,'A','D','#9fb1bf');a=dist(s.points.A,s.points.M)+dist(s.points.M,s.points.B);b=dist(s.points.A,s.points.D);return output(s,{length:a,minimum:b,minX:-3/7},`AM+MB = ${fmt(a)}; AD = ${fmt(b)}. Точка минимума H: x=−3/7.`, 'D — отражение B. A и B по одну сторону прямой; отрезок AD пересекает её. Для противоположных сторон рассматриваем прямой путь отдельно.');}
+ if(id==='symmetry-method'){x=v.x??0;s=scene({A:[-3,3],B:[3,4],'B′':[3,-4],M:[x,0],H:[-3/7,0],L:[-5,0],R:[5,0]});s.lines.push(['L','R']);line(s,'A','M');line(s,'M','B');line(s,'M','B′','#c06c2a');line(s,'A','B′','#9fb1bf');a=dist(s.points.A,s.points.M)+dist(s.points.M,s.points.B);b=dist(s.points.A,s.points['B′']);return output(s,{length:a,minimum:b,minX:-3/7},`AM+MB = ${fmt(a)}; AB′ = ${fmt(b)}. Точка минимума H: x=−3/7.`, 'B′ — отражение B. A и B по одну сторону прямой; отрезок AB′ пересекает её. Для противоположных сторон рассматриваем прямой путь отдельно.');}
  throw Error('Unknown investigation '+id);
 }
 const R=(key,label,min,max,step,value)=>({key,label,min,max,step,value}),S=(key,label,options,value)=>({key,label,options,value});
@@ -3580,7 +3702,7 @@ const forecasts={
  'circle-metric':['Удвоение радиуса при том же угле меняет площадь сектора…','В четыре раза','В два раза'],
  movement:['Масштабирование с коэффициентом 2 — движение?','Нет, расстояния меняются','Да, форма остаётся прежней'],
  'translation-rotation':['При повороте фигуры все точки поворачиваются…','На один угол вокруг одного центра','Каждая на свой угол'],
- 'symmetry-method':['Почему можно заменить MB на MD после отражения B?','Отражение сохраняет расстояние до M на оси','Потому что любой путь выглядит одинаково'],
+ 'symmetry-method':['Почему можно заменить MB на MB′ после отражения B?','Отражение сохраняет расстояние до M на оси','Потому что любой путь выглядит одинаково'],
  'polygon-similarity':['Отношение площадей подобных многоугольников с отношением сторон k…','k²','k'],
  homothety:['Отрицательный k делает длины отрицательными?','Нет, длины меняются в |k| раз','Да, длины умножаются на отрицательное число'],
  'similarity-method':['Один результат можно обосновать и подобием, и гомотетией?','Да, если указать условия каждого метода','Нет, у задачи бывает только одно обоснование']
@@ -3604,12 +3726,19 @@ function svg(m,title){
   const candidate=(x,y)=>{x=Math.max(8,Math.min(432-width,x));y=Math.max(36,Math.min(214,y));return {x,y,r:{x,y:y-30,w:width,h:height}};};
   const free=c=>!occupied.some(o=>overlap(c.r,o));
   const offsets=[[10,-10],[10,36],[-width-10,-10],[-width-10,36],[-width/2,-38],[-width/2,60]];
+  // Give the outside of the polygon first choice, even at the bottom vertex.
+  const poly=m.polygons.find(names=>names.includes(name));
+  if(poly){
+   const center=P(mul(poly.map(n=>points[n]).reduce(add),1/poly.length));
+   const v=sub(p,center),len=Math.hypot(...v)||1;
+   offsets.unshift([v[0]*24/len-width/2,v[1]*25/len+9]);
+  }
   for(const [dx,dy] of offsets){const c=candidate(p[0]+dx,p[1]+dy);if(free(c)){chosen=c;break;}}
   if(!chosen){let distance=Infinity;for(let y=36;y<=214;y+=6)for(let x=8;x<=432-width;x+=6){const c=candidate(x,y),score=(c.x+width/2-p[0])**2+(c.y-11-p[1])**2;if(score<distance&&free(c)){chosen=c;distance=score;}}}
   if(!chosen)chosen=candidate(p[0]+10,p[1]-10);occupied.push(chosen.r);
   const anchor=[Math.max(chosen.x,Math.min(chosen.x+width,p[0])),Math.max(chosen.y-30,Math.min(chosen.y+8,p[1]))];
   if(Math.hypot(anchor[0]-p[0],anchor[1]-p[1])>18)content+=`<line x1="${p[0]}" y1="${p[1]}" x2="${anchor[0]}" y2="${anchor[1]}" stroke="#a5b7c2" stroke-width="1"/>`;
-  content+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#183247"/><text x="${chosen.x}" y="${chosen.y}" font-size="26" fill="#183247">${E(name)}</text>`;
+  content+=`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#183247"/><text x="${chosen.x}" y="${chosen.y}" font-size="26" fill="#183247" stroke="#f3f7f5" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${E(name)}</text>`;
  }
  return `<svg viewBox="0 0 440 230" role="img" aria-label="${E(title)}" class="research-svg" style="font:600 26px system-ui"><defs><marker id="research-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#147c78"/></marker><clipPath id="research-clip"><rect x="4" y="4" width="432" height="222"/></clipPath></defs><g clip-path="url(#research-clip)">${content}</g></svg>`;
 }
@@ -3781,9 +3910,43 @@ const api={ids:Object.keys(descriptions),descriptions,controls,forecasts,model,d
   function regular(m,n,r=3,o=[0,0],prefix=''){const ids=[];for(let i=0;i<n;i++){const id=prefix+String.fromCharCode(65+i);m.points[id]=polar(r,90+i*360/n,o);ids.push(id);}polygon(m,ids);return ids;}
   const ids=['segment','angles','vertical','sas','iso','sss','bisector-locus','parallel','triangle-sum','hyp-median','distance','angle-locus','tangent','centers','reflection','polygon','parallelogram','trapezoid','rectangle','rhombus','central','area','area-parallelogram','area-triangle','area-trapezoid','pythagoras','heron','similarity','similarity-signs','midline','centroid','projection','shadow','trig','inscribed','chords','cyclic','vectors','vector-sum','vector-midline','coordinate-midpoint','equation-locus','trig-identity','area-sine','sine-rule','cosine-rule','dot','regular','sector','translation','reflection-path','homothety'];
   ids.push('line-uniqueness','angle-name','rigid-equality','circles-intersection','basis-unique','triangle-solvability','polygon-scale');
+  ids.push('alternate-interior','compass-bisector','median-length','heron-general','isometry','half-scale');
   function model(id,value=0){
     if(!ids.includes(id))return null;
     const s=Math.max(0,Math.floor(Number(value)||0)),m=base();m.id=id;m.step=s;
+    if(id==='alternate-interior'){
+      m.points={A:[-1,0],B:[1,3]};
+      segment(m,[-4,0],[4,0]);segment(m,[-4,3],[4,3]);segment(m,[-5/3,-1],[5/3,4]);
+      annotate(m,[-4,.4],'a');annotate(m,[-4,3.4],'b');
+      m.arcs=[{center:'A',radius:.75,start:0,end:56.31},{center:'B',radius:.75,start:180,end:236.31}];
+      m.caption='a ∥ b. Совпадение построенной прямой с b нужно обосновать.';
+    }
+    if(id==='compass-bisector'){
+      m.points={O:[0,0],A:[3,2],B:[3,-2],P:[6,0]};
+      polygon(m,['O','A','P','B']);segment(m,'O','P',{accent:true});
+      m.arcs=[{center:'A',radius:Math.sqrt(13),start:-60,end:-10},{center:'B',radius:Math.sqrt(13),start:10,end:60}];
+    }
+    if(id==='median-length'){
+      tri(m,['A','B','C'],[[0,3],[5,0],[0,0]]);m.points.M=[2.5,1.5];
+      m.rightAngles=[{vertex:'C',a:'A',b:'B'}];segment(m,'C','M',{accent:true});
+      if(s){m.points.D=[5,3];segment(m,'M','D',{dashed:true});segment(m,'B','D');}
+      if(s>=3)m.rightAngles.push({vertex:'B',a:'C',b:'D'});
+    }
+    if(id==='heron-general'){
+      tri(m,['A','B','C'],[[0,0],[8,0],[3,4]]);m.points.H=[3,0];segment(m,'C','H',{dashed:true,accent:true});
+      m.rightAngles=[{vertex:'H',a:'B',b:'C'}];
+      for(const [at,t] of [[[1,2.5],'b'],[[6,2.3],'a'],[[1.5,-.7],'x'],[[5.5,-.7],'c−x'],[[3.5,2],'h']])annotate(m,at,t);
+    }
+    if(id==='isometry'){
+      m.axes=true;m.points={A:[1,2],B:[5,3],'A′':[1,-2],'B′':[5,-3]};
+      segment(m,'A','B');segment(m,'A′','B′',{accent:true});
+      segment(m,'A','A′',{dashed:true});segment(m,'B','B′',{dashed:true});
+      m.caption='Прямая l — ось x. Отрази оба конца отрезка.';
+    }
+    if(id==='half-scale'){
+      tri(m);m.points.M=mid(m.points.C,m.points.A);m.points.N=mid(m.points.C,m.points.B);
+      segment(m,'M','N',{accent:true});m.caption='Центр гомотетии C. Сопоставь лучи CA и CB.';
+    }
     if(id==='segment'){m.points={A:[0,0],M:[5,0],B:[10,0]};segment(m,'A','B');annotate(m,[5,1],'AB = 10; AM = MB');}
     if(id==='angles'){m.points={C:[0,0],A:polar(4,0),B:polar(4,70),M:polar(4,35)};['A','B','M'].forEach(n=>segment(m,'C',n,{accent:n==='M'}));m.arcs=[{center:'C',radius:1.1,start:0,end:70}];annotate(m,[2.7,3.2],'∠ACB = 70°');}
     if(id==='vertical'){m.points={O:[0,0],A:[-3,0],B:[3,0],C:polar(3,55),D:polar(3,235)};segment(m,'A','B');segment(m,'C','D');if(s)m.arcs=[{center:'O',radius:.8,start:55,end:180},{center:'O',radius:.9,start:235,end:360}];}
@@ -3818,7 +3981,7 @@ const api={ids:Object.keys(descriptions),descriptions,controls,forecasts,model,d
     if(id==='vectors'){m.points={A:[0,0],B:[4,2],C:[1,-2],D:[5,0]};segment(m,'A','B',{arrow:true});segment(m,'C','D',{arrow:true,accent:true});annotate(m,[5.5,2],'AB = CD');}
     if(id==='vector-sum'){m.points={A:[0,0],B:[4,0],C:[6,3]};segment(m,'A','B',{arrow:true});segment(m,'B','C',{arrow:true});if(s>=2)segment(m,'A','C',{arrow:true,accent:true});}
     if(id==='coordinate-midpoint'){m.points={A:[1,1],B:[7,5],M:[4,3]};segment(m,'A','B',{accent:true});m.axes=true;annotate(m,[1,-.2],'(x₁; y₁)');annotate(m,[7,6],'(x₂; y₂)');if(s>=1){segment(m,[1,1],[7,1],{dashed:true});segment(m,[7,1],[7,5],{dashed:true});}}
-    if(id==='equation-locus'){m.points={O:[2,2],P:[5,6]};m.circles=[{center:'O',radius:5}];segment(m,'O','P',{accent:true});m.axes=true;if(s>=1){m.points.H=[5,2];segment(m,'O','H',{dashed:true});segment(m,'H','P',{dashed:true});m.rightAngles=[{vertex:'H',a:'O',b:'P'}];}annotate(m,[1,3],'(a; b)');m.pointOffsets={P:[-12,18]};annotate(m,[5.5,7.5],'(x; y)');}
+    if(id==='equation-locus'){m.points={O:[2,2],P:[5,6]};m.circles=[{center:'O',radius:5}];segment(m,'O','P',{accent:true});m.axes=true;if(s>=1){m.points.H=[5,2];segment(m,'O','H',{dashed:true});segment(m,'H','P',{dashed:true});m.rightAngles=[{vertex:'H',a:'O',b:'P'}];}m.pointLabels={O:'O (a; b)'};m.pointOffsets={P:[-12,18]};annotate(m,[5.5,7.5],'(x; y)');}
     if(id==='trig-identity'){m.points={O:[0,0],P:polar(1,125),H:[Math.cos(125*Math.PI/180),0]};m.axes=true;m.circles=[{center:'O',radius:1}];segment(m,'O','P',{accent:true});segment(m,'P','H',{dashed:true});segment(m,'O','H',{dashed:true});m.caption='Единичная окружность. Для тупого угла P слева от оси y: первая координата отрицательна.';}
     if(id==='area-sine'||id==='cosine-rule'){tri(m,['A','B','C'],[[0,0],[6,0],[2,4]]);m.points.H=[2,0];segment(m,'C','H',{dashed:true,accent:true});m.rightAngles=[{vertex:'H',a:'B',b:'C'}];annotate(m,[3,-.9],'c');annotate(m,[.4,2.2],'b');annotate(m,[.7,.4],'α');if(id==='cosine-rule')m.axes=true;}
     if(id==='sine-rule'){tri(m);annotate(m,[4.4,2.3],'a');annotate(m,[.4,2.3],'b');annotate(m,[3,-.8],'c');if(s>=1){m.points.H=[2,0];segment(m,'C','H',{dashed:true,accent:true});}}
@@ -3986,7 +4149,7 @@ const api={ids:Object.keys(descriptions),descriptions,controls,forecasts,model,d
       }
     }
     for(const label of placed){
-      d+=`<text data-label-kind="${label.kind}" data-label-for="${E(label.key)}" data-label-box="${[label.rect.left,label.rect.top,label.rect.right,label.rect.bottom].map(num).join(' ')}"${label.crowded?' data-label-crowded="true"':''} x="${num(label.x)}" y="${num(label.y)}" text-anchor="middle"${label.kind==='note'?' class="diagram-note" font-size="20"':''} paint-order="stroke" stroke="#f3f7f5" stroke-width="3" stroke-linejoin="round">${label.rows.length===1?E(label.rows[0]):label.rows.map((row,index)=>`<tspan x="${num(label.x)}" dy="${index?label.lineHeight:0}">${E(row)}</tspan>`).join('')}</text>`;
+      d+=`<text data-label-kind="${label.kind}" data-label-for="${E(label.key)}" data-label-box="${[label.rect.left,label.rect.top,label.rect.right,label.rect.bottom].map(num).join(' ')}"${label.crowded?' data-label-crowded="true"':''} x="${num(label.x)}" y="${num(label.y)}" text-anchor="middle"${label.kind==='note'?' class="diagram-note" font-size="20"':''} paint-order="stroke" stroke="#f3f7f5" stroke-width="4" stroke-linejoin="round">${label.rows.length===1?E(label.rows[0]):label.rows.map((row,index)=>`<tspan x="${num(label.x)}" dy="${index?label.lineHeight:0}">${E(row)}</tspan>`).join('')}</text>`;
     }
     const alt=title||m.title||'Чертёж к условию и текущему шагу рассуждения',cap=caption===undefined?m.caption:caption;
     return `<figure class="lesson-figure" data-figure-kind="${E(kind)}" data-figure-id="${E(id)}" data-figure-step="${step}" style="margin:8px 0;max-width:380px"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${E(alt)}" style="display:block;width:100%;max-height:230px;height:auto;background:#f3f7f5;border-radius:8px;font:600 20px system-ui;fill:${ink};stroke-linecap:round;stroke-linejoin:round">${d}</svg>${cap?`<figcaption style="font-size:14px;line-height:1.35;margin-top:3px">${E(cap)}</figcaption>`:''}</figure>`;
@@ -4006,7 +4169,11 @@ const api={ids:Object.keys(descriptions),descriptions,controls,forecasts,model,d
   const nums=q=>(String(q).replace(/[−–]/g,'-').match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
   function sides(m,a,b,c){const x=(b*b+c*c-a*a)/(2*c),h=Math.sqrt(Math.max(0,b*b-x*x));return tri(m,['A','B','C'],[[0,0],[c,0],[x,h]]);}
   function sideLabels(m,items){for(const [a,b,text]of items){const v=mid(m.points[a],m.points[b]);annotate(m,[v[0],v[1]+.4],text);}return m;}
-  function coordinate(m,p,name){m.points[name]=p;m.pointOffsets=m.pointOffsets||{};m.pointOffsets[name]=[14,16];annotate(m,[p[0],p[1]+Math.max(2,Math.abs(p[1])*.25)],`${name} (${p[0]}; ${p[1]})`);}
+  function coordinate(m,p,name){
+    m.points[name]=p;
+    (m.pointLabels??={})[name]=name+' ('+p[0]+'; '+p[1]+')';
+    (m.pointOffsets??={})[name]=[0,p[1]<0?25:-14];
+  }
   // Reveals are additive construction steps. A step may replace individual
   // collections when a provisional construction is superseded by the next one.
   function explicit(scene,value=0){
@@ -4042,11 +4209,20 @@ const api={ids:Object.keys(descriptions),descriptions,controls,forecasts,model,d
     else if(kind==='isosceles'){const x=n[0];tri(m,['A','B','C'],[[0,0],[2*x,0],[x,1.5*x]]);m.points.D=[x,0];segment(m,'C','D',{accent:true});annotate(m,[x/2,-x/4],`${x} см`);m.caption='CA = CB; CD — биссектриса. Равенство отрезков основания нужно обосновать.';}
     else if(kind==='congruence'){tri(m);tri(m,['D','E','F'],[[8,0],[14,0],[10,4]]);m.caption='Схемы показывают обозначения. Равными разрешено считать только элементы, перечисленные в условии.';}
     else if(kind==='radius'){m.points={O:[0,0],A:[-n[0],0],B:[n[0],0]};m.circles=[{center:'O',radius:n[0]}];segment(m,'A','B',{accent:true});annotate(m,[n[0]/2,n[0]/3],`${n[0]} см`);m.caption='Хорда проходит через центр O. В ответе нужна длина всей хорды AB.';}
-    else if(kind==='parallel'||kind==='parallel-angles'){const a=kind==='parallel'?n[0]:180-n[0],cot=3/Math.tan(rad(a));m.points={O:[0,0],P:[cot,3]};segment(m,[-4,0],[cot+4,0]);segment(m,[-4,3],[cot+4,3]);segment(m,[-cot/3,-1],[4*cot/3,4],{accent:true});annotate(m,[-3.4,.4],'a');annotate(m,[-3.4,3.4],'b');m.arcs=[{center:'O',radius:.7,start:0,end:a},{center:'P',radius:.7,start:kind==='parallel'?180:180+a,end:kind==='parallel'?180+a:360}];annotate(m,polar(1.3,a/2),kind==='parallel'?`${n[0]}°`:'?');annotate(m,add(m.points.P,polar(1.3,kind==='parallel'?180+a/2:270+a/2)),`${n[0]}°`);m.caption=kind==='parallel'?'На рисунке выделены накрест лежащие углы. Их величины даны в условии.':'Параллельность дана. Найди именно односторонний внутренний угол.';}
+    else if(kind==='parallel'||kind==='parallel-angles'){
+      const pair=kind==='parallel',a=pair?n[0]:180-n[0],b=pair?n[1]:a,cot=3/Math.tan(rad(a));
+      m.points={O:[0,0],P:[cot,3]};
+      segment(m,[-4,0],[cot+4,0]);segment(m,polar(cot+4,a-b+180,m.points.P),polar(4,a-b,m.points.P));
+      segment(m,[-cot/3,-1],[4*cot/3,4],{accent:true});
+      m.arcs=[{center:'O',radius:.7,start:0,end:a},{center:'P',radius:.7,start:pair?180+a-b:180+a,end:pair?180+a:360}];
+      annotate(m,polar(1.5,a/2),pair?`${a}°`:'?');
+      annotate(m,add(m.points.P,polar(1.5,pair?180+a-b/2:270+a/2)),`${pair?b:n[0]}°`);
+      m.caption=pair?'Выделены накрест лежащие углы.':'Найди односторонний внутренний угол.';
+    }
     else if(kind==='triangle-angle'){const [a,b]=n,c=180-a-b,L=6,y=L*Math.sin(rad(a))*Math.sin(rad(b))/Math.sin(rad(c)),x=y/Math.tan(rad(a));tri(m,['A','B','C'],[[0,0],[L,0],[x,y]]);const end=add(m.points.C,mul(sub(m.points.C,m.points.A),.5));segment(m,'C',end,{accent:true});annotate(m,[.7,.5],`${a}°`);annotate(m,[5.3,.5],`${b}°`);m.caption='Одна сторона продолжена за C. Нужен внешний угол, смежный с внутренним углом C.';}
     else if(kind==='right30'||kind==='solve-triangle'){const hyp=kind==='right30'?n[0]:2*n[2],small=hyp/2,big=hyp*Math.sqrt(3)/2;tri(m,['A','B','C'],[[0,big],[small,0],[0,0]]);m.rightAngles=[{vertex:'C',a:'A',b:'B'}];annotate(m,[small*.22,big*.75],'30°');if(kind==='right30'){annotate(m,[small*.7,big*.5],`${hyp} см`);annotate(m,[small*.5,-hyp*.12],'?');}else{annotate(m,[small*.5,-hyp*.12],`${small} см`);annotate(m,[small*.7,big*.5],'?');annotate(m,[small*.7,big*.1],'60°');}}
     else if(kind==='distance'){const h=n[0],len=n[1],x=Math.sqrt(len*len-h*h);m.points={P:[0,h],H:[0,0],A:[x,0]};segment(m,[-h,0],[x+h,0]);segment(m,'P','H',{accent:true});segment(m,'P','A');m.rightAngles=[{vertex:'H',a:'A',b:'P'}];annotate(m,[-h*.35,h/2],`${h}`);annotate(m,[x*.6,h*.6],`${len}`);}
-    else if(kind==='locus'){const r=n[0];m=D.model('angle-locus');const k=r/dist(m.points.P,m.points.H);for(const name of Object.keys(m.points))m.points[name]=mul(m.points[name],k);m.id=unit.id;m.title=q;annotate(m,[4.8*k,k],`PH = ${r} см; PK = ?`);m.caption='P на внутренней биссектрисе. Сравниваются перпендикулярные расстояния до прямых сторон.';}
+    else if(kind==='locus'){const r=n[0];m=D.model('angle-locus');const k=r/dist(m.points.P,m.points.H);for(const name of Object.keys(m.points))m.points[name]=mul(m.points[name],k);m.id=unit.id;m.title=q;annotate(m,[4.8*k,k],`PH = ${r} см; PH + PK = ?`);m.caption='P на внутренней биссектрисе. Сравниваются перпендикулярные расстояния до прямых сторон.';}
     else if(kind==='midpoint'){const r=n[0];m.points={A:[-r*.6,0],B:[r*.6,0],M:[0,0],P:[0,r*.8]};segment(m,'A','B');segment(m,'P','A');segment(m,'P','B');segment(m,'P','M',{accent:true});m.rightAngles=[{vertex:'M',a:'B',b:'P'}];annotate(m,[-r*.45,r*.5],`${r} см`);annotate(m,[r*.45,r*.5],'?');}
     else if(kind==='tangent'){const length=n[0],r=length*.6,p=Math.hypot(r,length),x=r*r/p,y=Math.sqrt(r*r-x*x);m.points={O:[0,0],P:[p,0],A:[x,y],B:[x,-y]};m.circles=[{center:'O',radius:r}];segment(m,'P','A');segment(m,'P','B',{accent:true});segment(m,'O','A',{dashed:true});segment(m,'O','B',{dashed:true});annotate(m,[(x+p)/2,y*.7],`PA = ${length} см`);m.caption='PA и PB — касательные из одной точки. В ответе нужна их сумма, а не один отрезок.';}
     else if(kind==='inradius'){const r=n[0],k=r/2;tri(m,['A','B','C'],[[6*k,0],[0,8*k],[0,0]]);m.points.I=[2*k,2*k];m.points.H=[3.6*k,3.2*k];m.points.K=[0,2*k];m.points.L=[2*k,0];m.circles=[{center:'I',radius:r}];['H','K','L'].forEach(id=>segment(m,'I',id,{accent:true}));annotate(m,[5*k,6*k],`IH = ${r} см`);m.caption='Каждый отмеченный радиус перпендикулярен соответствующей стороне. Нужна сумма трёх расстояний.';}
@@ -4062,7 +4238,12 @@ const api={ids:Object.keys(descriptions),descriptions,controls,forecasts,model,d
     else if(kind==='area-triangle'){const [a,h]=n;tri(m,['A','B','C'],[[0,0],[a,0],[a*.35,h]]);m.points.H=[a*.35,0];segment(m,'C','H',{accent:true});m.rightAngles=[{vertex:'H',a:'B',b:'C'}];annotate(m,[a/2,-.8],`${a} см`);annotate(m,[a*.35+.6,h/2],`${h} см`);}
     else if(kind==='pythagoras'){const [c,a]=n,b=Math.sqrt(c*c-a*a);tri(m,['A','B','C'],[[0,a],[b,0],[0,0]]);m.rightAngles=[{vertex:'C',a:'A',b:'B'}];annotate(m,[-a*.2,a/2],a);annotate(m,[b*.6,a*.6],c);annotate(m,[b*.5,-a*.2],'?');}
     else if(kind==='similarity'||kind==='scale-area'){const k=kind==='similarity'?n[0]:Math.sqrt(n[0]);tri(m,['A','B','C'],[[0,0],[3,0],[1,2]]);const gap=4;tri(m,['D','E','F'],[[gap,0],[gap+3*k,0],[gap+k,2*k]]);m.caption=kind==='similarity'?`Соответствующие стороны большого треугольника в ${k} раза длиннее. Площадь не подписана.`:'Подобные фигуры. Из условия известно отношение площадей; линейное отношение нужно найти.';}
-    else if(kind==='similarity-signs'){const a=n[0],b=n[1],C=180-a-b,h=4*Math.sin(rad(a))*Math.sin(rad(b))/Math.sin(rad(C)),x=h/Math.tan(rad(a));tri(m,['A','B','C'],[[0,0],[4,0],[x,h]]);tri(m,['D','E','F'],[[6,0],[6+6,0],[6+1.5*x,1.5*h]]);annotate(m,[.6,.5],`${a}°`);annotate(m,[3.4,.5],`${b}°`);annotate(m,[6.6,.5],`${a}°`);annotate(m,[6+1.5*x,1.5*h-.5],`${n[3]}°`);}
+    else if(kind==='similarity-signs'){
+      const [a,b,d,f]=n;
+      tri(m,['A','B','C'],[[0,0],[4,0],polar(4*Math.sin(rad(b))/Math.sin(rad(180-a-b)),a)]);
+      tri(m,['D','E','F'],[[6,0],[12,0],polar(6*Math.sin(rad(180-d-f))/Math.sin(rad(f)),d,[6,0])]);
+      m.pointLabels={A:'A '+a+'°',B:'B '+b+'°',D:'D '+d+'°',F:'F '+f+'°'};
+    }
     else if(kind==='midline'||kind==='similarity-method'){const L=kind==='midline'?n[0]:n.at(-1);tri(m,['A','B','C'],[[0,0],[L,0],[L*.35,L*.7]]);m.points.M=mid(m.points.A,m.points.C);m.points.N=mid(m.points.B,m.points.C);segment(m,'M','N',{accent:true});annotate(m,[L/2,-L*.13],`AB = ${L} см`);m.caption='M и N соответствуют A и B. Длина средней линии не показана.';}
     else if(kind==='centroid'){m=D.model('centroid',0);const k=n[0]/dist(m.points.A,m.points.M);for(const name of Object.keys(m.points))m.points[name]=mul(m.points[name],k);m.id=unit.id;m.title=q;annotate(m,[5*k,4.5*k],`AM = ${n[0]} см; AG = ?`);m.caption='G — пересечение медиан. Длину отсчитывай от указанной в вопросе вершины.';}
     else if(kind==='projection'){const [a,b]=n,h=Math.sqrt(a*b);tri(m,['A','B','C'],[[0,0],[a+b,0],[a,h]]);m.points.H=[a,0];segment(m,'C','H',{accent:true});m.rightAngles=[{vertex:'H',a:'B',b:'C'},{vertex:'C',a:'A',b:'B'}];annotate(m,[a/2,-h*.18],`${a}`);annotate(m,[a+b/2,-h*.18],`${b}`);annotate(m,[a+h*.18,h/2],'?');}
@@ -4080,11 +4261,33 @@ const api={ids:Object.keys(descriptions),descriptions,controls,forecasts,model,d
     else if(kind==='coordinates'){m.points={};coordinate(m,[n[0],n[1]],'A');coordinate(m,[n[2],n[3]],'B');segment(m,'A','B');m.axes=true;m.caption='M предстоит найти. Рисунок показывает данные концы, не готовые координаты середины.';}
     else if(kind==='circle-equation'){const [a,b,r2]=n;m.points={O:[Math.abs(a),-b]};m.circles=[{center:'O',radius:Math.sqrt(r2)}];m.axes=true;m.caption='Положение окружности соответствует условию. Координаты центра нужно получить из уравнения.';}
     else if(kind==='trig-circle'){const s=n[0]/n[1],x=-Math.sqrt(1-s*s);m.points={O:[0,0],P:[x,s],H:[x,0]};m.circles=[{center:'O',radius:1}];m.axes=true;segment(m,'O','P',{accent:true});segment(m,'P','H',{dashed:true});m.caption='Тупому углу соответствует вторая четверть. Первая координата P не подписана.';}
+    else if(kind==='cosine-rule'&&task.meta.target==='cosine'){
+      const {a,b,c}=task.meta;
+      sides(m,a,c,b);sideLabels(m,[['A','B',b],['A','C',c],['B','C',a]]);
+      m.caption='Угол при A лежит против стороны BC.';
+    }
     else if(kind==='area-sine'||kind==='cosine-rule'){const [b,c,a]=n;tri(m,['A','B','C'],[[0,0],[b,0],polar(c,a)]);annotate(m,[b/2,-Math.max(b,c)*.15],b);annotate(m,mul(m.points.C,.55),c);annotate(m,polar(Math.min(b,c)*.25,a/2),`${a}°`);}
-    else if(kind==='sine-rule'){const a=n[0],R=a;m.points={O:[0,0],B:polar(R,0),C:polar(R,60),A:polar(R,220)};m.circles=[{center:'O',radius:R}];polygon(m,['A','B','C']);annotate(m,mid(m.points.B,m.points.C),`a = ${a}`);annotate(m,add(m.points.A,[R*.2,R*.1]),'30°');m.caption='Сторона a лежит против 30°. Число на диаметре отсутствует: требуется радиус.';}
+    else if(kind==='sine-rule'){
+      const {alpha,side,coefficient:R,target}=task.meta;
+      const beta=target==='side'?30:(180-alpha)/2;
+      m.points={O:[0,0],B:polar(R,0),C:polar(R,2*alpha),A:polar(R,2*(alpha+beta))};
+      m.circles=[{center:'O',radius:R}];polygon(m,['A','B','C']);
+      m.pointLabels={A:'A '+alpha+'°',B:target==='side'?'B 30°':'B'};
+      annotate(m,mid(m.points.B,m.points.C),'a = '+side);m.caption='Сторона a лежит против угла A.';
+    }
     else if(kind==='dot'){m.points={O:[0,0],U:[n[0],n[1]],V:[n[2],n[3]]};m.pointOffsets={U:[12,18],V:[12,-12]};m.axes=true;segment(m,'O','U',{arrow:true});segment(m,'O','V',{arrow:true,accent:true});annotate(m,add(m.points.U,[0,2]),`u (${n[0]}; ${n[1]})`);annotate(m,add(m.points.V,[0,-2]),`v (${n[2]}; ${n[3]})`);}
-    else if(kind==='regular'){const r=n[1];m.points={A:[-r,-r],B:[r,-r],C:[r,r],D:[-r,r],O:[0,0],H:[r,0]};polygon(m,['A','B','C','D']);m.circles=[{center:'O',radius:r}];segment(m,'O','H',{accent:true});annotate(m,[r/2,r*.25],`r = ${r}`);annotate(m,[0,-r*1.4],`P = ${n[0]} см`);}
-    else if(kind==='arc'){const R=n[0];m.points={O:[0,0],A:polar(R,0),B:polar(R,60)};m.circles=[{center:'O',radius:R}];segment(m,'O','A');segment(m,'O','B');m.arcs=[{center:'O',radius:R,start:0,end:60}];annotate(m,[R*.5,-R*.15],`R = ${R}`);annotate(m,polar(R*.35,30),'60°');}
+    else if(kind==='regular'){
+      const {n,side}=task.meta;
+      regular(m,n,side/(2*Math.sin(Math.PI/n)));m.points.O=[0,0];
+      segment(m,'O','A',{accent:true});segment(m,'O','B',{accent:true});
+      m.hiddenPoints=Object.keys(m.points).filter(id=>!['O','A','B'].includes(id));
+      m.caption=`∠AOB = ${360/n}°, AB = ${side} см. Все стороны равны.`;
+    }
+    else if(kind==='arc'){const R=n[0];m.points={O:[0,0],A:polar(R,0),B:polar(R,60)};m.circles=[{center:'O',radius:R}];segment(m,'O','A');segment(m,'O','B');m.arcs=[{center:'O',radius:R,start:0,end:60}];annotate(m,[R*.5,-R*.15],`R = ${R} см`);annotate(m,polar(R*.35,30),'60°');}
+    else if(kind==='movement'&&task.meta.rotation){
+      tri(m,['A','B','C'],[[1,1],[4,1],[1,3]]);tri(m,['A′','B′','C′'],[[-1,-1],[-4,-1],[-1,-3]]);
+      m.axes=true;m.caption='Сравни соответствующие стороны.';
+    }
     else if(kind==='movement'){const k=n[0];tri(m,['A','B','C'],[[0,0],[2,0],[0,1]]);tri(m,['D','E','F'],[[3,0],[3+2*k,0],[3,k]]);m.caption=`Изображение второй фигуры увеличено в ${k} раза. Реши, сохраняются ли расстояния между всеми парами точек.`;}
     else if(kind==='translation'){m.points={A:[n[0],n[1]]};m.axes=true;const start=[n[0]+Math.abs(n[2])*.4,n[1]-Math.abs(n[3])*.3];segment(m,start,add(start,[n[2],n[3]]),{arrow:true,accent:true});annotate(m,add(start,[Math.abs(n[2])*.4,0]),`v (${n[2]}; ${n[3]})`);m.caption='Дана точка A и вектор переноса. Образ A′ нужно определить самостоятельно.';}
     else if(kind==='reflection-path'){const a=n[1],b=n[2];m.points={A:[0,a],B:[b,a],M:[b*.3,0]};m.axes=true;segment(m,[-a*.3,0],[b+a*.3,0]);segment(m,'A','M');segment(m,'M','B');annotate(m,[0,a*1.2],`A (0; ${a})`);annotate(m,[b,a*1.2],`B (${b}; ${a})`);if(step>0){m.points['B′']=[b,-a];segment(m,'B','B′',{dashed:true});segment(m,'A','B′',{dashed:true,accent:true});}m.caption='M можно перемещать по оси x. На первом рисунке оптимальная точка не отмечена.';}
@@ -4105,7 +4308,27 @@ function research(x){if(!plain(x))return null;const values={};for(const [k,v] of
 function retained(x){if(!plain(x))return null;return {id:str(x.id,80),done:Array.isArray(x.done)?x.done.filter(a=>typeof a==='string'&&/^s\d+$/.test(a)).slice(0,20):[],written:str(x.written,20000)};}
 function recovery(x){if(!plain(x))return null;return {at:num(x.at,9e15),reason:str(x.reason,200),stage:num(x.stage,5),seed:num(x.seed,1e8),written:str(x.written,20000),observation:str(x.observation,5000),draft:str(x.draft,300),drawing:drawing(x.drawing),research:research(x.research)};}
 function clean(x){if(!plain(x))return null;return {updated:num(x.updated,9e15),stage:num(x.stage,5),uiVersion:2,practiceVersion:x.practiceVersion===1?1:0,proofId:str(x.proofId,80),retainedProof:retained(x.retainedProof),research:research(x.research),recoveries:Array.isArray(x.recoveries)?x.recoveries.slice(-5).map(recovery).filter(Boolean):[],errors:num(x.errors,1000),seed:num(x.seed,1e8),taskStep:num(x.taskStep,20),seenTasks:Array.isArray(x.seenTasks)?[...new Set(x.seenTasks.filter(k=>typeof k==='string'&&k.length>0&&k.length<=1000))].slice(-2048):[],currentTaskKey:str(x.currentTaskKey,1000),repeatedTask:!!x.repeatedTask,draft:str(x.draft,300),written:str(x.written,20000),observation:str(x.observation,5000),proofDone:Array.isArray(x.proofDone)?x.proofDone.filter(s=>typeof s==='string'&&/^s\d+$/.test(s)).slice(0,20):[],moved:!!x.moved,construction:!!x.construction,guided:!!x.guided,proof:!!x.proof,complete:!!x.complete,independent:num(x.independent,1e6),attempts:num(x.attempts,1e6),hints:num(x.hints,1e6),assisted:!!x.assisted,checked:!!x.checked,drawing:drawing(x.drawing),events:Array.isArray(x.events)?x.events.slice(-300).filter(e=>plain(e)&&typeof e.type==='string').map(e=>({type:str(e.type,40),time:num(e.time,9e15)})):[]};}
-function validate(x,allowed){if(!plain(x)||x.version!==1||!plain(x.units))throw Error('Это не файл прогресса курса геометрии.');const units={};for(const [id,v] of Object.entries(x.units)){if(allowed.includes(id)){const c=clean(v);if(!c)throw Error('Повреждена запись урока '+id);units[id]=c;}}return {version:1,units};}
+// Portable copies contain only known progress fields, never the whole storage area.
+const PROOFS='mathExamGeometryProofs.v1';
+function related(raw,proofs=false){
+ const rows={};
+ for(const [id,v] of Object.entries(plain(raw)?raw:{})){
+  if(!plain(v))continue;
+  if(proofs){
+   if(!/^(?:ravenstvo(?:-sam|-pary)?|podobie(?:-sam|-krug)?)$/.test(id))continue;
+   rows[id]={updated:num(v.updated,9e15),solved:v.solved===true,critique:v.critique===true,
+    assisted:v.assisted===true,corrected:v.corrected===true,attempts:num(v.attempts,1e6),checks:num(v.checks,1e6)};
+  }else{
+   if(!/^ch[1-4]-[a-z0-9-]{1,80}$/.test(id))continue;
+   const w=plain(v.written)?v.written:{};
+   rows[id]={updated:num(v.updated,9e15),runs:num(v.runs,1e6),best:num(v.best,100),
+    passed:v.passed===true,completed:v.completed===true,green:num(v.green,1e6),total:num(v.total,1e6),
+    written:{givens:str(w.givens,20000),reasons:str(w.reasons,20000),conclusion:str(w.conclusion,20000)}};
+  }
+ }
+ return rows;
+}
+function validate(x,allowed){if(!plain(x)||x.version!==1||!plain(x.units))throw Error('Это не файл прогресса курса геометрии.');const units={};for(const [id,v] of Object.entries(x.units)){if(allowed.includes(id)){const c=clean(v);if(!c)throw Error('Повреждена запись урока '+id);units[id]=c;}}return {version:1,units,...(x.legacy?{legacy:related(x.legacy)}:{}),...(x.planimetry?{planimetry:related(x.planimetry,true)}:{})};}
 const stable=x=>JSON.stringify(x),copy=x=>JSON.parse(JSON.stringify(x));
 // New work starts with research. Persisted stage numbers keep their historical meaning.
 const fresh=()=>clean({seed:1,stage:1,practiceVersion:1,uiVersion:2});
@@ -4174,6 +4397,22 @@ function open(allowed,onError,currentUnit){
   hydrating=false;
   return memory=next;
  }
+ function mergeSupplement(key,incoming){
+  if(!incoming||!Object.keys(incoming).length)return;
+  try{
+   const old=JSON.parse(localStorage.getItem(key)||'{}');
+   if(!plain(old))throw Error();
+   for(const [id,row] of Object.entries(incoming)){
+    if(old[id] && !(row.updated>num(old[id].updated,9e15)))continue;
+    const merged={...old[id],...row};
+    if(row.written)for(const k of Object.keys(row.written)){
+     if(!row.written[k]&&old[id]?.written?.[k])merged.written[k]=old[id].written[k];
+    }
+    old[id]=merged;
+   }
+   localStorage.setItem(key,JSON.stringify(old));
+  }catch{warn('Не удалось перенести дополнительные записи. Сохрани исходный файл.');}
+ }
  function pending(id){if(!Object.hasOwn(pendingBases,id))pendingBases[id]=copy(disk.units[id]||fresh());}
  function persist(){if(readWarning)return false;try{localStorage.setItem(KEY,JSON.stringify(memory));disk=copy(memory);pendingBases={};writeWarning=false;return true;}catch(e){if(!writeWarning)warn('В браузере не удалось сохранить изменения. Скачайте файл прогресса.');writeWarning=true;return false;}}
  memory=read();baselines=copy(memory.units);if(offline)entryBase=clean(memory.units[currentUnit])||fresh();
@@ -4210,13 +4449,73 @@ function open(allowed,onError,currentUnit){
    if(persisted)try{const raw=localStorage.getItem(LEGACY),old=raw?JSON.parse(raw):{};if(plain(old)){const k='atlas-'+id,p=plain(old[k])?old[k]:{};old[k]={...p,runs:Math.max(num(p.runs,1e6),c.attempts),best:Math.max(num(p.best,100),c.independent?100:0),passed:!!c.independent,events:c.events};localStorage.setItem(LEGACY,JSON.stringify(old));}}catch(e){warn('Новая запись доступна в курсе; общий старый журнал обновить не удалось.');}
    const response=copy(c);Object.defineProperty(response,'_conflict',{value:result.conflict});return response;
   },
-  import(data){const d=validate(data,allowed),all=read();for(const [id,v] of Object.entries(d.units))if(!all.units[id]||v.updated>all.units[id].updated){pending(id);all.units[id]=v;}memory=all;persist();if(offline&&memory.units[currentUnit])checkpoint(currentUnit,memory.units[currentUnit]);return Object.keys(d.units).length;},
-  export(){return memory=read();}
+  import(data){const d=validate(data,allowed),all=read();for(const [id,v] of Object.entries(d.units))if(!all.units[id]||v.updated>all.units[id].updated){pending(id);all.units[id]=v;}memory=all;persist();mergeSupplement(LEGACY,d.legacy);mergeSupplement(PROOFS,d.planimetry);if(offline&&memory.units[currentUnit])checkpoint(currentUnit,memory.units[currentUnit]);return Object.keys(d.units).length;},
+  export(){
+   const out=copy(read());
+   for(const [key,name] of [[LEGACY,'legacy'],[PROOFS,'planimetry']]){
+    try{
+     const rows=related(JSON.parse(localStorage.getItem(key)||'{}'),key===PROOFS);
+     if(Object.keys(rows).length)out[name]=rows;
+    }catch{warn('Не удалось прочитать дополнительные записи для экспорта.');}
+   }
+   return out;
+  }
  };
 }
 function download(data,name){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
 const api={open,clean,validate,drawing,download,KEY,HISTORY_KEY,fresh,mergeConcurrent};root.GeoStore=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);
+</script><script>'use strict';
+
+function independentPracticeFeedback(kind, task, entered) {
+  if (kind === 'inscribed') {
+    if (entered === task.answer * 2) {
+      return 'Ты записал меру дуги AB. Раздели её пополам, чтобы найти вписанный угол ∠ACB.';
+    }
+    if (entered === task.answer * 4) {
+      return 'Ты удвоил меру дуги AB. Чтобы найти вписанный угол ∠ACB, её нужно делить пополам.';
+    }
+    return 'Найди в условии меру дуги AB, которая не содержит C, и возьми её половину.';
+  }
+
+  const near = n => typeof entered === 'number' && Math.abs(entered-n)<0.00051;
+  const result = task.answer;
+  const {target, b, c, correction} = task.meta || {};
+  if (kind==='area' && near(result/100)) return 'Ты применил коэффициент для длины. Сколько рядов по 100 сантиметровых квадратов помещается в квадратном метре?';
+  if (['area-triangle','area-trapezoid','area-sine'].includes(kind) && near(2*result)) return 'Такую площадь дают две копии фигуры. Найди площадь одной копии.';
+  if (kind==='similarity' && near(result/Math.sqrt(task.steps[0].answer))) return 'Ты увеличил только одно измерение. Во сколько раз увеличилась и высота?';
+  if (kind==='scale-area' && near(result*task.steps[0].answer)) return 'Для периметра нужен коэффициент длин. Извлеки корень из отношения площадей.';
+  if (kind==='sine-rule' && target==='radius' && near(2*result)) return 'Это диаметр описанной окружности. Как из него получить радиус?';
+  if (kind==='sine-rule' && target==='diameter' && near(result/2)) return 'Получился радиус. В условии просят диаметр.';
+  if (kind==='radius' && near(result/2)) return 'Ты указал длину от центра до окружности. Сколько таких частей у хорды через центр?';
+  if (kind==='arc' && near(result/2)) return 'Проверь длину полной окружности. Число π умножают на диаметр.';
+  if (kind==='cosine-rule' && target==='length') {
+    if(near(Math.sqrt(b*b+c*c-correction))) return 'Проверь знак косинуса данного угла. Его вычитают вместе с множителем 2bc.';
+    if(near(result*result)) return 'Это квадрат длины. Найди положительный корень.';
+  }
+  if (['adjacent','parallel-angles','cyclic'].includes(kind) && near(180-result)) return 'Ты повторил данный угол. Какая величина дополнит его до развёрнутого угла?';
+  if (kind==='projection' && near(result**2)) return 'Ты нашёл квадрат высоты. Извлеки положительный корень.';
+  if (kind==='pythagoras' && typeof result==='number' && near(result**2)) return 'Ты получил квадрат стороны. Извлеки положительный корень.';
+  if (kind==='parallel') return 'Сравни меры накрест лежащих углов. При каком соотношении прямые параллельны?';
+  if (kind==='similarity-signs') return 'Восстанови третий угол каждого треугольника и сравни два набора углов.';
+  if (kind!=='tangent') return '';
+
+  const pa = task.steps[0].answer;
+  if (entered === pa) {
+    return 'Ты взял только один отрезок. Найди PB и прибавь его к PA.';
+  }
+  if (entered === pa / 2) {
+    return 'Делить PA пополам здесь не нужно. Касательные проведены из одной точки P. Сравни длины PA и PB, затем сложи их.';
+  }
+  if (entered === pa * pa) {
+    return 'Это результат умножения равных длин. Запись PA + PB просит сложить две длины.';
+  }
+  return 'Начни с PB. Сравни длины отрезков касательных, проведённых из одной точки P, затем сложи PA и PB.';
+}
+
+if(typeof module!=='undefined')module.exports=independentPracticeFeedback;
+
+if(typeof window!=='undefined')window.independentPracticeFeedback=independentPracticeFeedback;
 </script><script>/* Chapter VIII, §§ 1–2. The models have no DOM or storage dependencies. */
 (function () {
   'use strict';
@@ -7599,7 +7898,7 @@ window.SimStudy=(function () {
       }
     }
     if(state.stage===4){
-      if(demo)q(':scope > p.muted',host).textContent='Попробуй без подсказки. На экране для показа зачёта нет.';
+      if(demo)q('.score-note p',host).textContent='Попробуй без подсказки. На экране для показа зачёта нет.';
       q('#hint-box + .muted',host)?.setAttribute('data-own-count','');
       scored(host,state);
     }
@@ -7719,7 +8018,8 @@ window.SimStudy=(function () {
       gap(Math.max(3,2.16*p.F[1]-p.B[0]-(p.E[0]-p.D[0])));
       scene.labels=[];
       scene.arcs=[arc('A',.72,0,a),arc('B',.72,180-b,180),arc('D',.9,0,c)];
-      if(f===90)scene.rightAngles=[{vertex:'C',a:'A',b:'B'},{vertex:'F',a:'D',b:'E'}];
+      if(a+b===90)scene.rightAngles=[{vertex:'C',a:'A',b:'B'}];
+      if(f===90)scene.rightAngles.push({vertex:'F',a:'D',b:'E'});
       else scene.arcs.push(arc('F',.7,180+c,180+c+f));
       // Keep each value attached to its vertex when the renderer moves labels.
       scene.pointLabels={A:'A '+a+'°',B:'B '+b+'°',D:'D '+c+'°',F:'F '+f+'°'};
@@ -7792,6 +8092,11 @@ window.SimStudy=(function () {
   return {demo,proof,check,freshAttempt,focusStage,mount,openStore,render,finish,feedback,prepareTask,observed,guided,park,flush,draft,focusStep,scored};
 })();
 </script><script>(function(){'use strict';const C=window.COURSE_CONFIG,U=C.unit,P=C.topicProof||C.proof,T=GeoTasks,E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const demo=new URLSearchParams(location.search).get('demo')==='1';
+function presentation(){
+ const work=GeoStore.fresh();
+ return {get:()=>work,put:(_,value)=>value,checkpoint:()=>{},export:()=>({version:1,units:{}})};
+}
 const notice=document.getElementById('storage-notice'),store=SimStudy.openStore(C.catalog.map(x=>x.id),m=>{notice.hidden=false;notice.textContent=m;},U.id),root=document.getElementById('lesson'),labels=['Понять','Исследовать','Доказать','Решить с опорой','Самостоятельно','Своими словами'],sequence=[1,0,2,3,4,5];let state=store.get(U.id),lab=null,timer=null,pending=null,showHint=false;
 function save(event){state=store.put(U.id,state,event)||state;if(state._conflict)setTimeout(render,0);}function defer(){store.checkpoint(U.id,state);clearTimeout(timer);timer=setTimeout(()=>save(),200);}window.addEventListener('pagehide',()=>{clearTimeout(timer);save();});
 function task(source=state){return SimStudy.prepareTask(source.practiceVersion===1&&window.GeoPractice?.supports(U.id)?GeoPractice.task(U.id,source.seed):T.task(U.calc,source.seed));}function shuffle(a,s=state.seed){return a.map((v,i)=>({v,key:Math.sin((i+1)*19.17+s*2.39)})).sort((a,b)=>a.key-b.key).map(x=>x.v);}
@@ -7810,36 +8115,71 @@ function midlineDiagram(proof=false,step=state.proofDone.length,computing=false)
 function proofUI(){const done=new Set(state.proofDone),remaining=P.steps.filter(s=>!done.has(s.id));const history='<ol class="proof-list">'+P.steps.filter(s=>done.has(s.id)).map(s=>'<li><strong>'+E(s.text)+'</strong><small>'+E(s.reason)+'</small></li>').join('')+'</ol>';let h='<p class="step-label">Доказательство · '+done.size+' / '+P.steps.length+'</p><h2>'+E(P.title)+'</h2><div class="callout proof-condition"><p><strong>Дано.</strong> '+E(P.given)+'</p><p><strong>Цель.</strong> '+E(P.goal)+'</p></div>'+proofFigure();
 if(!areaProof)h+=history;
 if(!remaining.length)h+='<div class="callout"><strong>Цепочка собрана с опорой.</strong><p>Закрой карточки и попробуй восстановить рассуждение в разделе «Своими словами». Самостоятельное доказательство проверяет учитель.</p></div><button data-action="proof-reset">Собрать ещё раз</button>';
-else{h+='<p class="proof-prompt">Выбери следующий довод.</p><div class="proof-options">';for(const s of shuffle(remaining.slice(0,3)))h+='<button data-proof="'+s.id+'">'+E(s.text)+'</button>';h+='<button class="trap" data-action="proof-trap">Это верно, потому что на рисунке выглядит именно так.</button></div><div id="reason"></div><p id="proof-feedback" class="feedback" role="status"></p>';}
+else{h+='<p class="proof-prompt">Выбери следующий довод.</p><div class="proof-options">';const options=[...remaining.slice(0,3),{text:remaining[0].wrongReasons[state.seed%remaining[0].wrongReasons.length]}];
+for(const s of shuffle(options,state.seed+state.proofDone.length))h+='<button '+(s.id?'data-proof="'+s.id+'"':'data-action="proof-trap"')+'>'+E(s.text)+'</button>';
+h+='</div><div id="reason"></div><p id="proof-feedback" class="feedback" role="status"></p>';}
 if(areaProof&&done.size)h+='<details class="area-proof-history"'+(remaining.length?'':' open')+'><summary>Ход доказательства</summary>'+history+'</details>';
 h+='<details><summary>Свободное поле для чертежа к доказательству</summary><p>Добавляй точки и линии. Имена точек на этом поле задаются автоматически: в записи можно явно указать соответствие своим обозначениям. Чертёж не проверяет логическое доказательство.</p><div id="proof-board"></div></details>';return h;}
 document.body.classList.add('thematic-lesson');
-function render(){clearTimeout(timer);if(lab)lab.destroy();lab=null;pending=null;showHint=false;document.body.classList.toggle('construction-active',state.stage===1);root.dataset.lessonStage=state.stage;nav();let h='<p class="step-label">'+String(sequence.indexOf(state.stage)+1).padStart(2,'0')+' / '+labels.length+'</p>';
+function render(){clearTimeout(timer);if(lab)lab.destroy();lab=null;pending=null;showHint=false;document.body.classList.toggle('construction-active',state.stage===1);root.dataset.lessonStage=state.stage;nav();
+const strip=document.querySelector('.stage-nav'),current=strip?.querySelector('[aria-current="step"]');
+if(current&&strip.scrollWidth>strip.clientWidth){
+ const target=current.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
+ if(target.left<bounds.left||target.right>bounds.right)strip.scrollLeft+=target.left-bounds.left-(bounds.width-target.width)/2;
+}
+let h='<p class="step-label">'+String(sequence.indexOf(state.stage)+1).padStart(2,'0')+' / '+labels.length+'</p>';
 if(state.stage===0&&hasMidlineDiagram){
  h+='<h2>Сначала посмотри на рисунок</h2>'+midlineDiagram()+'<p>Точки M и N — середины сторон CA и CB. Предположи, как длина MN связана с длиной AB.</p><button class="primary" data-action="prev">Проверить на модели</button><details><summary>Открыть формулировку</summary><p class="law">'+E(U.idea)+'</p></details>';
 }
 else if(state.stage===0){h+='<h2>Объясним наблюдение</h2>'+GeoInvestigations.svg(GeoInvestigations.model(U.id,state.research?.values||GeoInvestigations.defaults(U.id)),U.title)+'<p class="law">'+E(U.idea)+'</p><div class="callout"><strong>Связь с тем, что уже известно</strong><p>'+E(U.bridge)+'</p></div><h3>Найди слабое место в утверждении</h3><p>«'+E(U.trap)+'»</p><label>Какое условие пропущено? Придумай пример или контрпример.<textarea id="diagnosis" placeholder="Например: это сработает только если…"></textarea></label><button data-action="diagnosis">Сравнить с объяснением</button><div id="diagnosis-feedback" role="status"></div><div id="extra-model"></div>';}
 if(state.stage===1){h+='<div id="topic-investigation"></div><details class="manual-research"><summary>Свободные построения и прежний чертёж</summary><p>'+E(C.investigation)+'</p><div id="geo-board"></div><label>Прежние записи к свободному построению<textarea id="legacy-observation">'+E(state.observation)+'</textarea></label><p class="muted">Это дополнительное поле: оно сохраняет старую работу и не заменяет исследование темы выше.</p><div id="extra-model"></div></details>';}
 if(state.stage===2)h=proofUI();
-if(state.stage===3){const w=SimStudy.guided(state),t=task(w),i=w.taskStep;h+='<h2>Решение с опорой</h2><p class="task-question">'+E(t.question)+'</p>'+taskFigure(t,i)+'<ol class="proof-list">'+t.steps.slice(0,i).map(s=>'<li><strong>'+E(s.question)+' '+E(T.format(s.answer))+'</strong><small>'+E(s.reason)+'</small></li>').join('')+'</ol>';if(i<t.steps.length)h+='<div class="callout guided-step"><p><strong>Шаг '+(i+1)+' из '+t.steps.length+'.</strong> '+E(t.steps[i].question)+'</p></div>'+answerUI('guided')+'<button data-action="hint">Показать смысл шага</button><div id="hint-box"></div>';else h+='<div class="callout"><strong>Разбор завершён.</strong><p>Ответ: '+E(T.format(t.answer))+'. Теперь попробуй новый вариант без подсказок.</p></div><button data-action="independent-start" class="primary">Перейти к новому варианту</button>';}
-if(state.stage===4){const t=task();h+='<h2>Проверим самостоятельность</h2><p class="muted">Задание того же типа. Первая верная попытка в новом условии без открытого разбора учитывается отдельно. Проверка одного типа задач не означает освоения всей темы.</p>'+(state.repeatedTask?'<p class="callout"><strong>Знакомое условие.</strong> Ты уже открывал(а) эту задачу. Повтори её для тренировки; новый самостоятельный успех за неё не добавляется.</p>':'')+'<p class="task-question">'+E(t.question)+'</p>'+taskFigure(t,state.stage===3?state.taskStep:0)+answerUI('independent')+'<div class="row"><button data-action="show-solution">Нужен разбор</button><button data-action="new-task">Другой вариант</button></div><div id="hint-box"></div><p class="muted">Успешных самостоятельных вариантов в этом узле: '+state.independent+'.</p>';}
+if(state.stage===3){const w=SimStudy.guided(state),t=task(w),i=w.taskStep;h+='<h2>Решение с опорой</h2><p class="task-question">'+E(t.question)+'</p>'+taskFigure(t,i)+'<ol class="proof-list guided-history">'+t.steps.slice(0,i).map(s=>'<li><strong>'+E(s.question)+' '+E(T.format(s.answer))+'</strong><small>'+E(s.reason)+'</small></li>').join('')+'</ol>';if(i<t.steps.length)h+='<div class="callout guided-step"><p><strong>Шаг '+(i+1)+' из '+t.steps.length+'.</strong> '+E(t.steps[i].question)+'</p></div>'+answerUI('guided',t.steps[i].answer)+'<button data-action="hint">Показать смысл шага</button><div id="hint-box"></div>';else h+='<div class="callout"><strong>Разбор завершён.</strong><p>Ответ: '+E(T.format(t.answer))+'. Теперь попробуй новый вариант без подсказок.</p></div><button data-action="independent-start" class="primary">Перейти к новому варианту</button>';}
+if(state.stage===4){const t=task();h+='<h2>Проверим самостоятельность</h2><details class="score-note"><summary>Как учитывается ответ?</summary><p class="muted">Учитывается первый верный ответ на новое условие без подсказок. Один ответ не подтверждает освоение всей темы.</p></details>'+(state.repeatedTask?'<p class="callout"><strong>Знакомое условие.</strong> Ты уже открывал(а) эту задачу. Повтори её для тренировки; новый самостоятельный успех за неё не добавляется.</p>':'')+'<p class="task-question">'+E(t.question)+'</p>'+taskFigure(t,state.stage===3?state.taskStep:0)+answerUI('independent',t.answer)+'<div class="row"><button data-action="show-solution">Нужен разбор</button><button data-action="new-task">Другой вариант</button></div><div id="hint-box"></div><p class="muted">Успешных самостоятельных вариантов в этом узле: '+state.independent+'.</p>';}
 if(state.stage===5)h+='<h2>Теперь объясни сам</h2><p><strong>Задача для письменного доказательства:</strong> '+E(P.given)+' '+E(P.goal)+'</p>'+proofFigure(0)+'<label>Моё доказательство<textarea id="written" rows="10" placeholder="Дано… Нужно доказать… Проведём… Это полезно, потому что… По… получаем… Следовательно…">'+E(state.written)+'</textarea></label><div class="rubric"><label><input type="checkbox"> Я отделил(а) условие от того, что нужно доказать.</label><label><input type="checkbox"> Объяснил(а) назначение дополнительного построения, если использовал(а) его.</label><label><input type="checkbox"> У каждого перехода есть основание; нет ссылки «видно на рисунке».</label><label><input type="checkbox"> Проверил(а) особые случаи и не использовал(а) вывод в качестве предпосылки.</label></div><p class="muted">Эти отметки — самопроверка. Система сохраняет текст для учителя и не выдаёт его за автоматически проверенное доказательство.</p><button data-action="download">Скачать работу и прогресс</button>';
 root.innerHTML=h+footer()+retainedUI();
+document.body.dataset.atlasStage=String(state.stage);
+const history=root.querySelector('.guided-history');
+if(history?.children.length){
+ const recap=document.createElement('details');
+ recap.innerHTML='<summary>Предыдущие шаги</summary>';
+ history.before(recap);recap.append(history);
+}
+if(state.stage===4&&!C.areaCards&&!C.simCards){
+ const challenge=document.createElement('details');
+ challenge.className='transfer-question';
+ challenge.innerHTML='<summary>Найди ошибку в рассуждении</summary><p>«'+E(U.trap)+'»</p><p>Приведи контрпример или назови пропущенное условие.</p><details><summary>Сверить объяснение</summary><p>'+E(U.idea)+'</p><p>'+E(U.bridge)+'</p></details>';
+ challenge.querySelector('details').addEventListener('toggle',e=>{
+   if(e.target.open&&!state.checked){state.assisted=true;save('transfer_hint');}
+ });
+ root.querySelector('.stage-footer').before(challenge);
+}
+if(demo)root.querySelectorAll('[data-action="download"]').forEach(el=>el.hidden=true);
 if(state.stage===0&&document.getElementById('extra-model')){GeoExperiments.mount(document.getElementById('extra-model'),C.experiment);}
 if(state.stage===1){SimStudy.mount(document.getElementById('topic-investigation'),U.id,state.research,v=>{state.research=v;defer();});lab=GeoLab.mount(document.getElementById('geo-board'),{figure:U.figure,goal:U.goal},ev=>{state.moved=ev.moved||state.moved;state.drawing=JSON.parse(ev.board.snapshot());state.construction=ev.board.goal(U.goal).ok;if(ev.type==='reset')state.moved=false;defer();});if(state.drawing){lab.board.points=state.drawing.points;lab.board.objects=state.drawing.objects;lab.board.update();lab.redraw();}GeoExperiments.mount(document.getElementById('extra-model'),C.experiment);}
 if(state.stage===2){const el=document.getElementById('proof-board');GeoLab.mount(el,{figure:'triangle',goal:'explore'},()=>{});}
 if(state.stage===3||state.stage===4){const a=document.getElementById('answer');if(a)a.value=(state.stage===3?SimStudy.guided(state):state).draft;}
 SimStudy.render(root,state);root.querySelector('h2')?.setAttribute('tabindex','-1');}
-function answerUI(mode){return '<form id="answer-form" data-mode="'+mode+'"><label for="answer">Твой ответ</label><div class="answer-row"><input id="answer" autocomplete="off" spellcheck="false" placeholder="Число, дробь или ответ словами"><button class="primary" type="submit">Проверить</button></div></form><p class="muted">Дроби: <code>3/4</code>, корень: <code>sqrt(5)</code>, π: <code>2*pi</code>. Координаты: <code>2; -3</code>. Для десятичного ответа достаточно трёх знаков после запятой.</p><p id="answer-feedback" class="feedback" role="status"></p>';}
+const formats={
+ boolean:'Выбери ответ',rational:'Число или дробь, например 3/4',coords:'Координаты через ;',
+ radical:'Корень можно записать как √5 или sqrt(5)',pi:'Используй π или pi',text:'Ответ словами или буквами'
+};
+function answerUI(mode,expected){
+ const format=T.answerFormat(expected);
+ const controls=format==='boolean'?
+  '<input type="hidden" id="answer"><div class="binary-answer"><button value="да" type="submit">Да</button><button value="нет" type="submit">Нет</button></div>':
+  '<label for="answer">Твой ответ</label><div class="answer-row"><input id="answer" maxlength="300" autocomplete="off" spellcheck="false" aria-describedby="format-help"><button class="primary" type="submit">Проверить</button></div>';
+ return '<form id="answer-form" data-mode="'+mode+'">'+controls+'</form><p class="muted" id="format-help">'+formats[format]+'</p><p id="answer-feedback" class="feedback" role="status"></p>';
+}
 function stage(n){if(n===4&&state.currentTaskKey!==T.fingerprint(task()))newTask(false);if(n===3){if(state.currentTaskKey===rememberTask(SimStudy.guided(state)))state.assisted=true;}state.stage=n;save('step');render();SimStudy.focusStage(root);}
 function rememberTask(source=state){const key=T.fingerprint(task(source));if(!state.seenTasks.includes(key))state.seenTasks.push(key);return key;}
 function openIndependentTask(){const key=T.fingerprint(task());state.repeatedTask=state.seenTasks.includes(key);rememberTask();state.currentTaskKey=key;}
 function newTask(redraw=true){SimStudy.park(state);state.seed++;state.practiceVersion=1;state.errors=0;state.taskStep=0;state.draft='';state.assisted=false;state.checked=false;openIndependentTask();save('task_start');if(redraw)render();}
-function finish(){save('finish');const researchDone=SimStudy.observed(state.research),done=state.guided&&state.proof&&researchDone;state.complete=state.complete||done;save();const f=document.createElement('div');f.className='fin';f.innerHTML='<div class="fin-inner"><div class="result-icon">◇</div><p class="eyebrow">Итог занятия</p><h1>'+(done?'Маршрут с опорой пройден':'Ты продвинулся в теме')+'</h1><p class="law">'+E(U.idea)+'</p><div class="summary-grid"><div><strong>Построение и наблюдение</strong><p>'+(researchDone?'Выполнены':'Можно вернуться и продолжить')+'</p></div><div><strong>Доказательство с опорой</strong><p>'+(state.proof?'Цепочка собрана':'Ещё не закончено')+'</p></div><div><strong>Самостоятельная задача</strong><p>'+state.independent+' успешных первых попыток</p></div><div><strong>Письменное доказательство</strong><p>'+(state.written.trim()?'Сохранено для проверки учителем':'Можно дописать в своём темпе')+'</p></div></div><p id="success" role="status">Результат занятия записан. '+(notice.hidden?'':'Проверь предупреждение о сохранении и скачай файл.')+'</p><p>Вернись к задаче без карточек через день, затем через неделю. Поменяй расположение фигуры и объясни, почему рассуждение сохраняется.</p><div class="row"><button class="primary" data-close>Вернуться к работе</button><button data-export>Скачать прогресс</button><a class="button" href="../index.html">Карта курса</a></div></div>';SimStudy.finish(f);document.body.appendChild(f);f.querySelector('[data-close]').onclick=()=>f.remove();f.querySelector('[data-export]').onclick=()=>GeoStore.download(store.export(),'geometry-progress.json');f.querySelector('#sm-result').focus({preventScroll:true});}
+function finish(){save('finish');const researchDone=SimStudy.observed(state.research),done=state.guided&&state.proof&&researchDone;state.complete=state.complete||done;save();const f=document.createElement('div');f.className='fin';f.innerHTML='<div class="fin-inner"><div class="result-icon">◇</div><p class="eyebrow">Итог занятия</p><h1>'+(done?'Маршрут с опорой пройден':'Ты продвинулся в теме')+'</h1><p class="law">'+E(U.idea)+'</p><div class="summary-grid"><div><strong>Построение и наблюдение</strong><p>'+(researchDone?'Выполнены':'Можно вернуться и продолжить')+'</p></div><div><strong>Доказательство с опорой</strong><p>'+(state.proof?'Цепочка собрана':'Ещё не закончено')+'</p></div><div><strong>Самостоятельная задача</strong><p>'+state.independent+' успешных первых попыток</p></div><div><strong>Письменное доказательство</strong><p>'+(state.written.trim()?'Сохранено для проверки учителем':'Можно дописать в своём темпе')+'</p></div></div><p id="success" role="status">Результат занятия записан. '+(notice.hidden?'':'Проверь предупреждение о сохранении и скачай файл.')+'</p><p>Вернись к задаче без карточек через день, затем через неделю. Поменяй расположение фигуры и объясни, почему рассуждение сохраняется.</p>'+(state.complete&&!demo?'<p><a href="https://mathexam.space/geometry-memory/?track=r">Повторить пройденные темы по памяти</a></p>':'')+'<div class="row"><button class="primary" data-close>Вернуться к работе</button><button data-export>Скачать прогресс</button><a class="button" href="../index.html">Карта курса</a></div></div>';SimStudy.finish(f);document.body.appendChild(f);f.querySelector('[data-close]').onclick=()=>f.remove();if(demo){f.querySelector('[data-export]').hidden=true;f.querySelector('#success').textContent='Показ без сохранения.';}f.querySelector('[data-export]').onclick=()=>GeoStore.download(store.export(),'geometry-progress.json');f.querySelector('#sm-result').focus({preventScroll:true});}
 document.querySelector('.stage-nav').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b)stage(+b.dataset.stage);});
 root.addEventListener('input',e=>{if(e.target.id==='legacy-observation')state.observation=e.target.value;if(e.target.id==='written')state.written=e.target.value;if(e.target.id==='answer')SimStudy.draft(state,e.target.value);defer();});
 root.addEventListener('submit',e=>{
- if(e.target.id!=='answer-form')return;e.preventDefault();const mode=e.target.dataset.mode,w=mode==='guided'?SimStudy.guided(state):state,t=task(w),feedback=document.getElementById('answer-feedback'),a=document.getElementById('answer').value.trim(),expected=mode==='guided'?t.steps[w.taskStep]?.answer:t.answer;if(expected===undefined)return;
+ if(e.target.id!=='answer-form')return;e.preventDefault();const mode=e.target.dataset.mode,w=mode==='guided'?SimStudy.guided(state):state,t=task(w),feedback=document.getElementById('answer-feedback'),a=e.submitter?.value||document.getElementById('answer').value.trim(),expected=mode==='guided'?t.steps[w.taskStep]?.answer:t.answer;if(expected===undefined)return;
  const result=SimStudy.check(a,expected);if(!['correct','wrong'].includes(result.status)){feedback.className='feedback';feedback.textContent=result.message||'Проверь запись ответа.';return;}
  const ok=result.status==='correct';
  if(mode==='guided'){
@@ -7848,26 +8188,42 @@ root.addEventListener('submit',e=>{
  }else{
   const submitted=!state.checked,first=submitted&&SimStudy.freshAttempt(state);state.checked=true;if(submitted)state.attempts++;
   if(ok){if(!SimStudy.demo&&first&&!state.assisted&&!state.repeatedTask)state.independent++;feedback.className='feedback good';feedback.textContent=state.repeatedTask?'Верно. Это знакомое условие: повторение не добавляет новый самостоятельный успех.':first&&!state.assisted?'Верно с первой попытки без подсказки. Этот вариант учтён как самостоятельный.':'Верно. Этот ответ уже проверен. Для новой самостоятельной попытки возьми другую задачу.';save('solved');SimStudy.scored(root,state);}
-  else{state.assisted=true;state.errors++;feedback.className='feedback error';feedback.textContent='Пока ответ не совпал. '+SimStudy.feedback(t,result.value,U.bridge)+(state.errors>=2?' Открой «Нужен разбор»: шаги помогут найти причину ошибки.':'');save('attempt');}
+  else{state.assisted=true;state.errors++;feedback.className='feedback error';feedback.textContent='Пока ответ не совпал. '+(independentPracticeFeedback(U.calc,t,result.value??a)||SimStudy.feedback(t,result.value,U.bridge))+(state.errors>=2?' Открой «Нужен разбор»: шаги помогут найти причину ошибки.':'');save('attempt');}
  }
 });
-root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.proof){const s=P.steps.find(s=>s.id===b.dataset.proof),done=new Set(state.proofDone),f=document.getElementById('proof-feedback');if(!s.depends.every(x=>done.has(x))){f.textContent='Этот вывод появится позже. Сначала установи факт, на который он опирается.';f.className='feedback error';save('proof_order_error');return;}pending=s;if(areaProof)areaProof.preview(root,s.id);const candidates=shuffle([{text:s.reason,ok:true},{text:'Это следует из того утверждения, которое мы сейчас должны доказать.',ok:false},{text:'Я измерил(а) линии или углы на одном чертеже и получил(а) подходящее число.',ok:false}],state.seed+state.proofDone.length);document.getElementById('reason').innerHTML='<div class="reason-panel">'+(areaProof?'':proofFigure(P.steps.indexOf(s)+1))+'<strong>'+E(s.text)+'</strong><label>Какое основание разрешает этот переход?<select id="reason-choice"><option value="">Выбери основание</option>'+candidates.map((r,i)=>'<option value="'+(r.ok?'yes':'no'+i)+'">'+E(r.text)+'</option>').join('')+'</select></label><button data-action="reason-check" class="primary">Обосновать переход</button></div>';return;}
+root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.proof){const s=P.steps.find(s=>s.id===b.dataset.proof),done=new Set(state.proofDone),f=document.getElementById('proof-feedback');if(!s.depends.every(x=>done.has(x))){pending=null;document.getElementById('reason').replaceChildren();f.textContent='Этот вывод появится позже. Сначала установи факт, на который он опирается.';f.className='feedback error';save('proof_order_error');return;}pending=s;if(areaProof)areaProof.preview(root,s.id);const candidates=shuffle([{text:s.reason,ok:true},...s.wrongReasons.map(text=>({text,ok:false}))],state.seed+state.proofDone.length);document.getElementById('reason').innerHTML='<div class="reason-panel">'+(areaProof?'':proofFigure(P.steps.indexOf(s)+1))+'<strong>'+E(s.text)+'</strong><label>Какое основание разрешает этот переход?<select id="reason-choice"><option value="">Выбери основание</option>'+candidates.map((r,i)=>'<option value="'+(r.ok?'yes':'no'+i)+'">'+E(r.text)+'</option>').join('')+'</select></label><button data-action="reason-check" class="primary">Обосновать переход</button></div>';return;}
 const a=b.dataset.action;
 if(a==='next')stage(sequence[Math.min(5,sequence.indexOf(state.stage)+1)]);if(a==='prev')stage(sequence[Math.max(0,sequence.indexOf(state.stage)-1)]);
 if(a==='diagnosis'){const text=document.getElementById('diagnosis').value.trim();document.getElementById('diagnosis-feedback').innerHTML='<div class="callout"><p>'+E(U.bridge)+'</p><p>'+E(U.idea)+'</p><small>'+(text?'Сравни свою формулировку: указаны ли нужные условия?':'Попробуй теперь сформулировать исправление своими словами.')+'</small></div>';save('diagnosis');}
-if(a==='proof-trap'){document.getElementById('proof-feedback').textContent='Один чертёж показывает только один случай. Нужны условия, определение, аксиома или уже доказанная теорема. Измерение с округлением также не устанавливает точного равенства.';save('proof_trap');}
-if(a==='reason-check'&&pending){const v=document.getElementById('reason-choice').value,f=document.getElementById('proof-feedback');if(v==='yes'){state.proofDone.push(pending.id);state.proof=state.proofDone.length===P.steps.length;save('proof_step');render();SimStudy.focusStep(root);}else{f.className='feedback error';f.textContent=v?'Это создаёт круг в рассуждении или подменяет доказательство наблюдением. Выбери уже установленное основание.':'Выбери основание перехода.';save('proof_reason_error');}}
+if(a==='proof-trap'){pending=null;document.getElementById('reason').replaceChildren();document.getElementById('proof-feedback').textContent='Проверь это утверждение на другом примере. Один чертёж не доказывает общее правило. Вернись к данным задачи.';save('proof_trap');}
+if(a==='reason-check'&&pending){const v=document.getElementById('reason-choice').value,f=document.getElementById('proof-feedback');if(v==='yes'){state.proofDone.push(pending.id);state.proof=state.proofDone.length===P.steps.length;save('proof_step');render();SimStudy.focusStep(root);}else{f.className='feedback error';f.textContent=v?'Проверь, выполняются ли условия выбранного правила. Какой факт из условия или предыдущего шага обосновывает этот переход?':'Выбери основание перехода.';save('proof_reason_error');}}
 if(a==='proof-reset'){state.proofDone=[];state.proof=false;save();render();}
 if(a==='hint'){state.hints++;const w=SimStudy.guided(state);if(w===state)state.assisted=true;const s=task(w).steps[w.taskStep];document.getElementById('hint-box').innerHTML='<div class="callout">'+E(s.reason)+'</div>';save('hint');}
 if(a==='show-solution'){state.hints++;state.assisted=true;document.getElementById('hint-box').innerHTML='<ol class="proof-list">'+task().steps.map(s=>'<li><strong>'+E(s.question)+' '+E(T.format(s.answer))+'</strong><small>'+E(s.reason)+'</small></li>').join('')+'</ol>';save('hint');}
 if(a==='independent-start'){if(!state.currentTaskKey)newTask(false);stage(4);}if(a==='new-task')newTask();if(a==='finish')finish();if(a==='download'){save();GeoStore.download(store.export(),'geometry-progress.json');}
 });
+const mobile=document.querySelector('.atlas-strip');
+if(mobile){
+ mobile.querySelector('button').onclick=()=>{
+  const expanded=document.body.classList.toggle('atlas-tools');
+  mobile.querySelector('button').setAttribute('aria-expanded',String(expanded));
+ };
+ if(demo){
+  mobile.querySelector('.show-class').textContent='В свой урок';
+  mobile.querySelector('.show-class').href=U.id+'.html';
+  document.getElementById('export-progress').hidden=true;
+ }
+}
 document.getElementById('export-progress').onclick=()=>{save();GeoStore.download(store.export(),'geometry-progress.json');};
 if(C.topicProof&&state.proofId!==P.id){
  if(state.proofDone.length||state.written.trim())state.retainedProof=state.retainedProof||{id:C.proof.id,done:state.proofDone.slice(),written:state.written};
  state.proofDone=[];state.proof=false;if(state.retainedProof)state.written='';
 }
 state.proofId=P.id;
+if(state.currentTaskKey&&state.currentTaskKey!==T.fingerprint(task())){
+ if(state.draft)state.recoveries.push({at:Date.now(),reason:'Ответ к предыдущему условию',draft:state.draft,seed:state.seed,stage:state.stage});
+ state.draft='';state.checked=false;state.assisted=false;state.errors=0;state.taskStep=0;
+}
 // Restore only steps from this proof; corrupt/obsolete state cannot skip its prerequisites.
 state.proofDone=state.proofDone.filter((id,i)=>P.steps[i]?.id===id);state.proof=state.proofDone.length===P.steps.length;state.taskStep=Math.min(state.taskStep,task().steps.length);if(state.stage===3)rememberTask(SimStudy.guided(state));if(state.stage===4&&state.currentTaskKey!==T.fingerprint(task()))openIndependentTask();save('start');render();
 })();

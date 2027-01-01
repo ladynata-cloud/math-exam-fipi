@@ -48,8 +48,16 @@ const links = [
 async function checkLesson(p, link, url) {
   await p.waitForURL(url);
   const title = p.locator('h1');
+  const menu=p.locator('.atlas-strip button');
+  const compact=await menu.isVisible();
+  if(compact){
+    assert.equal(await menu.getAttribute('aria-expanded'),'false');
+    await menu.press('Enter');
+    assert.equal(await menu.getAttribute('aria-expanded'),'true');
+  }
   assert.ok(await title.isVisible());
   assert.equal(await title.innerText(), link.title);
+  if(compact)await menu.press('Enter');
   assert.ok((await p.locator('#lesson').innerText()).includes(link.text), url);
   assert.equal(await p.locator('link[rel=canonical]').getAttribute('href'),
     'https://mathexam.space' + new URL(url).pathname);
@@ -128,6 +136,10 @@ async function scenario(browser, link, width, mode) {
   if (mode === 'draft') {
     await p.goto(other);
     await p.locator('[data-stage="4"]').press('Enter');
+    if(link.course==='course'){
+      assert.equal(await p.locator('.binary-answer button').count(),2);
+      await p.locator('[data-action=new-task]').press('Enter');
+    }
     await p.locator('#answer').fill('7/12');
     await p.reload();
     assert.equal(await p.locator('#answer').inputValue(), '7/12');

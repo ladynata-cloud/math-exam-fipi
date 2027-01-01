@@ -129,15 +129,15 @@ test('all new practice families render the actual condition and each guided cons
 test('new practice scenes preserve the numerical givens, transformations and limiting cases',()=>{
   const get=(id,seed,step=0)=>T.model({id},NP.task(id,seed),{step}).points;
   for(let seed=0;seed<105;seed++){
-    const n=Math.floor(seed/3),k=1+n%5,x=2+n%7,v=seed%3;
+    const n=Math.floor(seed/3),k=1+n%5,x=2+n%7,v=seed%3,alternate=seed%6>=3;
     let p=get('triangle-sas',seed);near(dist(p.A,p.B),dist(p.D,p.E));near(dist(p.A,p.C),dist(p.D,p.F));
     if(v===0){near(dist(p.A,p.B),x);near(dist(p.A,p.C),x+1);near(dist(p.B,p.C),x+2);near(angle(p.B,p.A,p.C),angle(p.E,p.D,p.F));}
-    p=get('triangle-signs',seed);if(v===1){near(dist(p.A,p.B),x);near(dist(p.A,p.C),x+1);near(dist(p.B,p.C),x+2);}if(v===2){near(dist(p.D,p.E),2*dist(p.A,p.B));near(angle(p.B,p.A,p.C),angle(p.E,p.D,p.F));}
-    p=get('pythagoras',seed);const lengths=[dist(p.A,p.B),dist(p.A,p.C),dist(p.B,p.C)].sort((a,b)=>a-b),expected=([[5,12,13],[3,4,5],[3,4,6]][v]).map(a=>a*k);lengths.forEach((a,i)=>near(a,expected[i]));if(v<2)near(dot(sub(p.A,p.C),sub(p.B,p.C)),0);
-    p=get('heron',seed);if(v===0)near(area(p.A,p.B,p.C),84*k*k);if(v===1)near(area(p.A,p.B,p.C),12*k*k);if(v===2){near(area(p.A,p.B,p.C),0);near(dist(p.A,p.C),3*k);near(dist(p.C,p.B),4*k);}
+    p=get('triangle-signs',seed);if(v===1){near(dist(p.A,p.B),x);near(dist(p.A,p.C),x+1);near(dist(p.B,p.C),x+2);}if(v===2){near(dist(p.D,p.E),(alternate?1:2)*dist(p.A,p.B));near(angle(p.B,p.A,p.C),angle(p.E,p.D,p.F));}
+    p=get('pythagoras',seed);const lengths=[dist(p.A,p.B),dist(p.A,p.C),dist(p.B,p.C)].sort((a,b)=>a-b),expected=([[5,12,13],[3,4,5],[3,4,alternate?5:6]][v]).map(a=>a*k);lengths.forEach((a,i)=>near(a,expected[i]));if(v<2)near(dot(sub(p.A,p.C),sub(p.B,p.C)),0);
+    p=get('heron',seed);if(v===0)near(area(p.A,p.B,p.C),84*k*k);if(v===1)near(area(p.A,p.B,p.C),12*k*k);if(v===2&&alternate){near(area(p.A,p.B,p.C),Math.sqrt(455)/4*k*k);near(dist(p.A,p.B),6*k);near(dist(p.A,p.C),4*k);near(dist(p.C,p.B),3*k);}else if(v===2){near(area(p.A,p.B,p.C),0);near(dist(p.A,p.C),3*k);near(dist(p.C,p.B),4*k);}
     p=get('trig-right',seed);near(dist(p.A,p.C),4*k);near(dist(p.B,p.C),3*k);near(dist(p.A,p.B),5*k);
     p=get('trig-circle',seed);near(dist(p.O,p.P),1);assert.equal(Math.sign(p.P[0]),v===2?1:-1);assert.equal(Math.sign(p.P[1]),v===0?1:-1);
-    p=get('movement',seed);if(v===0){near(dist(p.A,p.B),dist(p.A1,p.B1));near(p.A1[0]-p.A[0],x);near(p.A1[1]-p.A[1],-k);}if(v===1){near(dist(p.A,p.B),x);near(dist(p.A1,p.B1),(k+1)*x);for(const name of ['A','B'])for(let i=0;i<2;i++)near(p[name+'1'][i],p[name][i]*(k+1));}if(v===2){near(p.A[0],p.A1[0]);near(p.A[1],-p.A1[1]);}
+    p=get('movement',seed);if(v===0&&alternate){near(dist(p.A,p.C)-dist(p.A,p.B),x);near(p.B[1],p.C[1]);}else if(v===0){near(dist(p.A,p.B),dist(p.A1,p.B1));near(p.A1[0]-p.A[0],x);near(p.A1[1]-p.A[1],-k);}if(v===1){near(dist(p.A,p.B),x);near(dist(p.A1,p.B1),(k+1)*x);for(const name of ['A','B'])for(let i=0;i<2;i++)near(p[name+'1'][i],p[name][i]*(k+1));}if(v===2){near(p.A[0],p.A1[0]);near(p.A[1],-p.A1[1]);}
     p=get('dot-product',seed);if(v===0){near(dist(p.O,p.A),x);near(dist(p.O,p.B),2*k);near(angle(p.A,p.O,p.B),60);}if(v===1)near(dot(sub(p.A,p.O),sub(p.B,p.O)),2*k-x);if(v===2)near(dot(sub(p.A,p.O),sub(p.B,p.O)),0);
     p=get('solve-triangle',seed,2);if(v===0)assert(!p.C);if(v===1){near(dist(p.A,p.C),5);near(dist(p.B,p.C),3);near(dist(p.D,p.C),3);near(angle(p.C,p.A,p.B),30);assert(p.B[0]>0&&p.D[0]>0&&p.B[0]!==p.D[0]);}if(v===2){near(dist(p.A,p.B),3*k);near(dist(p.A,p.C),4*k);near(dot(sub(p.B,p.A),sub(p.C,p.A)),0);}
   }

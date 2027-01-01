@@ -67,6 +67,9 @@
       const item = doc.createElement(tag);
       for (const [key, value] of Object.entries(attrs)) item.setAttribute(key, String(value));
       if (text !== undefined && text !== null) {
+        if (definition.id === 'ichenskaya-grade7-works' && root.GeometryTextbook?.readable) {
+          text = root.GeometryTextbook.readable(text);
+        }
         if (math?.appendText) math.appendText(item, String(text)); else item.textContent = String(text);
       }
       return item;
@@ -293,6 +296,9 @@
       layout.append(task, side); body.append(layout);
       const work = node('div', undefined, { class: 'afs-written-work' });
       if (lesson.kind === 'exercise') {
+        if (!readOnly && definition.id === 'ichenskaya-grade7-works') {
+          root.GeometryTextbook?.mountQuantityCheck?.(lesson, work, node);
+        }
         const label = node('label', 'Моё решение и объяснение', { for: 'afs-answer' }), answer = node('textarea', undefined,
           { id: 'afs-answer', rows: 5, maxlength: 8000, 'data-final-answer': '' });
         answer.value = state.draft; answer.readOnly = readOnly;

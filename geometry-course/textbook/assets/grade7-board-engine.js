@@ -1,4 +1,4 @@
-// Reviewed source SHA-256: 50d8ef944320f6c5f135597caf39899e1c75906e25e01453871ef75714ad6959
+// Reviewed source SHA-256: 1c145dac74b5d3f9925b67c8fe1b676c0c351c5de43bc7bbf4ca3c712c47e907
 /* Board-only projection. Shared feedback is serialized by the room v1 contract.
  * The personal numerical self-check has transient feedback and is omitted here.
  * Board changes are marked ATANASYAN_GRADE7_BOARD. */
@@ -8,7 +8,79 @@ const reserved=new Set(['__proto__','prototype','constructor']);
 const idOK=x=>typeof x==='string'&&/^[a-z][a-z0-9-]*$/.test(x)&&!reserved.has(x);
 const textOK=x=>typeof x==='string'&&x.trim().length>0;
 const stable=x=>JSON.stringify(x&&typeof x==='object'?Array.isArray(x)?x.map(v=>JSON.parse(stable(v))):Object.fromEntries(Object.keys(x).sort().map(k=>[k,JSON.parse(stable(x[k]))])):x);
-const normalized=x=>String(x).trim().replace(/\s+/g,' ').replace(/−/g,'-');
+// Whitespace around notation is insignificant. Keep spaces between digits:
+// "1 2" must never turn into 12. No JavaScript or expression evaluator.
+function normalized(text){
+ return String(text).trim().replace(/\s+/gu,' ').replace(/−/g,'-')
+  .replace(/[’']/gu,'′').replace(/\bdeg\b|(?<=\d)deg\b/giu,'°')
+  .replace(/[×·]/gu,'*').replace(/\s*([;:*/+()=°′-])\s*/gu,'$1')
+  .replace(/sqrt\((\d+)\)(?!\d)/giu,'√$1').replace(/(\d)\*(?=√\d)/gu,'$1');
+}
+const mm={мм:1n,см:10n,дм:100n,м:1000n,км:1000000n};
+function readQuantity(text,defaultUnit=''){
+ if(typeof text!=='string'||text.length>150)return null;
+ const value=normalized(text);
+ const minutes=/^(\d{1,3})(?:°(\d\d?)′|:(\d\d?)| (\d\d?))$/u.exec(value);
+ if(minutes&&(value.includes('°')||defaultUnit==='°')){
+  const m=Number(minutes[2]||minutes[3]||minutes[4]);
+  if(m>=60)return null;
+  return {unit:'°',dimension:'angle',num:BigInt(60*Number(minutes[1])+m),den:60n,rad:1n};
+ }
+ const match=/^([+-]?)(?:(\d{1,24})(?:[.,](\d{1,24}))?)?\s*(?:√(\d{1,24}))?(?:\/(\d{1,24}))?\s*((?:мм|см|дм|км|м)(?:\s*\^?\s*[2²])?|°)?$/u.exec(value);
+ if(!match||(!match[2]&&!match[4]))return null;
+ const [,sign,whole,dec='',root='1',divisor='1',suffix]=match;
+ if(!BigInt(divisor))return null;
+ const unit=(suffix||defaultUnit).replace(/\s/g,'').replace(/\^?[2²]$/u,'²');
+ const dimension=!unit?'number':unit==='°'?'angle':unit.endsWith('²')?'area':'length';
+ const scale=mm[unit.replace('²','')]||1n;
+ const factor=dimension==='area'?scale*scale:scale;
+ return {unit,dimension,num:(sign==='-'?-1n:1n)*BigInt((whole||'1')+dec)*factor,den:BigInt(divisor)*10n**BigInt(dec.length),rad:BigInt(root)};
+}
+function sameQuantity(a,b){
+ if(!a||!b||a.dimension!==b.dimension)return false;
+ // Squared rational values represent even irrational lengths exactly.
+ const x=a.num*b.den,y=b.num*a.den;
+ return (x<0n)===(y<0n)&&x*x*a.rad===y*y*b.rad;
+}
+function accepts(input,accepted,unit=''){
+ if(typeof input!=='string'||input.length>1024)return false;
+ const actual=normalized(input),keys=accepted.map(normalized);
+ if(keys.includes(actual))return true; // Authored symbolic forms and named points.
+ const parts=text=>text.replace(/^\(([^()]*)\)$/u,'$1').split(';');
+ const values=parts(actual);
+ return keys.some(key=>{
+  const expected=parts(key);
+  if(expected.length!==values.length)return false;
+  return expected.every((value,i)=>{
+   const target=readQuantity(value,unit);
+   return target&&sameQuantity(target,readQuantity(values[i],target.unit));
+  });
+ });
+}
+// Presentation amendments keep original source receipts and saved keys intact.
+function readable(text){
+ return String(text).replace(/Найти смежный к ABC(\d+)°\./gu,'Дан ∠ABC = $1°. Найди величину смежного с ним угла.')
+  .replace('UOV80°','∠UOV = 80°').replace('—4 треугольника','— 4 треугольника')
+  .replace(/При r < OH она не имела/gu,'При r < OH она не имеет')
+  .replace('При r > OH она пересекала','При r > OH она пересекает')
+  .replace('При r = OH она касалась','При r = OH она касается')
+  .replace(/При внутренним касании/gu,'При внутреннем касании')
+  .replace(/([А-Яа-яЁё])(?=\d)/gu,'$1 ')
+  .replace(/ *([=·]) */gu,' $1 ').replace(/(\d)(?=(?:мм|см|дм|км|м)(?![а-яё]))/gu,'$1 ');
+}
+function lessonModel(lesson){
+ const m=lesson.visualization.model;
+ if(lesson.id!=='atanasyan-7-9-main-108-part-1')return m;
+ // Each subsequent view still uses its own full-size triangle. On the
+ // first drawing translate both complete triangles without changing angles.
+ const points={...m.points};
+ for(const key of ['A','B','C','M','N','P']){
+  const [x,y,z]=points[key];points[key+'0']=[10+0.8*x,0.8*y+('ABC'.includes(key)?16:-4),z];
+ }
+ const all=['A','B','C','M','N','P'];
+ const neutral={...m.views.neutral,points:all.map(k=>k+'0'),segments:['AB','BC','CA','MN','NP','PM'].map(pair=>[...pair].map(k=>k+'0'))};
+ return {...m,points,labels:{...m.labels,...Object.fromEntries(all.map(k=>[k+'0',k]))},views:{...m.views,neutral}};
+}
 const localChapter=source=>['main','theory'].includes(source.collection)?null:source.chapter||null;
 const sourceGroup=entry=>stable([entry.kind,entry.source.bookId,entry.source.collection,localChapter(entry.source),entry.source.examTask||null,entry.kind==='theory'?entry.source.point:entry.source.exercise,entry.source.collection==='example'?entry.source.point||null:null]);
 const chapterLabels=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
@@ -129,7 +201,7 @@ function createApp(root,options){
  let boardCatalog=null;
  const theoryTrail=[];
  const cache=new Map();
- function el(tag,text,attrs={}){const node=doc.createElement(tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)math.appendText(node,String(text));return node;}
+ function el(tag,text,attrs={}){const node=doc.createElement(tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)math.appendText(node,tag==='p'||tag==='li'?readable(text):String(text));return node;}
  function setDisplayText(node,text){node.replaceChildren();math.appendText(node,String(text));}
  const alerts=el('div',undefined,{class:'course-alerts','aria-live':'polite'}),view=el('main');root.replaceChildren(alerts,view);
  // Engineering preview is an explicit call option; never enabled by the shipped entry point or URL.
@@ -227,20 +299,20 @@ function createApp(root,options){
     if(side.querySelector('details[open]'))state.assisted=true;
     if(!save())return;
     if(lesson.answer.mode==='manual'){setDisplayText(feedback,lastSavePersisted?'Рассуждение сохранено. Его обоснованность нужно обсудить с учителем.':'Рассуждение остаётся только в открытой странице: скопируй его перед закрытием. Его обоснованность нужно обсудить с учителем.');return;}
-    const correct=lesson.answer.accepted.some(value=>normalized(value)===normalized(input.value));
+    const correct=accepts(input.value,lesson.answer.accepted);
     setDisplayText(feedback,correct?(state.checked?'Этот ответ уже проверен.':state.assisted?'Ответ совпал с проверенным после обращения к помощи.':'Ответ совпал с проверенным. Решено самостоятельно.'):(lesson.answer.feedback||'Проверь ответ. Можно раскрыть помощь рядом с условием.'));if(correct)state.checked=true;else state.assisted=true;save();
    });if(options.boardSession){check.type='button';check.addEventListener('click',()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));}form.append(label,input,check,feedback);main.append(form);
   }
   const help=el('details',undefined,{'data-main-help':''}),summary=el('summary','Хочешь подсказку?'),helpBody=el('div');summary.addEventListener('click',event=>{if(!help.open&&!assisted())event.preventDefault();});help.addEventListener('toggle',()=>{if(help.isConnected&&help.open)assisted();});help.append(summary,helpBody);mountHelp(lesson.help,helpBody);
   const steps=el('section',undefined,{'data-steps':''}),next=el('button','Разобрать по шагам',{type:'button'});helpBody.append(steps,next);
   function addStep(index){const step=lesson.steps[index],section=el('section',undefined,{class:'textbook-step','data-step':step.id});section.append(el('h3',step.title),el('p',step.prompt));const explain=el('details');explain.append(el('summary','Показать объяснение'),el('p',step.explanation));justifications(step,explain);section.append(explain);
-   if(step.input){const form=el('form'),fieldId='step-'+step.id,input=el('input',undefined,{id:fieldId,autocomplete:'off'}),feedback=el('p',undefined,{role:'status'});input.value=state.stepDrafts[step.id]||'';input.addEventListener('input',()=>{state.stepDrafts[step.id]=input.value;save();});form.append(el('label',step.input.prompt,{for:fieldId}),input,el('button','Проверить этот шаг',{type:'submit'}),feedback);form.addEventListener('submit',event=>{event.preventDefault();if(!assisted())return;setDisplayText(feedback,step.input.accepted.some(value=>normalized(value)===normalized(input.value))?'Ответ на этот шаг совпал.':step.input.feedback);});if(options.boardSession){const button=form.querySelector('button');button.type='button';button.addEventListener('click',()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));}section.append(form);}
+   if(step.input){const form=el('form'),fieldId='step-'+step.id,input=el('input',undefined,{id:fieldId,autocomplete:'off'}),feedback=el('p',undefined,{role:'status'});input.value=state.stepDrafts[step.id]||'';input.addEventListener('input',()=>{state.stepDrafts[step.id]=input.value;save();});form.append(el('label',step.input.prompt,{for:fieldId}),input,el('button','Проверить этот шаг',{type:'submit'}),feedback);form.addEventListener('submit',event=>{event.preventDefault();if(!assisted())return;setDisplayText(feedback,accepts(input.value,step.input.accepted)?'Ответ на этот шаг совпал.':step.input.feedback);});if(options.boardSession){const button=form.querySelector('button');button.type='button';button.addEventListener('click',()=>form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true})));}section.append(form);}
    const onModel=el('button','Показать на рисунке',{type:'button'});onModel.addEventListener('click',()=>{if(assisted())viewer?.setView(step.view||'neutral');});section.append(onModel);steps.append(section);
   }
   for(let i=0;i<state.revealed;i++)addStep(i);if(state.revealed>0){help.open=true;state.assisted=true;}
   function nextLabel(){next.hidden=state.revealed>=lesson.steps.length;next.textContent=state.revealed?'Следующий шаг':'Разобрать по шагам';}nextLabel();
   next.addEventListener('click',()=>{if(!assisted()||state.revealed>=lesson.steps.length)return;const index=state.revealed;state.revealed++;if(!save())return;addStep(index);viewer?.setView(lesson.steps[index].view||'neutral');nextLabel();});
-  side.append(help);layout.append(main,side);view.append(layout);viewer=sceneViewer.mount(model,lesson.visualization.model,{savedCamera:state.camera,maxStep:state.revealed,onChange:camera=>{state.camera=camera;save();}});if(!state.camera?.viewId&&state.revealed)viewer?.setView(lesson.steps[state.revealed-1].view||'neutral');if(cached&&cached.base!==expected)freeze();
+  side.append(help);layout.append(main,side);view.append(layout);viewer=sceneViewer.mount(model,lessonModel(lesson),{savedCamera:state.camera,maxStep:state.revealed,onChange:camera=>{state.camera=camera;save();}});if(!state.camera?.viewId&&state.revealed)viewer?.setView(lesson.steps[state.revealed-1].view||'neutral');if(cached&&cached.base!==expected)freeze();
   return true;
  }
  function home(){if(destroyed||locked)return;destroyScene();current=null;state=null;view.replaceChildren();win.history?.replaceState(null,'',win.location.pathname+win.location.search);view.append(el('h1','Курс к учебнику Атанасяна и соавторов · Геометрия 7–9'),el('p','Базовый уровень · '+catalog.book.edition));
@@ -393,10 +465,10 @@ function createApp(root,options){
    if(applying||!current)return;const form=event.target;
    if(form.matches('[data-final-form]')){
     const output=form.querySelector('[data-final-feedback]'),answer=current.answer,input=form.querySelector('input,textarea');
-    output.dataset.boardFeedback=answer.mode==='manual'?'manual':answer.accepted.some(value=>normalized(value)===normalized(input.value))?(state.checked?'already':state.assisted||view.querySelector('[data-main-help] details[open], [data-main-help][open]')?'assisted':'independent'):'wrong';
+    output.dataset.boardFeedback=answer.mode==='manual'?'manual':accepts(input.value,answer.accepted)?(state.checked?'already':state.assisted||view.querySelector('[data-main-help] details[open], [data-main-help][open]')?'assisted':'independent'):'wrong';
    }else{
     const section=form.closest('[data-step]'),step=current.steps.find(item=>item.id===section?.dataset.step),output=form.querySelector('[role=status]');
-    if(step?.input&&output)output.dataset.boardFeedback=step.input.accepted.some(value=>normalized(value)===normalized(form.querySelector('input').value))?'correct':'wrong';
+    if(step?.input&&output)output.dataset.boardFeedback=accepts(form.querySelector('input').value,step.input.accepted)?'correct':'wrong';
    }
   },true);
   session.attach({getState,applyState,isApplying:()=>{

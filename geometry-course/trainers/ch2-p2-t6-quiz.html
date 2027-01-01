@@ -57,6 +57,8 @@ body{margin:0;background:#e8e4db;font-family:system-ui,-apple-system,'Segoe UI',
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -65,7 +67,8 @@ body{margin:0;background:#e8e4db;font-family:system-ui,-apple-system,'Segoe UI',
       <div class="title">📝 Мини-зачёт: §2</div>
       <div class="sub">Глава II · §2 · тренажёр 6 — медианы, биссектрисы, высоты и равнобедренный</div>
     </div>
-    <a class="back" href="../index.html">← к списку</a>
+    <a class="back" data-lesson="cevians" href="../atlas/cevians.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
   </div>
 
   <div class="body" id="bodyArea">
@@ -95,7 +98,7 @@ body{margin:0;background:#e8e4db;font-family:system-ui,-apple-system,'Segoe UI',
 <script>
 const SK='mathExamCourseProgress.v1', TID='ch2-p2-t6-quiz';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),q:qi+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
@@ -190,7 +193,7 @@ function pick(o,btn){
     renderDots();
   }else{
     tries++;
-    btn.classList.add('shake','dead');setTimeout(()=>btn.classList.remove('shake'),450);
+    btn.disabled=true;btn.classList.add('shake','dead');setTimeout(()=>btn.classList.remove('shake'),450);
     log('answer_wrong',{tries});
     el('msg').className='msg show err';
     el('msg').innerHTML='Не так: '+o.why+' Попробуйте ещё раз.';
@@ -208,8 +211,8 @@ function finish(){
   results.forEach(r=>{const e=document.createElement('div');e.className='fd '+(r||'r');fd.appendChild(e);});
   const v=el('verdict');
   if(g===QS.length){v.className='verdict good';v.textContent='Отличный результат — весь параграф усвоен на отлично!';}
-  else if(g>=QS.length-2){v.className='verdict good';v.textContent='Хороший результат. Пара мест требует повторения — смотрите ниже.';}
-  else{v.className='verdict mid';v.textContent='Зачёт пройден, но есть пробелы. Стоит вернуться к темам ниже и пройти зачёт ещё раз.';}
+  else if(LegacySession.qualifies(g,QS.length)){v.className='verdict good';v.textContent='Хороший результат. Пара мест требует повторения — смотрите ниже.';}
+  else{v.className='verdict mid';v.textContent='Пока нет зачёта. Стоит вернуться к темам ниже и пройти зачёт ещё раз.';}
   // разбивка по темам
   const byTopic={};
   order.forEach((qidx,pos)=>{const t=QS[qidx].topic;if(!byTopic[t])byTopic[t]=[0,0];byTopic[t][1]++;if(results[qidx]==='g')byTopic[t][0]++;});
@@ -219,7 +222,7 @@ function finish(){
     const e=document.createElement('div');e.className='skill';
     e.innerHTML='<b>'+t+'</b>: '+o+' из '+tot+(o<tot?' — повторите '+hints[t]:' ✓');
     sb.appendChild(e);});
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;s.best=Math.max(s.best||0,g);sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);s.best=Math.max(s.best||0,g);sS(s);
   log('finish',{score:g});
 }
 function restart(){

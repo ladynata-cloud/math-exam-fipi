@@ -74,6 +74,8 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -84,14 +86,15 @@ button.tool:hover{background:#f3f4f6}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Соберите доказательство</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-angles" href="../atlas/triangle-angles.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
 
   <div class="main" id="mainArea">
     <div class="work"><canvas id="cv" width="640" height="440"></canvas></div>
-    <aside class="side">
+    <aside class="side with-reference">
       <div class="card">
         <h2>Задание</h2>
         <div class="task" id="taskText"></div>
@@ -137,7 +140,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p1-t2-proof-angle-sum';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),step:si+1,phase:S().phase,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ХОЛСТ ───────── */
@@ -364,7 +367,7 @@ function showHint(){
 function finish(){
   results.push(mistakes===0?'g':(mistakes<=2?'y':'r'));
   log('finish',{mistakes});
-  const st=lS();st.runs=(st.runs||0)+1;st.passed=true;if(results[0]==='g')st.best=Math.max(st.best||0,1);sS(st);
+  const st=lS();st.runs=(st.runs||0)+1;LegacySession.complete(st,results);if(results[0]==='g')st.best=Math.max(st.best||0,1);sS(st);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

@@ -48,6 +48,42 @@ function answerTask(n){
 async function main(){
  const catalog=JSON.parse(q('#content').textContent).cards
  assert.equal(catalog.length,330)
+ const {atlasReview}=JSON.parse(q('#content').textContent)
+ assert.equal(Object.keys(atlasReview).length,63)
+ const linked=boot(html,{'mathExamGeometry.v1':{version:1,units:{segments:{complete:true},heron:{complete:false}}}},'https://example.org/?track=r')
+ const queued=linked.plan('r',330).map(c=>c.id)
+ assert.deepEqual([...queued].sort(),[...atlasReview.segments].sort())
+ assert.equal(linked.document.querySelector('[data-do=star]').dataset.v,queued[0])
+ assert.equal(linked.localStorage.getItem('geo-recall-v2'),null)
+ const first=linked.plan('r',1)[0]
+ linked.assess(first,0,true,true)
+ const enrolled=JSON.parse(linked.localStorage.getItem('geo-recall-v2')).records[first.id]
+ assert.equal(enrolled.level,1);assert.equal(enrolled.tries,1)
+ assert(!linked.plan('r',330).some(c=>c.id===first.id))
+ linked.assess(first,1,true,true)
+ const repeated=JSON.parse(linked.localStorage.getItem('geo-recall-v2')).records[first.id]
+ assert.equal(repeated.tries,2);assert.equal(repeated.due,enrolled.due);assert.equal(repeated.level,enrolled.level)
+ assert(linked.repeatProblem(first).task)
+ const segment=catalog.find(c=>c.id==='start-02')
+ for(let i=0;i<2;i++)linked.assess(segment,i,true)
+ const generated=linked.repeatProblem(segment)
+ assert(generated&&Number.isFinite(generated.task[1]))
+ linked.assess(segment,0,true)
+ assert.notEqual(linked.repeatProblem(segment).task[0],generated.task[0])
+ const section=catalog.find(c=>c.id==='construct-09')
+ linked.assess(section,0,true,true)
+ const planned=linked.record(section)
+ linked.assess(section,1,true,true)
+ const repeat=linked.repeatProblem(section)
+ assert.equal(repeat.task[1],14)
+ linked.assess(section,0,true,true)
+ assert.equal(linked.repeatProblem(section).task[1],20)
+ const rotated=JSON.parse(linked.localStorage.getItem('geo-recall-v2')).records[section.id]
+ assert.equal(rotated.tries,3)
+ assert.equal(rotated.level,planned.level)
+ assert.equal(rotated.due,planned.due)
+ linked.close()
+ console.log('Atlas queue, new successful exam and repeat variants passed')
  assert.equal(cur(),'core-18')
  click('nav','topics');click('unit','models')
  const modelIds=Array.from(w.document.querySelectorAll('#topics [data-do="model"]'),b=>b.dataset.v)
@@ -154,7 +190,9 @@ async function main(){
  let elapsed=0
  for(let interval of [3,7,14,30,30]){
   fixed=progress()[id].due+1000;w.start('s',id)
-  click('reveal');click('practice','yes');let task=catalog.find(x=>x.id===id).tasks[elapsed%2];answerTask(task[1])
+  click('reveal');click('practice','yes');const card=catalog.find(x=>x.id===id)
+  const task=w.repeatProblem(card)?.task||card.tasks[elapsed%2]
+  assert.equal(q('.question h2').textContent,task[0]);answerTask(task[1])
   assert.equal(Math.round((progress()[id].due-fixed)/86400000),interval)
   elapsed++
  }

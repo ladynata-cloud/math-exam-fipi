@@ -85,17 +85,20 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
   <div class="head">
     <div>
       <div class="title">⊢ Почему признак работает</div>
-      <div class="sub">Глава III · §1 · тренажёр 4 из 6 — доказательство признака</div>
+      <div class="sub">Глава III · §1 · тренажёр 4 из 7 — доказательство признака</div>
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Соберём доказательство</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="parallels" href="../atlas/parallels.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -157,7 +160,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС/ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch3-p1-t4-proof-sign';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),step:si+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 
@@ -481,7 +484,6 @@ function renderOpts(list){
 }
 function clearOpts(){document.getElementById('opts').innerHTML=''}
 function markPick(btn,ok){if(btn)btn.classList.add(ok?'ok-pick':'bad-pick')}
-function revealCorrect(label){[...document.getElementById('opts').children].forEach(b=>{if(b.textContent.trim()===label)b.classList.add('correct-reveal')})}
 function lockOpts(){[...document.getElementById('opts').children].forEach(b=>b.disabled=true)}
 function setMsg(t,cls){const el=document.getElementById('msg');el.innerHTML=t;el.className='msg '+cls}
 
@@ -573,9 +575,8 @@ function answerChoice(opt,btn,arr){
   }else{
     mistakes++;log('choice_bad',{step:si,pick:opt.t});
     markPick(btn,false);
-    const correct=arr.find(o=>o.ok);
-    revealCorrect(correct.t);
-    setMsg('Не так. '+(opt.why||'')+' Правильный ответ подсвечен.','err');
+    btn.disabled=true;
+    setMsg('Не так. '+(opt.why||'')+' Попробуй ещё раз.','err');
   }
 }
 
@@ -698,7 +699,7 @@ function showHint(){
 function finish(){
   const g=results.filter(r=>r==='g').length, tot=results.length||1;
   log('finish',{good:g,total:results.length});
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;if(g>(s.best||0))s.best=g;sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);if(g>(s.best||0))s.best=g;sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

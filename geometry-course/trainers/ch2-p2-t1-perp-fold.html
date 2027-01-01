@@ -79,6 +79,8 @@ button:disabled{opacity:.45;cursor:default}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -89,7 +91,8 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Сложили → отпечатали → развернули</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="cevians" href="../atlas/cevians.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -108,10 +111,7 @@ button:disabled{opacity:.45;cursor:default}
       </div>
       <div id="msg" class="msg info"></div>
       <div id="proofBox" class="proof"></div>
-      <div class="card why">
-        <h2>Зачем это</h2>
-        <p class="small">«Опусти перпендикуляр» — звучит как приказ, но откуда он берётся? Здесь вы строите его руками: точка <b>A</b> падает на свой отпечаток <b>A₁</b> по другую сторону прямой, и след <b>AA₁</b> протыкает прямую ровно под прямым углом. Складывание — тот же приём, которым дальше раскроем тайну равнобедренного треугольника.</p>
-      </div>
+      <details class="card why extra"><summary>Зачем это</summary><p class="small">«Опусти перпендикуляр» — звучит как приказ, но откуда он берётся? Здесь вы строите его руками: точка <b>A</b> падает на свой отпечаток <b>A₁</b> по другую сторону прямой, и след <b>AA₁</b> протыкает прямую ровно под прямым углом. Складывание — тот же приём, которым дальше раскроем тайну равнобедренного треугольника.</p></details>
     </aside>
   </div>
 
@@ -135,7 +135,7 @@ button:disabled{opacity:.45;cursor:default}
 /* ───────── ПРОГРЕСС И ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-p2-t1-perp-fold';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ХОЛСТ ───────── */
@@ -404,7 +404,7 @@ function pickOpt(o,btn){
     setMsg('Верно!','ok');
     finishTask();
   }else{
-    mistakes++;btn.classList.add('shake','dead');setTimeout(()=>btn.classList.remove('shake'),450);
+    mistakes++;btn.disabled=true;btn.classList.add('shake','dead');setTimeout(()=>btn.classList.remove('shake'),450);
     log('opt_wrong',{});
     setMsg('Не так: '+o.why+' Попробуйте ещё раз.','err');
   }
@@ -507,7 +507,7 @@ function finish(){
     '<div style="margin-top:9px"><b>Теорема.</b> Из точки, не лежащей на прямой, можно провести перпендикуляр к этой прямой — и <b>притом только один</b>.</div>'+
     '<div style="margin-top:6px;font-size:13px">Почему один: будь их два, мы получили бы две прямые, перпендикулярные одной прямой a и при этом пересекающиеся (в точке A). А перпендикуляры к одной прямой не пересекаются — противоречие.</div>'+
     '<div class="bridge">Построили его не на глазок, а складыванием: точка села на свой отпечаток, след проткнул прямую под прямым углом. Тем же приёмом — <span class="star">сложили → отпечатали → развернули</span> — в следующем тренажёре раскроем тайну равнобедренного треугольника.</div>';
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;s.best=Math.max(s.best||0,g);sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);s.best=Math.max(s.best||0,g);sS(s);
   log('finish',{score:g});
 }
 function restart(){

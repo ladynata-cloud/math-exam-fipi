@@ -570,7 +570,7 @@ window.SimStudy=(function () {
       }
     }
     if(state.stage===4){
-      if(demo)q(':scope > p.muted',host).textContent='Попробуй без подсказки. На экране для показа зачёта нет.';
+      if(demo)q('.score-note p',host).textContent='Попробуй без подсказки. На экране для показа зачёта нет.';
       q('#hint-box + .muted',host)?.setAttribute('data-own-count','');
       scored(host,state);
     }
@@ -690,7 +690,8 @@ window.SimStudy=(function () {
       gap(Math.max(3,2.16*p.F[1]-p.B[0]-(p.E[0]-p.D[0])));
       scene.labels=[];
       scene.arcs=[arc('A',.72,0,a),arc('B',.72,180-b,180),arc('D',.9,0,c)];
-      if(f===90)scene.rightAngles=[{vertex:'C',a:'A',b:'B'},{vertex:'F',a:'D',b:'E'}];
+      if(a+b===90)scene.rightAngles=[{vertex:'C',a:'A',b:'B'}];
+      if(f===90)scene.rightAngles.push({vertex:'F',a:'D',b:'E'});
       else scene.arcs.push(arc('F',.7,180+c,180+c+f));
       // Keep each value attached to its vertex when the renderer moves labels.
       scene.pointLabels={A:'A '+a+'°',B:'B '+b+'°',D:'D '+c+'°',F:'F '+f+'°'};

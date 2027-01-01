@@ -1,4 +1,5 @@
 import json
+from proof_bank import ADDITIONAL, CHOICES
 from pathlib import Path
 R=Path(__file__).resolve().parents[2]
 RAW='''
@@ -71,8 +72,8 @@ cone-area|Сектор превращается в конус|У конуса р
 Площадь сектора равна половине произведения радиуса на длину дуги.^S=l·(2πR)/2=πRl.
 ===
 sphere-cut|Почему сечение — окружность|O — центр сферы радиуса R; H — проекция O на секущую плоскость, OH=d<R.|Найди радиус сечения.
-Для любой точки P общей линии OP=R и OH⊥HP.^Радиус сферы постоянен; HP лежит в секущей плоскости.
-HP²=R²−d².^Теорема Пифагора в OHP.
+Для любой точки P сечения OP=R, а при d>0 ещё и OH⊥HP.^Радиус сферы постоянен. HP лежит в секущей плоскости.
+HP²=R²−d².^При d>0 применяем теорему Пифагора в OHP. При d=0 точки H и O совпадают и HP=R.
 Все такие точки находятся от H на расстоянии √(R²−d²).^Получена окружность; обратно, любая точка этой окружности удовлетворяет OP=R.
 ===
 pyramid-volume|Объём из площадей сечений|Пирамида имеет площадь основания B и высоту H. Координату z отсчитываем от вершины.|Выведи V=BH/3.
@@ -91,7 +92,7 @@ basis|Почему плоских направлений мало|u=(1;0;0), v=(
 Три вектора не задают базис пространства.^Не каждый пространственный вектор выражается через них; кроме того, w=u+v.
 ===
 dot|От нормали к углу с плоскостью|Прямая имеет ненулевой направляющий вектор u, плоскость — ненулевую нормаль n.|Объясни формулу sinα=модуль(u·n)/(|u|·|n|).
-Острый угол β между прямой и нормалью удовлетворяет cosβ=модуль(u·n)/(|u|·|n|).^Формула скалярного произведения с модулем для угла между прямыми.
+Меньший угол β между прямой и нормалью удовлетворяет cosβ=модуль(u·n)/(|u|·|n|).^Формула скалярного произведения с модулем для угла между прямыми.
 Угол α с плоскостью дополняет β до 90°.^Нормаль перпендикулярна плоскости, угол берётся с проекцией направления.
 sinα=cosβ.^Тригонометрическое соотношение для дополнительных углов, включая граничные случаи.
 ===
@@ -100,11 +101,22 @@ scale|Почему объём зависит от куба|При подобии
 V′=(ka)(kb)(kh)=k³abh.^Формула объёма прямоугольного параллелепипеда.
 V′/V=k³.^Сокращаем положительный исходный объём. Для общих тел закон продолжается разбиением и предельным переходом.
 '''
+questions={}
+for group in CHOICES.strip().split('\n===\n'):
+ key,*items=group.splitlines()
+ questions[key]=items
 proofs={}
-for block in RAW.strip().split('\n===\n'):
+for block in (RAW.strip()+'\n===\n'+ADDITIONAL.strip()).split('\n===\n'):
  lines=block.splitlines();id,title,given,goal=lines.pop(0).split('|',3);steps=[]
- for line in lines:
-  a,b=line.split('^',1);steps.append(dict(text=a,reason=b))
- proofs[id]=dict(title=title,given=given,goal=goal,steps=steps)
+ assert id not in proofs and len(lines)==len(questions[id]),id
+ for i,(line,options) in enumerate(zip(lines,questions[id])):
+  a,b=line.split('^',1)
+  question,claim,reason1,reason2,*last=options.split('|')
+  assert len(last)==int(i==len(lines)-1),(id,options)
+  steps.append(dict(text=a,reason=b,question=question,wrongSteps=[claim,*last],wrongReasons=[reason1,reason2]))
+ proofs[id]=dict(id=id,title=title,given=given,goal=goal,steps=steps)
+assert len(proofs)==len(questions)==39
+for block in ADDITIONAL.strip().split('\n===\n'):
+ proofs[block.split('|',1)[0]]['replacesInvestigation']=True
 (R/'stereo-course/data/proofs.json').write_text(json.dumps(proofs,ensure_ascii=False,indent=2)+'\n')
 print(len(proofs),'proofs')

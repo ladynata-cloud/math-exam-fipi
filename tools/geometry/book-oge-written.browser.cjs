@@ -92,7 +92,14 @@ async function checkProofSketch(context, url) {
     await page.locator('#written').fill(text);
     await page.locator('[data-stage="2"]').click();
     const online = new URL(url).protocol === 'https:';
-    if (online) await page.locator('.layout + [data-oge-school]').waitFor();
+    const examLinks = page.locator('.layout ~ .exam-links');
+    async function checkExamLinks() {
+      if (!online) return;
+      await examLinks.locator(':scope > [data-oge-school] + #oge-book-step + .bk-course').waitFor();
+      assert.equal(await page.locator('[data-oge-school]').count(), 1);
+      assert.equal(await examLinks.getByRole('heading', {level: 2}).first().innerText(), 'Где это встретится на экзамене');
+    }
+    await checkExamLinks();
     const sketch = () => page.locator('#proof-board');
     const openSketch = () => page.getByText('Свободное поле для чертежа к доказательству', {exact: true}).click();
     await openSketch();
@@ -115,7 +122,7 @@ async function checkProofSketch(context, url) {
     }
     assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);
     await page.locator('[data-stage="1"]').click();
-    if (online) await page.locator('[data-oge-school] + #oge-book-step').waitFor();
+    await checkExamLinks();
     assert.equal(await investigation.locator('.point-select option').count(), originalPoints);
     await page.locator('[data-stage="2"]').click();
     assert.equal(await sketch().locator('.object-select option').count(), initialSegments + 1);

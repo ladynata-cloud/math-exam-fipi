@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../..');
 const manifest = require('./visibility-migration.json');
-const {beforeCompactPreview} = require('./harmonization-preview-migration.cjs');
+const {beforeCurrentPreview} = require('./harmonization-preview-migration.cjs');
 const {beforeRightAngles} = require('./right-angle-renderer-migration.cjs');
 const {beforeProfileComposition} = require('./visibility-profile-runtime-migration.cjs');
 const originals = Object.freeze({
@@ -33,7 +33,7 @@ function assertVisibilityMigration(file, expected, read = name => fs.readFileSyn
       assert.equal(row.afterSHA256, '91ef00cd15e0e831fa835c089116e5150813ce0bd6554280d3e9f76a5c547f64', 'exact reviewed visibility migration before right-angle marks');
       assert.match(row.rightAngleSHA256, /^[a-f0-9]{64}$/);
     }
-    assert.equal(hash(beforeProfileComposition(name, beforeRightAngles(name, beforeCompactPreview(name, read(name)), row))), row.afterSHA256, 'exact reviewed visibility migration: ' + name);
+    assert.equal(hash(beforeProfileComposition(name, beforeRightAngles(name, beforeCurrentPreview(name, read(name)), row))), row.afterSHA256, 'exact reviewed visibility migration: ' + name);
   }
   assert.equal(expected, originals[file], 'original historical hash must remain unchanged: ' + file);
 }

@@ -320,23 +320,19 @@
   edition.addEventListener('change',setEdition);
   window.addEventListener('pageshow',setEdition);
   setEdition();
-  anchor.before(panel, path);
+  const exam=document.createElement('section');
+  exam.className='exam-links';
+  exam.innerHTML='<h2>Где это встретится на экзамене</h2>';
+  exam.append(panel,path);
+  anchor.parentElement.append(exam);
   const lesson=document.getElementById('lesson');
-  const layout=lesson?.closest('.layout');
-  if(layout){
+  if (lesson) {
     const container=anchor.parentElement;
     const moveSchoolLinks=()=>{
       const school=container.querySelector(':scope > [data-oge-school]');
-      if(!school)return;
-      const working=['2','3'].includes(lesson.dataset.lessonStage);
-      if(working && school.previousElementSibling!==layout)layout.after(school);
-      if(!working && school.nextElementSibling!==panel)panel.before(school);
+      if(school)exam.append(school);
     };
-    // Keep the mathematical condition and first control on the first screen.
-    // The same links go back above the lesson when the learner returns to the map.
-    const observe=new MutationObserver(moveSchoolLinks);
-    observe.observe(lesson,{attributeFilter:['data-lesson-stage']});
-    observe.observe(container,{childList:true});
+    new MutationObserver(moveSchoolLinks).observe(container,{childList:true});
     moveSchoolLinks();
   }
 

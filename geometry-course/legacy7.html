@@ -124,7 +124,7 @@ body.teacher .code{display:inline}
     <div class="crow"><span class="lab">Главы</span><a class="jump" href="#chap1">I</a><a class="jump" href="#chap2">II</a><a class="jump" href="#chap3">III</a><a class="jump" href="#chap4">IV</a></div>
   </div>
   <div class="legend"><span><i class="lg"></i> не начато</span><span><i class="lg s"></i> начато</span><span><i class="lg p"></i> пройдено</span></div>
-  <div class="tnote"><b>Режим учителя.</b> Метки типов и фильтр сверху; отметь тренажёры галочкой и собери набор на урок (кнопка внизу). Сбор прогресса класса — на странице <a href="teacher.html">teacher.html</a>: ученики жмут «Сдать прогресс», присылают код, ты вставляешь коды в панель.</div>
+  <div class="tnote"><b>Режим учителя.</b> Метки типов и фильтр сверху; отметь тренажёры галочкой и собери набор на урок (кнопка внизу). Сбор прогресса класса — на странице <a href="teacher-atlas.html">teacher.html</a>: ученики жмут «Сдать прогресс», присылают код, ты вставляешь коды в панель.</div>
   <div class="body">
 <section class="chap" id="chap1" data-chap="1">
   <h2 class="chap-h"><span>Глава I · Начальные геометрические сведения</span><span class="chap-n" data-chap-n="1"></span></h2>
@@ -248,7 +248,7 @@ body.teacher .code{display:inline}
     </div></div>
 </section>
   </div>
-  <div class="foot">Зелёная галочка — тренажёр пройден до карточки-закона. Прогресс хранится в этом браузере (localStorage), виден только на этом устройстве. «Сдать прогресс» соберёт его в короткий код для учителя.</div>
+  <div class="foot">Зелёная галочка означает зачёт. В новых попытках для него нужно не меньше 75 % зелёных заданий или шагов. Открыть итоговую карточку недостаточно. Прогресс хранится в этом браузере (localStorage), виден только на этом устройстве. «Сдать прогресс» соберёт его в короткий код для учителя.</div>
 </div>
 <div class="tbar" id="tbar"><span class="cnt">Выбрано: <b id="seln">0</b></span><span class="sp"></span><button class="tbtn gh" id="clearsel">Очистить</button><button class="tbtn go" id="copyset">📋 Скопировать ссылки</button></div>
 <div class="modal" id="submitModal"><div class="mbox">
@@ -279,7 +279,7 @@ function readCode(code){var p=(code||'').trim().split('.');if(p.length<4||p[0]!=
   var ENDPOINT="";
   var TEACHER_EMAIL="";
   var data={}; try{ data=JSON.parse(localStorage.getItem(SK)||'{}'); }catch(e){ data={}; }
-  function valOf(tid){ var r=data[tid]; if(!r) return 0; if(r.passed) return 2; if((r.runs&&r.runs>0)||(r.events&&r.events.length)) return 1; return 0; }
+  function valOf(tid){ var r=data[tid]; if(!r) return 0; if(r.passed===true) return 2; if(r.completed===true||(r.runs&&r.runs>0)||(r.events&&r.events.length)||(r.written&&Object.values(r.written).some(Boolean))) return 1; return 0; }
   var passed=0, perCh={};
   document.querySelectorAll('.tcard').forEach(function(card){
     var ch=card.getAttribute('data-chap'); perCh[ch]=perCh[ch]||{p:0,n:0}; perCh[ch].n++;

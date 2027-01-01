@@ -1,8 +1,7 @@
 'use strict';
 // The task harmonizes the topic workshops. These complete source trees remain
 // frozen against the authorized base, including every published model and the
-// legacy trainers. Ten exact runtime/route amendments already reviewed in #658
-// have a separate full-byte supplement; every other byte stays unchanged.
+// legacy trainers. Each supplement fixes both digests of every changed file.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -77,12 +76,15 @@ const sections = require('../stereo-textbook/cross-sections.json');
 const oblique = require('../stereo-textbook/oblique-prisms.json');
 const extraCards = Object.fromEntries(Object.entries({...mixed.cards, ...circumspheres.cards, ...round.cards, ...volumes.cards, ...prismVolumes.cards, ...sections.cards, ...oblique.cards}).map(([id,row]) => ['stereo-course/textbook/lessons/' + id + '.json', row.raw]));
 const amendmentChains = {};
-for (const supplement of [...supplements, sphere, mixed, circumspheres, round, volumes, prismVolumes, sections, oblique]) {
+function appendAmendments(supplement) {
   for (const [file, amendment] of Object.entries(supplement.files)) {
     const chain = amendmentChains[file] ||= [];
     if (chain.length) assert.equal(amendment.beforeSHA256, chain.at(-1).afterSHA256, 'exact amendment chain: ' + file);
     chain.push(amendment);
   }
+}
+for (const supplement of [...supplements, sphere, mixed, circumspheres, round, volumes, prismVolumes, sections, oblique]) {
+  appendAmendments(supplement);
 }
 // Exact change on the printed proof page in 2eba740cabf5d50258196edd74c60f8b3b06bb19.
 // The original 71-file aggregate and all existing negative controls still run.
@@ -92,6 +94,29 @@ amendmentChains[printedProof] = [{
   beforeSHA256: '4ac447c31eaf5c2ef98a337aeb690295bd57f4fb93ac4ce439001e584d7f07e3',
   afterSHA256: '1c22f6c4f7ba16e65fd9294ff34cd1c8310d123979768f67870436391182790b'
 }];
+// Apply this last, including the earlier amendment of the printed proof.
+// The original legacy manifest is itself covered by the 71-file digest.
+const legacy = require(root + '/geometry-course/data/legacy.json');
+const review = require('./preservation-supplement-geometry-review.json');
+assert.equal(review.schemaVersion, 1);
+assert.equal(review.base, baseline.base);
+assert.equal(review.sourceCommit, 'e8bca76d2c7cd9be0852729d6758ba5a7d6b0e4b');
+assert.equal(review.task, 'GEOMETRY_REVIEW_20270101');
+assert.deepEqual(Object.keys(review.files).sort(), [
+  ...legacy.map(item => 'geometry-course/' + item.href),
+  'geometry-course/textbook/assets/additional-lessons.js',
+  'geometry-course/textbook/assets/engine.js',
+  'geometry-course/textbook/assets/grade7-board-engine.js',
+  'geometry-course/textbook/assets/grade-routes.js',
+  'geometry-course/textbook/data/circle-lessons.json',
+  'geometry-course/textbook/data/midpoint-lessons.json',
+  'learning/atanasyan-first-steps/app.js',
+  'learning/atanasyan-first-steps/style.css'
+].sort());
+for (const [file, edit] of Object.entries(review.files)) {
+  assert.notEqual(edit.beforeSHA256, edit.afterSHA256, 'unchanged file in amendment: ' + file);
+}
+appendAmendments(review);
 assert.deepEqual(baseline.groups.map(group => group.group), ['geometry_textbook', 'first_steps', 'legacy_trainers', 'stereo_textbook', 'literacy', 'ege_bridge']);
 function filesAt(relative) {
   const name = path.join(root, relative);
@@ -156,7 +181,8 @@ function verify(group, read = file => fs.readFileSync(path.join(root, file)), ex
     const current = hash(file === viewportStyle ? restoreViewportSelector(bytes) : bytes), chain = amendmentChains[file];
     if (Object.hasOwn(additions, file)) {
       const expected = file === midpointCorrection.file ? midpointCorrection.afterSHA256 : additions[file];
-      assert.equal(current, expected, 'exact reviewed new source: ' + file);
+      if (chain) assert.equal(chain[0].beforeSHA256, expected, 'original reviewed addition: ' + file);
+      assert.equal(current, chain ? chain.at(-1).afterSHA256 : expected, 'exact reviewed new source: ' + file);
       continue;
     }
     if (chain) {
@@ -174,7 +200,6 @@ assert.equal(currentStereo.lessons.length, 781);
 const stereo = require('../stereo-textbook/additional414-baseline.cjs').previousCourse(currentStereo, require(root + '/stereo-course/textbook/source-index.json'));
 const first = require(root + '/learning/atanasyan-first-steps/course.json');
 const literacy = require(root + '/stereo-course/literacy/data/course.json');
-const legacy = require(root + '/geometry-course/data/legacy.json');
 assert.equal(geometry.lessons.length, 1425);
 assert.equal(stereo.lessons.length, 674);
 assert.equal(first.lessons.length, 255);
@@ -189,7 +214,8 @@ assert.throws(() => verify(sample, undefined, ['stereo-course/literacy/unapprove
 for (const file of Object.keys(amendmentChains)) {
   const group = baseline.groups.find(group => group.paths.some(prefix => file === prefix || file.startsWith(prefix)));
   assert(group, 'every exact amendment remains inside the original protected inventory');
-  assert.throws(() => verify(group, name => name === file ? Buffer.concat([fs.readFileSync(path.join(root, name)), Buffer.from('\nUNREVIEWED')]) : fs.readFileSync(path.join(root, name))), /exact reviewed amendment/);
+  const expectedFailure = Object.hasOwn(newGroups[group.group] || {}, file) ? /exact reviewed new source/ : /exact reviewed amendment/;
+  assert.throws(() => verify(group, name => name === file ? Buffer.concat([fs.readFileSync(path.join(root, name)), Buffer.from('\nUNREVIEWED')]) : fs.readFileSync(path.join(root, name))), expectedFailure);
 }
 for (const group of baseline.groups.filter(group => newGroups[group.group])) {
   const sample = Object.keys(newGroups[group.group])[0];
@@ -205,7 +231,8 @@ const readModifiedStyle = css => file => file === viewportStyle ? Buffer.from(cs
 assert.throws(() => verify(geometryGroup, readModifiedStyle(stylesheet + '\n')), /restore the exact pre-828 textbook stylesheet/);
 assert.throws(() => verify(geometryGroup, readModifiedStyle(stylesheet.replace('.course-nav:has(~ #textbook-app', '.course-nav:has(> #textbook-app'))), /expected one reviewed textbook navigation selector/);
 const routeFile = Object.keys(gradeRoute.additions)[0];
-for (const amended of [routeFile, midpointCorrection.file]) {
+const repeatedAmendments = [routeFile, midpointCorrection.file];
+for (const amended of repeatedAmendments) {
   assert.throws(() => verify(geometryGroup, file => file === amended ? Buffer.from('CHANGED') : fs.readFileSync(path.join(root, file))), /exact reviewed new source/);
 }
-console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, voiceAdditions: Object.keys(voice).length, negativeControls: 6 + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));
+console.log('ATANASYAN_HARMONIZATION_PRESERVATION_OK ' + JSON.stringify({geometryCards: 1425, stereoCards: currentStereo.lessons.length, preservedStereoCards: stereo.lessons.length, firstSteps: 255, literacy: 36, legacy: 70, protectedFiles: baseline.groups.reduce((n, group) => n + group.fileCount, 0), exactReviewedAmendments: Object.values(amendmentChains).reduce((n, chain) => n + chain.length, 0), amendedFiles: Object.keys(amendmentChains).length, voiceAdditions: Object.keys(voice).length, negativeControls: 6 + repeatedAmendments.length + Object.keys(amendmentChains).length + Object.keys(newGroups).length}));

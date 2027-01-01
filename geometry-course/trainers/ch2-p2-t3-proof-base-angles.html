@@ -67,6 +67,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -77,7 +79,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge">Первый признак</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="cevians" href="../atlas/cevians.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -121,7 +124,7 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 /* ───────── ПРОГРЕСС И ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-p2-t3-proof-base-angles';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── КАРТОЧКИ ДОКАЗАТЕЛЬСТВА ─────────
@@ -299,7 +302,7 @@ function pick(id,btn){
   // ловушка
   if(c.distract){
     mistakes++;dead.push(id);log('distractor',{id});
-    btn.classList.add('shake','dead');
+    btn.disabled=true;btn.classList.add('shake','dead');
     setMsg('✗ '+c.distract,'err');
     setTimeout(renderPool,430);
     return;
@@ -363,7 +366,7 @@ function finish(){
     '<b>Теорема.</b> В равнобедренном треугольнике <b>углы при основании равны</b>.'+
     '<div style="margin-top:8px">Доказали первым признаком: биссектриса AD делит △ABC на два треугольника ABD и ACD, у которых AB = AC (дано), AD общая, ∠BAD = ∠CAD (биссектриса). Они равны по двум сторонам и углу между ними, поэтому ∠B = ∠C как соответствующие углы.</div>'+
     '<div class="bridge">Заметьте: мы провели биссектрису — и получили два равных треугольника. А раз они равны, у них совпадают и другие элементы: BD = DC, и углы при D. Куда это ведёт — раскроем в следующем тренажёре: биссектриса к основанию окажется ещё и медианой, и высотой.</div>';
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;const best=(mistakes===0&&!hintUsed)?PROOF.length:score;s.best=Math.max(s.best||0,best);sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.construction(s,PROOF.length,mistakes,Number(hintUsed));const best=(mistakes===0&&!hintUsed)?PROOF.length:score;s.best=Math.max(s.best||0,best);sS(s);
   log('finish',{mistakes,hint:hintUsed});
 }
 function restart(){

@@ -73,6 +73,8 @@ button:disabled:hover{background:#fff}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -83,7 +85,8 @@ button:disabled:hover{background:#fff}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Совместите соответственные вершины</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-sas" href="../atlas/triangle-sas.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -106,10 +109,7 @@ button:disabled:hover{background:#fff}
       <div id="msg" class="msg info"></div>
       <div id="hintbox" class="hintbox"></div>
       <div id="proof" class="proof"></div>
-      <div class="card">
-        <h2>Обозначения</h2>
-        <p class="small">Засечки <b>|</b> и <b>||</b> отмечают равные стороны, оранжевая дужка — отмеченный угол. Совмещать нужно <b>соответственные</b> вершины: A с A₁, B с B₁, C с C₁.</p>
-      </div>
+      <details class="card extra"><summary>Обозначения</summary><p class="small">Засечки <b>|</b> и <b>||</b> отмечают равные стороны, оранжевая дужка — отмеченный угол. Совмещать нужно <b>соответственные</b> вершины: A с A₁, B с B₁, C с C₁.</p></details>
     </aside>
   </div>
 
@@ -139,7 +139,7 @@ button:disabled:hover{background:#fff}
 /* ───────── ПРОГРЕСС И ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-p1-t2-overlay-sas';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ТРЕУГОЛЬНИКИ (локальные координаты, вершина A — в начале) ───────── */
@@ -175,7 +175,7 @@ const dpr=Math.min(window.devicePixelRatio||1,2);
 cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio=W+'/'+H;ctx.scale(dpr,dpr);
 
 let ti=0;
-let mov={x:0,y:0,a:0,k:1};   // позиция вершины A, угол, фактор переворота
+let mov={...TASKS[0].start,k:1};   // позиция вершины A, угол, фактор переворота
 let kTarget=1;
 let solvedThis=false,mistakes=0,hintsUsed=0,aSnapped=false;
 let results=[];
@@ -230,7 +230,7 @@ function angleArc(ctx,v,p1,p2,col){ // дужка угла при вершине
 }
 function label(ctx,p,txt,cx,cy,col){ // подпись с белой подложкой
   const ux=p.x-cx,uy=p.y-cy,L=Math.hypot(ux,uy)||1;
-  const x=p.x+ux/L*17,y=p.y+uy/L*17+5;
+  const x=Math.max(24,Math.min(W-24,p.x+ux/L*17)),y=Math.max(20,Math.min(H-8,p.y+uy/L*17+5));
   ctx.font='900 15px system-ui';ctx.textAlign='center';
   ctx.lineWidth=4;ctx.strokeStyle='rgba(250,248,242,.95)';ctx.strokeText(txt,x,y);
   ctx.fillStyle=col;ctx.fillText(txt,x,y);
@@ -258,7 +258,7 @@ function draw(){
   ctx.fillStyle='#fffdf7';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#e7e1d2';
   for(let x=20;x<W;x+=25)for(let y=20;y<H;y+=25){ctx.beginPath();ctx.arc(x,y,1.15,0,7);ctx.fill()}
-  const vf=vMatch();
+  const vf=mode?[false,false,false]:vMatch();
   drawTriangle(tgtPts(),{fill:'rgba(26,26,46,.05)',stroke:'#1a1a2e',dash:true,
     labels:['A₁','B₁','C₁'],labelCol:'#1a1a2e',ptFill:'#fffdf7',arcAt:T().arcAt,vflags:vf});
   drawTriangle(movPts(),{fill:solvedThis?'rgba(22,163,74,.30)':'rgba(45,112,179,.30)',
@@ -274,7 +274,7 @@ function draw(){
   }
   const names=['vA','vB','vC'];
   vf.forEach((ok,i)=>{const el=document.getElementById(names[i]);
-    el.textContent=ok?'✓ да':'нет';el.className='value'+(ok?' v-ok':'')});
+    el.textContent=mode?'…':ok?'✓ да':'нет';el.className='value'+(!mode&&ok?' v-ok':'')});
 }
 (function loop(){draw();requestAnimationFrame(loop)})();
 
@@ -364,7 +364,7 @@ function initTask(keepStats){
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;if(g>(s.best||0))s.best=g;sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);if(g>(s.best||0))s.best=g;sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';
