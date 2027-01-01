@@ -69,6 +69,10 @@
   async function copy(text) {
     try {
       await navigator.clipboard.writeText(text);
+      if (dialog.open) {
+        body.querySelector('button').textContent = 'Ссылка скопирована';
+        return;
+      }
       $('#copied').textContent = 'Текст и ссылка скопированы';
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { $('#copied').textContent = ''; }, 2800);
@@ -106,7 +110,21 @@
     body.append(button('Закрыть', () => dialog.close()));
   }
 
+  function shareTask(item) {
+    const url = new URL(taskUrl(item,'class'), location.origin).href;
+    show('Задание ученику');
+    const code = window.QR?.encode(url);
+    if (code) {
+      const box = document.createElement('div');
+      box.className = 'lesson-qr';
+      box.innerHTML = QR.svg(code,{border:4,label:'QR-код задания без разбора'});
+      body.append(box);
+    }
+    body.append(link(item.title,url),button('Скопировать ссылку',()=>copy(url)));
+  }
+
   const icons = {
+    share:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4h3m4-1v1"/>',
     projector:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v5m-5 0 5-4 5 4"/>',
     print:'<path d="M6 8V3h12v5m-12 9H3V8h18v9h-3M6 14h12v7H6zm11-3h1"/>',
     diary:'<rect x="8" y="7" width="12" height="14" rx="2"/><path d="M5 17H3V3h12v1"/>'
@@ -146,6 +164,7 @@
     }
     if (item.prompt) {
       add(link('На проектор',taskUrl(item,'projector')), 'projector');
+      add(button('Ссылка и QR',()=>shareTask(item)), 'share');
       add(button('Для ЭЖД', () => copy(item.diary + '\n' + new URL(taskUrl(item,'class'), location.href))), 'diary');
     }
     if (item.bank || item.kit) {
@@ -155,6 +174,11 @@
     } else if (item.sheet) {
       add(link('Лист без ответов · PDF',item.sheet),'print');
     }
+    if(item.bank==='alg-identities'){
+      const fresh=link('Новые числа · 4 варианта','/pedagogam/web-coding/cards.html');
+      fresh.className='template-link';
+      controls.append(fresh);
+    }
     card.append(header, title, info, controls);
     return card;
   }
@@ -163,12 +187,18 @@
   const gradeButtons = [...document.querySelectorAll('#grade-buttons button')];
   const book = $('#lesson-book'), format = $('#lesson-format'), search = $('#lesson-search');
   const output = $('#lesson-catalog'), more = $('#more-lessons'), clear = $('#clear-lessons');
-  const normalize = value => value.toLowerCase().replaceAll('ё','е');
+  const normalize = value => value.toLowerCase().replaceAll('ё','е')
+    .replace(/фсу/g,'формулы сокращенного умножения')
+    .replace(/дроб[ияьею]*/g,'дроб').replace(/уравнен[а-я]*/g,'уравнен');
   let selectedGrade = 0, limit = 6, bank = [];
   function matchesGrade(grades) {
     return !selectedGrade || grades.includes(selectedGrade) || (selectedGrade === 10 && grades.includes(11));
   }
   function render() {
+    for (const chip of document.querySelectorAll('[data-preset]')) {
+      if (format.value === chip.dataset.preset) chip.setAttribute('aria-current','true');
+      else chip.removeAttribute('aria-current');
+    }
     const tokens = normalize(search.value.trim()).split(/\s+/);
     function matches(item) {
       if (format.value === 'print' && !item.kit && !item.bank) return false;
@@ -208,6 +238,15 @@
   for (const choice of gradeButtons) choice.onclick = () => changeGrade(choice);
   for (const select of [book,format]) select.onchange = refresh;
   search.oninput = refresh;
+  for (const chip of document.querySelectorAll('[data-preset]')) {
+    chip.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      format.value = format.value === chip.dataset.preset ? '' : chip.dataset.preset;
+      refresh();
+      if (innerWidth < 700) format.focus();
+    });
+  }
   clear.onclick = () => {
     book.value = format.value = search.value = '';
     changeGrade(gradeButtons[0]);
@@ -281,7 +320,7 @@
     student.className = 'primary';
     const teacher = link('Карточка преподавателя',taskUrl(item,'teacher'));
     for (const a of [student, teacher]) { a.target = '_blank'; a.rel = 'noopener'; }
-    pair.replaceChildren(title, student, teacher);
+    pair.replaceChildren(title, student, teacher,button('Ссылка и QR',()=>shareTask(item)));
   }
   for (const item of catalog.filter(t => t.exam)) {
     const control = button(item.exam, () => selectExam(item,control));

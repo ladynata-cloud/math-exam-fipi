@@ -62,9 +62,10 @@
         ['/foundations/','Основы математики · 5–8 классы'],['/novinki/','Новинки'],['/books/','Книги']],
       [[exam,'ОГЭ и ЕГЭ'],['/oge/','ОГЭ по математике'],[week,'Неделя ОГЭ · № 1–5'],
         ['/ege-baza/','ЕГЭ · база'],['/ege-profil/','ЕГЭ · профиль'],['/vpr/','ВПР'],['/mcko/','МЦКО']],
-      [[workshop,'Учителям'],[workshop+'konstruktor/','Свой тренажёр без кода'],
+      [[workshop,'Учителям'],[workshop+'web-coding/','Мастерская веб-кодинга'],
+        [workshop+'diagnostika/','Задачи на типичные ошибки'],[workshop+'konstruktor/','Свой тренажёр без кода'],
         [set,'Собрать пятиминутку'],[workshop+'50-trenazherov/','50 тренажёров'],
-        [workshop+'deepseek/','Курс веб-кодинга'],[workshop+'#materialy','Материалы и файлы']],
+        [workshop+'deepseek/','Курс веб-кодинга с DeepSeek'],[workshop+'#materialy','Материалы и файлы']],
       [[route,'Мой маршрут'],[parent,'Диагностика из 4 задач'],['/likbez/rentgen-scheta.html','Рентген счёта · 8 примеров'],[cabinet,'Мой кабинет']],
       [['/lessons/','Занятия с автором'],[parent+'#parents','Родителям · с чего начать'],
         ['/lessons/#formats','Форматы и цены']]

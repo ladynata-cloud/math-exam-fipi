@@ -10,7 +10,7 @@
     ['5-6','5–6 класс','5–6 класс','Дроби','Сколько ленты осталось?'],
     ['7-9','7–9 · ОГЭ','7–9 класс','Площадь по плану','Сколько плитки?'],
     ['10-11','10–11 · ЕГЭ','10–11 класс','Производная','Какой наклон у касательной?'],
-    ['teacher','Учителю']
+    ['teacher','На доску']
   ];
   const week=['7','ОГЭ №1–5 за неделю','Планы, шины и листы бумаги','/trainers/oge-1-5-trainers/practice-1-5-map.html#week'];
   const routes = [
@@ -366,39 +366,11 @@
     return `<span class="at-symbol" aria-hidden="true">${symbol}</span>`;
   }
   function teacherHome() {
-    const cards=[
-      ['Создать свой тренажёр','Введите задания и скачайте HTML','/pedagogam/konstruktor/',
-        'M4 23l2-7L20 2l5 5-14 14zM16 6l5 5M5 17l5 5M15 25h10'],
-      ['Самостоятельные работы','По 4 варианта с ответами · PDF и Word','/pedagogam/raboty/',
-        'M7 6h15v19H7zM11 6V2h15v19h-4M11 12h7M11 16h7M11 20h4'],
-      ['50 готовых тренажёров','Примеры и запросы к ИИ','/pedagogam/50-trenazherov/',
-        'M3 3h9v9H3zM17 3h9v9h-9zM3 17h9v9H3zM17 21h9M21.5 17v9'],
-      ['Подготовка к ОГЭ и ЕГЭ','','','M6 4h16v21H6zM10 4V2h8v2M10 11l3 3 5-6M10 19h8'],
-      ['Интерактивные модели','10 опытов с графиками и фигурами','/?discovery=balance#school-discovery',
-        'M3 8l11-5 11 5v13l-11 5-11-5zM3 8l11 5 11-5M14 13v13'],
-      ['Мастерская учителя','Как разобрать ошибку ученика','/pedagogam/podskazki/',
-        'M3 4h22v16H13l-7 6v-6H3zM8 10h12M8 14h7']
-    ];
     return `<div class="at-teaching">
       <div class="at-teaching-head">
-        <h2>Математика для учителя</h2>
-        <a href="/school-discovery/class-set.html">Собрать 3–5 задач для класса →</a>
+        <h2>Задача на доске</h2>
+        <a href="/pedagogam/">Материалы к уроку и веб-кодинг →</a>
       </div>
-      <nav class="at-cards" aria-label="Подготовка к уроку">
-        ${cards.map(([name,caption,href,icon])=>{
-          const tag=href?'a':'div';
-          return `<${tag}${href?' href="'+href+'"':''} class="at-card">
-            <svg aria-hidden="true" viewBox="0 0 29 29" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${icon}"/></svg>
-            <span><strong>${name}</strong>${href?`<small>${caption}</small>`:
-              `<span class="at-exams"><a href="/oge/">ОГЭ</a><a href="/ege-baza/">База</a><a href="/ege-profil/">Профиль</a></span>`}</span>
-          </${tag}>`;
-        }).join('')}
-      </nav>
-      <nav class="at-works" aria-label="Самостоятельные работы по классам">
-        <strong>Работы для класса</strong>
-        <div>${[5,6,7,8,9,10,11].map(n=>`<a href="/pedagogam/raboty/?grade=${n}#search" aria-label="${n} класс">${n}</a>`).join('')}</div>
-        <a href="/pedagogam/raboty/#search">По теме и учебнику →</a>
-      </nav>
       <article class="at-lesson" aria-labelledby="at-four-title">
         <div>
           <p class="at-meta">Задача для обсуждения · 8–9 классы</p>
@@ -423,7 +395,7 @@
         </div>
       </article>
       <nav class="at-resources" aria-label="Ещё к уроку">
-        <a href="/pedagogam/">Все материалы →</a>
+        <a href="/school-discovery/class-set.html">Собрать 3–5 задач для класса →</a>
         <a href="${week[3]}">${week[1]}</a>
         <a download href="/downloads/pedagogam/grid-sheet.pdf">Площадь по плану · PDF ↓</a>
         <a href="/pedagogam/deepseek/">Курс веб-кодинга</a>
@@ -663,7 +635,7 @@
     </details>
   </nav>`;
   root.innerHTML=`<div class="at-tools">${choices}</div>
-    <div role="tablist" aria-label="Выберите класс или материалы для учителя">
+    <div role="tablist" aria-label="Выберите класс или задачу для обсуждения на доске">
     ${ages.map(([,title],i)=>`<button type="button" id="${tab(i)}" role="tab" aria-controls="${panel(i)}">${title.replace(' · ','<span class="at-separator"> · </span>')}</button>`).join('')}
     </div>
     ${ages.map(activity).join('')}

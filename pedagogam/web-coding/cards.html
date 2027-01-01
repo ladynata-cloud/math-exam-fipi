@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Формулы сокращённого умножения · MathExam</title>
+<!-- Мастерская Натальи Алябьевой. Измените настройки между фигурными скобками.
+Сохраните копию в UTF-8 с расширением .html. Откройте её в браузере без сети. -->
+<script type="application/json" id="config">{
+  "title": "Формулы сокращённого умножения",
+  "series": 241,
+  "author": "MathExam · Мастерская Натальи Алябьевой"
+}</script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143146;--green:#08685d;--muted:#486270;--line:#ccdcd8;--paper:#fffef9;--warm:#974312}
+body{margin:0;color:var(--ink);background:#f8f7ef;font:17px/1.5 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:clamp(12px,3.5vw,32px)}
+h1,h2,p{margin:0 0 12px}
+h1,h2{font:700 clamp(1.65rem,4vw,2.3rem)/1.13 Georgia,serif;overflow-wrap:anywhere;letter-spacing:-.025em}
+h2{font-size:1.4rem}
+b,strong{font-weight:700}
+a{color:var(--green);text-underline-offset:3px}
+header,footer,.group,form{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer{justify-content:space-between}
+header{margin-bottom:16px}
+.tag{font-weight:700;font-size:.82rem;letter-spacing:.07em;color:var(--green);text-transform:uppercase}
+button,input,select{border:1px solid #a9c3bf;padding:10px 14px;border-radius:10px;background:#fff;color:var(--ink);min-height:45px;max-width:100%;font:inherit}
+button{cursor:pointer;font-weight:650;font-size:.96em;line-height:1.3;color:var(--green)}
+button:hover{background:#edf7f4}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button.primary:hover{background:#064d44}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #b95313;outline-offset:3px}
+section,.well{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,24px);margin-bottom:14px}
+.math{font-family:Georgia,serif;font-variant-numeric:lining-nums}
+.paper{background:linear-gradient(#08594d10 1px,transparent 1px),linear-gradient(90deg,#08594d10 1px,transparent 1px),#eff7f2;background-size:20px 20px;padding:18px 8px;border-radius:12px;margin:12px 0 18px;line-height:1.24;text-align:center;font-size:clamp(1.55rem,6vw,2.6rem)}
+label{font-weight:600}
+input[type=text]{width:7em}
+form label{display:flex;align-items:center;gap:7px}
+.state{color:var(--muted);font-size:.93em;margin:14px 0}
+.msg:not(:empty){background:#fff4e1;border-left:4px solid #c1681a;border-radius:5px;color:#723806;padding:11px 14px;margin:12px 0;overflow-wrap:anywhere}
+.msg[data-kind=ok]{color:#085d50;border-color:#087c68;background:#e1f5ed}
+svg{display:block;max-width:100%;margin:10px auto}
+details,footer{font-size:.9em;color:var(--muted);margin:16px 0}
+summary{cursor:pointer;color:var(--green);font-weight:bold;padding-block:8px}
+code{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.large{font-size:clamp(20px,2vw,29px);background:white}
+.large main{max-width:1200px}
+.large .paper{font-size:clamp(1.8rem,6vw,4rem)}
+.large .private,.clean .private{display:none}
+.large svg{width:min(100%,650px)}
+@media(max-width:510px){header{gap:5px}button{padding:10px}form{gap:7px}form label{flex:1}form input[type=text]{width:100%;min-width:0}form label+button{flex:auto}}
+@media print{header,footer,button,details,.private,.state,.msg{display:none!important}body{background:white}}
+@media(max-width:600px){
+  #work form label{flex:1 0 100%}
+  #work input[type=text]{max-width:11em}
+  #work form button{flex:1 1 7em}
+  .pairs form label{flex-wrap:wrap}
+}
+
+main{max-width:1000px}
+#sheet{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:10px;margin-bottom:15px}
+article{background:white;border:1px dashed #8bacaa;padding:18px;min-width:0}
+small{color:#476560;display:block;overflow-wrap:anywhere}
+article h2{margin:6px 0;color:#075e52}
+article ol{padding-left:1.5em}
+article li{margin-bottom:.45em}
+article .math{font-size:1.25em}
+.tools p{margin:10px 0}
+#keys{overflow:auto}
+table{border-collapse:collapse;width:100%;margin-bottom:20px}
+td,th{text-align:center;border:1px solid #99b3af;padding:8px;white-space:nowrap}
+#warning{color:#9e3513}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  main{padding:0;max-width:none}
+  .tools,h1{display:none}
+  #sheet{grid-template-columns:1fr 1fr;grid-template-rows:134mm 134mm;gap:0;margin:0}
+  article{break-inside:avoid;padding:5mm;font:10.4pt/1.25 Arial,sans-serif;display:flex;flex-direction:column}
+  article h2{font-size:14pt}
+  article p,article ol{margin:1.5mm 0}
+  article li{margin-bottom:2mm}
+  article small{font-size:8.4pt}
+  article small:last-child{margin-top:auto}
+  #keys{break-before:page;padding:0;border:none;overflow:visible;font-size:11pt}
+  #keys h2{font-size:17pt}
+  #keys th,#keys td{padding:3mm 1mm;font-size:10pt}
+  body[data-print=pupil] #keys,body[data-print=key] #sheet{display:none}
+  body[data-print=key] #keys{break-before:auto}
+}
+[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">MathExam · Алгебра · 7 класс</span></header>
+<h1 id="title"></h1>
+<div class="tools well">
+<p>Четыре карточки на одном А4. Чтобы снова получить эти задания и ответы, введите номер серии и нажмите «Открыть». Для PDF выберите сохранение в окне печати.</p>
+<form id="choose" novalidate>
+<label>Серия <input id="seed" type="text" inputmode="numeric" maxlength="4"></label>
+<button>Открыть</button><button type="button" id="new">Новые числа</button>
+</form>
+<p id="warning" role="alert"></p>
+<div class="group"><button class="primary" data-set="pupil">Карточки</button><button data-set="key">Только ответы</button><button data-set="both">Печать обоих листов</button></div>
+<p>При Ctrl + P первый лист предназначен классу, второй оставьте себе. Отключите колонтитулы браузера.</p>
+</div>
+<div id="sheet"></div>
+<section id="keys"></section>
+<footer class="private"><a href="/" target="_self" data-mathexam-home-link>На главную MathExam</a><span>По шаблону Натальи Алябьевой</span><a href="https://mathexam.space/pedagogam/web-coding/" target="_blank" rel="noopener">Мастерская веб-кодинга · MathExam</a></footer>
+</main>
+<script>
+'use strict';
+const home = document.querySelector('[data-mathexam-home-link]');
+if(location.protocol==='file:')home.href='https://mathexam.space/';
+if(window.self!==window.top)home.closest('footer').hidden=true;
+// Один номер серии всегда даёт одни и те же четыре варианта и ключи.
+const CONFIG=JSON.parse(document.getElementById('config').textContent);
+const el=id=>document.getElementById(id);
+const copy={
+  card:'Вариант',series:'Серия',name:'Имя',keys:'Ответы для учителя',task:'№',formula:'Раскройте скобки',
+  factor:'Разложите на множители',simplify:'Упростите',equation:'Решите уравнение',
+  error:'Введите целое число от 1 до 9999.',check:'Сверьте номер серии с карточками класса.',
+  question:'Попросите объяснить, почему в квадрате разности перед последним слагаемым стоит плюс.'
+};
+const sign=n=>n<0?'− '+Math.abs(n):'+ '+n;
+const num=n=>String(n).replace('-','−');
+function params(seed,i){
+  // Сдвиг по номеру варианта даёт разные коэффициенты и корни.
+  const pick=(offset,size)=>offset+((seed+i)%size);
+  const a=pick(2,5),b=2+(Math.floor(seed/5)+i)%8;
+  const c=pick(2,4),d=2+(Math.floor(seed/10)+3*i)%7;
+  const k=pick(3,8),r=pick(2,6),x=pick(-7,16),h=1+(Math.floor(seed/100)+2*i)%9;
+  const shift=(seed+i)%2?h:-h;
+  return {a,b,c,d,k,r,x,shift,rhs:r*(x+shift)};
+}
+function tasks({a,b,c,d,k,r,x,shift,rhs}){
+  return [
+    ['formula','('+a+'x + '+b+')²',a*a+'x² + '+2*a*b+'x + '+b*b],
+    ['formula','('+c+'y − '+d+')²',c*c+'y² − '+2*c*d+'y + '+d*d],
+    ['factor','m² − '+k*k,'(m − '+k+')(m + '+k+')'],
+    ['simplify','(x − '+b+')(x + '+b+') + '+(b*b+2*a),'x² + '+2*a],
+    ['equation',r+'(x '+sign(shift)+') = '+num(rhs),'x = '+num(x)]
+  ];
+}
+function add(parent,tag,content,cls){
+  const node=document.createElement(tag);
+  if(cls)node.className=cls;
+  node.textContent=content;parent.append(node);return node;
+}
+let active;
+function render(seed){
+  active=seed;
+  el('seed').value=seed;
+  el('warning').textContent='';
+  const label=copy.series+' '+seed;
+  el('sheet').replaceChildren(); el('keys').replaceChildren();
+  add(el('keys'),'h2',copy.keys+' · '+label);
+  add(el('keys'),'p',CONFIG.title+' · '+copy.check);
+  const table=add(el('keys'),'table','');
+  const head=table.createTHead().insertRow();add(head,'th',copy.task);
+  const body=table.createTBody();
+  for(let i=0;i<4;i++){
+    const list=tasks(params(seed,i)), name=copy.card+' '+(i+1);
+    const card=add(el('sheet'),'article','');
+    add(card,'small',CONFIG.title+' · '+label);
+    add(card,'h2',name);
+    add(card,'p',copy.name+' ________________________');
+    const ol=add(card,'ol','');
+    add(head,'th',name);
+    list.forEach(([key,question,answer],j)=>{
+      const li=add(ol,'li',copy[key]);
+      add(li,'div',question,'math');
+      if(i===0)add(body.insertRow(),'th',String(j+1));
+      add(body.rows[j],'td',answer,'math');
+    });
+    add(card,'small',CONFIG.author);
+  }
+  add(el('keys'),'p',copy.question);
+}
+function printSet(which){
+  document.body.dataset.print=which;
+  window.print();
+}
+window.addEventListener('afterprint',()=>delete document.body.dataset.print);
+document.querySelectorAll('[data-set]').forEach(btn=>btn.onclick=()=>printSet(btn.dataset.set));
+el('new').onclick=()=>render(active%9999+1);
+el('choose').onsubmit=e=>{
+  e.preventDefault();
+  if(!/^[1-9]\d{0,3}$/.test(el('seed').value.trim())){el('warning').textContent=copy.error;return}
+  render(Number(el('seed').value));
+};
+el('title').textContent=CONFIG.title;
+render(CONFIG.series);
+</script>
+</body>
+</html>
