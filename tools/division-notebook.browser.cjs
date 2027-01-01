@@ -91,6 +91,7 @@ async function decimalPreparation(page, expected, label) {
  assert.equal(await page.locator('#notebook').isVisible(),false,'The old decimal divisor is not silently written as an integer');
  await answer(page,'1',true);
  assert.equal((await work(page)).a.kind,'shift-factor');
+ assert.equal(await page.locator('#decimal-shift').isVisible(),false,'The visual model must not reveal the independent factor and transformations');
  await page.locator('#answer').fill('100');await page.locator('#primary').click();
  assert.equal((await work(page)).s.accepted,false,'Wrong common multiplier is rejected');
  view=await normalization(page);

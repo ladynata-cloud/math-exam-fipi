@@ -826,7 +826,7 @@ function genRectDiagCoords(){ // диагональ прямоугольника
     solution:[`Стороны: ${p} и ${q} <span class="note">(разности координат по осям)</span>`,
       `диагональ ${S("=")} ${sqrt(`${p}${sup2} + ${q}${sup2}`)} ${S("=")} ${sqrt(String(p*p+q*q))} ${S("=")} ${RES(t[2])}`],
     steps:[
-      N_("Длина горизонтальной стороны (разность абсцисс) = ?", p, "Найдите две разные абсциссы среди вершин и вычтите."),
+      N_("Длина горизонтальной стороны (разность абсцисс) = ?", p, "Найдите две разные абсциссы среди вершин. Вычтите из большей меньшую."),
       N_("Длина вертикальной стороны (разность ординат) = ?", q),
       N_(`Квадрат диагонали: ${p}${sup2} + ${q}${sup2} = ?`, p*p+q*q, "Диагональ — гипотенуза прямоугольного треугольника со сторонами-катетами."),
       N_(`Диагональ = ${sqrt(String(p*p+q*q))} = ?`, t[2])],
@@ -1311,6 +1311,7 @@ POOLS.mix=[...POOLS.coords, ...POOLS.dot, ...POOLS.shapes, ...POOLS.angle];
    ============================================================ */
 const el=id=>document.getElementById(id);
 let mode="coords";
+let currentGenerator=null;
 let uiMode="step"; // "step" | "fast"
 let cur=null, answered=false, solOpenedFirst=false, qIndex=0, startedAt=0;
 let sp=null; // состояние шагов: {idx, errs, help, log:[]}
@@ -1384,11 +1385,13 @@ function sendVectorReport(){
 }
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
 
-function newProblem(){
-  const pool=POOLS[mode];
-  let p,guard=0;
-  const last=cur?cur.sub+"|"+cur.answer:"";
-  do{p=pick(pool)();guard++;}while(guard<8&&(p.sub+"|"+p.answer)===last);
+function newProblem(options){
+  const repeat=options===true&&currentGenerator;
+  const pool=repeat?[currentGenerator]:POOLS[mode];
+  let p,guard=0,generator;
+  const last=cur;
+  do{generator=pick(pool);p=generator();guard++;}while(guard<80&&last&&(p.prompt===last.prompt||(repeat&&p.sub!==last.sub)||(p.sub+"|"+p.answer)===(last.sub+"|"+last.answer)));
+  currentGenerator=generator;
   cur=p; answered=false; solOpenedFirst=false; qIndex++;
   startedAt=performance.now();
   el("subLabel").textContent=p.sub;
@@ -1439,6 +1442,7 @@ function renderStep(){
       h+=`<div class="stepRow">
         <input class="ans" id="stepIn" type="text" autocomplete="off" spellcheck="false" placeholder="число">
         <button class="btn primary" id="stepCheck">Проверить</button>
+        <button class="btn primary" id="stepContinue" hidden>Понятно, следующий шаг</button>
         <button class="hintBtn" id="stepHint" type="button">💡 Подсказка</button>
       </div>`;
     } else {
@@ -1455,6 +1459,7 @@ function renderStep(){
   if(st.t==="n"){
     const inp=el("stepIn");
     el("stepCheck").addEventListener("click",()=>checkStep(st,inp));
+    el("stepContinue").addEventListener("click",()=>{if(sp.revealPending)completeStep(st,fmt(st.a),true);});
     inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkStep(st,inp);}});
     inp.focus();
   } else {
@@ -1471,7 +1476,7 @@ function renderStep(){
           const left=[...box.querySelectorAll(".choices button")].filter(x=>!x.classList.contains("wrongOpt"));
           if(left.length===1&&left[0].dataset.ok==="1"){
             left[0].classList.add("rightOpt");
-            setTimeout(()=>completeStep(st,left[0].textContent,true),350);
+            el("stepInputFeedback").textContent="Остался верный вариант. Выберите его, чтобы перейти к следующему шагу." ;
           }
         }
       });
@@ -1479,7 +1484,7 @@ function renderStep(){
   }
 }
 function checkStep(st,inp){
-  if(answered||!sp||cur.steps[sp.idx]!==st)return;
+  if(answered||!sp||cur.steps[sp.idx]!==st||inp.disabled)return;
   const val=parseAns(inp.value);
   if(!Number.isFinite(val)){
     el("stepInputFeedback").textContent=inp.value.trim()===""?"Введите ответ.":"Введите число целиком: целое или десятичную дробь.";
@@ -1494,8 +1499,19 @@ function checkStep(st,inp){
     setTimeout(()=>inp.classList.remove("anim-shake"),420);
     setTimeout(()=>inp.classList.remove("no"),900);
     if(sp.errs===2) revealStepHint();
-    if(sp.errs>=3) completeStep(st, fmt(st.a), true);
-    else {inp.select();inp.focus();}
+    if(sp.errs>=3) {
+      revealStepHint();
+      const reply=el("stepInputFeedback");
+      reply.textContent="Разберём этот шаг: "+fmt(st.a)+". Сравните с условием.";
+      inp.disabled=true;
+      sp.revealPending=true;
+      el("stepCheck").hidden=true;
+      el("stepContinue").hidden=false;
+      el("stepContinue").focus();
+    } else {
+      el("stepInputFeedback").textContent=st.a>0&&val<0&&/длина|сторон/i.test(st.q)?"Длина не может быть отрицательной. Проверьте порядок вычитания.":"Пока не совпало. Проверьте вычисление на этом шаге.";
+      inp.select();inp.focus();
+    }
   }
 }
 function completeStep(st,valTxt,helped){
@@ -1504,7 +1520,7 @@ function completeStep(st,valTxt,helped){
   if(helped) sp.help=true;
   sp.log.push({q:st.q.replace(/ = \?.*$/,"").replace(/\?\s*$/,"").trim(), val:valTxt, helped});
   if(st.fig) el("figure").innerHTML=`<div class="figwrap">${renderFigure(st.fig)}</div>`;
-  sp.idx++; sp.errs=0; sp.stepHelp=false;
+  sp.idx++; sp.errs=0; sp.stepHelp=false; sp.revealPending=false;
   if(sp.idx>=cur.steps.length) finishStepTask();
   else renderStep();
 }
@@ -1525,9 +1541,17 @@ function finishStepTask(){
   } else {
     stats.streak=0;
     noteVectorAttempt(false);
-    fb.innerHTML=`<div class="verdict neutral"><span class="ic">i</span><span>Разобрано с подсказкой или открытым шагом — ответ ${fmt(cur.answer)}. Такая задача в «верно» не идёт. Enter — следующая.</span></div>`;
+    fb.innerHTML=`<div class="verdict neutral"><span class="ic">i</span><span>Разобрано с подсказкой или открытым шагом — ответ ${fmt(cur.answer)}. Такая задача в «верно» не идёт. Решите новую задачу того же типа без шагов.</span></div><button class="btn primary" id="vectorTransfer">Самостоятельная проба</button>`;
   }
   renderStats();
+  if(sp.help){
+    const transfer=el("vectorTransfer");
+    if(transfer)transfer.addEventListener("click",()=>{
+      uiMode="fast";
+      el("modeFast").classList.add("on");el("modeStep").classList.remove("on");
+      newProblem(true);
+    });
+  }
 }
 function parseAns(raw){
   if(raw==null)return NaN;
@@ -1596,14 +1620,19 @@ function renderStats(){
   saveVectorProgress();
 }
 el("checkBtn").addEventListener("click",check);
-el("nextBtn").addEventListener("click",newProblem);
+function nextTask(){
+  if(answered&&uiMode==="step"&&sp?.help&&!solOpenedFirst){
+    uiMode="fast"; el("modeFast").classList.add("on");el("modeStep").classList.remove("on");newProblem(true);
+  } else newProblem();
+}
+el("nextBtn").addEventListener("click",nextTask);
 el("solBtn").addEventListener("click",()=>openSolution(false));
 el("sendProgressBtn").addEventListener("click",sendVectorReport);
 el("ans").addEventListener("keydown",e=>{
   if(e.key==="Enter"){e.preventDefault(); if(!answered)check(); else newProblem();}
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="Enter"&&answered&&document.activeElement!==el("ans"))newProblem();
+  if(e.key==="Enter"&&answered&&document.activeElement!==el("ans")&&document.activeElement?.tagName!=="BUTTON"){e.preventDefault();nextTask();}
 });
 el("modeStep").addEventListener("click",()=>{
   if(uiMode==="step")return;

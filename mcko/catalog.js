@@ -40,6 +40,10 @@
     for (const section of selected.querySelectorAll('[data-level]')) {
       section.hidden = !!level && section.dataset.level !== level;
     }
+    // The 10th grade has no separate advanced PDF. Hide an empty group.
+    for (const group of selected.querySelectorAll('details')) {
+      group.hidden = !group.querySelector('.run:not([hidden]), :scope > .links, :scope > [data-level]:not([hidden])');
+    }
     document.title = grade === selected.id
       ? 'МЦКО по математике · ' + selected.querySelector('h2').textContent + ' — MathExam'
       : initialTitle;
