@@ -17,7 +17,8 @@ function handler(req,res){
   if(!['GET','HEAD'].includes(req.method))return res.writeHead(405).end();
   if(url==='/'||url===front.slice(0,-1))return res.writeHead(302,{Location:front}).end();
   const local=url===front?front+'index.html':url;
-  if(!allowed.test(local))return res.writeHead(404).end();
+  // The shared navigator loads this one public script for the MathExam return link.
+  if(local!=='/learning/site-return.js'&&!allowed.test(local))return res.writeHead(404).end();
   fs.readFile(path.join(root,local),(err,buffer)=>{
     if(err)return res.writeHead(404).end();
     res.writeHead(200,{'Content-Type':types[path.extname(local)],'Content-Length':buffer.length});
