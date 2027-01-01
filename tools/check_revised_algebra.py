@@ -71,6 +71,11 @@ def check_systems(topic, i, q, ans):
         if rhs == 'b':
             eq(reduced, parameter(ans, 'b'))
         else:
+            if 'Где вторая прямая пересекает Oy' in q:
+                ans, intercept = ans.split('. (')
+                ans += '.'
+                x0,y0 = numbers(intercept)
+                assert x0 == 0 and expression(lhs).subs({x:x0, y:y0}) == expression(rhs)
             assert ans == ('Да, прямые совпадают.' if reduced == expression(rhs)
                            else 'Нет, прямые параллельны.')
         return
@@ -242,6 +247,13 @@ def check_inequalities(topic, i, q, ans):
             return
     else:
         formula = re.split(r'неравенств[оа] ', q)[1]
+        if 'Укажите абсциссу вершины' in formula:
+            formula = formula.split('. ')[0]
+            quadratic = expression(re.split(r' [<>≤≥] ',formula)[0])
+            ans, axis = ans.split('. x = ')
+            ans += '.'
+            assert S.degree(quadratic,x) == 2
+            assert S.diff(quadratic,x).subs(x,expression(axis)) == 0
         expected = solution_set(formula)
         if i == 4:
             if topic == 'inequalities':
@@ -317,6 +329,10 @@ def check_progressions(topic, i, q, ans):
     if topic == 'geometric-progression' and q.startswith('Могут ли числа'):
         a, b, c = data
         ratio = S.Rational(b, a)
+        if 'Каким должен быть третий член' in q:
+            ans, third = ans.split('. Третий член ')
+            ans += '.'
+            assert numbers(third) == [b*ratio]
         if c == b*ratio:
             assert ans.startswith('Да, q = ') and numbers(ans) == [ratio]
         else:
@@ -336,6 +352,10 @@ def check_progressions(topic, i, q, ans):
             first, fourth, term = data
             expected = 1 + S.Rational(3*(term-first), fourth-first)
             if 'Является ли' in q:
+                if 'Найдите также a₆' in q:
+                    ans, sixth = ans.split('. a₆ = ')
+                    ans += '.'
+                    assert numbers(sixth) == [first + 5*S.Rational(fourth-first,3)]
                 assert ans == (f'Да, n = {expected}.' if expected.is_integer and expected > 0 else 'Нет.')
                 return
         else:

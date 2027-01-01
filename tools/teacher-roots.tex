@@ -1,5 +1,5 @@
 \documentclass[12pt]{article}
-\usepackage[a4paper,margin=43bp,top=21bp,bottom=25bp]{geometry}
+\usepackage[a4paper,margin=43bp,top=30bp,bottom=30bp]{geometry}
 \usepackage{amsmath,fontspec,unicode-math,xcolor}
 \setmainfont{Liberation Serif}
 \setsansfont{DejaVu Sans}
@@ -16,7 +16,7 @@
 \newcommand\barline[2]{\par\nointerlineskip{\color{#1}\hrule height #2bp}\nointerlineskip}
 % The first 91 bp are reserved for the existing schoolbook number overlay.
 \newcommand\topmatter[5]{%
-  \vbox to 72bp{\sffamily\color{green}
+  \vbox to 63bp{\sffamily\color{green}
     \face{9}{12}\bfseries MathExam\quad\textnormal{Алгебра\enspace·\enspace 8 класс}\par
     \vfill\face{15}{19}#1\enspace·\enspace Вариант #2\par\vskip 12bp}%
   \barline{green}{1.4}
@@ -36,17 +36,17 @@
   \hbox to \linewidth{\makebox[.51\linewidth][l]{#1}#2\hfill}}
 \newcommand\inlinerow[3]{\hbox to \linewidth{%
   \makebox[.31\linewidth][l]{#1}\makebox[.36\linewidth][l]{#2}#3\hfill}}
-% The page margins are 21bp at the top and 25bp at the bottom.
+% The page margins are 30bp at the top and 30bp at the bottom.
 % Use the same margins on both halves, with the cut at exactly half A4.
 \newlength\halfheight
-\setlength\halfheight{\dimexpr\paperheight/2-46bp\relax}
+\setlength\halfheight{\dimexpr\paperheight/2-60bp\relax}
 \newcommand\cutpage[2]{\vbox to \textheight{%
-  #1\nointerlineskip\vskip 24.8bp
+  #1\nointerlineskip\vskip 29.8bp
   \hbox to \linewidth{\color{hair}\leaders\hbox{\rule{3bp}{.4bp}\hskip 3bp}\hfill}%
-  \nointerlineskip\vskip 20.8bp #2}}
+  \nointerlineskip\vskip 29.8bp #2}}
 % Only the first 47bp of each half are replaced by the number overlay.
 \newcommand\compacthead[5]{%
-  \vbox to 29bp{\sffamily\bfseries\color{green}\vfil
+  \vbox to 20bp{\sffamily\bfseries\color{green}\vfil
     \hbox to \linewidth{\face{13}{16}#1\enspace·\enspace Вариант #2\hfill\face{9}{12}MathExam}%
     \vfil}%
   \barline{green}{1}
@@ -57,7 +57,7 @@
   \hbox to \linewidth{\sffamily\color{muted}\face{9}{11}%
     Покажите ход решения. Работайте без калькулятора.\hfill #4\quad #5}
   \vskip 6bp\barline{hair}{.45}}
-\newcommand\writeline{\nointerlineskip\vskip 19.7bp
+\newcommand\writeline{\nointerlineskip\vskip 18.7bp
   \hbox to \linewidth{\hskip 33bp\color{hair}\leaders\hrule height .3bp\hfill}}
 \newcommand\solution[4]{%
   \hbox to \linewidth{\vtop{\hsize=29bp\leavevmode\color{green}\sffamily\bfseries\face{12}{15}#1.}\hfil

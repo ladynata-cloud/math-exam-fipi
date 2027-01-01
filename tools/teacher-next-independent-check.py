@@ -104,7 +104,10 @@ def school_algebra(pid, i, q, ans, sol):
     elif pid=='numerical-inequalities' and q.startswith('Известно, что'):
         u,v,op,r,t=re.search(r'(\d+) − (\d+)b ([><]) (\d+) − (\d+)c',q).groups()
         assert int(v)>0 and v==t and u==r
-        assert ans==('b > c.' if op=='<' else 'b < c.')
+        expected = 'b > c.' if op=='<' else 'b < c.'
+        if 'На какое число делим' in q:
+            expected += f' На −{v}.'
+        assert ans == expected
     elif pid=='quadratic-word-problems' and 'Решать его не нужно' in q:
         if i==0:
             delta,area=ints(q)
@@ -190,7 +193,7 @@ def school_algebra(pid, i, q, ans, sol):
         eq(s.expand_trig(expression(q.removeprefix('Упростите '))),expression(ans))
     elif pid=='trig-addition' and 'точно sin' in q:
         theta,=ints(q)
-        assert re.fullmatch(r'\(√\d+ [−+] √\d+\)/\d+',ans)
+        assert re.fullmatch(r'−?\(√\d+ [−+] √\d+\)/\d+',ans)
         eq(s.sin(s.pi*theta/180),expression(re.sub(r'√(\d+)',r'sqrt(\1)',ans)))
     elif pid=='area-between-graphs' and q.startswith('На отрезке'):
         lo,hi,area,bound=ints(q); coeff,=ints(ans)
@@ -221,7 +224,11 @@ def algebra_check(pid,i,q,ans,sol):
             value=int(re.search(r'если y = (\d+)',q)[1]);assert roots_answer(ans)==s.FiniteSet(s.Rational(c,value))
         elif i==2:assert c != 0 and ans=='Все действительные x, кроме 0. Нет.'
         elif i==3:
-            px,py=map(int,re.search(r'точка \((\d+); (\d+)\)',q).groups());assert (px!=0 and s.Rational(c,px)==py)==(ans=='Да.')
+            px,py=map(int,re.search(r'точка \((\d+); (\d+)\)',q).groups())
+            expected = 'Да.' if px!=0 and s.Rational(c,px)==py else 'Нет.'
+            if 'произведение координат' in q:
+                expected += f' xy = {px*py}.'
+            assert ans == expected
         else:
             u,v=map(int,re.search(r'при x = (\d+) и x = (\d+)',q).groups());aa,bb=map(int,re.findall(r'= (\d+)',ans));eq(aa,s.Rational(c,u));eq(bb,s.Rational(c,v));assert aa>bb
     elif pid=='sqrt-function':
@@ -231,7 +238,11 @@ def algebra_check(pid,i,q,ans,sol):
             points=re.findall(r'([AB])\((\d+); (-?\d+)\)',clean(q))
             assert len(points)==2
             good=[letter for letter,px,py in points if s.sqrt(int(px))==int(py)]
-            assert len(good)==1 and ans==f'Только {good[0]}.'
+            assert len(good)==1
+            expected = f'Только {good[0]}.'
+            if 'Укажите значение функции' in q:
+                expected += f' y = {s.sqrt(int(points[0][1]))}.'
+            assert ans == expected
         elif i==3:
             u,v=map(int,re.findall(r'x = (\d+)',q));aa,bb=map(int,re.findall(r'\d+',ans));eq(aa,s.sqrt(u));eq(bb,s.sqrt(v));assert aa<bb
         else:
@@ -244,6 +255,9 @@ def algebra_check(pid,i,q,ans,sol):
             if term.is_Pow and term.exp.is_negative:
                 poles |= s.solveset(term.base,x,domain=s.S.Reals)
         actual=s.solveset(s.together(le-ri).as_numer_denom()[0],x,domain=s.S.Reals)-poles
+        if ans.startswith('ОДЗ: x ≠ '):
+            domain, ans = ans.split('. ',1)
+            assert poles == s.FiniteSet(expression(domain.split(' ≠ ')[1]))
         assert actual==roots_answer(ans),(actual,ans)
         shown=s.FiniteSet(*(expression(z) for z in re.findall(r'x ≠ ([^,.]+)',sol)))
         assert shown==poles,(shown,poles)

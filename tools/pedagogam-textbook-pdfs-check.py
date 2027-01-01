@@ -119,8 +119,8 @@ def main():
             counts['packs'] += 1
             continue
         for variant in pack['variants']:
-            assert len(variant['sr']) == 4 and len(variant['kr']) == 5
-            assert [t['points'] for t in variant['sr']] == [1,1,2,2]
+            sr_points = [1]*3+[2]*4 if pack['id'] == 'arith-decimals' else [1,1,2,2]
+            assert [t['points'] for t in variant['sr']] == sr_points
             assert [t['points'] for t in variant['kr']] == [2,2,2,2,2]
             for kind in ('sr','kr'):
                 for i, task in enumerate(variant[kind], 1):

@@ -187,6 +187,26 @@ async function main() {
       await checkState({}, `reset ${width}`);
     }
 
+    // The unnumbered supplement remains searchable without entering
+    // the numbered collection or producing a misleading empty state.
+    await page.locator('#search').fill('проценты и целое');
+    assert(await page.locator('#procenty[open] a[download]').first().isVisible());
+    assert.equal(await page.locator('#empty').isVisible(), false);
+    await page.locator('#kind').selectOption('kr');
+    assert.equal(await page.locator('#procenty').isVisible(), false);
+    await page.locator('#kind').selectOption('');
+    await page.locator('#search').fill('квадратные корни');
+    const roots = page.locator('#alg-roots [data-work-id="alg-roots:sr"] .work-preview');
+    await roots.locator('summary').click();
+    await roots.locator('math').first().waitFor();
+    for (let index = 0; index < 4; index++) {
+      await roots.locator('select').selectOption(String(index));
+      assert.equal(await roots.locator('li').count(), 4);
+      assert(await roots.locator('math').count() > 0);
+      assert(!(await roots.locator('ol').innerText()).includes('$'));
+    }
+    await clearFilters();
+
     // Check one download of every delivered kind; Python checks the complete bank.
     const item = manifest[0];
     assert(item && item.files.length === 4, 'No representative four-file pack');

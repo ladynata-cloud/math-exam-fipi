@@ -15,6 +15,7 @@ import re
 
 import school_edition
 import teacher_roots_check
+from school_edition import balance
 
 ROOT = Path(__file__).resolve().parents[1]
 BANK = ROOT / 'pedagogam' / 'raboty' / 'bank.json'
@@ -55,14 +56,53 @@ def check_scores(pack):
             assert extra['q'].startswith('Дополнительно, вне отметки. ')
             assert extra['rubric'].startswith('Вне отметки. ')
         else:
-            assert sr == [1, 1, 2, 2] and kr == [2]*5, pack['id']
+            expected = [1]*3+[2]*4 if pack['id'] == 'arith-decimals' else [1, 1, 2, 2]
+            assert sr == expected and kr == [2]*5, pack['id']
+
+
+def check_rejections(bank):
+    """A passing real bank alone cannot show that the preflight still fails."""
+    from raboty_invariants import variants
+    by_id = {p['id']:p['variants'] for p in bank}
+
+    def reject(slug, edit, message):
+        forms = deepcopy(by_id[slug])
+        edit(forms)
+        try:
+            variants(slug,'sr',forms,lambda v:v['sr'],[])
+        except ValueError as error:
+            assert message in str(error), (slug, message, error)
+            return
+        raise AssertionError(('Accepted invalid worksheet',slug,message))
+
+    topic = 'arith-decimals'
+    reject(topic,lambda forms:forms.pop(),'четыре варианта')
+    reject(topic,lambda forms:forms[1]['sr'][0].update(a='4,180'),'повтор ответа')
+    reject(topic,lambda forms:forms[1]['sr'][0].update(q='Вычислите 4,1 + 0,57.',a='4,67'),
+           'переносов')
+    reject(topic,lambda forms:forms[1]['sr'][3].update(q='Вычислите 3,0 : 3.',a='1'),
+           'фиктивная')
+    reject(topic,lambda forms:forms[1]['sr'][2].update(q='Вычислите 0,13 · 1.',a='0,13'),
+           'на 0 либо 1')
+    reject(topic,lambda forms:forms[1]['sr'][2].update(q='Вычислите 0,18 · 0,7.',a='0,126'),
+           'ноль в десятых')
+    reject(topic,lambda forms:forms[1]['sr'][3].update(q='Вычислите 1,8 : 3.',a='0,6'),
+           'дописыванием нуля')
+    reject('arith-equations6',lambda forms:forms[1]['sr'][0].update(q='Решите 3x − 2x = 9.',a='x = 9'),
+           'различаются требования')
 
 
 def check(source, generated, published):
     """Compare every field of the output with both independent build paths."""
     assert len(source) == len(generated) == len(published) == 145
+    check_rejections(published)
     expected = deepcopy(source)
     school_edition.apply(expected)
+    # Verify the intermediate subject editors, before adding new prompts
+    # and evidence that changes the format of a mathematical answer.
+    school_edition.verify(expected)
+    school = deepcopy(expected)
+    balance.apply(expected)
     # A missing application in load_packs() must fail even when both the
     # published JSON and the default build happen to be equally stale.
     for a, b, c in zip(expected, generated, published):
@@ -90,23 +130,40 @@ def check(source, generated, published):
                 assert variant['sr'][0].get('pie')
                 assert variant['sr'][3].get('template_circle') and variant['kr'][4].get('template_circle')
             for kind in ('sr', 'kr'):
-                assert len(variant[kind]) == len(base[kind]), key
-                for n, (item, prev) in enumerate(zip(variant[kind], base[kind]), 1):
+                added = 3 if key == 'arith-decimals' and kind == 'sr' else 0
+                assert len(variant[kind]) == len(base[kind]) + added, key
+                for n, item in enumerate(variant[kind], 1):
+                    prev = base[kind][n-1] if n <= len(base[kind]) else {}
                     identity = (key, variant['name'], kind, n)
                     counts['tasks'] += 1
-                    assert item['points'] == prev['points'], identity
+                    if not added:
+                        assert item['points'] == prev['points'], identity
                     assert item['q'] not in questions, ('Duplicate prompt', identity)
                     questions.add(item['q'])
                     for field in ('q', 'a', 'solution'):
                         assert isinstance(item[field], str) and item[field].strip(), (identity, field)
-                        counts[field] += item[field] != prev[field]
-                    if item['q'] != prev['q']:
+                        counts[field] += item[field] != prev.get(field)
+                    if item['q'] != prev.get('q'):
                         changed.add(f'{i}{kind[0]}')
-                        # Never leave a numerical self-check referring to the old task.
-                        assert item['check'] == {'kind': 'manual', 'reason': item['solution']}, identity
-    assert len(questions) == counts['tasks'] == 5224
+                        claim = item['check']
+                        if claim['kind'] == 'manual':
+                            assert claim['reason'] == item['solution'], identity
+                        elif claim == prev.get('check') and item['q'].startswith(prev['q'] + ' '):
+                            # The numerical part of a compound question is unchanged.
+                            assert item['a'].startswith(prev['a'].rstrip('.') + '. '), identity
+                        else:
+                            if claim['kind'] == 'equation':
+                                assert claim['lhs'] and claim['rhs'] and claim['roots'], identity
+                            else:
+                                assert claim['kind'] == 'expression' and claim['expr'] and claim['expected'], identity
+    assert len(questions) == counts['tasks'] == 5236
+    for before, intermediate in zip(source, school):
+        for base, variant in zip(before['variants'], intermediate['variants']):
+            for kind in ('sr','kr'):
+                for prev, item in zip(base[kind], variant[kind], strict=True):
+                    if item['q'] != prev['q']:
+                        assert item['check'] == {'kind': 'manual', 'reason': item['solution']}, before['id']
     assert PRIORITY <= changed, ('Missing priority corrections', PRIORITY - changed)
-    school_edition.verify(published)
     return dict(topics=len(new), tasks=counts['tasks'], changed_work=len(changed),
                 changed_questions=counts['q'], changed_answers=counts['a'],
                 changed_solutions=counts['solution'], priority=len(PRIORITY),

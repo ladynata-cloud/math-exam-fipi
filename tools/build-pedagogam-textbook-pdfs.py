@@ -82,8 +82,9 @@ def load_packs(school=True):
             pack['grade'] = ', '.join(runs) + (' класс' if len(grades) == 1 else ' классы')
     packs.sort(key=lambda p: (int(re.search(r'\d+', p['grade'])[0]), p['subject'], p['id']))
     if school:
-        from school_edition import apply
+        from school_edition import apply, balance
         apply(packs)
+        balance.apply(packs)
     return packs
 
 
@@ -387,7 +388,7 @@ def page_html(packs):
                      f'<details class="books"><summary>Учебники: {len(p["books"])}</summary><ul>'+''.join(f'<li>{esc(b)}</li>' for b in p['books'])+'</ul></details>'
                      f'<div class="numbering-reference" hidden></div>{links}<details><summary>Темы учебника и оценивание</summary>'
                      f'<p>{esc(p["scope_note"])}</p><p>Выберите учебник в фильтре: над работами появятся подтверждённые темы и разделы именно этого издания.</p>'
-                     f'<p>Самостоятельная: {counts["sr"][0]} задания, {counts["sr"][1]} баллов, {timing}{p["sr_minutes"]} минут. '
+                     f'<p>Самостоятельная: {counts["sr"][0]} {"задания" if counts["sr"][0] == 4 else "заданий"}, {counts["sr"][1]} баллов, {timing}{p["sr_minutes"]} минут. '
                      f'{test_info} '
                      'Четыре варианта одинаковы по структуре и баллам. '
                      'Критерии есть в файлах с ответами. Время и шкалу отметок можно изменить.</p>'
@@ -397,6 +398,14 @@ def page_html(packs):
                       '<p>С нумерацией по учебникам можно скачать три дополнительные работы Word. Темы — '
                       + ', '.join(f'<a href="#{esc(p["bankId"])}">{esc(p["title"])}</a>' for p in word_data['packs'])
                       + '. В архив входят показанные работы Word: отдельные задания и ответы, по четыре варианта каждой работы, а также пустой лист работы над ошибками.</p>') if word_data else ''
+    # Reuse the same native MathML as the topic page. Inert templates do
+    # not display or add headings to the catalogue until a preview opens.
+    from teacher_roots import preview
+    roots = next(pack for pack in packs if pack['id']=='alg-roots')
+    math_templates = ''.join(
+        f'<template id="roots-{kind}-{v["name"]}">'
+        + ''.join('<li>' + preview(t['q']) + '</li>' for t in v[kind]) + '</template>'
+        for kind in ('sr','kr') for v in roots['variants'])
     formats = 'PDF и Word' if word_data else 'PDF'
     word_description = ' К каждой работе есть редактируемая версия Word.' if word_data else ''
     return f'''<!doctype html>
@@ -453,7 +462,7 @@ details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{paddin
 <a href="/pedagogam/compact/otvety-word.zip" download>Ответы и решения · Word</a>
 <p class="numbering-small">Все файлы сгруппированы по темам. Каждый комплект скачивается как ZIP.</p></div>
 </div></section>
-<details class="note"><summary>Дополнительная самостоятельная «Проценты и целое» · 6–9 классы</summary>
+<details id="procenty" class="note"><summary>Дополнительная самостоятельная «Проценты и целое» · 6–9 классы</summary>
 <p>Варианты А, Б, В и Г · 20–25 минут · <a href="/pedagogam/materialy/procenty/zadaniya.pdf" download>С местом для решения</a> · <a href="/pedagogam/compact/procenty/samostoyatelnaya.pdf" download>Компактно</a> · <a href="/pedagogam/materialy/procenty/otvety.pdf" download>Ответы учителю</a></p></details>
 {word_downloads}
 <details class="note"><summary>Что входит в подборку</summary><p>Подборка охватывает указанные темы учебников, а не все упражнения и дополнительные разделы каждого издания. Порядок тем у разных авторов отличается: выбирайте работу после изучения нужного материала. Задания составлены для MathExam; исходные сборники издательств в архив не входят.</p></details>
@@ -466,6 +475,7 @@ details{{font-size:14px}}summary{{cursor:pointer;font-weight:bold}}.note{{paddin
 <div id="catalog" class="grid">{''.join(cards)}</div><p id="empty" hidden>По этому сочетанию ничего не найдено. Измените класс, учебник или тему.</p>
 <details class="note" style="margin-top:30px"><summary>Источники и границы подборки</summary><p>Темы сверены с картами и прочитанными оглавлениями конкретных учебников, указанными в каждом комплекте. Открытые методические пособия и издательские фрагменты использованы для сверки школьного формата. Дополнительно предоставленные сборники Ершовой и Голобородько просмотрены по оглавлениям и выборке работ. Полные тексты всех сборников получить не удалось. В теме «Квадратные корни» для 8 класса предусмотрены стандартный и повышенный уровни.</p><p>Для числовых и символьных ответов предусмотрена автоматическая проверка. Доказательства и объяснения требуют отдельной проверки учителем. Работы ещё не проходили апробацию в классах.</p><p><a href="istochniki.html">Что удалось найти в открытых источниках</a></p></details>
 </main><div id="numbering-download-status" role="status" aria-live="polite" aria-busy="true">Готовлю скачивание с номерами. Если кнопки остаются недоступны, обновите страницу.</div>
+{math_templates}
 {numbering_markup()}<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script><script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script></body></html>'''
 
 
@@ -486,6 +496,9 @@ def main():
     parser.add_argument('--pack', help='Rebuild one PDF set, its manifest entry and both archives.')
     options = parser.parse_args()
     packs = load_packs()
+    from raboty_invariants import validate
+    validate(packs, json.loads((OUT/'word-packs.json').read_text())['packs'],
+             json.loads((OUT.parent/'materialy/materials.json').read_text()))
     OUT.mkdir(parents=True, exist_ok=True)
     if options.pack:
         selected = next((p for p in packs if p['id'] == options.pack), None)

@@ -57,7 +57,14 @@ def expected(pid, i, q):
     if pid == "independence" and i == 1 and "Независимы ли" in q:
         a, b, both = z
         assert 0 <= both <= min(a,b) <= max(a,b) <= 1 and a+b-both <= 1
-        return "Да." if a*b == both else "Нет."
+        decision = "Да." if a*b == both else "Нет."
+        if "Найдите P(A без B)" in q:
+            return decision + f" P(A без B) = {a-both}."
+        return decision
+    if pid == "conditional" and i == 3 and "во второй раз выпало меньше" in q and len(z) == 2:
+        return ratio(b < z[1] for a,b in dice if a+b == z[0])
+    if pid == "conditional" and i == 3 and "во второй раз выпало не меньше" in q and len(z) == 2:
+        return ratio(b >= z[1] for a,b in dice if a+b == z[0])
     if pid == "conditional" and i == 3 and "выпало" in q:
         comparison = re.search(r'выпало ((?:не )?(?:больше|меньше)) очков',q)[1]
         return ratio({"не меньше":b>=a, "не больше":b<=a, "меньше":b<a, "больше":b>a}[comparison]

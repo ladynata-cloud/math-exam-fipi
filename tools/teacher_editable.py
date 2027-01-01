@@ -184,13 +184,15 @@ def render(pack, kind, teacher):
             elif task.get('workspace') == 'blank':
                 p.paragraph_format.space_after = Pt(80)
             else:
-                count = 4 if kind == 'sr' else 3
+                count = 2 if len(tasks)==7 else 4 if kind == 'sr' else 3
                 if sketch or subject == 'Геометрия':
                     count -= 1
                 area(p, count)
         if teacher and not roots:
             text = ('За задания 1 и 2 дайте по 1 баллу, за задания 3 и 4 — по 2 балла. '
                     if kind == 'sr' else 'За каждое верно выполненное задание дайте 2 балла. ')
+            if len(tasks)==7:
+                text = 'За № 1–3 дайте по 1 баллу. За № 4–7 — по 2 балла, включая объяснение ошибки в № 7. '
             text += ('В задании на 2 балла дайте 1 за верный способ с вычислительной ошибкой или существенный шаг доказательства. '
                      'При неверном способе или отсутствии решения поставьте 0. Принимайте другие верные способы. '
                      'Одну ошибку учитывайте один раз.')

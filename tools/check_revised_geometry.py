@@ -259,6 +259,27 @@ CHECKS = {
 
 def check_display(slug, kind, index, unit, calculate, q, a):
     """Check all previously covered positions, including new question types."""
+    # Recalculate quantitative evidence before checking the classification.
+    evidence = None
+    if "смежный с первым целым углом" in q:
+        evidence = f"{180 - data(q)[0]*(2 if 'Половины' in q else 1)}°."
+    elif "отношение указанных синуса и косинуса" in q:
+        sn,sd,cn,cd = data(q)
+        evidence = f"{sn*cd/(cn*sd)}."
+    elif "Вычислите диаметр сферы" in q:
+        evidence = f"{data(q)[0]*2} см."
+    elif "сумму двух меньших длин" in q:
+        evidence = f"{sum(sorted(data(q))[:2])} см."
+    elif "найдите ∠E" in q:
+        evidence = f"∠E = {90-data(q)[-1]}°."
+    elif "квадрат длины u" in q:
+        evidence = f"|u|² = {sum(x*x for x in data(q)[:3])}."
+    elif "Укажите скалярное произведение" in q:
+        u,v = data(q)[:3],data(q)[3:]
+        evidence = f"u · v = {Matrix(u).dot(Matrix(v))}."
+    if evidence is not None:
+        assert a.endswith(". " + evidence.replace("-", "−")), (q,a,evidence)
+        a = a.split(". ")[0] + ("." if unit == "text" or slug in ("sfera","pryamougolnye-treugolniki") else "")
     if slug == "pryamougolnye-treugolniki" and q.startswith("В треугольниках ABC и DEF"):
         assert "углы C и F прямые" in q and "угол A равен углу D" in q
         assert int(re.search(r"AB = DE = (\d+) см", q)[1]) > 0
@@ -298,6 +319,10 @@ def check_display(slug, kind, index, unit, calculate, q, a):
         pairs = re.findall(r"([ABCD]₁?)([ABCD]₁?)", q.split("векторами ")[1])
         u, v = (cube[end]-cube[start] for start, end in pairs)
         expected = vector_angle(*u, *v)
+        if 'Найдите и скалярное произведение' in q:
+            a, product = a.split('. ')
+            edge, = data(q)
+            assert data(product) == [edge**2 * u.dot(v)] and product.endswith(' см².')
     elif slug == "vektory-prostranstvo" and q.startswith("Диагональ грани"):
         coords = data(q)
         shift = Matrix(coords[3:]) - Matrix(coords[:3])

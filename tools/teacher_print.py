@@ -256,11 +256,11 @@ def head(c,pack,kind,variant,top,compact,teacher):
     title = 'Самостоятельная работа' if kind=='sr' else 'Контрольная работа'
     title += '   ·   Вариант '+variant['name']
     if compact:
-        label(c,L,top-34,title,12.2,BOLD,TEAL)
-        label(c,R,top-34,'MathExam',9,BOLD,TEAL,True)
+        label(c,L,top-40,title,12.2,BOLD,TEAL)
+        label(c,R,top-40,'MathExam',9,BOLD,TEAL,True)
         y = top-49
     else:
-        label(c,L,top-33,'MathExam',10,BOLD,TEAL)
+        label(c,L,top-39,'MathExam',10,BOLD,TEAL)
         label(c,L,top-72,title,16,BOLD,TEAL)
         y = top-93
     line(c,y,TEAL,1)
@@ -271,7 +271,7 @@ def head(c,pack,kind,variant,top,compact,teacher):
     else:
         label(c,L,y-size-6,pack['title'],size,BOLD)
     y -= size+22+(4 if '√' in pack['title'] else 0)
-    label(c,L,y,pack.get('print_grade',pack['grade'])+'   ·   '+pack['subject'],9,SANS,MUTED)
+    label(c,L,y,('Рекомендуемый класс: ' if 'print_grade' in pack else '')+pack.get('print_grade',pack['grade'])+'   ·   '+pack['subject'],9,SANS,MUTED)
     time = str(pack[kind+'_minutes'])+' минут'
     label(c,R,y,('Ответы и решения    ·    '+time) if teacher else time,9,BOLD,TEAL,True)
     y -= 9
@@ -365,6 +365,8 @@ def answers(c,pack,tasks,top,bottom):
     rubric += ['В задании на 2 балла поставьте 1 балл за верный способ с вычислительной ошибкой или за',
                'существенный шаг доказательства, 0 баллов — за неверный способ или отсутствие решения.',
                'Принимайте другие верные способы. За одну и ту же ошибку снижайте балл только один раз.']
+    if len(tasks)==7:
+        rubric[0] = 'За № 1–3 дайте по 1 баллу. За № 4–7 — по 2 балла, включая объяснение ошибки в № 7.'
     for i,s in enumerate(rubric):
         label(c,L,bottom-33-i*13,s,9.15,SANS,MUTED)
     from reportlab.lib.utils import simpleSplit
@@ -403,8 +405,8 @@ def render(pack,kind,dest,*,compact=False,teacher=False,sketch=None):
         if teacher:
             answers(c,pack,tasks,y,176)
         else:
-            student(c,pack,tasks,y,bottom+(42 if compact else 64),compact)
-        y = bottom+(34 if compact else 50)
+            student(c,pack,tasks,y,bottom+(54 if compact else 64),compact)
+        y = bottom+(45 if compact else 50)
         line(c,y,TEAL,.8)
         total=str(sum(t['points'] for t in tasks))+' баллов'
         label(c,L,y-14,pack.get('score_note',('Всего ' if teacher else 'Максимум ')+total),9,BOLD,TEAL)
@@ -415,7 +417,7 @@ def render(pack,kind,dest,*,compact=False,teacher=False,sketch=None):
         else:
             c.saveState()
             c.setDash(3,4)
-            line(c,H/2,MUTED,.46,22,W-22)
+            line(c,H/2,MUTED,.46,34,W-34)
             c.restoreState()
     c.save()
     return dest

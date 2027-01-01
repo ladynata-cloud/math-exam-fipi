@@ -149,6 +149,14 @@ def verify(topic, index, question, answer, solution):
     elif topic == 'fraction-add-subtract' and index == 5:
         a, b, c, d = integers(question)
         expected = 1 - 2*Fraction(a,b) + Fraction(c,d)
+    elif topic == 'decimals' and question.startswith('Ученик записал '):
+        a,b,wrong = map(compute, re.findall(r'\d+,\d+',question))
+        assert wrong == a/10 + b and wrong != a+b
+        expected = a+b
+    elif topic == 'decimals' and question.endswith('Проверьте оценкой.'):
+        a,b = map(compute,re.findall(r'\d+(?:,\d+)?',question))
+        expected = a*b
+        assert int(a)*b < expected < (int(a)+1)*b
     elif topic == 'decimals' and question.startswith('За ленту '):
         price, bag, total = map(compute, re.findall(r'\d+,\d+',question))
         expected = (total-bag)/price
@@ -243,7 +251,10 @@ def main(published):
                     if claim['kind'] == 'expression' and 'x' not in claim['expr']:
                         assert printed_number(answer) == Fraction(claim['expected']), (q, answer, claim)
                         checked['numeric'] += 1
-    assert len(packs) == 45 and len(questions) == 1620
+    decimal, = [p for p in packs if p['id']=='arith-decimals']
+    count = len(decimal['variants'][0]['sr'])
+    assert count in (4,7)
+    assert len(packs) == 45 and len(questions) == 1620 + 4*(count-4)
     assert checked['equalities'] >= 1200 and checked['independent'] >= 416, checked
     print(f"{len(questions)} distinct questions. {checked['numeric']} numeric keys checked. "
           f"{checked['independent']} recomputed from printed text. "
