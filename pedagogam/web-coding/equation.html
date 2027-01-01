@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Линейные уравнения · MathExam</title>
+<!-- Мастерская Натальи Алябьевой. Измените настройки между фигурными скобками.
+Сохраните копию в UTF-8 с расширением .html. Откройте её в браузере без сети. -->
+<script type="application/json" id="config">{
+  "title": "Линейные уравнения",
+  "limit": 8,
+  "negative": true,
+  "board": false,
+  "question": "Проверь знак. Что нужно сделать с обеими частями, чтобы слева осталось только слагаемое с x?"
+}</script>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143146;--green:#08685d;--muted:#486270;--line:#ccdcd8;--paper:#fffef9;--warm:#974312}
+body{margin:0;color:var(--ink);background:#f8f7ef;font:17px/1.5 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:clamp(12px,3.5vw,32px)}
+h1,h2,p{margin:0 0 12px}
+h1,h2{font:700 clamp(1.65rem,4vw,2.3rem)/1.13 Georgia,serif;overflow-wrap:anywhere;letter-spacing:-.025em}
+h2{font-size:1.4rem}
+b,strong{font-weight:700}
+a{color:var(--green);text-underline-offset:3px}
+header,footer,.group,form{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer{justify-content:space-between}
+header{margin-bottom:16px}
+.tag{font-weight:700;font-size:.82rem;letter-spacing:.07em;color:var(--green);text-transform:uppercase}
+button,input,select{border:1px solid #a9c3bf;padding:10px 14px;border-radius:10px;background:#fff;color:var(--ink);min-height:45px;max-width:100%;font:inherit}
+button{cursor:pointer;font-weight:650;font-size:.96em;line-height:1.3;color:var(--green)}
+button:hover{background:#edf7f4}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button.primary:hover{background:#064d44}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid #b95313;outline-offset:3px}
+section,.well{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,24px);margin-bottom:14px}
+.math{font-family:Georgia,serif;font-variant-numeric:lining-nums}
+.paper{background:linear-gradient(#08594d10 1px,transparent 1px),linear-gradient(90deg,#08594d10 1px,transparent 1px),#eff7f2;background-size:20px 20px;padding:18px 8px;border-radius:12px;margin:12px 0 18px;line-height:1.24;text-align:center;font-size:clamp(1.55rem,6vw,2.6rem)}
+label{font-weight:600}
+input[type=text]{width:7em}
+form label{display:flex;align-items:center;gap:7px}
+.state{color:var(--muted);font-size:.93em;margin:14px 0}
+.msg:not(:empty){background:#fff4e1;border-left:4px solid #c1681a;border-radius:5px;color:#723806;padding:11px 14px;margin:12px 0;overflow-wrap:anywhere}
+.msg[data-kind=ok]{color:#085d50;border-color:#087c68;background:#e1f5ed}
+svg{display:block;max-width:100%;margin:10px auto}
+details,footer{font-size:.9em;color:var(--muted);margin:16px 0}
+summary{cursor:pointer;color:var(--green);font-weight:bold;padding-block:8px}
+code{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+.large{font-size:clamp(20px,2vw,29px);background:white}
+.large main{max-width:1200px}
+.large .paper{font-size:clamp(1.8rem,6vw,4rem)}
+.large .private,.clean .private{display:none}
+.large svg{width:min(100%,650px)}
+@media(max-width:510px){header{gap:5px}button{padding:10px}form{gap:7px}form label{flex:1}form input[type=text]{width:100%;min-width:0}form label+button{flex:auto}}
+@media print{header,footer,button,details,.private,.state,.msg{display:none!important}body{background:white}}
+@media(max-width:600px){
+  #work form label{flex:1 0 100%}
+  #work input[type=text]{max-width:11em}
+  #work form button{flex:1 1 7em}
+  .pairs form label{flex-wrap:wrap}
+}
+#slider{padding:0;vertical-align:middle;min-width:9em}
+#now{margin-top:14px;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<header><span class="tag">MathExam · 6–7 классы</span><button type="button" id="board">Крупно для доски</button></header>
+<h1 id="title"></h1>
+<section id="work">
+<p>Реши уравнение. Как ты проверишь свой ответ?</p>
+<div class="math paper" id="eq"></div>
+<form autocomplete="off" novalidate>
+  <label>x = <input type="text" maxlength="24" spellcheck="false" required></label>
+  <button class="primary" type="submit">Проверить</button>
+  <button type="button" class="tip">Подсказка</button>
+  <button type="button" class="reveal" hidden>Разобрать решение</button>
+</form>
+<div class="msg" role="status" aria-atomic="true"></div>
+</section>
+<section id="lab" hidden>
+<h2>Что меняется при подстановке?</h2>
+<p>Сначала предскажи, куда сдвинется точка, если увеличить x на единицу.</p>
+<svg id="line" viewBox="0 0 450 116" width="500" role="img">
+<path d="M12 58H438l-9-5m9 5-9 5" stroke="#365266" fill="none" stroke-width="2"/>
+<path d="M57 52v12m42-12v12m42-12v12m42-12v12m42-12v12m42-12v12m42-12v12m42-12v12m42-12v12" stroke="#365266"/>
+<circle cx="225" cy="58" r="10" fill="none" stroke="#a5450c" stroke-width="3"/>
+<circle id="point" cy="58" r="6" fill="#007568"/>
+<g font-size="21" text-anchor="middle" font-family="system-ui" font-weight="bold"><text id="number" y="32" fill="#076658"></text><text id="fixed" x="225" y="94" fill="#974312"></text></g>
+</svg>
+<div class="group"><label>Измени x <input type="range" id="slider"></label><button id="undo">Вернуть корень</button></div>
+<p id="now" role="status"></p>
+</section>
+<div class="group"><button type="button" id="next">Другой пример</button></div>
+<p class="state" id="record"></p>
+<footer class="private"><span>По шаблону Натальи Алябьевой</span><a href="https://mathexam.space/pedagogam/web-coding/" target="_blank" rel="noopener">Мастерская веб-кодинга · MathExam</a></footer>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const CONFIG = JSON.parse(el('config').textContent);
+const query = new URLSearchParams(location.search);
+const clean = ['class','projector'].includes(query.get('mode')) || query.get('wl') === '1';
+const rand = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
+const fmt = n => String(n).replace('-', '−').replace('.', ',');
+const ru = {
+  board:'Крупно для доски', normal:'Обычный размер', check:'Проверить', hint:'Подсказка',
+  more:'Ещё подсказка', show:'Разобрать решение', empty:'Впиши число в поле ответа.',
+  syntax:'Проверь запись числа. Можно ввести минус, запятую или дробь со знаком /.',
+  alone:'С первой попытки', fixed:'После исправления', helped:'С подсказкой',
+  seen:'С разбором', skip:'Пропущено', next:'Другой пример', again:'Теперь самостоятельно',
+  yes:'Верно.', wrong:'Проверь ещё раз.', previous:'Предыдущая попытка'
+};
+function readAnswer(raw){
+  // Сравниваем дробь с числом точно. Пустую строку и нулевой знаменатель отклоняем.
+  const s = raw.trim().replaceAll('−','-').replace(',', '.');
+  if(!s) return {error:'empty'};
+  if(!/^[+-]?\d{1,8}(?:\.\d{1,6}|\s*\/\s*\d{1,6})?$/.test(s)) return {error:'syntax'};
+  let [n,d='1'] = s.split('/');
+  if(n.includes('.')){d=10**n.split('.')[1].length; n=n.replace('.','')}
+  if(!Number(d)) return {error:'syntax'};
+  return {n:Number(n), d:Number(d), value:Number(n)/Number(d)};
+}
+const totals = {alone:0,fixed:0,helped:0,seen:0,skip:0};
+function summary(){
+  el('record').textContent = Object.keys(totals).map(k=>ru[k]+' · '+totals[k]).join('    /    ');
+}
+function mode(large){
+  document.body.classList.toggle('large',large);
+  el('board').textContent = large ? ru.normal : ru.board;
+  el('board').setAttribute('aria-pressed',String(large));
+}
+el('board').onclick=()=>mode(!document.body.classList.contains('large'));
+document.body.classList.toggle('clean',clean);
+mode(clean || CONFIG.board);
+el('title').textContent = document.title = CONFIG.title;
+const attempts = new Map();
+function register(id,task){
+  const box=el(id), input=box.querySelector('input'), form=box.querySelector('form');
+  const msg=box.querySelector('.msg'), tip=box.querySelector('.tip'), reveal=box.querySelector('.reveal');
+  const submit=form.querySelector('button');
+  input.removeAttribute('aria-label');
+  const state={errors:0,hints:0,result:null};
+  attempts.set(id,state);
+  input.value='';input.placeholder='';input.disabled=false;
+  submit.disabled=false;submit.textContent=ru.check;
+  tip.hidden=false;tip.textContent=ru.hint;reveal.hidden=true;reveal.textContent=ru.show;
+  function say(text,kind=''){
+    msg.textContent=text; msg.dataset.kind=kind;
+  }
+  say('');
+  function finish(key){
+    state.result=key; totals[key]++; summary();
+    tip.hidden=true;reveal.hidden=true;input.disabled=true;submit.disabled=true;
+    el('next').textContent=Object.values(totals).some(Boolean) && key!=='alone' ? ru.again : ru.next;
+  }
+  function help(){
+    if(state.result) return;
+    const i=state.hints++;
+    say(task.hint(i),'help');
+    tip.textContent=ru.more;
+    if(state.hints>=2){tip.hidden=true;reveal.hidden=false}
+    task.draw?.(state.hints);
+  }
+  tip.onclick=help;
+  reveal.onclick=()=>{
+    if(state.result || state.hints<2) return;
+    input.value='';input.placeholder='—';
+    say(ru.seen+'. '+task.solution(),'seen'); finish('seen'); task.draw?.(3);
+  };
+  input.oninput=()=>{if(!state.result && msg.dataset.kind!=='help')say('')};
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(state.result)return;
+    const answer=readAnswer(input.value);
+    if(answer.error){say(ru[answer.error],answer.error);return}
+    const code=task.check(answer);
+    if(code==='ok'){
+      const key=state.hints?'helped':state.errors?'fixed':'alone';
+      finish(key);
+      say(ru.yes+' '+ru[key]+'. '+task.solution(),'ok');
+      task.draw?.(3);
+    } else {
+      state.errors++;
+      if(state.errors>=3 && state.hints===0){
+        help();
+      }else{
+        say(task.feedback(code,answer,state.errors),code);
+      }
+      input.select();
+    }
+  };
+}
+function next(){
+  for(const s of attempts.values())if(!s.result)totals.skip++;
+  attempts.clear();summary();generate();
+  el('next').textContent=ru.next;
+  document.querySelector('form input').focus();
+}
+el('next').onclick=next;
+// Можно менять CONFIG в начале файла. Для первого показа берём небольшой пример.
+const words = {
+  transfer:()=>CONFIG.question,
+  sign:({a,b,c})=>'Сравни знаки чисел '+fmt(c-b)+' и '+fmt(a)+'. Какой знак получится при делении?',
+  other:({c})=>'Подставь свой ответ вместо x. Получилось ли слева '+fmt(c)+'?',
+  first:({b})=>'Какое действие отменит '+(b>0?'прибавление':'вычитание')+' числа '+Math.abs(b)+'? Выполни его с обеих сторон.',
+  second:({a,b,c})=>'Осталось '+fmt(a)+'x = '+fmt(c-b)+'. На какое число нужно разделить обе части?',
+  result:({a,b,c,x})=>'Проверка при x = '+fmt(x)+' даёт '+fmt(a)+' · ('+fmt(x)+') '+term(b)+' = '+fmt(c)+'.',
+  solve:({a,b,c,x})=>fmt(a)+'x = '+fmt(c-b)+', поэтому x = '+fmt(c-b)+' : '+(a<0?'('+fmt(a)+')':fmt(a))+' = '+fmt(x)+'.',
+  left:'Слева',right:'Справа',match:'Части равны',model:'Проверка подстановкой',
+  reset:'Вернуть значение'
+};
+const term=b=>(b<0?'− ':'+ ')+Math.abs(b);
+function makeEquation(a,b,x){
+  const c = a * x + b;
+  return {a,b,c,x};
+}
+function diagnose({a,b,c,x},{n,d}){
+  if(n===x*d) return 'ok';
+  if(n*a===(c+b)*d && n===-x*d) return 'other';
+  if(n*a===(c+b)*d) return 'transfer';
+  if(n===-x*d && x!==0) return 'sign';
+  return 'other';
+}
+let current;
+function generate(){
+  const limit=Math.min(99,Math.max(5,Math.trunc(Number(CONFIG.limit))||8));
+  let t;
+  if(!current)t=makeEquation(3,-6,5);
+  else {
+    const a=rand(2,8)*(CONFIG.negative && rand(0,1)?-1:1);
+    const b=rand(1,10)*(rand(0,1)?1:-1);
+    let x=rand(-limit,limit);
+    if(x===current.x)x=x===limit?-limit:x+1;
+    t=makeEquation(a,b,x);
+  }
+  current=t;
+  el('eq').textContent=fmt(t.a)+'x '+term(t.b)+' = '+fmt(t.c);
+  el('lab').hidden=true;
+  register('work',{
+    check:answer=>diagnose(t,answer),
+    feedback:(code,answer,errors)=>errors>1?words.first(t):words[code](t,answer.value),
+    hint:i=>i?words.second(t):words.first(t),
+    solution:()=>words.solve(t)+' '+words.result(t),
+    draw:level=>{if(level===3)model(t)}
+  });
+}
+function model(t){
+  el('lab').hidden=false;
+  const slider=el('slider');
+  slider.min=t.x-4;slider.max=t.x+4;slider.value=t.x;
+  function render(){
+    const x=Number(slider.value), v=t.a*x+t.b;
+    const pos=225+(v-t.c)*42/Math.abs(t.a);
+    const lab=words.left+' '+fmt(v)+', '+words.right.toLowerCase()+' '+fmt(t.c);
+    el('now').textContent='x = '+fmt(x)+'   ·   '+lab+(v===t.c?'   ·   '+words.match:'');
+    el('line').setAttribute('aria-label',lab);
+    el('point').setAttribute('cx',pos);
+    el('number').setAttribute('x',pos);
+    el('number').textContent=fmt(v);el('fixed').textContent=fmt(t.c);
+  }
+  slider.oninput=render;
+  el('undo').onclick=()=>{slider.value=t.x;render()};
+  render();
+}
+summary(); generate();
+</script>
+</body>
+</html>

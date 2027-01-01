@@ -179,3 +179,37 @@ body[data-atlas=hub][data-mx-school][data-persona]:not([data-theme=dark]){backgr
 .extra-practice :is(.series-row,.hub-pair){display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;border-top:1px solid var(--edge);padding:10px 0}
 .extra-practice strong{flex:1 0 48%;min-width:min(270px,100%)}
 .extra-practice h3{padding:12px 0}
+
+/* Three lesson choices. The workshop is a page, the other two are in-page views. */
+.teacher-home .route-tabs{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:15px}
+.teacher-home .route-tabs a{gap:11px;padding:12px 15px}
+.teacher-home .route-tabs .code-entry{background:#fff8ec;color:#82410c;border-color:#e9cca3}
+.teacher-home .route-tabs .code-entry:hover{background:#ffedcc}
+.lesson-shortcuts,.teacher-links{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap;margin:13px 0}
+.teacher-home .lesson-shortcuts a,.teacher-links a{font:600 .95rem/1.22 var(--work-text);border:1px solid var(--edge);border-radius:22px;color:#214466;padding:9px 15px;background:white}
+.teacher-home .lesson-shortcuts a:hover,.teacher-links a:hover{border-color:var(--accent)}
+.teacher-home .lesson-shortcuts a[aria-current]{background:#dff4ef;color:#075e53;border-color:#067463}
+.teacher-home .catalog-filters{margin-top:10px}
+.teacher-home .lesson-item .share{background:#fff;color:#075e53}
+.lesson-item :is(.diary,.template-link){grid-column:1/-1}
+.lesson-item .template-link{color:var(--sea,#086b61)}
+.lesson-item .print{grid-row:2}
+.lesson-qr{margin:auto;width:min(100%,260px)}
+.teacher-home .lesson-qr svg{display:block;stroke:none;fill:initial}
+.teacher-home .tutor-guide{margin-top:14px}
+.teacher-home .catalog-search{width:min(100%,315px)}
+@media(max-width:920px){
+  .teacher-home .route-tabs a{font-size:1.06rem;padding:12px 8px}
+  .teacher-home .route-tabs small{display:none}
+}
+@media(max-width:680px){
+  .teacher-home .route-tabs a{flex-direction:column;text-align:center;justify-content:center;gap:5px;font-size:.95rem;min-height:62px;padding:7px 2px;text-wrap:balance}
+  .teacher-home .route-tabs svg{width:22px;height:22px}
+  .lesson-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .teacher-home .lesson-shortcuts a{padding:6px 3px;font-size:.86rem;border-radius:9px}
+  .teacher-home .catalog-meta{gap:0 8px}
+  .teacher-home .catalog-meta a{font-size:.86rem;min-height:35px}
+  .teacher-home .desk-title{gap:5px}
+}
+@media(max-width:390px){.teacher-home .route-tabs a{font-size:.88rem}}
+@media print{.lesson-shortcuts,.teacher-links{display:none}}

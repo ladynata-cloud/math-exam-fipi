@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Веб-кодинг для учителей математики — свой HTML-тренажёр | Наталья Алябьева</title>
+<meta name="description" content="Мастерская Натальи Алябьевой. Настройте подсказку и скачайте свой HTML-тренажёр. Три автономных шаблона, пять практических уроков и печать четырёх вариантов А4.">
+<link rel="canonical" href="https://mathexam.space/pedagogam/web-coding/">
+<meta property="og:title" content="Мастерская веб-кодинга Натальи Алябьевой">
+<meta property="og:description" content="Измените подсказку, проверьте её на ошибке и скачайте свою пятиминутку для урока математики.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mathexam.space/pedagogam/web-coding/">
+<link rel="stylesheet" href="studio.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LearningResource","name":"Мастерская веб-кодинга для учителей математики","inLanguage":"ru","url":"https://mathexam.space/pedagogam/web-coding/","author":{"@type":"Person","name":"Наталья Михайловна Алябьева"},"isAccessibleForFree":true,"audience":{"@type":"EducationalAudience","educationalRole":"teacher"}}
+</script>
+<script src="studio.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Навигация"><a class="brand" href="/" data-mathexam-home-link><b>∑</b> MathExam</a><a href="/pedagogam/">Учителям</a><a href="#templates">Шаблоны</a><a href="#lessons">5 уроков</a></nav></header>
+<main class="wrap">
+<div class="intro">
+  <div><div class="eyebrow">Веб-кодинг для учителей математики</div>
+  <h1>Свой тренажёр в одном файле</h1>
+  <p>Ученик написал <span class="math">x = 1</span> в уравнении <span class="math">3x − 6 = 9</span>. Какой вопрос поможет ему самому найти ошибку?</p></div>
+  <aside><img src="/lessons/natalya-alyabeva.webp" width="72" height="72" alt="">
+  <div><strong>Наталья Алябьева</strong><small>Автор MathExam</small></div>
+  <p>Я начинаю с места, где ученик может свернуть не туда. Если после моей подсказки ему ещё есть над чем подумать, её стоит оставить.</p></aside>
+</div>
+<section id="editor" aria-labelledby="edit-title" hidden>
+  <form id="settings" class="pane">
+    <div class="eyebrow">Шаг 1 · Настройте</div>
+    <h2 id="edit-title">Ваша пятиминутка</h2>
+    <label>Заголовок ученику<input id="name" maxlength="60" required value="Линейные уравнения"></label>
+    <label>Вопрос при ошибке в переносе слагаемого<textarea id="question" maxlength="240" rows="3" required>Как убрать свободное слагаемое слева? Что для этого нужно сделать с обеими частями?</textarea></label>
+    <details><summary>Числа и режим показа</summary>
+      <label>Корни следующих уравнений<select id="limit"><option value="5">от −5 до 5</option><option value="8" selected>от −8 до 8</option><option value="15">от −15 до 15</option></select></label>
+      <label class="flag"><input id="negative" type="checkbox" checked> Допускать отрицательные коэффициенты при x</label>
+      <label class="flag"><input id="board" type="checkbox"> Сразу открыть крупно для доски</label>
+    </details>
+    <div class="actions"><button class="primary">Применить и проверить</button>
+    <a id="save" class="action" download="urok.html" href="equation.html">Скачать свой HTML</a></div>
+    <small id="note" role="status">Измените вопрос или заголовок. Затем нажмите «Применить и проверить». Вопрос будет работать и на других числах.</small>
+  </form>
+  <div class="preview pane">
+    <div class="eyebrow">Шаг 2 · Попробуйте за ученика</div>
+    <p>Введите <b>1</b>, затем <b>5</b>. Проверьте, что исправление отмечено отдельно. Подвигайте точку с помощью ползунка.</p>
+    <iframe title="Предпросмотр задания ученика" sandbox="allow-scripts allow-forms" id="view"></iframe>
+  </div>
+</section>
+<p id="unavailable" role="status" hidden>Редактору не удалось открыть образец. Скачайте пятиминутку ниже и измените настройки по первому уроку.</p>
+<section id="templates">
+  <div class="eyebrow">Можно взять на урок</div>
+  <h2>Три открытых шаблона</h2>
+  <p>Сохраните файл на компьютер и откройте его браузером. Интернет нужен лишь для скачивания. В чат класса можно отправить сам файл.</p>
+  <div class="kits">
+    <article class="pane">
+      <div class="sketch math">3x − 6 = 9</div>
+      <small>6–7 классы · 5 минут</small>
+      <h3>Линейные уравнения</h3>
+      <p>Сравните значения обеих частей. После решения измените x и объясните, куда переместилась точка.</p>
+      <a href="equation.html" download>Скачать пятиминутку ↓</a>
+      <a href="equation.html?mode=projector">Открыть на проекторе →</a>
+    </article>
+    <article class="pane">
+      <div class="sketch"><svg viewBox="0 0 236 76" aria-hidden="true"><g fill="#bbdace"><rect x="3" y="22" width="90" height="19"/><rect x="3" y="49" width="90" height="19"/></g><g fill="#f7d7a2"><rect x="97" y="22" width="136" height="19"/><rect x="97" y="49" width="136" height="19"/></g><path d="M49 22v46m92-46v46m46-46v46M3 17v-6h230v6" stroke="#335560" fill="none" stroke-width="2"/></svg></div>
+      <small>5–6 классы · 7 минут</small>
+      <h3>Два рулона провода</h3>
+      <p>Числа совпадают, а ответы разные. Как ученик отличает задачу на остаток от задачи на восстановление целого?</p>
+      <a href="pair.html" download>Скачать пару задач ↓</a>
+      <a href="pair.html?mode=projector">Открыть на проекторе →</a>
+    </article>
+    <article class="pane">
+      <div class="sketch math">(2x + 3)²</div>
+      <small>7 класс · 4 варианта</small>
+      <h3>Формулы сокращённого умножения</h3>
+      <p>Смените числа или верните серию по номеру. Карточки занимают один лист А4. Ключи печатаются отдельно.</p>
+      <a href="cards.html" download>Скачать генератор ↓</a>
+      <a href="cards.html">Подготовить к печати →</a>
+    </article>
+  </div>
+</section>
+<section id="lessons">
+  <div class="eyebrow">Практикум · по 10–15 минут</div>
+  <h2>Как устроен ваш HTML-файл</h2>
+  <p>HTML задаёт содержание страницы, CSS отвечает за её вид, JavaScript выбирает числа и проверяет решение. Попробуйте изменить по одной детали.</p>
+  <details class="lesson" id="one" open>
+    <summary>1. Изменить задание в Блокноте</summary>
+    <p>Скачайте <a href="equation.html" download>пятиминутку</a>. Откройте Блокнот и перетащите в него файл. Найдите <code>id="config"</code>. Внутри фигурных скобок есть строка с названием.</p>
+    <pre>"title": "Линейные уравнения",</pre>
+    <p>Замените только слова между вторыми кавычками на «Проверка подстановкой». В поле <code>limit</code> замените 8 на 5. Оставьте запятые на своих местах.</p>
+    <p>Выберите «Сохранить как», тип «Все файлы», кодировку UTF-8 и имя <code>urok.html</code>. Откройте копию в браузере. Если виден код, проверьте, не добавилось ли расширение .txt.</p>
+    <p><b>Проверьте себя.</b> Отключите сеть. Заголовок изменился? Проверьте первый ответ и откройте следующий пример.</p>
+  </details>
+  <details class="lesson" id="two">
+    <summary>2. Собрать уравнение от ответа</summary>
+    <p>Задайте целый корень x и два числа a и b. Коэффициент a должен отличаться от нуля. Прежде чем двигать ползунок, предскажите, как изменится правая часть при увеличении x на единицу.</p>
+    <pre>function makeEquation(a, b, x) {
+  const c = a * x + b;
+  return {a, b, c, x};
+}</pre>
+    <div class="trial"><label>Корень x <input id="root" type="range" min="-5" max="5" value="2"></label><output for="root" id="formula" class="math">x = 2 · 3x − 6 = 0</output></div>
+    <p>В файле найдите <code>makeEquation(3,-6,5)</code>. Замените 5 на −2, набрав минус с клавиатуры. Должно получиться <span class="math">3x − 6 = −12</span>. Проверьте корень подстановкой и обновите текст вопроса, если он называл конкретные числа.</p>
+  </details>
+  <details class="lesson" id="three">
+    <summary>3. Отличить два неверных хода</summary>
+    <p>Откройте <a href="pair.html">пару задач</a>. В задаче, где из 30 м отрезали 2/5, введите 12. Это длина куска. В задаче, где отрезанные 30 м составляют 2/5, введите 15. Это длина одной доли.</p>
+    <pre>if (type === 'left' &amp;&amp; n === a.cut * d) return 'cut';
+if (type === 'whole' &amp;&amp; n === a.unit * d) return 'unit';</pre>
+    <p>Здесь <code>n/d</code> — введённое число. Например, 24/2 должно вызвать ту же подсказку, что и 12. Условия <code>if</code> отделяют эти случаи от других ошибок. Один ответ даёт гипотезу о ходе мысли. Попросите ученика объяснить, что он нашёл.</p>
+    <p>В копии файла измените вопросы в строках <code>cut:</code> и <code>unit:</code>. Оставьте по одному действию. Попробуйте пустое поле, 12 и 24/2, затем решите новую пару без помощи.</p>
+  </details>
+  <details class="lesson" id="four">
+    <summary>4. Напечатать четыре варианта и сохранить ключи</summary>
+    <p>В <a href="cards.html">генераторе</a> выберите серию 241. Запишите её номер на своём плане урока. Смените числа, затем введите 241 и нажмите «Открыть». Сравните первую формулу и ответ.</p>
+    <pre>@media print {
+  .tools, h1 { display: none }
+  #keys { break-before: page }
+}</pre>
+    <p>Первое правило скрывает панель, второе переносит ответы. В настройках файла поменяйте <code>series</code> и короткую подпись <code>author</code>. Откройте предварительный просмотр печати А4 при масштабе 100%. Отключите колонтитулы. Проверьте правый край таблицы и низ четвёртой карточки.</p>
+  </details>
+  <details class="lesson" id="five">
+    <summary>5. Показать классу движение на прямой</summary>
+    <p>Откройте <a href="equation.html?mode=projector">крупную версию</a>. В первом примере введите 5. Передвиньте ползунок на 6. Где оказалась левая часть? Какая часть уравнения осталась на месте?</p>
+    <pre>&lt;circle id="point" cy="58" r="6" fill="#007568"/&gt;
+el('point').setAttribute('cx', pos);</pre>
+    <p>SVG — рисунок внутри страницы. <code>cx</code> задаёт горизонтальное положение центра. В копии поменяйте радиус <code>r</code> с 6 на 8. Запишите <code>"board": true</code> вместо <code>false</code> в настройках. Проверьте крупный режим без сети.</p>
+    <p>Передайте классу свой файл. Ссылка на исходный образец откроет стандартную версию. Для готовых заданий сайта возьмите «Ссылка и QR» в <a href="/pedagogam/#school">каталоге</a>.</p>
+  </details>
+</section>
+<section id="ai">
+  <h2>Как проверить работу ИИ</h2>
+  <div class="pane">
+    <p><b>Ошибки в ответах.</b> Попросите вывести формулу проверки и отдельно подставьте в неё ноль, отрицательное число и дробь, равную целому.</p>
+    <p><b>Пропавшие функции.</b> Сохраните рабочую копию. Просите менять одну функцию за раз. После замены проверьте «Другой пример», клавишу Enter и повторное нажатие «Проверить».</p>
+    <p><b>На телефоне обрезана кнопка.</b> Проверьте длинную подсказку на узком экране и при увеличенном шрифте. Интерактивные элементы должны переноситься на новую строку.</p>
+    <label for="prompt">Запрос к ИИ для своей темы</label>
+    <textarea rows="7" readonly id="prompt">Тема [тема и класс]. Самостоятельное решение ученика [какой шаг он должен выбрать]. Типичные записи [две ошибки, без имён и личных данных]. Подготовь один автономный HTML-файл без сетевых запросов. Вынеси настройки в начало. Покажи, как получить условие из допустимого ответа и как независимо проверить решение. Обработай пустой ввод, ноль и равносильную запись. Для каждой ошибки задай один вопрос без готового ответа. После разбора дай новый пример. Отдельно посчитай первую попытку, исправление, подсказку, разбор и пропуск. Проверь экран 320 пикселей и клавиатуру. Приведи таблицу тестовых вводов и ожидаемых реакций. Отметь, что фактически проверил.</textarea>
+    <button type="button" id="copy">Скопировать запрос</button> <small id="copied" role="status"></small>
+  </div>
+</section>
+<footer><strong>Продолжить работу</strong>
+<a href="/pedagogam/deepseek/">Курс с DeepSeek</a>
+<a href="/pedagogam/konstruktor/">Конструктор без кода</a>
+<a href="/pedagogam/50-trenazherov/">50 образцов</a>
+<a href="/articles/pedagogicheskiy-webcoding/">Об авторской методике</a>
+<a href="/pedagogam/">Все материалы учителям</a></footer>
+</main>
+</body>
+</html>

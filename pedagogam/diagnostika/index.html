@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Типичные ошибки по математике — контрастные пары для 7–11 классов | MathExam</title>
+<meta name="description" content="Пять коротких проверок по математике. Знаки, дроби, проценты, отбор корней и ОДЗ логарифма. Покажите пару на экране или распечатайте задания отдельно от разбора.">
+<link rel="canonical" href="https://mathexam.space/pedagogam/diagnostika/">
+<link rel="stylesheet" href="../web-coding/studio.css">
+<style>
+.wrap{max-width:940px}
+h1{font-size:clamp(2rem,5vw,3rem);margin-top:30px}
+h2{font:700 clamp(1.35rem,3vw,1.75rem)/1.23 Georgia,serif}
+main section.pane{margin:18px 0;scroll-margin-top:12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.pair div{padding:14px 16px;border-radius:10px;background:#edf5f0;overflow-wrap:anywhere}
+.pair b{display:block;font-size:.9rem;color:var(--sea);margin-bottom:6px}
+.pair .math{white-space:normal}
+.pane>a{margin-right:15px;display:inline-block;padding:8px 0}
+.teacher{border-top:1px solid #d1ded7;margin-top:8px}
+nav.topics{justify-content:flex-start}
+.projector .pane{border:0;box-shadow:none}
+.projector .wrap{max-width:1300px}
+.projector .pair,.projector h2{font-size:clamp(1.25rem,2.6vw,2.25rem)}
+.projector .pair b{font-size:1em}
+@media(max-width:640px){.pair{grid-template-columns:1fr;gap:8px}nav.topics{display:flex;gap:10px 15px}nav.topics a{display:block}}
+@page{size:A4;margin:12mm}
+@media print{
+  header,nav,button,footer,a,.teacher,.extra,.actions{display:none!important}
+  body{background:white;font:11pt/1.25 Arial,sans-serif}
+  .wrap{width:100%}
+  main section.pane{padding:3mm 0;break-inside:avoid;border:0;border-bottom:1px dashed #777;border-radius:0;box-shadow:none;margin:2mm 0}
+  h1{font-size:17pt;margin:0 0 3mm}
+  h2,.projector h2{font-size:12pt}
+  .pair,.projector .pair{font-size:11pt;grid-template-columns:1fr 1fr;margin:2mm 0}
+  .pair div{padding:1mm 2mm}
+  .pair b,.projector .pair b,.eyebrow{font-size:9pt}
+  .answers .teacher{display:block!important}
+  .answers .pair,.answers .intro-text,.answers .teacher summary{display:none!important}
+  .answers .teacher p{margin:2mm 0}
+}
+</style>
+<script src="pairs.js" defer></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Навигация"><a class="brand" href="/" data-mathexam-home-link><b>∑</b> MathExam</a><a href="/pedagogam/">Учителям</a></nav></header>
+<main class="wrap">
+<h1>Что изменилось в условии?</h1>
+<p class="intro-text">Решите обе задачи каждой пары. Объясните, какое слово, число или обозначение изменило ход решения.</p>
+<div class="extra">
+<p>Выберите одну пару на 5–10 минут. Сначала дайте время на самостоятельную запись. После обсуждения предложите новый пример из разбора.</p>
+<nav class="topics" aria-label="Темы"><a href="#base">Базовый счёт</a><a href="#fractions">Дроби</a><a href="#oge">ОГЭ</a><a href="#ege13">ЕГЭ № 13</a><a href="#ege15">ЕГЭ № 15</a></nav>
+<div class="actions" hidden><button class="primary" id="pupil">Лист ученика · А4</button><button id="key">Ключи и вопросы · А4</button></div>
+</div>
+<section id="base" class="pane">
+  <div class="eyebrow">01 · Базовый счёт · 7–9 классы</div>
+  <h2>Знаки в выражении</h2>
+  <div class="pair">
+    <div><b>А</b>Вычислите <span class="math">−7 − (−4)</span>.</div>
+    <div><b>Б</b>Вычислите <span class="math">−7 + (−4)</span>.</div>
+  </div>
+  <a href="?mode=projector#base">На проектор</a><a href="?mode=class#base">Ссылка ученику</a>
+  <details class="teacher"><summary>Как обсудить ответы</summary>
+    <p><b>А. −3. Б. −11.</b> Если оба ответа −11, спросите, где знак действия, а где знак числа. Предложите показать на прямой, куда сдвигается точка −7 в каждом случае.</p>
+    <p><b>Затем самостоятельно.</b> −5 − (−8) и −5 + (−8). Ключи 3 и −13.</p>
+    <a href="/likbez/rentgen-scheta.html">Проверить другие вычислительные навыки</a>
+  </details>
+</section>
+<section id="fractions" class="pane">
+  <div class="eyebrow">02 · Базовый счёт · 7–9 классы</div>
+  <h2>Длина маршрута</h2>
+  <div class="pair">
+    <div><b>А</b>Маршрут длиной 24 км. Пройдено 3/8 пути. Сколько километров осталось?</div>
+    <div><b>Б</b>Пройдено 24 км. Это 3/8 пути. Сколько километров осталось?</div>
+  </div>
+  <a href="?mode=projector#fractions">На проектор</a><a href="?mode=class#fractions">Ссылка ученику</a>
+  <details class="teacher"><summary>Как обсудить ответы</summary>
+    <p><b>А. 15 км. Б. 40 км.</b> Отметьте на полоске 24 км. Это восемь долей или три? В А одна доля равна 3 км, в Б — 8 км. В обоих случаях осталось пять долей.</p>
+    <p><b>Затем самостоятельно.</b> Замените 24 км на 48 км. Ключи 30 км и 80 км.</p>
+    <a href="../web-coding/pair.html">Ещё пара с проверкой и рисунком</a>
+  </details>
+</section>
+<section id="oge" class="pane">
+  <div class="eyebrow">03 · Подготовка к ОГЭ</div>
+  <h2>Цена товара</h2>
+  <div class="pair">
+    <div><b>А</b>Товар стоил 800&nbsp;₽. Его цену снизили на 20%. Сколько он стоит теперь?</div>
+    <div><b>Б</b>После снижения цены на 20% товар стоит 800&nbsp;₽. Сколько он стоил раньше?</div>
+  </div>
+  <a href="?mode=projector#oge">На проектор</a><a href="?mode=class#oge">Ссылка ученику</a>
+  <details class="teacher"><summary>Как обсудить ответы</summary>
+    <p><b>А. 640 ₽. Б. 1 000 ₽.</b> В какой задаче 800&nbsp;₽ составляют 80%? Если получили 960 ₽, предложите снизить эту цену на 20% и сверить результат с условием.</p>
+    <p><b>Затем самостоятельно.</b> Возьмите 600 ₽ и скидку 25%. Ключи 450 ₽ и 800&nbsp;₽.</p>
+  </details>
+</section>
+<section id="ege13" class="pane">
+  <div class="eyebrow">04 · Навык для ЕГЭ № 13</div>
+  <h2>Отбор корней</h2>
+  <div class="pair">
+    <div><b>А</b>Найдите все корни <span class="math">sin x = 0</span> на <span class="math">[−π; 2π]</span>.</div>
+    <div><b>Б</b>Найдите все корни <span class="math">sin x = 0</span> на <span class="math">(−π; 2π]</span>.</div>
+  </div>
+  <a href="?mode=projector#ege13">На проектор</a><a href="?mode=class#ege13">Ссылка ученику</a>
+  <details class="teacher"><summary>Как обсудить ответы</summary>
+    <p><b>А. −π, 0, π, 2π. Б. 0, π, 2π.</b> Корни имеют вид πn, где n — целое число. Попросите отдельно проверить, удовлетворяет ли −π уравнению и принадлежит ли указанному промежутку.</p>
+    <p><b>Затем самостоятельно.</b> Для [−2π; π) получатся −2π, −π, 0.</p>
+  </details>
+</section>
+<section id="ege15" class="pane">
+  <div class="eyebrow">05 · Навык для ЕГЭ № 15</div>
+  <h2>Логарифмические неравенства</h2>
+  <div class="pair">
+    <div><b>А</b>Решите <span class="math">log₂(x − 1) ≥ 1</span>.</div>
+    <div><b>Б</b>Решите <span class="math">log<sub>1/2</sub>(x − 1) ≥ 1</span>.</div>
+  </div>
+  <a href="?mode=projector#ege15">На проектор</a><a href="?mode=class#ege15">Ссылка ученику</a>
+  <details class="teacher"><summary>Как обсудить ответы</summary>
+    <p><b>А. [3; +∞). Б. (1; 1,5].</b> В обеих задачах x &gt; 1. Спросите, в каком случае логарифм убывает. В Б требуется 0 &lt; x − 1 ≤ 1/2. Если включена единица, попросите подставить её в аргумент.</p>
+    <p><b>Затем самостоятельно.</b> Замените правую часть на 2. Ключи [5; +∞) и (1; 1,25].</p>
+  </details>
+</section>
+<footer><a href="/pedagogam/#school">Выбрать работу в четырёх вариантах</a><a href="/pedagogam/web-coding/">Скачать шаблон пары задач</a></footer>
+</main>
+</body>
+</html>

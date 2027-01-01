@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Материалы к урокам математики для 5–11 классов | MathExam</title>
-<meta name="description" content="Задания на проектор, самостоятельные работы по математике в четырёх вариантах с ответами, тексты для дневника и разборы ОГЭ и ЕГЭ. Без регистрации.">
+<meta name="description" content="Самостоятельные работы по математике в четырёх вариантах с ответами, задания на проектор и на дом. Мастерская веб-кодинга Натальи Алябьевой для учителей.">
 <link rel="canonical" href="https://mathexam.space/pedagogam/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Материалы к урокам математики для 5–11 классов | MathExam">
-<meta property="og:description" content="Задания на проектор, самостоятельные работы по математике в четырёх вариантах с ответами, тексты для дневника и разборы ОГЭ и ЕГЭ. Без регистрации.">
+<meta property="og:description" content="Самостоятельные работы по математике в четырёх вариантах с ответами, задания на проектор и на дом. Мастерская веб-кодинга Натальи Алябьевой для учителей.">
 <meta property="og:url" content="https://mathexam.space/pedagogam/">
 <meta property="og:site_name" content="MathExam">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Материалы к урокам математики для 5–11 классов | MathExam">
-<meta name="twitter:description" content="Задания на проектор, самостоятельные работы по математике в четырёх вариантах с ответами, тексты для дневника и разборы ОГЭ и ЕГЭ. Без регистрации.">
+<meta name="twitter:description" content="Самостоятельные работы по математике в четырёх вариантах с ответами, задания на проектор и на дом. Мастерская веб-кодинга Натальи Алябьевой для учителей.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -25,9 +25,9 @@
 <link rel="stylesheet" href="/pedagogam/class-issue.css">
 <link rel="stylesheet" href="/pedagogam/sheet-preview.css">
 <link rel="stylesheet" href="/learning/classroom.css?v=20270101-modes">
-<link rel="stylesheet" href="/pedagogam/catalog.css">
+<link rel="stylesheet" href="/pedagogam/catalog.css?v=20270102">
 <script defer src="/pedagogam/catalog-data.js"></script>
-<script defer src="/pedagogam/catalog.js"></script>
+<script defer src="/pedagogam/catalog.js?v=20270102"></script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -41,6 +41,8 @@
       "audience": {"@type": "EducationalAudience", "educationalRole": "teacher"},
       "breadcrumb": {"@id": "https://mathexam.space/pedagogam/#breadcrumbs"},
       "hasPart": [
+        {"@type": "WebPage", "name": "Мастерская веб-кодинга Натальи Алябьевой", "url": "https://mathexam.space/pedagogam/web-coding/"},
+        {"@type": "WebPage", "name": "Контрастные пары", "url": "https://mathexam.space/pedagogam/diagnostika/"},
         {"@type": "CollectionPage", "name": "Самостоятельные и контрольные", "url": "https://mathexam.space/pedagogam/raboty/"},
         {"@type": "WebPage", "name": "Конструктор тренажёров", "url": "https://mathexam.space/pedagogam/konstruktor/"}
       ]
@@ -71,7 +73,7 @@
       <a href="/oge/">ОГЭ</a>
       <a href="/geometry-course/">Геометрия 7</a>
       <a href="/ege-profil/">ЕГЭ профиль</a>
-      <a href="/pedagogam/" aria-current="page">Педагогам</a>
+      <a href="/pedagogam/" aria-current="page">Учителям</a>
     </nav>
   </div>
 </header>
@@ -90,14 +92,24 @@
     <nav class="route-tabs" aria-label="Формат занятия">
       <a href="#school" data-route="school" aria-current="location">
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4" width="26" height="18" rx="2"/><path d="M16 22v7m-6 0 6-5 6 5M8 16l5-5 4 4 6-6m-4 0h4v4"/></svg>
-        <span>Урок в классе<small>5–11 классы · проектор, печать и дневник</small></span>
+        <span>На урок<small>Проектор, печать и дневник</small></span>
       </a>
       <a href="#tutor" data-route="tutor">
         <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="11" r="5"/><path d="M3 26v-2a9 7 0 0 1 18 0v2m0-20a5 5 0 0 1 0 10m3 2q5 1 5 8"/></svg>
-        <span>Репетитору и мини-группе<small>Совместная доска, разборы и домашняя работа</small></span>
+        <span>Онлайн и на дом<small>Доска, мини-группа и разборы</small></span>
+      </a>
+      <a href="/pedagogam/web-coding/" class="code-entry">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m9 9-7 7 7 7m14-14 7 7-7 7M19 5l-6 22"/></svg>
+        <span>Веб-кодинг<small>Мастерская Натальи Алябьевой</small></span>
       </a>
     </nav>
     <section id="school" class="route-panel" aria-label="Урок в классе">
+      <div class="lesson-shortcuts" aria-label="Быстрый выбор">
+        <a href="/pedagogam/raboty/#search" data-preset="print">Печать · 4 варианта</a>
+        <a href="#lesson-board" data-preset="projector">На проектор</a>
+        <a href="/pedagogam/diagnostika/">Типичные ошибки</a>
+        <a href="/pedagogam/diagnostika/#base">Базовый счёт · 7–9</a>
+      </div>
       <div class="catalog-filters" hidden>
         <div>
           <span id="grade-label">Класс</span>
@@ -128,12 +140,13 @@
         </label>
       </div>
       <div class="catalog-meta">
+        <a href="/pedagogam/web-coding/cards.html">Новые варианты по ФСУ · 7 класс</a>
         <a href="/geometry-topics/">Геометрия 7–9 · сравнить УМК</a>
         <a href="/pedagogam/raboty/#search">Все PDF и Word</a>
       </div>
       <div class="catalog-head">
         <h2>Материалы к уроку <span id="result-count" role="status"></span></h2>
-        <label class="catalog-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="lesson-search" type="text" role="searchbox" enterkeyhint="search" inputmode="search" placeholder="Найти тему" aria-label="Поиск по теме"></label>
+        <label class="catalog-search" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="lesson-search" type="text" role="searchbox" enterkeyhint="search" inputmode="search" placeholder="Тема, например дроби или ФСУ" aria-label="Поиск по теме"></label>
       </div>
       <div id="lesson-catalog">
         <p>Выберите задание на экран или откройте готовые материалы для печати.</p>
@@ -165,6 +178,7 @@
       <a href="#na-urok" class="more-trainers">Тренажёры по классам и готовые разминки →</a>
     </section>
     <section id="tutor" class="route-panel" aria-label="Репетитору и мини-группе">
+      <p class="tutor-guide">Для работы вдвоём откройте доску. Чтобы отправить одно задание, выберите номер и скопируйте ссылку на условие. Разбор останется у вас.</p>
       <section id="shared-board" class="board-launch">
         <div>
           <h2>Совместная доска</h2>
@@ -239,6 +253,14 @@
 </section>
 <div class="resource-shelf">
   <h2>Пособия, учебники и конструктор</h2>
+  <nav class="teacher-links" aria-label="Ещё для подготовки">
+    <a href="/pedagogam/konstruktor/">Конструктор без кода</a>
+    <a href="/pedagogam/50-trenazherov/">50 готовых тренажёров</a>
+    <a href="/pedagogam/podskazki/">Как разобрать ошибку</a>
+    <a href="/?discovery=balance#school-discovery">10 опытов</a>
+    <a href="/#teacher">Четвёртая площадь</a>
+    <a href="/pedagogam/deepseek/">Курс с DeepSeek</a>
+  </nav>
   <details id="library-tools">
     <summary>Разминки, тренажёры и разбор ошибок</summary>
     <div class="container">
@@ -476,6 +498,7 @@
       <section id="teacher-workshop" aria-labelledby="workshop-title">
         <p class="kicker">Мастерская учителя · бесплатно</p>
         <h2 id="workshop-title">Как создать свой первый тренажёр</h2>
+        <p><a href="/pedagogam/web-coding/">Мастерская веб-кодинга Натальи Алябьевой</a> · Измените подсказку, испытайте её на ошибке и скачайте свой HTML.</p>
         <p class="lead">Для своих заданий с числовым ответом <a href="/pedagogam/konstruktor/">откройте конструктор</a>. Для задания с рисунком или пошаговым решением выберите образец в курсе ниже.</p>
         <h3 id="school-title">Школа создания интерактивных тренажёров</h3>
         <p>В курсе с DeepSeek десять коротких уроков. Выберите один из двух путей и проверьте результат на примерах.</p>
@@ -722,7 +745,7 @@
         <li><a href="/trainers/">Каталог тренажёров</a></li>
         <li><a href="/oge/">Подготовка к ОГЭ</a></li>
         <li><a href="/geometry-course/">Геометрия 7 класс</a></li>
-        <li><a href="/pedagogam/">Педагогам</a></li>
+        <li><a href="/pedagogam/">Учителям</a></li>
       </ul>
     </div>
     <div>
