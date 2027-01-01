@@ -111,3 +111,45 @@ body {background:#f8f7f0}
 @media(max-width:520px){.exam-heading .exam-actions a:not(:first-child) {padding:9px 5px;font-size:14px}}
 
 .base-count {font-variant-numeric:tabular-nums}
+
+/* Additional practice shares the catalogue palette and its narrow-screen rhythm. */
+.drill-links h4 {font-size:1rem;margin:.8em 0 .3em}
+.drill-links ul {padding-left:1.2em;margin:.3em 0 1em}
+.drill-links li+li {margin-top:.4em}
+.base-drill {width:min(100%,660px);margin:20px auto;background:#fffefa;border:1px solid #d9dfd6;border-radius:22px;padding:clamp(14px,3vw,30px);overflow-wrap:anywhere}
+.base-drill h1 {font-size:clamp(24px,4vw,34px);line-height:1.12;letter-spacing:-.025em;margin:.6em 0 .35em}
+.base-drill p {margin:.4em 0;line-height:1.45}
+.base-drill .drill-question {font-size:1.08em}
+.base-drill button {font:inherit;font-weight:600;cursor:pointer;line-height:1.2;border-radius:10px;padding:.5em .7em;min-height:42px}
+.base-drill button:not(.btn) {color:#174f46;background:#eef4ef;border:1px solid #d2e0d9}
+.base-drill button:not(.btn):hover {background:#d8eae1}
+.base-drill button:disabled {opacity:.65;cursor:default}
+.drill-top,.drill-tools,.drill-submit {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.drill-top,.drill-tools {font-size:15px;margin:8px 0}
+.drill-top {justify-content:space-between;color:var(--muted)}
+.drill-tools a {padding:.8em 0;font-weight:650}
+.drill-submit {display:grid;grid-template-columns:minmax(0,1fr) auto;margin:16px 0 8px}
+.drill-submit input {width:100%;min-width:0;padding:8px 12px;font:600 1.2em system-ui;line-height:1.4;border:1px solid #779a91;border-radius:12px;background:white;color:#163d37}
+.drill-pad:not([hidden]) {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.base-drill .drill-pad button {padding:4px;min-width:0;font-variant-numeric:tabular-nums}
+.base-drill .drill-pad button:last-child {font-size:12px}
+.base-drill [role=status],.drill-tip,.drill-picture:not(:empty) {background:#edf6f1;border-radius:12px;padding:12px 15px;margin:14px 0}
+.base-drill [role=status]:not([data-verdict=correct]) {background:#fff1d9}
+.base-drill [role=status] small {color:#456157}
+.drill-compare {font-size:14px}
+.drill-compare span {display:block;height:7px;margin:3px 0 7px;border-radius:6px;background:#b6701e}
+.drill-compare div+div span {background:#125c51}
+.drill-picture svg {display:block;width:100%;height:148px}
+.drill-picture label {display:block;text-align:center;font-size:15px}
+.drill-picture input {width:100%;accent-color:#125c51;cursor:ew-resize}
+.drill-legend {display:flex;gap:20px;justify-content:center;font-size:15px}
+.drill-legend b::before {content:"";display:inline-block;width:22px;height:12px;margin-right:6px;background:#126158;border:1px solid #125c51}
+.drill-legend b+b::before {background:#ffd089}
+.base-drill [data-share] {font-size:14px}
+@media(max-width:560px) {
+ .base-drill {margin:8px auto;font-size:16px}
+ .drill-pad:not([hidden]) {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .base-drill .drill-pad button:nth-last-child(-n+2) {grid-column:span 3}
+ .drill-picture svg {height:auto;max-height:145px}
+ .drill-top,.drill-tools {font-size:14px}
+}

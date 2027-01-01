@@ -10,8 +10,47 @@
     ['sheet', 'Есть формула в листе ЕГЭ'], ['review', 'Требует внимания']
   ];
   const status = {needs_review:'Стоит повторить', solved_independent:'Самостоятельно', solved_with_hint:'С помощью'};
+  const drills = {
+    meter: [1, 'Показания счётчика'],
+    capacity: [2, 'Озеро и бак'],
+    chart: [3, 'Две команды на диаграмме'],
+    denominator: [4, 'Неизвестное в знаменателе'],
+    lots: [5, 'Жеребьёвка перед финалом'],
+    traffic: [6, 'Пакет минут'],
+    hexagon: [10, 'Площадка в форме шестиугольника'],
+    tangent: [12, 'Касательная к окружности'],
+    rhombus: [12, 'Площадь ромба'],
+    sines: [12, 'Радиус по стороне и углу'],
+    cosines: [12, 'Стороны и угол между ними'],
+    prism: [13, 'Правильная шестиугольная призма'],
+    fractions: [14, 'Обыкновенные и десятичные дроби'],
+    powers: [14, 'Отрицательная степень десяти'],
+    quadrant: [16, 'Знак синуса'],
+    double: [16, 'Двойной угол'],
+    logs: [16, 'Сумма и разность логарифмов'],
+    zero: [17, 'Уравнение с общим множителем'],
+    rational: [18, 'Целые решения дробного неравенства'],
+    quadratic: [18, 'Целые решения квадратного неравенства'],
+    train: [20, 'Поезд у платформы'],
+    floors: [21, 'Этаж и подъезд'],
+    globe: [21, 'Параллели и меридианы'],
+  };
+  function extraTopics(pos) {
+    const links = Object.entries(drills).filter(([, [n]]) => n === pos);
+    if (!links.length) return '';
+    return '<div class="drill-links"><h4>Дополнительная практика</h4><ul>' +
+      links.map(([key,[,title]]) => '<li><a href="#drill-'+key+'-0">'+esc(title)+'</a></li>').join('') +
+      '</ul></div>';
+  }
+  function drillRoute(id) {
+    const match = /^drill-([a-z]+)-([012])$/.exec(id);
+    if (!match || !Object.hasOwn(drills,match[1])) return null;
+    const [pos,title] = drills[match[1]];
+    return { id, pos, title, key:match[1], variant:Number(match[2]) };
+  }
   function destination(row) {
     const {id,pos} = row;
+    if (drillRoute(id)) return '#' + id;
     if (/^path-[a-z0-9-]+$/.test(id)) return 'path/index.html#lesson=' + id.slice(5);
     if (id.startsWith('discovery-')) return 'discovery/' + pos + '/?resume=1';
     if (id.startsWith('diag_')) return 'diagnostics/?resume=1&focus=' + encodeURIComponent(id);
@@ -57,7 +96,7 @@
       '<span>'+([2,7,18].includes(pos)?'Соответствие':pos===8?'Выбор утверждений':'Краткий ответ')+'</span>'+
       (formulas.includes(pos)?'<button type="button" data-kim="'+pos+'">Формулы КИМ</button>':'')+
       '</div><p class="base-count">Самостоятельно · '+total('solved_independent')+' / С помощью · '+total('solved_with_hint')+'</p>'+
-      '<details class="topic-fold"><summary>Темы и разборы</summary>'+copy('#task-'+pos+' [data-topic-list]')+'</details>';
+      '<details class="topic-fold"><summary>Темы и разборы</summary>'+copy('#task-'+pos+' [data-topic-list]')+extraTopics(pos)+'</details>';
   }
   function more(pos) { return copy('[data-more-pos="'+pos+'"]'); }
   function openDiagnostic() {
@@ -127,5 +166,5 @@
       document.getElementById('catalogue')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
   });
-  window.BaseEntrance = {hero, tools, details, more, mount, summary, examples:copy('.quick-ideas')};
+  window.BaseEntrance = {extraTopics,drillRoute,hero, tools, details, more, mount, summary, examples:copy('.quick-ideas')};
 })();

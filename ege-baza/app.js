@@ -170,7 +170,7 @@
   const primer=task.pos===15&&percentPrimer('ege15',query);
   document.title='Задание №'+task.pos+': '+task.title+' · ЕГЭ база 2027 · MathExam';
   const next=tasks.find(item=>item.pos===task.pos+1);
-  return `<section data-exam-task="${task.pos}"><a class="back" href="#map">← Все задания №1–21</a><span class="eyebrow journey-line-eyebrow">ЕГЭ база · задание №${task.pos}</span><h1 class="journey-line-title">${esc(task.title)}</h1><p class="page-intro">${esc(task.description)}</p><div data-base-pair="${task.pos}"></div>${entry.more(task.pos)}<section class="panel journey-line-summary">${lineProgress(task)}<div class="actions">${examAction(task,j)}${globalThis.self===globalThis.top&&[1,3,5,6,7,11,14,15,20,21].includes(task.pos)?link('Наглядный опыт №'+task.pos,'experiments/index.html#'+task.pos,'secondary'):''}${task.pos===18&&globalThis.self===globalThis.top?link('Степени и логарифмы с нуля','/ege-baza/inequality-match/powers-logs.html','secondary'):''}${task.pos===21&&globalThis.self===globalThis.top?link('Оценка плюс пример','/trainers/ege-methods.html','secondary'):''}${primer?link(primer.title,primer.href,'secondary'):''}${link('Вспомнить основу',foundationHref(task.pos,query),'secondary')}</div><p class="small muted">Для разбора нажми «По шагам». Для самостоятельной попытки открой название темы.</p></section>${globalThis.EgeBazaSkillMap?.positionMarkup(task.pos,{journey:j,open:query.get('skills')==='1'})||''}<div class="section-head"><h2>Темы задания №${task.pos}</h2><p>Выбери нужный тренажёр</p></div>${journeyRows(task.items,j.sources?.path?.resumeCompatible!==false)}<div class="actions">${link('Все задания №1–21','#map','secondary')}${next?link('Следующий номер: №'+next.pos,next.href,'secondary'):link('Попробовать целый вариант','path/index.html#exam','secondary')}</div>${examJump(tasks,task.pos)}</section>`;
+  return `<section data-exam-task="${task.pos}"><a class="back" href="#map">← Все задания №1–21</a><span class="eyebrow journey-line-eyebrow">ЕГЭ база · задание №${task.pos}</span><h1 class="journey-line-title">${esc(task.title)}</h1><p class="page-intro">${esc(task.description)}</p><div data-base-pair="${task.pos}"></div>${entry.more(task.pos)}<section class="panel journey-line-summary">${lineProgress(task)}<div class="actions">${examAction(task,j)}${globalThis.self===globalThis.top&&[1,3,5,6,7,11,14,15,20,21].includes(task.pos)?link('Наглядный опыт №'+task.pos,'experiments/index.html#'+task.pos,'secondary'):''}${task.pos===18&&globalThis.self===globalThis.top?link('Степени и логарифмы с нуля','/ege-baza/inequality-match/powers-logs.html','secondary'):''}${task.pos===21&&globalThis.self===globalThis.top?link('Оценка плюс пример','/trainers/ege-methods.html','secondary'):''}${primer?link(primer.title,primer.href,'secondary'):''}${link('Вспомнить основу',foundationHref(task.pos,query),'secondary')}</div><p class="small muted">Для разбора нажми «По шагам». Для самостоятельной попытки открой название темы.</p></section>${globalThis.EgeBazaSkillMap?.positionMarkup(task.pos,{journey:j,open:query.get('skills')==='1'})||''}<div class="section-head"><h2>Темы задания №${task.pos}</h2><p>Выбери нужный тренажёр</p></div>${journeyRows(task.items,j.sources?.path?.resumeCompatible!==false)}${entry.extraTopics(task.pos)}<div class="actions">${link('Все задания №1–21','#map','secondary')}${next?link('Следующий номер: №'+next.pos,next.href,'secondary'):link('Попробовать целый вариант','path/index.html#exam','secondary')}</div>${examJump(tasks,task.pos)}</section>`;
  }
  function journeyRows(items,canResume=true){
   return `<ol class="journey-steps">${items.map((item,i)=>`<li class="journey-step" data-journey-item="${esc(item.id)}"><span class="journey-step-number" aria-hidden="true">${i+1}</span><div><a class="journey-step-title" href="${esc(item.href)}">${esc(item.title)}</a>${journeyBadge(item)}${item.result?`<span class="small journey-result">Верных ответов: ${item.result.correct} из ${item.result.total}.${item.result.assisted?' С обращением к обучению.':''}${item.result.interrupted?' Завершена досрочно.':''}</span>`:''}${item.resume?'<span class="small journey-resume">Есть незавершённая работа</span>':''}</div>${lessonAction(item,canResume)}</li>`).join('')}</ol>`;
@@ -233,6 +233,21 @@
   const s=readState(),r=route(),j=snapshot();
   lastJourneySignature=j?JSON.stringify(j):null;
   lastAttempts=JSON.stringify(globalThis.EgeProgress?.read());
+  const drill = entry?.drillRoute(r.page);
+  if (drill) {
+   const host=document.createElement('article');
+   host.className='base-drill';
+   host.textContent='Загружаем задание…';
+   main.replaceChildren(host);
+   document.title=drill.title+' · ЕГЭ база · MathExam';
+   if(focus){main.focus({preventScroll:true});main.scrollIntoView({block:'start'});}
+   import('./drills/lesson.mjs').then(({mount})=>{
+    if(host.isConnected)mount(host,drill);
+   }).catch(()=>{
+    host.innerHTML='<p>Не удалось открыть задание. Обнови страницу или выбери другую тему.</p><a href="#map">К каталогу</a>';
+   });
+   return;
+  }
   if(['today','progress','backup'].includes(r.page)&&r.query.has('module')&&!allProgress.forModule(r.query.get('module')))r.page='missing';
   const unified=j&&(['map','line','lines','task'].includes(r.page)||['today','progress'].includes(r.page)&&!r.query.has('module'));
   if(unified){
@@ -261,7 +276,7 @@
  }
  // Refresh only after a change; do not discard a selection while reading a line.
  function refreshIfChanged(){
-  if(route().page==='backup')return;
+  if(route().page==='backup'||entry?.drillRoute(route().page))return;
   if(globalThis.EgeBazaJourney){if(JSON.stringify(snapshot())!==lastJourneySignature||JSON.stringify(globalThis.EgeProgress?.read())!==lastAttempts)render();return;}
   let raw;try{if(!classView)raw=localStorage.getItem(progress.KEY);}catch(e){if(lastStatus!=='blocked')render();return;}
   if(raw!==lastRaw||lastStatus==='blocked'||route().page==='today')render();
@@ -271,7 +286,7 @@
   if(event.target.closest('[data-refresh]')){render();main.querySelector('[data-refresh]')?.focus();document.getElementById('refresh-status').textContent='Результаты обновлены.';}
  });
  addEventListener('hashchange',()=>render(true));
- addEventListener('storage',event=>{if(event.key===globalThis.EgeProgress?.key){render();return;}if(event.key==='mathexam.ege-baza.path.v1'||allProgress.modules.some(id=>event.key===allProgress.forModule(id).KEY)||event.key===null)refreshIfChanged();});
+ addEventListener('storage',event=>{if(event.key===globalThis.EgeProgress?.key){if(!entry?.drillRoute(route().page))render();return;}if(event.key==='mathexam.ege-baza.path.v1'||allProgress.modules.some(id=>event.key===allProgress.forModule(id).KEY)||event.key===null)refreshIfChanged();});
  addEventListener('pageshow',refreshIfChanged);addEventListener('focus',refreshIfChanged);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshIfChanged();});
  render();
