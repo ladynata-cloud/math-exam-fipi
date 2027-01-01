@@ -90,7 +90,8 @@
       if (!draft || !['question','review'].includes(draft.stage) || !plain(draft.answers)) continue;
       if (skills.some(skill => {
         const value = draft.answers['diag_'+skill];
-        return typeof value === 'string' && value.length <= 13 && /^-?\d+(,\d*)?$/.test(value);
+        // The old number pad also saved a lone minus and a trailing comma.
+        return typeof value === 'string' && value.length <= 13 && (value === '-' || /^-?\d+(,\d*)?$/.test(value));
       })) links.push({title:'Прежняя диагностика · '+testName[mode],href:'/ege-baza/?diagnostic='+mode+'&resume=1'});
     }
     return links;

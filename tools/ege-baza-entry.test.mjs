@@ -55,14 +55,16 @@ const previous=JSON.stringify({
   'lesson.axis':{...progress,source:'lesson',number:2},
 });
 storage.setItem(oldStore,previous);
-storage.setItem('mathexam_base_diagnostic_v1_basic',JSON.stringify({stage:'question',answers:{diag_b01_buses:'7'}}));
+for (const value of ['-', '7,', '7']) {
+  storage.setItem('mathexam_base_diagnostic_v1_basic',JSON.stringify({stage:'question',answers:{diag_b01_buses:value}}));
+  assert.equal(db.legacyDrafts()[0].href,'/ege-baza/?diagnostic=basic&resume=1');
+}
 const earlier=db.overview([]);
 assert.equal(earlier.length,3);
 assert(earlier.every(row=>row.legacy&&row.review&&row.lastAttemptAt));
 assert.equal(earlier[0].href,'/ege-baza/path/index.html?experience=1#lesson=practice-percent-chain');
 assert.equal(earlier[1].href,'/ege-baza/?diagnostic=advanced&resume=1&focus=diag_g18_axis');
 assert.equal(earlier[2].href,'/ege-baza/?workshop=ratios&number=20');
-assert.equal(db.legacyDrafts()[0].href,'/ege-baza/?diagnostic=basic&resume=1');
 const id='sample',view={pos:2,status:'viewed'};
 db.record(id,view);
 assert.equal(db.read()[id].attemptsCount,0);
