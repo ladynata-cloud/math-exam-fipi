@@ -238,9 +238,11 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
   <body>
-    <header>
+    <header data-class-hide>
       <a href="/" target="_self" data-mathexam-home-link>На главную</a>
       <a href="./index.html">← К методам</a
       ><a href="../base21.html">ЕГЭ база №21</a>
@@ -250,14 +252,14 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
       <label for="stage" class="note">Шаг курса</label
       ><select id="stage"></select>
       <section id="panel" aria-labelledby="heading"></section>
-      <details id="teacher">
+      <details id="teacher" data-role="teacher-only">
         <summary>Вопросы репетитора и проверка довода</summary>
         <p id="question"></p>
         <button id="key">Открыть разбор этого шага</button>
         <div id="solution" hidden></div>
       </details>
     </main>
-    <footer>
+    <footer data-class-hide>
       <a href="../strategies.html?method=reverse&amp;phase=lesson"
         >Обратный ход по цепочке</a
       ><a href="../../docs/exam-lab/base21-bounded-search.html"
@@ -450,7 +452,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
       const key = "mx.backwardModel.v1";
       let memory = {};
       try {
-        memory = JSON.parse(localStorage.getItem(key)) || {};
+        memory = JSON.parse((window.MathExamLessonStorage || localStorage).getItem(key)) || {};
       } catch {}
       if (typeof memory !== "object" || Array.isArray(memory)) memory = {};
       function clean() {
@@ -481,7 +483,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
       }
       const save = () => {
         try {
-          localStorage.setItem(key, JSON.stringify(memory));
+          (window.MathExamLessonStorage || localStorage).setItem(key, JSON.stringify(memory));
         } catch {}
       };
       let pos = 0,
@@ -980,6 +982,13 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
       }
       addEventListener("hashchange", () => navigate(true));
       navigate(false);
-    </script>
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return step().hint[0]; },
+    get solution() { return step().key; }
+  };
+}
+</script>
   </body>
 </html>

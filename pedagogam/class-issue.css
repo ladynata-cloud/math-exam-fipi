@@ -40,3 +40,6 @@
 
 .class-page #class-start:not([hidden]){display:grid;gap:8px;margin:20px 0}
 .class-page #class-start a{display:block;padding:12px 0;color:#07594e;font-weight:700}
+
+html[data-presentation="on"] .class-page main {max-width:60rem}
+html[data-presentation="on"] #class-exercise {white-space:pre-line;font-size:clamp(1.25rem,2.2vw,1.75rem)}

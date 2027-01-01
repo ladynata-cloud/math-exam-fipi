@@ -185,7 +185,7 @@ const records=new Map(); let task,state,storageAvailable=true;
 function fresh(){return {started:false,first:'',stuck:false,roots:[],extraAngles:[],rawRoots:'',invalidRoots:false,interval:'',attempts:0,firstResult:'',solved:false,hints:0,bridge:false,audit:false,key:false,proof:'',grade:'',mini:'',miniMessage:'',witness:'',auditMessage:'',feedback:''};}
 function read(id){
  if(!records.has(id)){
-  let saved={};try{saved=JSON.parse(localStorage.getItem(prefix+id)||'{}')||{};}catch{storageAvailable=false;}
+  let saved={};try{saved=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(prefix+id)||'{}')||{};}catch{storageAvailable=false;}
   const item=Object.assign(fresh(),saved);
   item.roots=Array.isArray(item.roots)?[...new Set(item.roots.filter(k=>Number.isInteger(k)&&k>=0&&k<=12))]:[];
    item.extraAngles=Array.isArray(item.extraAngles)?item.extraAngles.filter(x=>x&&typeof x.label==='string'&&Number.isFinite(x.p)):[];
@@ -193,7 +193,7 @@ function read(id){
  }
  return records.get(id);
 }
-function write(id){try{localStorage.setItem(prefix+id,JSON.stringify(read(id)));}catch{storageAvailable=false;}}
+function write(id){try{(window.MathExamLessonStorage || localStorage).setItem(prefix+id,JSON.stringify(read(id)));}catch{storageAvailable=false;}}
 function save(){write(task.id);}
 function element(tag,text){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el;}
 function svg(root,tag,attrs,text){
@@ -492,4 +492,11 @@ $('print-student').onclick=()=>{printContent(false);window.print();};
 $('print-key').onclick=()=>{for(const t of tasks){read(t.id).key=true;write(t.id);}evidence();printContent(true);window.print();};
 window.addEventListener('afterprint',()=>printContent(false));
 window.addEventListener('hashchange',render);render();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return task.hints[0]; },
+    get solution() { return task.key; }
+  };
+}
 </script></body></html>

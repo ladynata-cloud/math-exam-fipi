@@ -1,0 +1,48 @@
+:root {font:18px/1.5 "PT Sans",system-ui,sans-serif; color:#15294a; background:#f4f7fb}
+* {box-sizing:border-box}
+body {margin:0}
+main {max-width:940px; padding:clamp(12px,3.5vw,36px); margin:auto; overflow-wrap:anywhere}
+.task-bar,.task-actions {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.7rem}
+.task-bar {padding:.5rem 0 1rem; color:#204fbd; font-weight:700}
+button,.task-actions a {display:inline-flex; align-items:center; justify-content:center; cursor:pointer; line-height:1.3;
+  font-family:inherit; font-weight:600; font-size:.91rem; min-height:44px; padding:.55rem .9rem;
+  background:#204fbd; color:white; border:0; border-radius:.55rem; text-decoration:none}
+button:hover,.task-actions a:hover {background:#183e97}
+:focus-visible {outline:3px solid #a84900; outline-offset:2px}
+article {padding:clamp(16px,3.5vw,36px); background:white; border:1px solid #d4dfeb; border-radius:18px; box-shadow:0 5px 22px #15294a08}
+h1 {font-size:clamp(1.4rem,3.4vw,2rem); line-height:1.2; margin:0}
+p {margin:0; white-space:pre-line}
+.task-problem {font-size:clamp(1.15rem,2vw,1.45rem); margin:1em 0; color:#10264a}
+figure {margin:1rem auto; max-width:100%; text-align:center}
+figure svg {max-width:100%; height:auto; max-height:min(34vh,340px)}
+label {display:block; font-size:1.1rem; font-weight:600}
+textarea {width:100%; min-height:6rem; font:inherit; color:inherit; background:#fbfcff; padding:.8rem;
+  margin:.5rem 0 0; border:1px solid #8ca4c6; border-radius:10px; resize:vertical; display:block}
+textarea[readonly] {background:#f0faf8; border-color:#0d766e}
+.task-notice {font-size:.9rem; color:#425876; margin-top:.5rem}
+[role=status]:not(:empty) {color:#0b655e; margin-top:.7rem}
+.task-skip {background:transparent; color:inherit; padding-inline:.5rem; text-decoration:underline}
+.task-skip:hover {background:#e1ebfe}
+.task-fix {margin-top:.8rem}
+.task-check {margin-top:.35em; font-weight:600}
+.task-notes {border-top:1px solid #d4dfeb; padding-top:.25rem}
+.task-notes h2 {margin:.85em 0 .1em; font-size:1.08rem; color:#0d6e66}
+.task-notes a {display:inline-flex; min-height:44px; align-items:center; color:#204fbd}
+.task-actions {margin-top:1rem}
+html[data-presentation="on"] main {max-width:1140px}
+html[data-presentation="on"] .task-problem {font-size:clamp(1.25rem,2.2vw,1.75rem); margin-bottom:0}
+@media (max-width:560px){
+  :root {font-size:16px}
+  .task-bar {font-size:.9rem}
+}
+@page {size:A4; margin:14mm}
+@media print {
+  :root {font-size:11pt; line-height:1.28; color:#111; background:white}
+  main,article {padding:0; margin:0; border:0; box-shadow:none; max-width:none}
+  .task-bar,.task-actions,button,.task-notes a {display:none}
+  h1 {font-size:16pt}
+  .task-problem {font-size:13pt; margin:.7em 0}
+  .task-notes h2 {font-size:12pt; color:#111}
+  figure svg {max-height:45mm}
+  section {break-inside:avoid}
+}

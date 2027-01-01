@@ -21,9 +21,11 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
 <body>
-<header><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/">ЕГЭ профиль · №1–19</a><a href="./index.html">Лаборатории</a></header>
+<header data-class-hide><a href="/" target="_self" data-mathexam-home-link>Главная</a><a href="/ege-profil/">ЕГЭ профиль · №1–19</a><a href="./index.html">Лаборатории</a></header>
 <main>
 <h1 id="heading">Какой шаг пока не получается?</h1>
 <section id="builder">
@@ -35,7 +37,7 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 <noscript><p>Для подбора включите JavaScript или откройте <a href="./index.html#routes">все задачи</a>.</p></noscript>
 <a id="finance-source" href="../docs/exam-lab/profile16-repayment-plans.html" hidden>Финансовая лаборатория</a>
 
-<details id="lesson-plan" data-nosnippet><summary>Преподавателю · план на 55 минут</summary>
+<details id="lesson-plan" data-nosnippet data-role="teacher-only"><summary>Преподавателю · план на 55 минут</summary>
 <label for="plan-method">Как будем разбирать затруднение?</label><select id="plan-method"></select>
 <ol class="path" id="timing"></ol>
 <button type="button" id="observe-plan">Начать пробу по этому плану</button></details>
@@ -43,10 +45,10 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 <section id="packet"><h2>Мои задачи</h2><p class="hint">Сначала запишите свой ход. После разбора решите другую задачу без образца. Оставьте две последние задачи на повторение.</p>
 <p class="printonly">Открой материал нужного дня. Сначала зафиксируй свой ход и объясни, почему он работает.</p>
 <p id="empty">Здесь появятся выбранные задачи. Маршрут хранится в этом браузере.</p><ol class="path" id="path"></ol>
-<div class="row screenonly" id="actions" hidden><button type="button" id="share">Скопировать маршрут</button><button type="button" id="download">Скачать лист для работы без сети</button><button type="button" id="print">Распечатать лист</button><button type="button" id="copy-board">Скопировать условия</button><a href="https://mathexam.space/trainers/trainer-board.html" target="_blank" rel="noopener" id="board-link">Открыть доску MathExam</a></div>
-<p class="hint screenonly" id="board-tip" hidden>На доске выберите «Текст», нажмите на лист и вставьте карточку. Скачанный HTML-лист открывается в папке с лабораториями.</p>
+<div class="row screenonly" id="actions" hidden><button type="button" id="share">Скопировать маршрут</button><button type="button" id="download">Скачать лист для работы без сети</button><button type="button" id="print">Распечатать лист</button><button type="button" id="copy-board" data-role="teacher-only">Скопировать условия</button><a href="https://mathexam.space/trainers/trainer-board.html" target="_blank" rel="noopener" id="board-link" data-role="teacher-only">Открыть доску MathExam</a></div>
+<p class="hint screenonly" id="board-tip" data-role="teacher-only" hidden>На доске выберите «Текст», нажмите на лист и вставьте карточку. Скачанный HTML-лист открывается в папке с лабораториями.</p>
 </section>
-<section id="journal" data-nosnippet><details id="log-tools"><summary>Преподавателю · наблюдения на уроке</summary><p>На каждый урок заведите отдельную запись. Введите только наблюдаемые результаты. Имена и контакты здесь не нужны.</p>
+<section id="journal" data-role="teacher-only" data-nosnippet><details id="log-tools" data-role="teacher-only"><summary>Преподавателю · наблюдения на уроке</summary><p>На каждый урок заведите отдельную запись. Введите только наблюдаемые результаты. Имена и контакты здесь не нужны.</p>
 <div class="row"><label class="grow" for="observed">Лаборатория для наблюдения<select id="observed"></select></label><button type="button" id="new-log">Начать запись</button></div>
 <div id="entries" hidden><label for="entry">Наблюдение<select id="entry"></select></label>
 <label for="lesson-date">Дата занятия <input id="lesson-date" type="date"></label><p id="due" class="hint"></p>
@@ -59,7 +61,7 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 </details>
 <p><a href="./transfer-pairs.html">Распечатать пары задач для сравнения · №13–19</a></p>
 </details>
-<details id="report"><summary>Преподавателю · сравнить результаты</summary><div class="row"><label class="grow">Тема<select id="report-topic"></select></label><label class="grow">Результат на входе<select id="report-start"></select></label></div>
+<details id="report" data-role="teacher-only"><summary>Преподавателю · сравнить результаты</summary><div class="row"><label class="grow">Тема<select id="report-topic"></select></label><label class="grow">Результат на входе<select id="report-start"></select></label></div>
 <label for="report-measure">Что сопоставить с результатом через неделю?</label><select id="report-measure"></select>
 <p class="hint">В каждой ячейке указан результат среди проверенных по этому показателю. Записи без оценки в знаменатель не входят.</p>
 <table><caption id="report-caption">Наблюдения по выбранной теме и входной задаче</caption><thead><tr><th>Способ занятия</th><th id="measure-heading">Новая задача</th><th>Через неделю</th></tr></thead><tbody id="report-body"></tbody></table></details>
@@ -143,9 +145,10 @@ function getSharedRoute(){
  return hash.get('v')==='1' && parts.length===validateRoute(parts).length ? parts : [];
 }
 const shared=getSharedRoute();
-const state=shared===null?loadState():{...fresh(),route:shared};
+const classroom = shared !== null || document.documentElement.dataset.viewMode === 'class';
+const state = classroom ? {...fresh(),route:shared || []} : loadState();
 function save(){
- if(shared!==null)return;
+ if(classroom)return;
  try{localStorage.setItem(storageKey,JSON.stringify({version:1,...state}));}
  catch{byId('storage').textContent='Хранилище недоступно. Записи останутся только в текущей вкладке.';}
 }
@@ -308,7 +311,7 @@ function writeProblem(p,item){
 }
 function drawChoice(){
  const item=moduleById.get(byId('gap').value);
- drawPlan(item);
+ if(!classroom)drawPlan(item);
  const prompt=byId('recommendation');
  prompt.replaceChildren();
  writeProblem(prompt,item);
@@ -378,7 +381,7 @@ async function copyValue(value,notice){
  catch{byId('fallback').hidden=false;const field=byId('copy-text');field.value=value;field.focus();field.select();byId('status').textContent='Скопируйте выделенный текст.';}
 }
 function shareAddress(){
- const url=new URL('tutor.html',PUBLIC_ROOT);
+ const url=new URL('tutor.html?mode=class',PUBLIC_ROOT);
  url.hash=new URLSearchParams({v:'1',route:state.route.join(',')}).toString();
  return url.href;
 }
@@ -418,6 +421,15 @@ if(shared!==null){
  byId('heading').textContent='Мой маршрут';
  for(const id of ['builder','journal','share','copy-board','board-link'])byId(id).hidden=true;
  if(!shared.length)byId('empty').textContent='Эта ссылка повреждена. Попроси у преподавателя новый маршрут.';
+}else if(classroom){
+ for(const item of modules)option(byId('gap'),item.id,item.gap);
+ byId('gap').onchange=drawChoice;
+ byId('add').onclick=()=>{
+  const id=byId('gap').value;
+  if(!state.route.includes(id))state.route.push(id);
+  drawRoute();
+ };
+ byId('empty').textContent='Ваши задачи появятся здесь и останутся до обновления страницы.';
 }else{
  for(const [id,label] of techniques)option(byId('plan-method'),id,label);
  for(const [id,label] of measures)option(byId('report-measure'),id,label);

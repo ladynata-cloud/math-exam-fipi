@@ -159,17 +159,24 @@ body #sheet{display:block!important}
 #quick-review details+details{border-top:1px solid var(--line)}
 #quick-review a{display:inline-flex;align-items:center;min-height:44px}
 .board #quick-review{display:none}
+html[data-view-mode="class"] #quick-review,
+.grid-projector :is(nav,#solve,#helpbar,#feed,#more,footer,#due) { display:none!important }
+.grid-projector .layout p:first-child { font-size:clamp(1.25rem,2.2vw,1.75rem) }
+.grid-projector .layout .tiny {display:none}
+.grid-projector .art g {stroke-width:1.6;stroke:#2a5a51}
 </style>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
 <body>
-<header><span class="logo">Math<i>Exam</i></span><div class="row"><button id="board" aria-pressed="false">Крупно на доску</button><button id="print">Лист А4</button></div></header>
+<header data-class-hide><span class="logo">Math<i>Exam</i></span><div class="row"><button id="board" aria-pressed="false">Крупно на доску</button><button id="print">Лист А4</button></div></header>
 <aside id="due" hidden></aside>
 <nav aria-label="Разделы занятия">
 <button id="goLesson">Занятие</button><button id="goWeek">Через неделю</button><button id="goLog">Мои попытки</button>
-<button id="goTeacher">Учителю</button></nav>
+<button id="goTeacher" data-role="teacher-only">Учителю</button></nav>
 <main id="main" tabindex="-1"></main>
 
 <section id="quick-review" aria-labelledby="review-heading">
@@ -185,7 +192,7 @@ body #sheet{display:block!important}
   <details><summary>Когда нужно находить периметр?</summary><p>Когда нужна длина границы, например длина бордюра вдоль всех четырёх сторон площадки. Для покрытия всей площадки плиткой нужна площадь.</p></details>
   <a href="/downloads/pedagogam/grid-sheet.pdf" download>Лист для печати без ответов · PDF, А4</a>
 </section>
-<footer><span class="tiny" id="saved"></span><button id="reset">Начать заново</button><span id="links"></span></footer>
+<footer><span class="tiny" id="saved"></span><button id="reset">Начать заново</button><span id="links" data-class-hide></span></footer>
 <section id="sheet"></section>
 <noscript>Для автоматической проверки включите JavaScript. Можно <a href="/downloads/pedagogam/grid-sheet.pdf" download>скачать задания без ответов в PDF</a>.</noscript>
 <script>
@@ -197,14 +204,16 @@ const PLAN = { rows: 3, cols: 6, metres: 2 };
 const $=id=>document.getElementById(id);
 const valid=([a,b,d])=>[a,b,d].every(Number.isInteger)&&a>=2&&a<=9&&b>=2&&b<=9&&d>=2&&d<=6;
 const initial=[PLAN.rows,PLAN.cols,PLAN.metres];
-const editor=!!$('goTeacher'),web=/^https?:$/.test(location.protocol);
-const teacherPart=editor?'teacher':'class';
+const classroom=document.documentElement.dataset.viewMode==='class';
+const presenting=document.documentElement.dataset.presentation==='on';
+const editor=!classroom&&!!$('goTeacher'),web=/^https?:$/.test(location.protocol);
+const teacherPart=presenting?'projector':editor?'teacher':'class';
 const whole=(n)=>String(n).replace('.',',');
 const gridArea=([a,b,d])=>a*b*d*d;
 const perimeter=([a,b,d])=>2*(a+b)*d;
 const num=x=>typeof x==='string'&&/^\d{1,7}([.,]\d{1,6})?$/.test(x.trim())?Number(x.trim().replace(',','.')):null;
 const small=(x)=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-const pick=()=>location.hash==='#week'?'week':location.hash==='#log'?'log':editor&&location.hash==='#teacher'?'teacher':'lesson';
+const pick=()=>location.hash==='#week'?'week':!presenting&&location.hash==='#log'?'log':editor&&location.hash==='#teacher'?'teacher':'lesson';
 if(editor&&location.search.includes('teacher=1')&&!location.hash)location.hash='teacher';
 let mode=pick(), data, key, plan, activeAt=0, picture='', memo=true, day=86400000;
 const remind='mathexam.grid.reminder.v1';
@@ -274,6 +283,7 @@ function exercise(j){
  $('hint').onclick=()=>{hint(1,st);feed('Покажи на плане, что измеряешь. Что покрывает один квадрат со стороной '+plan[2]+' м?')};
  $('learn').onclick=()=>{hint(2,st);basis()};
  }
+ if(presenting)return;
  if(st.ok)success(j);else if(st.last!==null&&(j===3?Array.isArray(st.last)&&num(st.draft[1])===st.last[0]&&num(st.draft[0])===st.last[1]:num(st.draft[0])===st.last))feedback(j,st.last);
 }
 function basis(){
@@ -434,6 +444,15 @@ function teacher(){
 }
 
 
+if(presenting){
+ document.body.classList.add('grid-projector');
+ window.MathExamProjection={
+  host:document.body,
+  get trap(){return mode==='week'?'Какие единицы нужны для длины бортика, а какие для площади льда?':'Сколько квадратных метров занимает одна клетка плана?'},
+  get solution(){return mode==='week'?'Длина бортика равна 2 · (20 + 30) = '+perimeter(rink)+' м. '+checkGrid(rink):checkGrid(plan)},
+  get diary(){return 'Решите задачу по плану. Запишите вычисления и поясните в тетради, почему длину и площадь измеряют в разных единицах.'}
+ };
+}
 if(valid(initial)){openPlan(initial);render()}else $('main').textContent='Проверь три числа в строке PLAN. Нужны целые числа от 2 до 9 для сетки и от 2 до 6 для стороны.';
 </script>
 </body>

@@ -18,8 +18,10 @@ textarea{min-height:5rem}button:disabled{opacity:.55;cursor:default}:focus-visib
 @media(max-width:700px){.grid{grid-template-columns:1fr}.actions{gap:7px 12px}}
 
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
-</style></head>
-<body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
+</style><script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+</head>
+<body><header><nav aria-label="Навигация" data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические идеи</a><a href="../oge25.html">ОГЭ №25</a></nav></header>
 <main><h1>Как увидеть площадь без лишних вычислений?</h1>
 <label for="stage">Шаг маршрута</label><select id="stage"></select>
 <div class="grid"><section class="card"><h2 id="heading"></h2><p id="condition"></p>
@@ -36,7 +38,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <p id="helpText" aria-live="polite"></p><section id="mini" hidden><label for="miniAnswer" id="miniLabel"></label><input id="miniAnswer" inputmode="decimal"><button id="miniCheck">Проверить пример</button><p id="miniFeedback" aria-live="polite"></p></section>
 </div></section></div>
 <section class="card" id="proofSection"><h2>Почему это работает?</h2><label for="proof" id="proofLabel"></label><textarea maxlength="1600" id="proof"></textarea><p class="note">Обоснование оценивает преподаватель. Записи хранятся на этом устройстве.</p><p id="record" aria-live="polite"></p><button id="next" class="go" hidden>Следующая задача</button></section>
-<details id="tutor"><summary>Преподавателю · вопросы и разбор</summary><p id="teacher"></p><button id="key">Открыть решение</button><p id="solution" hidden></p>
+<details id="tutor" data-role="teacher-only"><summary>Преподавателю · вопросы и разбор</summary><p id="teacher"></p><button id="key">Открыть решение</button><p id="solution" hidden></p>
 <label for="grade">Доказательство</label><select id="grade"><option value="">Ещё не проверено</option><option>Нужен первый довод</option><option>Идея верна, есть пробел</option><option>Обосновано полностью</option></select></details>
 <details><summary>Связанные темы и экзамены</summary><nav><a href="/geometry-course/atlas/area-triangle.html">Площадь треугольника</a><a href="/geometry-course/atlas/symmetry-method.html">Осевая симметрия</a><a href="/geometry-course/atlas/area-parallelogram.html">Площадь параллелограмма</a><a href="/oge/skills/">Карта навыков ОГЭ</a><a href="../profile17.html">ЕГЭ профиль №17</a></nav></details>
 <noscript>Для подвижных чертежей и проверки ответа включите JavaScript.</noscript></main>
@@ -56,10 +58,10 @@ const tasks = [
 ];
 const $=id=>document.getElementById(id);
 const storageKey='mx-area-symmetry-v1';
-let progress={};try{progress=JSON.parse(localStorage.getItem(storageKey))||{};}catch{}
+let progress={};try{progress=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(storageKey))||{};}catch{}
 let index=0,position=3;
 const state=()=>progress[index]||(progress[index]={});
-function save(){try{localStorage.setItem(storageKey,JSON.stringify(progress));}catch{}}
+function save(){try{(window.MathExamLessonStorage || localStorage).setItem(storageKey,JSON.stringify(progress));}catch{}}
 function readNumber(raw){
   const s=raw.trim().replaceAll(',','.');
   if(!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:\s*\/\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+))?$/.test(s))return NaN;
@@ -195,4 +197,11 @@ $('key').onclick=()=>{state().key=true;markHelp();$('solution').hidden=false;};
 $('next').onclick=()=>{if(index<tasks.length-1)location.hash=index+2;};
 $('check').onclick=check;$('answer').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check();}};
 show();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return tasks[index].hint; },
+    get solution() { return tasks[index].sol; }
+  };
+}
 </script></body></html>
