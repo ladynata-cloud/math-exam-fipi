@@ -82,7 +82,10 @@
     document.body.classList.add('profile-course-page');
     const nav=document.createElement('nav');nav.id='profile-course-nav';nav.setAttribute('aria-label','Навигация единого курса');
     nav.innerHTML='<a href="'+entry+'#calm" aria-label="Все задания курса: №1–19 и дополнительные темы">← Курс</a><span>'+bankEntries(b).map(value=>'<a href="'+entry+root.ProfileExamMap.hash(value)+'">'+esc(value.number?'Темы №'+value.number:value.title)+'</a>').join(' · ')+'</span><button type="button" id="profile-course-help">Вспомнить основу</button>';
-    document.body.prepend(nav);
+    const siteReturn=document.getElementById('mx-site-return');
+    const masthead=siteReturn?.parentElement===document.body ? siteReturn : siteReturn?.closest('body > header');
+    if(masthead)masthead.after(nav);
+    else document.body.prepend(nav);
     // This trainer's formerly fixed teacher switch would cover the new help
     // button on desktop. Retain the same node and handlers in the navigation.
     const teacherToggle=document.getElementById('teachToggle');
