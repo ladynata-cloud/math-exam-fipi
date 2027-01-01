@@ -3,6 +3,7 @@ import '../shared/profile-store.js';
 import {bindDraft,flushDrafts} from './drafts.js';
 import {challenge} from './challenge.js';
 import {variations,experiments} from './variations.js';
+import {experiment,hasExperiment} from './extra-experiments.js';
 import {makeExperiment} from './experiments.js';
 import {beyondHub,independent} from './independent.js';
 import {transfer} from './transfer.js';
@@ -39,7 +40,7 @@ function route(){
  const screen=page||'home';
 
  for(const link of topbar.querySelectorAll('nav a,.notebook')){
-   if(link.hash==='#'+(screen==='lesson'?'home':screen==='beyond'?'lab':screen))link.setAttribute('aria-current','page');
+   if(link.hash==='#'+(screen==='lesson'?'home':(screen==='beyond'||screen==='experiment')?'lab':screen))link.setAttribute('aria-current','page');
    else link.removeAttribute('aria-current');
  }
  const variation=stage?n+'/'+stage:String(n);
@@ -51,6 +52,7 @@ function route(){
  }
  else if(screen==='lesson'&&validStage(n,stage))lessonPage(main,n,stage);
  else if(screen==='beyond'&&nums.includes(n))cache('beyond/'+n,()=>independent(n));
+ else if(screen==='experiment'&&hasExperiment(n))cache('experiment/'+n,()=>experiment(n));
  else if(screen==='lab') {
    if(experiments.includes(n))cache('lab/'+n,()=>makeExperiment(n));
    else if(nums.includes(n))cache('lab/'+n,()=>makeLab(n));

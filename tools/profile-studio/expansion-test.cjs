@@ -41,7 +41,7 @@ async function activities(p,url){
       await field.fill(val??'57;1;2;3;4;5');
     }
     if(key==='15'||key==='18/circle'){
-      const field=p.locator('input').last();
+      const field=p.locator('.challenge-page form input[type=text]').last();
       const answer=await field.inputValue();
       await field.fill('['+answer.slice(1));await check.click();
       assert(await check.isDisabled());
@@ -72,11 +72,18 @@ async function versions(context,url){
   const address=url+'#lesson/18/bridge';
   await Promise.all([a.goto(address),b.goto(address)]);
   await b.locator('.draft-state').waitFor();
+  const toggle='.draft-consent input';
+  assert(!await a.locator(toggle).isChecked());
+  await a.locator('.pw-action textarea').fill('Пока без сохранения');
+  await a.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+  assert.equal(await a.evaluate(k=>localStorage.getItem(k),drafts+'18:bridge'),null);
+  await a.locator(toggle).check();
   await a.locator('.pw-action textarea').fill('Первая запись');
   const canvas=a.locator('.sk-paper');
   await a.locator('.sk-sheet summary').click();
   await canvas.press('Enter');await canvas.press('ArrowLeft');await canvas.press('Enter');
   await a.waitForFunction(k=>JSON.parse(localStorage.getItem(k))?.ink?.length===1,drafts+'18:bridge');
+  await b.locator(toggle).check();
   await b.locator('.pw-action textarea').fill('Вторая вкладка');
   await b.locator('.draft-state small').filter({hasText:'только в этой вкладке'}).waitFor();
   await Promise.all([a.reload(),b.reload()]);

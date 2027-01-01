@@ -175,6 +175,7 @@
   const scale2026 = [0,6,11,17,22,27,34,40,46,52,58,64,70,72,74,76,78,80,82,84,86,88,90,92,94,95,96,97,98,99,100,100,100];
   const drafts = new Map(), params = new URLSearchParams(location.search);
   const stats = () => store.load('extra',{}).practice || {};
+  const tabId=globalThis.crypto?.randomUUID?.() || Date.now()+'-'+performance.now();
   const stages = {solo:'Самостоятельно',transfer:'Перенос',revisit:'Через 3 дня'};
   const valid = n => numbers.includes(n);
   let no = Number(params.get('task') || params.get('m') || window.frameElement?.dataset.requested);
@@ -296,18 +297,29 @@
       $('checks').append(wrap);
     }
   }
+  // Only generated public givens are included. Never fingerprint a pupil's answer.
+  function signature(problem) {
+    let code=0;
+    for (const c of problem.text+(problem.visual||'')) code=(Math.imul(code,31)+c.charCodeAt(0))|0;
+    return code;
+  }
   function start(draft, initial=false) {
     const level = $('difficulty').value;
     const previous = task;
     task = draft?.task || bank.generate(no,level);
-    // Редкий повтор той же формулировки сразу после «Нового задания».
-    for (let i=1;!draft && previous?.text===task.text && previous?.visual===task.visual && i<=10;i++)
-      task = bank.generate(no,level,task.seed+i);
-    attempt = draft?.attempt || {id:Date.now()+'-'+task.seed+'-'+(++serial),stage:stageFor(no,level),tries:0,assisted:false,done:false};
+    const topic=store.get(no);
+    const seen=new Set([topic.soloCondition,topic.transferCondition,topic.lastCondition,previous&&signature(previous)]);
+    for (let i=1;!draft && seen.has(signature(task)) && i<=32;i++)
+      task = bank.generate(no,level,(task.seed+i)>>>0);
+    attempt = draft?.attempt || {id:tabId+'-'+task.seed+'-'+(++serial),stage:stageFor(no,level),tries:0,assisted:seen.has(signature(task)),done:false};
     $('jump').value=no;
     $('topic-title').textContent=task.title;
     $('topic-group').textContent = `№${no} · ${level==='warmup'?'Разминка':stages[attempt.stage]} · до ${task.max} б.`;
     $('task-text').innerHTML=task.text;
+    $('task-text').dataset.seed=task.seed;
+    if (topic.revisitDueAt && topic.revisitDueAt>Date.now() && !topic.revisitPassedClean) {
+      $('topic-group').textContent+=' · повтор с '+new Date(topic.revisitDueAt).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
+    }
     $('task-visual').innerHTML=task.visual||'';
     $('short-zone').hidden=no>12;
     $('written-zone').hidden=no<=12;
@@ -364,16 +376,19 @@
   }
   function record(result) {
     const first = !attempt.tries;
+    const topic=store.record(no,{source:'extra',id:attempt.id,difficulty:task.difficulty,stage:attempt.stage,
+      condition:signature(task),correct:result.isCorrect,assisted:attempt.assisted,
+      score:first?result.score:undefined,errorTag:result.errorTag});
     if (first) {
-      attempt.credit = attempt.assisted ? 0 : result.score;
+      const row=topic.recent.find(item=>item.id==='extra:'+attempt.stage+':'+attempt.id);
+      if (row?.assisted) attempt.assisted=true;
+      attempt.credit = attempt.assisted ? 0 : topic.lastScore;
       if (mode==='variant') variantScore+=attempt.credit;
       const history=stats();
       const last=history[no] || {tries:0,score:0};
       history[no]={tries:last.tries+1,score:last.score+attempt.credit};
       store.save('extra',{practice:history,currentId:no});
     }
-    store.record(no,{source:'extra',id:attempt.id,difficulty:task.difficulty,stage:attempt.stage,
-      correct:result.isCorrect,assisted:attempt.assisted,score:attempt.credit,errorTag:result.errorTag});
     attempt.tries++;
     if (!result.isCorrect) attempt.assisted=true;
     displayProgress();

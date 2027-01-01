@@ -3,6 +3,9 @@ import {installStudioDraft} from '../../assets/profile-workshops/draft.js';
 
 const keyPrefix='mathExam.studio.1.draft.';
 const tabPrefix='mathexam:proof:v1:studio:';
+const preference='mathExam.studio.1.autosave';
+let enabled=false;
+try { enabled=sessionStorage.getItem(preference)==='yes'; } catch {}
 const adapters=new WeakMap();
 const pages=new WeakSet();
 const pending=new Set();
@@ -10,7 +13,8 @@ const texts={
   shared:'Черновик сохранён в этом браузере.',
   local:'В другой вкладке изменили эту задачу. Твоя копия сохранена только в этой вкладке.',
   blocked:'Не удалось сохранить черновик. Перепиши решение до закрытия страницы.',
-  help:'Текст и набросок автоматически сохраняются в этом браузере. На общем устройстве работай на бумаге.',
+  help:'Текст и набросок сохраняются на этом устройстве. На общем компьютере отключи автосохранение.',
+  off:'Автосохранение выключено. Чтобы оставить отдельную версию, используй кнопку записи в тетрадь.',
   restored:'Черновик восстановлен. Проверь ответ заново.',
   session:'Копия хранится только в этой вкладке.',
   erased:'Копия удалена. Автосохранение отключено до перезагрузки.',
@@ -31,6 +35,8 @@ export function flushDrafts(){
 window.addEventListener('pagehide',flushDrafts);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushDrafts();});
 window.addEventListener('studio-erase',()=>{
+  enabled=false;
+  try { sessionStorage.removeItem(preference); } catch {}
   for(const save of pending)save(true);
 });
 
@@ -49,7 +55,12 @@ function plainForm(root){
 
 export function bindDraft(root,route){
   const panel=root.querySelector('.save-panel');
-  if(!panel||pages.has(panel))return;
+  if(!panel)return;
+  if(pages.has(panel)){
+    const input=panel.querySelector('.draft-consent input');
+    if(input&&!input.disabled)input.checked=enabled;
+    return;
+  }
   pages.add(panel);
   const comparison=root.querySelector('.compare-lab');
   const adapter=adapters.get(root.querySelector('.pw-action form,.ab-form'))||plainForm(comparison||root);
@@ -62,7 +73,14 @@ export function bindDraft(root,route){
   box.classList.add('draft-state');
   const status=document.createElement('small');
   status.setAttribute('role','status');
-  status.textContent=texts.help;
+  const consent=document.createElement('label'),choice=document.createElement('input');
+  consent.className='draft-consent';
+  consent.style.cssText='display:flex;align-items:flex-start;gap:10px;margin:14px 0;font-size:.92rem';
+  choice.type='checkbox';
+  choice.checked=enabled;
+  consent.append(choice,'Автоматически сохранять черновики этой вкладки на устройстве');
+  panel.prepend(consent);
+  status.textContent=enabled?texts.help:texts.off;
   const remove=document.createElement('button');
   remove.type='button';
   remove.className='subtle';
@@ -90,7 +108,7 @@ export function bindDraft(root,route){
   function save(cancel=false){
     clearTimeout(timer);
     pending.delete(save);
-    if(cancel||stopped)return;
+    if(cancel||stopped||!enabled)return;
     try{
       const row={key:'studio:'+key,...adapter.read(),ink:sheet?.readInk(),assisted};
       root.dispatchEvent(new CustomEvent('studio-draft',{detail:row}));
@@ -107,15 +125,22 @@ export function bindDraft(root,route){
     }catch{status.textContent=texts.blocked;}
   }
   function schedule(){
-    if(stopped)return;
+    if(stopped||!enabled)return;
     clearTimeout(timer);
     pending.add(save);
     timer=setTimeout(save,600);
   }
+  choice.onchange=()=>{
+    enabled=choice.checked;
+    try { sessionStorage.setItem(preference,enabled?'yes':'no'); } catch {}
+    status.textContent=enabled?texts.help:texts.off;
+    if (enabled) schedule();
+    else for (const cancel of pending) cancel(true);
+  };
   remove.onclick=()=>{
     if(!confirm('Удалить черновик этой задачи и отключить автосохранение до перезагрузки? Текст на экране и версии в тетради останутся.'))return;
     save(true);
-    stopped=true;
+    stopped=true;choice.checked=false;choice.disabled=true;
     try{
       sessionStorage.removeItem(privateKey);
       if(!privateCopy&&last===localStorage.getItem(shared))localStorage.removeItem(shared);

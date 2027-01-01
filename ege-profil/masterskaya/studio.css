@@ -593,3 +593,15 @@ dialog::backdrop{background:#102c37a1}
  .experiment .graph-panel p{font-size:.92rem;margin-top:5px}
  .experiment .slider{padding:4px 0}
 }
+
+.experiments{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px;margin:24px 0;width:100%}
+.experiments a{font-size:1rem;line-height:1.5;padding:16px;background:var(--paper);border-radius:14px;border:1px solid var(--line)}
+.extra-model .write input{border:1px solid var(--muted);border-radius:8px;padding:8px 12px;min-height:46px;width:100%;background:white}
+.extra-model .explore{border-radius:12px;background:#edf6f3;padding:18px}
+.extra-model .explore input,.extra-model .diagram svg{width:100%;display:block}
+.extra-model .explore label{display:block;margin:12px 0}
+.extra-model .explore output{font-weight:750;color:var(--deep)}
+.extra-model .explore .explain{font-size:.94rem}
+.extra-model summary{min-height:44px}
+@media print{.extra-model .work{display:none!important}}
+@media(max-width:460px){.extra-model .explore .explain{padding-right:32px}}

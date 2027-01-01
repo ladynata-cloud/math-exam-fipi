@@ -58,6 +58,7 @@ async function open(p, base, n) {
 async function exercise(p, base, task) {
   const {n,step,wrongStep,wrong,tip} = task;
   await open(p,base,n);
+  await p.locator('.draft-consent input').check();
   const field = p.locator('.pq-step'), draft = p.locator('form textarea');
   const feedback = p.locator('form + .pw-feedback'), help = p.locator('.pw-assisted');
   const first = p.locator('.pw-first .pw-draft');

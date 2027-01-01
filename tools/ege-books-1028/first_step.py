@@ -42,12 +42,18 @@ def profile_choice(page, fold, n, key, width, wrong_index=None):
     else:choice.click()
     expect(choice).to_have_attribute('aria-pressed','true')
     expect(fold.locator('button[aria-pressed="false"]')).to_have_count(3)
-    expect(fold.locator('button[aria-pressed]:disabled')).to_have_count(4)
-    expect(status).to_contain_text('Верно.' if wrong_index is None else 'Сверьте первый ход в разборе.')
+    expect(choice).to_be_disabled()
+    expect(fold.locator('button[aria-pressed]:disabled')).to_have_count(4 if wrong_index is None else 1)
+    expect(status).to_contain_text('Верно.' if wrong_index is None else 'Попробуйте другой ход.')
     before=status.text_content()
-    answers.nth((index+1)%4).evaluate('b=>b.click()')
+    choice.evaluate('b=>b.click()')
     assert status.text_content()==before
     expect(choice).to_have_attribute('aria-pressed','true')
+    if wrong_index is not None:
+        expect(fold.locator('button.go')).to_be_hidden()
+        answers.nth(correct).click()
+        expect(status).to_contain_text('После исправления')
+        expect(fold.locator('button[aria-pressed]:disabled')).to_have_count(4)
     expect(fold.locator('button.go')).to_be_visible()
     record=page.evaluate('n=>ProfileStore.get(n)',n)
     assert record['cleanSolves']==record['assistedSolves']==0, (n,record)
@@ -111,7 +117,11 @@ def check(browser, host, width):
                     expect(status).to_contain_text('Верно.' if index==yes else 'Попробуйте ещё раз.')
                     assert onward.is_visible()==(index==yes)
                     fit(page)
-            assert before==page.evaluate("()=>{try{return JSON.stringify(localStorage)}catch{return ''}}")
+            if level=='profile' and width!=320:
+                state=page.evaluate("n=>JSON.parse(ProfileStore.load('mathExam:book:practice:1:profile:'+n))",n)
+                assert state['ideaTried']==1<<state['ideaChoice'] and not state['hints']
+            else:
+                assert before==page.evaluate("()=>{try{return JSON.stringify(localStorage)}catch{return ''}}")
             url=fold.locator('[data-idea-lesson]').get_attribute('href')
             assert url.startswith(prefix) and '#lesson' in url and 'oge-' not in url
             if width==360:
@@ -131,15 +141,25 @@ def check(browser, host, width):
             opt.click()
             assert not errors,errors
         if level=='profile':
-            # Each wrong option is tested in a fresh one-shot interaction.
+            # Use a fresh browser context per distractor. Never clear real user data.
             for wrong_index in range(3):
+                attempt=browser.new_context(viewport={'width':width,'height':690},locale='ru-RU',service_workers='block')
+                attempt.route('**/*',lambda r:r.continue_() if r.request.url.startswith(host+'/') else r.abort())
+                if width==320:
+                    attempt.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw Error('blocked')}})")
+                page=attempt.new_page()
+                page.on('pageerror',lambda e:errors.append(str(e)))
                 page.goto(chapter)
-                page.reload()
                 for n,key in enumerate(keys,1):
                     fold=page.locator(f'#n{n} [data-first-step="{n}"]')
                     fold.locator('summary').click()
                     profile_choice(page,fold,n,key,width,wrong_index)
                     fold.locator('summary').click()
+                if width!=320:
+                    page.reload()
+                    expect(page.locator('.idea-options button:disabled')).to_have_count(76)
+                    expect(page.locator('.first-idea .attempt').first).to_contain_text('После исправления')
+                attempt.close()
             assert not errors,errors
         print(width,level,len(keys),'OK',flush=True)
     ctx.close()

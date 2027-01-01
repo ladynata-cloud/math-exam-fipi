@@ -93,9 +93,17 @@
   const pro = document.body.classList.contains('profile');
   const profile=pro && window.ProfilePractice;
   const progress=pro && window.ProfileStore;
-  function extra(kind,number){ profile.visit(kind,number); }
+  // Navigating this tab would discard a memory-only answer or a competing edit.
+  function keepDraft(){
+    if(!persistent||!progress.persistent||drafts.size)return true;
+    const key=prefix+number;
+    try{
+      return original.has(key)&&readBook(key)!==original.get(key);
+    }catch{return true}
+  }
+  function extra(kind,number){ profile.visit(kind,number,keepDraft); }
   if(pro){
-    for(const id of ['start-extra','start-paper']) document.getElementById(id).addEventListener('click',profile.remember);
+    for(const id of ['start-extra','start-paper']) profile.preserve(document.getElementById(id),keepDraft);
     window.addEventListener('pageshow',profile.restore);
   }
   const prefixes=[1,2].map(k=>'mathExam:book:practice:'+k+':' + (pro ? 'profile:' : 'base:'));
@@ -272,6 +280,7 @@
     "p18": ["Сколько различных корней", "В уравнении x² − 2ax + 1 = 0 взяли a = 1. Какие корни остались?", "x = −1 и x = 1", "Только x = 1", 1, "Разложите x² − 2x + 1 на множители. Дадут ли они разные значения x?", "Получили (x − 1)² = 0. Оба множителя обращаются в ноль при x = 1. Это один положительный корень. Когда важны два различных положительных корня, случай D = 0 нужно исключить.", "/ege-profil/part-two/index.html#lesson/param-positive-roots", "Дискриминант и положительные корни"],
     "p19": ["Как доказать, что больше нельзя", "Для целого n доказали n ≤ 12. Этого достаточно, чтобы назвать 12 наибольшим возможным значением?", "Да, достаточно оценки", "Нет, нужен пример", 1, "Представьте дополнительное условие, что n нечётно. Достигалась бы тогда граница 12?", "Оценка запрещает числа выше 12. Для максимума нужен ещё пример с n = 12, в котором выполнены все исходные условия. Если такого примера нет, исследуйте меньшие значения.", "/ege-profil/part-two/index.html#lesson/numbers-extremum", "Оценка и достигающий её пример"]
   };
+  const restoreIdeas=[];
   function firstStep(chapter,n) {
     const item=firstIdeas[(pro?'p':'b')+n];
     if(!item) return;
@@ -290,23 +299,39 @@
     next.hidden=true;
     const items=pro?profile.options(n,left,right,answer):[left,right].map((label,i)=>({label,correct:i===answer}));
     const options=items.map(({label,correct},index)=>button(label,()=>{
-      options.forEach((option,i)=>option.setAttribute('aria-pressed',String(i===index)));
-      const ok=correct;
-      if(pro){
-        options.forEach(option=>{option.disabled=true;});
-        if(!ok) {
-          const state=get(n);
-          if(!state.correct){
-            state.hints=true;
-            recordProgress(n,{source:'bookHub',stage:'guided',correct:false,errorTag:'first_idea',id:bank+'-'+n+'-'+state.step});
-            save(n);
-          }
-        }
+      if(!pro){
+        options.forEach((option,i)=>option.setAttribute('aria-pressed',String(i===index)));
+        note.textContent=correct?'Верно. '+why:hint+' Попробуйте ещё раз.';
+        next.hidden=!correct;
+        return;
       }
-      note.textContent=ok?'Верно. '+why:hint+(pro?' Сверьте первый ход в разборе.':' Попробуйте ещё раз.');
-      next.hidden=!pro&&!ok;
+      const state=get(n);
+      state.ideaChoice=index;
+      state.ideaTried|=1<<index;
+      if(!correct&&!state.correct){
+        state.hints=true;
+        recordProgress(n,{source:'bookHub',stage:'guided',correct:false,errorTag:'first_idea',id:bank+'-'+n+'-'+state.step});
+      }
+      save(n);
     }));
-    for(const option of options) option.setAttribute('aria-pressed','false');
+    for(const option of options)option.setAttribute('aria-pressed','false');
+    if(pro){
+      const correct=items.findIndex(item=>item.correct);
+      let lastTried;
+      restoreIdeas.push(()=>{
+        const state=get(n),tried=state.ideaTried|0;
+        if(lastTried===tried)return;
+        lastTried=tried;
+        const solved=!!(tried&(1<<correct));
+        options.forEach((option,i)=>{
+          option.disabled=solved||!!(tried&(1<<i));
+          option.setAttribute('aria-pressed',String(i===state.ideaChoice));
+        });
+        note.textContent=!tried?'':solved?'Верно. '+why+(tried===(1<<correct)?'':' После исправления.'):
+          hint+' Попробуйте другой ход.'+(state.hints?' Попытка отмечена «с опорой».':'');
+        next.hidden=!solved;
+      });
+    }
     choices.append(...options);
     const more=el('a','Разобрать подробнее · '+topic);
     more.href='https://mathexam.space'+path;
@@ -325,7 +350,7 @@
     b.setAttribute('aria-controls','work');
     b.dataset.try = String(idx+1);
     b.setAttribute('aria-label', 'Попробовать задание №' + (idx + 1) + ' здесь');
-    if(pro)profile.card(chapter,idx+1,b);
+    if(pro)profile.card(chapter,idx+1,b,keepDraft);
     else chapter.querySelector('.links').append(b);
     const status = el('small','','result-label');
     choices.push(status);chapter.lastElementChild.append(status);
@@ -338,6 +363,7 @@
     }).sort((a,b) => get(a,index).due - get(b,index).due);
   }
   function summary() {
+    for(const restore of restoreIdeas)restore();
     const q = queue();
     const qo=queue(1-bank);
     va.setAttribute('aria-pressed',String(bank===0));vb.setAttribute('aria-pressed',String(bank===1));
@@ -663,26 +689,26 @@
          'Какой минимальный зазор между соседними числами? Проверили сумму в своём примере?']
   };
 
-  // Two full problems from the extended book (pp. 137, 151, 159). The root
+  // Additional problems with a forbidden root after cancellation. The root
   // lists are compared in integer units of pi/d, never as rounded decimals.
   function rootSelection(state, variant, title, nav) {
     const task = variant ? {
-      top:'cos 2x + cos x', bottom:'1 + cos x', rhs:0,
+      top:'sin 2x · cos x', bottom:'sin x', rhs:'1 − cos x',
       segment:'от −2π до π', d:3, lo:-6, hi:3, roots:[-5,-1,1],
       solution:[
-        'Область определения. Нужно cos x ≠ −1. На данном отрезке исключаем −π и π.',
-        'Пусть u = cos x. Числитель равен 2u² + u − 1 = (2u − 1)(u + 1). Поскольку u ≠ −1, подходит только u = 1/2.',
+        'Нужно sin x ≠ 0. На данном отрезке исключаем −2π, −π, 0 и π.',
+        'Раскрываем sin 2x и сокращаем на ненулевой sin x. При u = cos x получаем 2u² + u − 1 = (2u − 1)(u + 1) = 0. При u = −1 исходный знаменатель равен нулю. Остаётся u = 1/2.',
         'Все решения имеют вид x = π/3 + 2πk или x = −π/3 + 2πk, где k — целое число.',
         'Для первой серии −6 ≤ 1 + 6k ≤ 3, поэтому k = −1 или 0. Для второй −6 ≤ −1 + 6k ≤ 3, поэтому k = 0.',
-        'На отрезке остаются −5π/3, −π/3 и π/3. Левый конец не обращает числитель в ноль. Правый исключён из области определения.'
+        'На отрезке остаются −5π/3, −π/3 и π/3. Оба конца исключены из области определения.'
       ],
-      criteria:['Исключил и −π, и π до сокращения','Обосновал оба семейства корней','Показал отбор и проверил границы']
+      criteria:['Исключил все нули sin x до сокращения','Обосновал оба семейства корней','Показал отбор и проверил границы']
     } : {
-      top:'sin 2x', bottom:'cos x', rhs:1,
+      top:'sin 2x · sin x', bottom:'cos x', rhs:'1 − sin x',
       segment:'от −π/2 до 5π/2', d:6, lo:-3, hi:15, roots:[1,5,13],
       solution:[
         'Область определения. Нужно cos x ≠ 0, то есть x ≠ π/2 + πm для любого целого m.',
-        'Раскрываем sin 2x = 2 sin x cos x. Сокращаем на ненулевой cos x и получаем 2 sin x = 1.',
+        'Раскрываем sin 2x = 2 sin x cos x. После сокращения на ненулевой cos x получаем (sin x + 1)(2 sin x − 1) = 0. При sin x = −1 знаменатель равен нулю. Остаётся sin x = 1/2.',
         'Все решения имеют вид x = π/6 + 2πk или x = 5π/6 + 2πk, где k — целое число. В этих точках косинус отличен от нуля.',
         'Для первой серии −3 ≤ 1 + 12k ≤ 15, поэтому k = 0 или 1. Для второй −3 ≤ 5 + 12k ≤ 15, поэтому k = 0.',
         'На отрезке остаются π/6, 5π/6 и 13π/6. На обоих концах знаменатель равен нулю.'
@@ -707,7 +733,7 @@
       normal.hidden=draft.open;
       panel.hidden=!draft.open;
       toggle.setAttribute('aria-expanded',String(draft.open));
-      toggle.textContent=draft.open?'← К основной задаче':'Ещё уравнение из книги';
+      toggle.textContent=draft.open?'← К основной задаче':'Ещё уравнение на отбор корней';
     }
     mode();
     const equation=el('div','','root-equation'),fraction=el('span','','book-frac');
@@ -744,11 +770,14 @@
       });
     }
     const isRoot=({p,q})=>task.d%q===0 && task.roots.includes(p*(task.d/q));
+    // Coefficients of π are reduced fractions. sin x vanishes at integers,
+    // cos x at odd half-integers.
+    const forbidden=({q})=>q===(variant?1:2);
     function check(ns){
+      if(ns.some(forbidden))return 'У одного из углов знаменатель равен нулю. Проверьте исходную дробь.';
       for(const {p,q} of ns){
         const n=p*task.d/q;
         if(n<task.lo||n>task.hi)return 'Угол за пределами отрезка. Проверьте границы.';
-        if(Math.abs(n)%6===3)return 'У одного из углов знаменатель равен нулю. Проверьте исходную дробь.';
         if(!isRoot({p,q}))return 'Равенство не выполняется. Подставьте каждый угол в исходное уравнение.';
       }
       if(ns.length<task.roots.length)return 'Эти корни подходят. Список неполный. Проверьте соседние значения k в каждой серии.';
@@ -790,7 +819,8 @@
       const ns=list();
       if(!ns){feedback.textContent=window.ProfileMath.parseAngleSet(draft.input).message;field.focus();return;}
       const correct=ns.length===task.roots.length && ns.every(isRoot);
-      recordProgress(13,{source:'bookHub',id:'roots-'+variant,stage:'solo',correct,assisted:!!draft.seen||!!draft.missed});
+      recordProgress(13,{source:'bookHub',id:'roots-'+variant,stage:'solo',correct,assisted:!!draft.seen||!!draft.missed||state.hints||state.shown,
+        errorTag:ns.some(forbidden)?'odz_lost':undefined});
       if(!correct)draft.missed=true;
       draft.submitted=true;save();render();
     });

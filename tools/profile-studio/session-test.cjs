@@ -18,6 +18,7 @@ const log=(...args)=>console.log(new Date().toISOString(),...args);
   context.on('page',p=>p.on('pageerror',e=>failures.push(e.message)));
   const teacher=await context.newPage(),p=await context.newPage();
   await p.goto(url+'#lesson/19/quick');
+  await p.locator('.draft-consent input').check();
   await p.locator('.pq-note summary').click();
   const draft=p.locator('form textarea');
   await draft.fill('Сначала найду два разных набора.');

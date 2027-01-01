@@ -34,6 +34,12 @@ try{
    }
    if(hash==='book')assert(await p.locator('.entry').count());
  }
+ for (let n=13;n<=19;n++){
+   await p.goto(base+'#experiment/'+n);
+   await p.locator('.experiment .explore summary').click();
+   await p.locator('.experiment .diagram svg').waitFor();
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }
  for(const n of [13,15,16]){
    await p.goto(base+'#lab/'+n);
    const knobs=p.locator('.experiment input[type=range]');

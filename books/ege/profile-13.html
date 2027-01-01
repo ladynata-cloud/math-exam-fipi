@@ -191,6 +191,7 @@ try {
    state.index=saved.index;
    if(Number.isSafeInteger(saved.revisitDueAt)&&saved.revisitDueAt>0)state.revisitDueAt=saved.revisitDueAt;
    state.earlyRevisit=saved.earlyRevisit===true;
+   if(saved.earlyWork)state.earlyWork=saved.earlyWork;
    for(const [i,r] of Object.entries(saved.work)){
      if(validIndex(+i)&&r&&typeof r==='object') state.work[i]={
        raw:typeof r.raw==='string'?r.raw.slice(0,200):'',proof:typeof r.proof==='string'?r.proof.slice(0,1600):'',
@@ -240,6 +241,12 @@ function waiting(){
 }
 function countdown(){
  if(state.index!==5)return;
+ if(readyForRepeat()){
+  $('wait').hidden=false;
+  $('timer').textContent='Срок повтора наступил. Досрочная запись сохранится отдельно.';
+  $('early').textContent='Начать повтор без подсказок';
+  return;
+ }
  if(!waiting()){if(!$('wait').hidden)goTo(5,false);return}
  const mins=Math.ceil((state.revisitDueAt-Date.now())/60000);
  $('timer').textContent=(state.revisitDueAt?'Откроется через '+Math.floor(mins/60)+' ч '+mins%60+' мин.':'Сначала решите задачу «Перенос» и сверьте запись. Повтор откроется через 72 часа.')+' Пауза нужна для проверки долговременной памяти. Досрочный повтор не закрепляет тему.';
@@ -249,8 +256,16 @@ $('early').onclick=()=>{
  state.earlyRevisit=true;currentStep(5).seen=true;goTo(5);
 };
 setInterval(countdown,30000);
+function readyForRepeat(){
+ return state.earlyRevisit&&state.revisitDueAt&&Date.now()>=state.revisitDueAt;
+}
 function goTo(i,focus=true){
  if(!validIndex(i))return;
+ if(i===5&&readyForRepeat()){
+  state.earlyWork=state.work[5];
+  delete state.work[5];
+  state.earlyRevisit=false;
+ }
  $('micro').hidden=true; $('feedback').textContent=''; $('partial').value='';
  $('model').open=false;
  state.index=i;let q=items[i],r=currentStep(i);
@@ -328,7 +343,8 @@ $('checkproof').onclick=()=>{
  if(i===4&&!state.revisitDueAt)state.revisitDueAt=Date.now()+delay;
  after();progress();save();
  if(!privateCopy)window.ProfileStore?.record(13,{source:'lesson13',stage:['solo','transfer','revisit'][i-3],
-  assisted:!!(r.help||r.seen||!r.first||i===5&&state.earlyRevisit),difficulty:'exam',correct:true,id:'lesson13:'+i});
+  assisted:!!(r.help||r.seen||!r.first||i===5&&state.earlyRevisit),difficulty:'exam',correct:true,
+  id:'lesson13:'+i+(i===5?(state.earlyRevisit?':early':':due'):'')});
 };
 $('key').onclick=showSolution;
 $('hint').onclick=()=>{let i=state.index,r=state.work[i];if(!valid(r,items[i])&&r.help<items[i].h.length){r.help++;goTo(i,false)}};
@@ -364,8 +380,11 @@ $('range').oninput=()=>{
 };
 const legacyRepeat=!state.revisitDueAt&&!!state.work[5]?.tries;
 if(legacyRepeat)state.earlyRevisit=true;
-if(state.work[4]?.checked&&valid(state.work[4],items[4])&&!state.revisitDueAt)state.revisitDueAt=Date.now()+delay;
+const missingDate=state.work[4]?.checked&&valid(state.work[4],items[4])&&!state.revisitDueAt;
+if(missingDate)state.revisitDueAt=Date.now()+delay;
+const replaceEarly=state.index===5&&readyForRepeat();
 $('range').oninput();goTo(state.index,false);initializing=false;
+if(missingDate||replaceEarly)save();
 if(location.hash==='#paper')openNotes();
 
 

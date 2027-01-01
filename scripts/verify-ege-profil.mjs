@@ -19,6 +19,10 @@ for(const [mode,s,t] of [
   ['intervals','(1; 3) U {3} U (3;5]','(1;5]']
 ])assert(math.equal(mode,s,t),s);
 assert(math.parseBlank1('1/4').formatOnly);
+assert(math.parseIntervalSet('[√2;131836323/93222358]').ok);
+assert(!math.parseIntervalSet('[131836323/93222358;√2]').ok);
+assert(math.equal('angles','0 π','{0; π}'));
+assert(!math.parseRadicalExpr('arccos(√5/2)').ok);
 assert(!math.parseAngleSet('π/3;2π/6').ok);
 for (const raw of ['[5;2]','[1;1]','[0;+∞]','[3;NaN)'])assert(!math.parseIntervalSet(raw).ok,raw);
 for (const raw of ['','1 2','√−1','1/0','sin(2)','3,4.1','arcsin 2','2;alert(1)'])assert(!math.parseRadicalExpr(raw).ok,raw);
@@ -34,6 +38,8 @@ const legacy=new Map([
   ['mathExam:ege:profile:proof30:v1','{"items":{"15.1":{"stage":"done"}}}'],
   ['mathexam:book:20261212:pro','{"work":{"4":{"checked":true}}}'],
   ['mathexam-ege19-cards-lab-v1','{"done":[1,2,3]}'],
+  ['mathExam.profile.partTwo.v1.p2-15-projection-1','{"attemptCount":2}'],
+  ['mathExamCourseProgress.v1','{"derivative-t8":{"total":3}}'],
   ['mathExam.studio.1.due17','{"date":42}'],
   ['mathexam.ege.mixed.2027.v1.profile','{"by":{"9":{"seen":1,"solo":1}}}']
 ]);
@@ -42,7 +48,7 @@ const storage={get length(){return memory.size;},key:i=>[...memory.keys()][i],
   getItem:key=>memory.get(key),setItem:(k,v)=>memory.set(k,v)};
 let time=1000;
 const progress=store.create(storage,()=>time);
-for(const no of [2,4,9,13,15,17,19])assert.equal(progress.get(no).status,'in_progress');
+for(const no of [2,4,8,9,13,14,15,17,19])assert.equal(progress.get(no).status,'in_progress');
 assert.equal(progress.get(3).status,'unseen');
 assert.equal(store.create(storage).get(4).attempts,4);
 for(const [k,v] of legacy)assert.equal(memory.get(k),v);
@@ -63,6 +69,19 @@ time=due;
 assert.equal(record('revisit','early').status,'clean_pass');
 assert.equal(record('revisit','new').status,'mastered');
 assert.equal(store.create(null).persistent,false);
+const alternate={version:1,currentId:13,tasks:{13:{...progress.get(13),
+  practice:{attempts:4,correct:2,points:3},recent:[null]}}};
+memory.set(store.KEY,JSON.stringify(alternate));
+const restored=store.create(storage,()=>time);
+assert.equal(restored.get(13).status,'mastered');
+assert.equal(restored.get(13).revisitDueAt,due);
+assert.deepEqual(restored.load('extra').practice[13],{tries:4,score:3});
+restored.save('lab',{idx:3});
+assert.deepEqual(store.create(storage,()=>time).load('lab'),{idx:3});
+const future='{"version":2,"tasks":{}}';
+memory.set(store.KEY,future);
+store.create(storage).record(13,{id:'new',stage:'solo',correct:true});
+assert.equal(memory.get(store.KEY),future);
 
 const root=realpathSync(fileURLToPath(new URL('..',import.meta.url)));
 const server=createServer((req,res)=>{
@@ -90,6 +109,9 @@ try {
   const book=origin+'/books/ege/profile';
   await page.goto(book+'-13.html');
   assert.equal(await page.locator('.sheet:visible').count(),0);
+  await page.emulateMedia({media:'print'});
+  assert.equal(await page.locator('.sheet:visible').count(),2);
+  await page.emulateMedia({media:'screen'});
   await page.click('#openNotes');
   assert.equal(await page.locator('.sheet:visible').count(),2);
   assert(await page.evaluate(()=>ProfileStore.load('lesson13',{}).work[0].seen));
@@ -147,6 +169,23 @@ try {
       assert.equal(Number(pair[1].match(/\/t(\d+)/)[1]),no);
     }
   }
+  // Two tabs can start with the same public givens before either record exists.
+  const other=await context.newPage();
+  other.on('pageerror',e=>errors.push(e.message));
+  for(const tab of [page,other]){
+    await tab.addInitScript(()=>{Math.random=()=>0.487;});
+    await tab.goto(book+'-extra.html?task=1');
+  }
+  const answer=await page.evaluate(()=>ProfileBank.generate(1,'exam',+document.querySelector('#task-text').dataset.seed).answer);
+  for(const tab of [page,other]){
+    await tab.fill('#short-answer',answer);
+    await tab.click('#check-short');
+  }
+  assert.match(await page.innerText('#feedback'),/В зачёт 1 из 1/);
+  assert.match(await other.innerText('#feedback'),/В зачёт 0 из 1/);
+  assert.equal(await other.evaluate(()=>ProfileStore.load('extra').practice[1].score),1);
+  assert.equal(await other.evaluate(()=>ProfileStore.get(1).cleanSolves),1);
+  await other.close();
   assert.deepEqual(errors,[]);
   console.log('PROFILE_2027_OK — parser, migration, delayed review, book practice, 78 written lesson routes');
 }finally{

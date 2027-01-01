@@ -83,11 +83,22 @@
   function remember(){
     try{sessionStorage.setItem('profile-book-return',JSON.stringify({hash:location.hash,y:scrollY}));}catch{}
   }
-  function visit(kind,n){
+  function preserve(link,keepDraft){
+    link.addEventListener('click',()=>{
+      if(keepDraft()){
+        link.target='_blank';link.rel='noopener';
+      }else remember();
+    });
+  }
+  function visit(kind,n,keepDraft){
+    if(keepDraft()){
+      root.open(formats(kind,n),'_blank','noopener');
+      return;
+    }
     remember();
     location.assign(formats(kind,n));
   }
-  function card(chapter,n,button){
+  function card(chapter,n,button,keepDraft){
     const links=chapter.querySelector('.links');
     const main=links.querySelector(n===19?'.lab-link':n===13?'.study':n<=12?'.book-steps':'.second-try');
     const fold=document.createElement('details'),title=document.createElement('summary');
@@ -100,7 +111,7 @@
     function add(kind,label){
       const link=document.createElement('a');
       link.href=formats(kind,n);link.textContent=label;
-      link.addEventListener('click',remember);
+      preserve(link,keepDraft);
       links.append(link);
     }
     if(n>=13){
@@ -129,5 +140,5 @@
       requestAnimationFrame(()=>scrollTo(0,v.y));
     }catch{}
   }
-  root.ProfilePractice=Object.freeze({mode,hints,check,options,card,visit,restore,remember});
+  root.ProfilePractice=Object.freeze({mode,hints,check,options,card,visit,restore,preserve});
 })(window);

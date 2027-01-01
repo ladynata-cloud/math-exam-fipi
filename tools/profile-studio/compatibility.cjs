@@ -24,6 +24,7 @@ async function check(browser,engine,width,base){
    await p.locator('.copy a').click();
    await p.locator('[data-stage=try]').waitFor();
    await go('lesson/18/solve','.pw-action form');
+  await p.locator('.draft-consent input').check();
    const input=p.locator('.pw-action form input');
    await input.fill('a=[1;2)');await input.press('Enter');
    assert.match(await p.locator('form+.pw-feedback').textContent(),/множество/);

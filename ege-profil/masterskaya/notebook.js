@@ -56,7 +56,7 @@ function write(key,obj) {
     return false;
   }
 }
-const validKey=id=>typeof id==='string'&&/^((?:lab|beyond)\/(13|14|15|16|17|18|19)(?:\/(?:section|skew|tangent|arc|circle|symmetry|digits|average))?|lesson\/(14|17|18|19)\/(solve|again|bridge|quick|pair-a|pair-b)|repeat\/\d\d|review\/(14|17|18|19)\/[123])$/.test(id);
+const validKey=id=>typeof id==='string'&&/^(experiment\/1[3-9]|(?:lab|beyond)\/(13|14|15|16|17|18|19)(?:\/(?:section|skew|tangent|arc|circle|symmetry|digits|average))?|lesson\/(14|17|18|19)\/(solve|again|bridge|quick|pair-a|pair-b)|repeat\/\d\d|review\/(14|17|18|19)\/[123])$/.test(id);
 export const escape=s=>String(s??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 export const paragraphs=lines=>lines.map(s=>'<p>'+escape(s)+'</p>').join('');
 export const dateText=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
@@ -238,7 +238,7 @@ export function notebook(main,cards){
    <h2 hidden>Повторение</h2><div class="plans" hidden>${nums.map(n=>`<div data-plan-topic="${n}"></div>`).join('')}</div>
    <h2>Сохранённые решения</h2>
    ${notes.length?'<div class="entries"></div>':`<section class="blank graph">${icon('book',40)}<h3>Здесь появятся твои решения</h3><p>Запиши первый ход в самостоятельной задаче. После проверки нажми «Зафиксировать версию в тетради». Сравни, что ты подумал сначала и что изменил.</p><a class="primary" href="#repeat">Выбрать задачу ${icon('arrow')}</a></section>`}
-   <details class="privacy"><summary>Что хранится в браузере?</summary><p>Первая версия, итог и сведения о помощи попадают в тетрадь только по кнопке сохранения. Текст и линии черновика сохраняются автоматически в этом браузере. Если другая вкладка изменила тот же черновик, следующая запись останется в текущей вкладке. Удалить черновик можно у самой задачи. Версии в тетради при этом сохранятся. Даты запланированных повторений и первых открытий карточек хранятся отдельно. На другом устройстве история не видна.</p>
+   <details class="privacy"><summary>Что хранится в браузере?</summary><p>Первая версия, итог и сведения о помощи попадают в тетрадь только по кнопке сохранения. Автосохранение текста и рисунков можно включить для этой вкладки. Копии останутся в браузере после закрытия. Отключение не удаляет старые копии. Если другая вкладка изменила тот же черновик, следующая запись останется в текущей вкладке. Удалить черновик можно у самой задачи. Версии в тетради при этом сохранятся. Даты запланированных повторений и первых открытий карточек хранятся отдельно. На другом устройстве история не видна.</p>
    <button class="subtle" id="erase">Очистить данные мастерской</button></details>
    <dialog aria-labelledby="erase-title"><form method="dialog"><h3 id="erase-title">Удалить все записи и даты?</h3><p>Скачай нужный текст. Чтобы сохранить рисунки, распечатай тетрадь или выбери сохранение в PDF. После очистки вернуть записи из тетради уже нельзя. В этой вкладке исчезнут и временные записи, и черновики мастерской, включая их копии для перезагрузки.</p>
      <div class="actions"><button class="secondary" value="cancel" autofocus>Отмена</button><button class="subtle" value="erase">Удалить данные</button></div></form></dialog>
@@ -292,7 +292,7 @@ export function notebook(main,cards){
      ${opinionLog(note).map(text=>`<p class="meta">${escape(text)}</p>`).join('')}
      <p class="meta">${escape(note.status)}</p>
      ${followHtml(note.follow)}
-     <div class="between"><a class="text-link" href="#${note.id}">${note.id.startsWith('lab/')?'Открыть опыт':'Вернуться к задаче'} ${icon('arrow')}</a><button class="subtle">Удалить запись</button></div>`;
+     <div class="between"><a class="text-link" href="#${note.id}">${(note.id.startsWith('lab/')||note.id.startsWith('experiment/'))?'Открыть опыт':'Вернуться к задаче'} ${icon('arrow')}</a><button class="subtle">Удалить запись</button></div>`;
     el.querySelector('button').onclick=()=>{
       if(!window.confirm('Удалить эту запись из тетради?'))return;
       withLock(()=>{

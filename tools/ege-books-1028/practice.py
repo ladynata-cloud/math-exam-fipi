@@ -127,27 +127,46 @@ def profile_links(page, url, blocked):
     for n in (14,19):
         page.goto(url+f'#try{n}')
         work=page.locator('#work')
-        button(work,f'В тетрадь №{n}').click()
-        assert f'profile-notebook.html?task={n}&from=book' in page.url
-        expect(page.locator('#title')).to_contain_text(f'{n}.1')
-        expect(page.locator('#select option')).to_have_count(30)
+        def visit(label):
+            if blocked:
+                with page.expect_popup() as new:
+                    button(work,label).click()
+                popup=new.value
+                popup.wait_for_load_state()
+                return popup
+            button(work,label).click()
+            return page
+
+        def back(target):
+            if blocked:
+                target.close()
+            else:
+                target.locator('#return-to-guide a').first.click()
+            expect(work.locator('.kicker')).to_contain_text(f'№{n} ·')
+
+        if blocked and n==14:
+            work.locator('#work-value').fill('937')
+        paper=visit(f'В тетрадь №{n}')
+        assert f'profile-notebook.html?task={n}&from=book' in paper.url
+        expect(paper.locator('#title')).to_contain_text(f'{n}.1')
+        expect(paper.locator('#select option')).to_have_count(30)
         if n==14:
-            expect(page.locator('#source a')).to_have_attribute('href','../kurs-molodogo-egeshnika-profil.pdf#page=61')
-            page.locator('#answer').fill('777')
+            expect(paper.locator('#source a')).to_have_attribute('href','../kurs-molodogo-egeshnika-profil.pdf#page=61')
+            paper.locator('#answer').fill('777')
             if not blocked:
-                page.reload()
-                expect(page.locator('#answer')).to_have_value('777')
-        fit(page)
-        page.locator('#return-to-guide a').first.click()
-        expect(work.locator('.kicker')).to_contain_text(f'№{n} ·')
-        button(work,f'Ещё №{n}').click()
-        assert f'profile-extra.html?task={n}&from=book' in page.url
-        expect(page.locator('#jump')).to_have_value(str(n))
-        expect(page.locator('#jump option')).to_have_count(19)
-        expect(page.locator('#task-text')).not_to_be_empty()
-        fit(page)
-        page.locator('#return-to-guide a').first.click()
-        expect(work.locator('.kicker')).to_contain_text(f'№{n} ·')
+                paper.reload()
+                expect(paper.locator('#answer')).to_have_value('777')
+        fit(paper)
+        back(paper)
+        extra=visit(f'Ещё №{n}')
+        assert f'profile-extra.html?task={n}&from=book' in extra.url
+        expect(extra.locator('#jump')).to_have_value(str(n))
+        expect(extra.locator('#jump option')).to_have_count(19)
+        expect(extra.locator('#task-text')).not_to_be_empty()
+        fit(extra)
+        back(extra)
+        if blocked and n==14:
+            expect(work.locator('#work-value')).to_have_value('937')
         fit(page)
 
 
@@ -164,11 +183,11 @@ def run(browser, site, width, blocked):
     page=ctx.new_page()
     page.set_default_timeout(5000)
     errors=[]
-    page.on('pageerror',lambda e:errors.append(str(e)))
-    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(site+'/') else r.abort())
+    ctx.on('weberror',lambda e:errors.append(str(e.error)))
+    ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(site+'/') else r.abort())
     count=0
     requested=[]
-    page.on('request',lambda req:requested.append(req.url))
+    ctx.on('request',lambda req:requested.append(req.url))
     for level,limit in [('base',21),('profile',19)]:
         url=site+f'/books/ege/{level}.html'
         page.goto(url)

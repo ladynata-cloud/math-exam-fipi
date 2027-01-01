@@ -52,6 +52,7 @@ async function run(browser,width){
  async function exercise(n,i){
    const {task,question}=pairPrompts(n,i),key=hash(n,i),values=answers[n][i];
    await ready(n,i);
+  await page.locator('.draft-consent input').check();
    assert.deepEqual(await read(),['','',''],key);
    assert.equal(await more.count(),0);
    assert.equal(await root.locator('.ab-proof[open]').count(),0);

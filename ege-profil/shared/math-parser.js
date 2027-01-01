@@ -103,6 +103,10 @@
         }
       } else check(!/[+-]/.test(arg.slice(1)));
       const a=result(algebra(arg));
+      if (fn!=='arctg') {
+        const [p,q,r,m]=a.tuple.map(BigInt);
+        check(signOf(p-m,q,r)<=0 && signOf(p+m,q,r)>=0);
+      }
       const value=({arcsin:Math.asin,arccos:Math.acos,arctg:Math.atan})[fn](a.value);
       check(Number.isFinite(value));
       return {ok:true,key:fn+'('+a.key+')',value};
@@ -144,11 +148,24 @@
     if (/^[+-]?(?:inf(?:inity)?|∞)$/i.test(s)) return {key:s.startsWith('-')?'-inf':'+inf', value:s.startsWith('-')?-Infinity:Infinity};
     const v=parseRadicalExpr(s); check(v.ok); return v;
   }
+  const sign = x => x>0n ? 1 : x<0n ? -1 : 0;
+  function signOf(p,q,r) {
+    if (!q || !r) return sign(p);
+    if (!p || sign(p) === sign(q)) return sign(q);
+    return sign(p)*sign(p*p-q*q*r);
+  }
   function compare(a,b) {
-    if(a.key===b.key) return 0;
-    // Reject unresolved order, never treat two distinct algebraic keys as the same point.
-    check(a.value!==b.value);
-    return a.value<b.value?-1:1;
+    if (a.key === b.key) return 0;
+    if (!a.tuple || !b.tuple) {
+      if (a.value === b.value) check(false);
+      return a.value < b.value ? -1 : 1;
+    }
+    // Sign of P + Q√r - V√s. Square only when both terms have the same sign.
+    const [p,q,r,m] = a.tuple.map(BigInt), [u,v,s,n] = b.tuple.map(BigInt);
+    const P=p*n-u*m, Q=q*n, V=v*m;
+    const left=signOf(P,Q,r), right=sign(V);
+    if (left !== right) return left < right ? -1 : 1;
+    return left*signOf(P*P+Q*Q*r-V*V*s,2n*P*Q,r);
   }
   function parseIntervalSet(raw) {
     try {

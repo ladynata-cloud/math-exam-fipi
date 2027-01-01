@@ -49,9 +49,9 @@ nav.route{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
 <div id="build6"></div>
 <div id="maxValidation" class="proof" hidden>Ряды подходят. Все числа больше −120, оба максимума и кратность проверены.</div>
 <div class="question"><p>Что мы доказали, построив этот набор?</p><div class="choices"><button data-q="6" data-v="less">Только верхнюю оценку</button><button data-q="6" data-v="exact">Что 150 действительно достижимо</button></div><div id="f6" class="feedback" aria-live="polite"></div></div><details class="hint"><summary>Почему это важный шаг?</summary><p>В задачах на максимум нужно доказать две вещи: больше нельзя и указанное значение возможно. Одна оценка не гарантирует достижимость.</p></details></section>
-<section class="panel stage" data-stage="7"><div class="eyebrow">08 / Запись на экзамене и перенос навыка</div><h2 tabindex="-1">Теперь реши без лаборатории</h2><p>Запиши решение трёх пунктов на бумаге или в поле ниже. Обязательно обоснуй обе границы, а для пункта в — достижимость. При доступном хранилище черновик останется в этом браузере.</p><label for="proofText" class="sr">Твоё доказательство</label><textarea id="proofText" maxlength="8000" aria-describedby="proofHelp" placeholder="а) Пример…&#10;б) Ограничение…&#10;в) Верхняя оценка и пример…"></textarea><small id="proofHelp">Назови обе оценки для красных и синих карточек. Напиши, сколько карточек каждого цвета может быть, используя ≤ или слова «не более». Нужно хотя бы 80 знаков без пробелов. Сохраним первую версию для сравнения. Проверять доводы предстоит тебе.</small>
+<section class="panel stage" data-stage="7"><div class="eyebrow">08 / Запись на экзамене и перенос навыка</div><h2 tabindex="-1">Теперь реши без лаборатории</h2><p>Запиши решение трёх пунктов. Обоснуй обе границы, а для пункта в — достижимость. Для самостоятельного зачёта пройди шаги 1–7 и внеси свои оценки в поле ниже до проверки новой задачи. Без записи можно тренироваться с опорой. При доступном хранилище черновик останется в этом браузере.</p><label for="proofText" class="sr">Твоё доказательство</label><textarea id="proofText" maxlength="8000" aria-describedby="proofHelp" placeholder="а) Пример…&#10;б) Ограничение…&#10;в) Верхняя оценка и пример…"></textarea><small id="proofHelp">Назови обе оценки для красных и синих карточек. Напиши, сколько карточек каждого цвета может быть, используя ≤ или слова «не более». Нужно хотя бы 80 знаков без пробелов. При сверке с образцом или проверке новой задачи сохраним первую версию для сравнения. Проверять доводы предстоит тебе.</small>
 <div class="row"><button id="compareProof" class="primary" disabled>Сравнить свою запись с образцом</button><button id="skipProof">Показать образец без моей записи · с опорой</button></div>
-<div id="sample" class="proof" hidden><details id="snapshot"><summary>Моя первая запись</summary><p id="firstProof"></p></details><p><b>а)</b> Да. Например, синяя карточка 5; красные −6, −4, −2, 0, 2. Обе связи выполняются.</p><p>Пусть s и k — количества синих и красных карточек. Максимумы равны k и 2s соответственно. Поскольку среди красных имеется не более 60 неположительных и s положительных чётных чисел, <b>k ≤ s + 60</b>.</p><p><b>б)</b> Если k = s + 90, то s + 90 ≤ s + 60, то есть 90 ≤ 60, что неверно. Нет.</p><p><b>в)</b> Среди синих не более 24 неположительных и k/5 положительных чисел (k кратно 5). Поэтому s ≤ 24 + k/5, или 5s − 120 ≤ k. Вместе с k ≤ s + 60 имеем 4s ≤ 180, откуда s ≤ 45 и k ≤ 105. Итак, s + k ≤ 150.</p><p>Возьмём все кратные 5 от −115 до 105 (45 чисел) и все чётные от −118 до 90 (105 чисел). Максимумы 105 и 90 соответствуют условиям. Следовательно, 150 достижимо и является максимумом.</p><p><b>Ответ:</b> а) да; б) нет; в) 150.</p></div><div class="question"><div class="eyebrow">Новая задача · сначала попробуй сам</div><h3 style="margin-top:6px">А если заменить −120 на −80?</h3><p style="font-weight:400">Все остальные правила прежние: кратность 5 и 2, различность в каждом цвете, максимумы k и 2s. Найди наибольшее общее количество карточек и докажи достижимость.</p><div class="row"><input id="transferInput" inputmode="numeric" aria-label="Максимум для новой задачи" type="number" min="1" step="1" placeholder="Ответ"><button class="primary" id="checkTransfer">Проверить число</button></div><div id="f7" class="feedback" aria-live="polite"></div><details id="helpTransfer" class="hint"><summary>Подсказка к новой задаче</summary><p>Сколько неположительных чётных чисел строго больше −80? Сколько неположительных кратных 5? Построй две новые оценки.</p></details><details id="transferSolution" class="gone"><summary>Проверить своё доказательство</summary><p>k ≤ s + 40, s ≤ 16 + k/5. Тогда 5s − 80 ≤ k ≤ s + 40, поэтому s ≤ 30, k ≤ 70, s+k ≤ 100. Достижимость: синие −75, −70, …, 70 (30 чисел); красные −78, −76, …, 60 (70 чисел). Максимумы 70 и 60. Ответ: 100.</p><small>Автоматически проверяется только числовой ответ; доказательство нужно сравнить самостоятельно или показать учителю.</small></details>
+<div id="sample" class="proof" hidden><details id="snapshot"><summary>Моя первая запись</summary><p id="firstProof"></p></details><p><b>а)</b> Да. Например, синяя карточка 5; красные −6, −4, −2, 0, 2. Обе связи выполняются.</p><p>Пусть s и k — количества синих и красных карточек. Максимумы равны k и 2s соответственно. Поскольку среди красных имеется не более 60 неположительных и s положительных чётных чисел, <b>k ≤ s + 60</b>.</p><p><b>б)</b> Если k = s + 90, то s + 90 ≤ s + 60, то есть 90 ≤ 60, что неверно. Нет.</p><p><b>в)</b> Среди синих не более 24 неположительных и k/5 положительных чисел (k кратно 5). Поэтому s ≤ 24 + k/5, или 5s − 120 ≤ k. Вместе с k ≤ s + 60 имеем 4s ≤ 180, откуда s ≤ 45 и k ≤ 105. Итак, s + k ≤ 150.</p><p>Возьмём все кратные 5 от −115 до 105 (45 чисел) и все чётные от −118 до 90 (105 чисел). Максимумы 105 и 90 соответствуют условиям. Следовательно, 150 достижимо и является максимумом.</p><p><b>Ответ:</b> а) да; б) нет; в) 150.</p></div><div class="question"><div class="eyebrow">Новая задача · сначала попробуй сам</div><h3 style="margin-top:6px">А если заменить −120 на −80?</h3><p style="font-weight:400">Все остальные правила прежние: кратность 5 и 2, различность в каждом цвете, максимумы k и 2s. Найди наибольшее общее количество карточек и построй пример. Задай синий ряд и наибольшее красное число. Остальные красные получим с шагом 2.</p><div class="row"><input id="transferInput" inputmode="numeric" aria-label="Максимум для новой задачи" type="number" min="1" step="1" placeholder="Ответ"></div><div id="build7"></div><button class="primary" id="checkTransfer">Проверить число и построение</button><div id="f7" class="feedback" aria-live="polite"></div><details id="helpTransfer" class="hint"><summary>Подсказка к новой задаче</summary><p>Сколько неположительных чётных чисел строго больше −80? Сколько неположительных кратных 5? Построй две новые оценки.</p></details><details id="transferSolution" class="gone"><summary>Проверить своё доказательство</summary><p>k ≤ s + 40, s ≤ 16 + k/5. Тогда 5s − 80 ≤ k ≤ s + 40, поэтому s ≤ 30, k ≤ 70, s+k ≤ 100. Достижимость: синие −75, −70, …, 70 (30 чисел); красные −78, −76, …, 60 (70 чисел). Максимумы 70 и 60. Ответ: 100.</p><small>Автоматически проверяются число и пример. Доказательство сверь самостоятельно или покажи учителю.</small></details>
 <div id="writingCheck" hidden><h3>Проверь запись в тетради</h3>
 <label><input type="checkbox">Объяснено, откуда берутся обе оценки, включая ноль.</label>
 <label><input type="checkbox">Показано, почему большее значение невозможно.</label>
@@ -141,6 +141,8 @@ const done=new Set(Array.isArray(saved.done)?saved.done.filter(x=>Number.isInteg
 const vals=Array.from({length:13},(_,i)=>2*i-14);
 const selected=new Set(Array.isArray(saved.selected)?saved.selected.filter(x=>vals.includes(x)):[]);
 const state={
+ // Keep the old event IDs for an existing run. A reset starts a new attempt.
+ attempt:saved.attempt??(saved.done?'':Date.now()+'-'+Math.random().toString(36).slice(2)),
  stepErrors:{...saved.stepErrors},assistedSteps:{...saved.assistedSteps},
  firstProofSnapshot:typeof saved.firstProofSnapshot==='string'?saved.firstProofSnapshot:'',
  revisitDueAt:Number.isSafeInteger(saved.revisitDueAt)?saved.revisitDueAt:null,
@@ -155,7 +157,9 @@ function assisted(n){
 }
 for(const el of document.querySelectorAll('details.hint')){
  const n=+el.closest('.stage').dataset.stage;
- el.ontoggle=()=>{if(el.open)assisted(n)};
+ new MutationObserver(changes=>{
+  for(const change of changes)if(change.oldValue===null)assisted(n);
+ }).observe(el,{attributes:true,attributeFilter:['open'],attributeOldValue:true});
 }
 const writeBoxes=[...document.querySelectorAll('#writingCheck input')];
 const proofValues=Array.isArray(saved.checked)?saved.checked:[];
@@ -177,22 +181,29 @@ function store(){
    checked:writeBoxes.map(b=>b.checked),max:$('maxSInput').value,ans:$('transferInput').value,proof:$('proofText').value}));
  }catch(e){$('storageNote').hidden=false}
 }
+const passedThrough=n=>Array.from({length:n+1},(_,i)=>done.has(i)).every(Boolean);
 function record(n){
- const baseComplete=Array.from({length:7},(_,i)=>i).every(i=>done.has(i));
- if(privateCopy||!baseComplete||n<6||n===8&&!done.has(7))return;
- const used=Object.keys(state.assistedSteps).some(k=>+k<=n+1)||n>=7&&!state.firstProofSnapshot;
+ if(initializing||privateCopy)return;
+ const used=!passedThrough(n)||!proofReady(state.firstProofSnapshot)||
+  Object.keys(state.assistedSteps).some(k=>+k<=Math.max(8,n+1))||
+  (n===8&&(state.earlyRevisit||!state.revisitDueAt||Date.now()<state.revisitDueAt));
  window.ProfileStore?.record(19,{source:'lab',stage:['solo','transfer','revisit'][n-6],
-  correct:true,difficulty:'exam',assisted:used||n===8&&state.earlyRevisit,id:'cards:'+n});
+  correct:true,difficulty:'exam',assisted:used,id:'cards:'+n+(state.attempt?':'+state.attempt:'')});
+}
+function recordOriginal(){
+ // Step 8 contains the written part of the original problem.
+ if(passedThrough(6)&&(state.firstProofSnapshot||done.has(7)))record(6);
 }
 function feedback(n,msg,good){
  if(!good){clearStep(n);assisted(n)}
  const el=$('f'+n);el.textContent=msg;el.className='feedback '+(good?'good':'bad');
  if(good){
-  const fresh=!done.has(n);
   done.add(n);
-  if(n===7&&!state.revisitDueAt)state.revisitDueAt=Date.now()+72*3600000;
+  if(n>=7&&(!passedThrough(n)||!proofReady(state.firstProofSnapshot)))state.assistedSteps[n+1]=true;
+  if(passedThrough(7)&&!state.revisitDueAt)state.revisitDueAt=Date.now()+72*3600000;
   refresh();store();report();
-  if(fresh)record(n);
+  if(n<=7)recordOriginal();
+  if(n>=7)record(n);
  }
 }
 function refresh(){
@@ -209,7 +220,7 @@ function refresh(){
  $('skip').classList.toggle('gone',done.has(idx)||idx===last);
  const marked=Object.keys(state.assistedSteps);
  $('support').textContent=marked.length?'С опорой или после ошибки · шаги '+marked.join(', '):
-  done.size===stages.length?(state.firstProofSnapshot?'Самостоятельно с первой попытки':'Числа проверены. Сверь письменное решение.') : '';
+  done.size===stages.length?(proofReady(state.firstProofSnapshot)?'Самостоятельно с первой попытки':'Числа проверены. Сверь письменное решение.') : '';
 }
 function canRepeat(){return state.earlyRevisit||state.revisitDueAt&&Date.now()>=state.revisitDueAt}
 function countdown(){
@@ -217,7 +228,7 @@ function countdown(){
  const open=!!canRepeat();
  $('repeat').hidden=!open;$('countdown').hidden=open;
  const mins=Math.ceil((state.revisitDueAt-Date.now())/60000);
- $('timeLeft').textContent=state.revisitDueAt?'До повтора '+Math.floor(mins/60)+' ч '+mins%60+' мин. Досрочное решение не закрепляет тему.':'Заверши перенос на шаге 8. Через 72 часа проверь, помнишь ли метод.';
+ $('timeLeft').textContent=state.revisitDueAt?'До повтора '+Math.floor(mins/60)+' ч '+mins%60+' мин. Досрочное решение не закрепляет тему.':'Выполни первые восемь шагов. Через 72 часа проверь, помнишь ли метод.';
 }
 $('early').onclick=()=>{if(!canRepeat()){state.earlyRevisit=true;assisted(last)}countdown()};
 setInterval(countdown,30000);
@@ -244,10 +255,10 @@ $('reset').onclick=()=>{
  }
 };
 $('proofText').value=typeof saved.proof==='string'?saved.proof:'';
-function proofReady(){
- const s=$('proofText').value.replace(/\s/g,'').toLowerCase();
+function proofReady(value=$('proofText').value){
+ const s=value.replace(/\s/g,'').toLowerCase();
  return s.length>=80&&(/син[иияхуюе]/.test(s)||/s(?:≤|<=)/.test(s))&&(/красн/.test(s)||/k(?:≤|<=)/.test(s))
-  &&(s.match(/≤|>=|<=|≥|больше|менее|меньше|более|максим|превыш|мест/g)||[]).length>=2;
+  &&(s.match(/≤|>=|<=|≥|больше|менее|меньше|более|максимум|превыш|верхн[а-яё]*границ/g)||[]).length>=2;
 }
 function updateProof(){
  $('skipProof').hidden=proofReady()||!!state.firstProofSnapshot;
@@ -259,7 +270,7 @@ function compare(force){
  for(let i=0;i<7;i++)if(!done.has(i))state.assistedSteps[i+1]=true;
  if(force)assisted(7);
  else if(!state.firstProofSnapshot)state.firstProofSnapshot=$('proofText').value;
- refresh();store();
+ refresh();store();recordOriginal();
  $('sample').hidden=false;$('snapshot').hidden=!state.firstProofSnapshot;
  $('firstProof').textContent=state.firstProofSnapshot;
  $('skipProof').hidden=true;
@@ -318,30 +329,35 @@ function builder(n){
   label.textContent=title;input.type='number';input.id=id+n;input.value=values[id]??'';
   input.oninput=()=>{
    values[id]=input.value;
-   $('line'+n).replaceChildren();$('result'+n).textContent='';
-   if(n===6)$('maxValidation').hidden=true;else{$('repeatSolution').hidden=true;$('repeatSolution').open=false}
+   $('line'+n).replaceChildren();if(n!==7)$('result'+n).textContent='';
+   if(n===6)$('maxValidation').hidden=true;else if(n===8){$('repeatSolution').hidden=true;$('repeatSolution').open=false}
    clearStep(n);
   };
   label.append(input);panel.append(label);
  }
  root.append(panel);
+ if(n===7){
+  root.insertAdjacentHTML('beforeend','<div id="line7"></div>');
+  return;
+ }
  root.insertAdjacentHTML('beforeend','<button class="primary" id="buildButton'+n+'">Проверить оба ряда</button><div role="status" id="result'+n+'"></div><div id="line'+n+'"></div>');
  $('buildButton'+n).onclick=()=>validate(n);
 }
 function witness(n){
  const get=id=>$(id+n).valueAsNumber;
- const total=n===6?150:get('total'),s=get('s'),first=get('first'),step=get('step'),max=get('max');
- const limit=n===6?-120:-100;
+ const total=n===6?150:n===7?$('transferInput').valueAsNumber:get('total'),s=get('s'),first=get('first'),step=get('step'),max=get('max');
+ const limit=n===6?-120:n===7?-80:-100;
  if(![total,s,first,step,max].every(v=>Number.isInteger(v)&&Math.abs(v)<1000000)||total<2||total>300||s<1||s>=total)
   return {error:'Заполни поля целыми числами. Оставь места обоим цветам и проверь оценку общего числа карточек.'};
  const k=total-s;
  const blue=Array.from({length:s},(_,i)=>first+i*step);
  const red=Array.from({length:k},(_,i)=>max-2*(k-i-1));
- const error=checkCards(blue,red,total,limit)||(total!==122&&n===8?'Набор возможен. Проверь, удастся ли увеличить k до следующего кратного пяти или добавить синюю карточку.':'');
+ const error=checkCards(blue,red,total,limit)||((n===7&&total!==100)||(n===8&&total!==122)?'Набор возможен. Проверь, удастся ли увеличить k до следующего кратного пяти или добавить синюю карточку.':'');
  return {blue,red,error,limit,ok:!error};
 }
 function validate(n,restore=false){
- const {blue,red,error,limit,ok}=witness(n),line=$('line'+n);
+ if(n===8&&!restore&&!canRepeat())return;
+ const {blue,red,error,limit,ok=false}=witness(n),line=$('line'+n);
  line.replaceChildren();
  if(blue)for(const [name,row,d] of [['Синие',blue,5],['Красные',red,2]]){
   const group=document.createElement('div');group.className='sequence '+(d===2?'red':'blue');
@@ -359,37 +375,40 @@ function validate(n,restore=false){
   $('result'+n).textContent=error||'';
   $('result'+n).className=error?'feedback bad':'';
   $('f6').textContent='';
+ }else if(n===7){
+  if(!restore)feedback(n,error||'Максимум и пример верны. Объясни, почему большее значение невозможно.',ok);
+  $('transferSolution').classList.toggle('gone',!ok);
  }else{
   $('repeatSolution').hidden=!ok;
   if(!restore)feedback(n,error||'Верно! Построен набор из 122 карточек. Сверь верхнюю оценку.',ok);
  }
 }
-builder(6);builder(8);
+builder(6);builder(7);builder(8);
 $('checkTransfer').onclick=()=>{
- if($('transferInput').valueAsNumber!==100){
-  feedback(7,'Пока не получилось. Пересчитай доступные неположительные числа и совмести оценки.',false);
-  return;
- }
  if(!state.firstProofSnapshot&&proofReady())state.firstProofSnapshot=$('proofText').value;
- const result=state.firstProofSnapshot?'Теперь проверь доказательство и пример достижения.':'Проверено только число. Письменное решение сверь отдельно.';
- feedback(7,(state.assistedSteps[8]?'С опорой. ':'')+'Число верно. '+result,true);
- $('transferSolution').classList.remove('gone');
+ validate(7);
 };
 $('maxSInput').value=saved.max??'';
 $('transferInput').value=saved.ans??'';
 for(const [id,button,n] of [['maxSInput','checkMaxS',5],['transferInput','checkTransfer',7]]){
- $(id).oninput=()=>clearStep(n);
+ $(id).oninput=()=>{if(n===7)$('line7').replaceChildren();clearStep(n)};
  $(id).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$(button).click()}};
 }
 if(done.has(1)&&smallError())clearStep(1);
 if(done.has(5)&&$('maxSInput').valueAsNumber!==45)clearStep(5);
-for(const n of [6,8]){
+// An older draft may contain a correct total without the new −80 example.
+// Keep its text, answer and scheduled review, but require the missing construction.
+if(done.has(7)&&!saved.rows?.[7]){
+ done.delete(7);
+ state.assistedSteps[8]=true;
+ $('f7').textContent='Ответ из предыдущей версии сохранён. Дополни его примером для границы −80.';
+}
+for(const n of [6,7,8]){
  if(done.has(n)&&!witness(n).ok)clearStep(n);
  if(done.has(n))validate(n,true);
 }
-if(done.has(7)&&$('transferInput').valueAsNumber!==100)clearStep(7);
-if(done.has(7)&&!state.revisitDueAt)state.revisitDueAt=Date.now()+72*3600000;
-if(done.has(7)){$('transferSolution').classList.remove('gone');$('f7').textContent=state.assistedSteps[8]?'Число проверено с подсказкой.':'Число проверено.'}
+if(passedThrough(7)&&!state.revisitDueAt)state.revisitDueAt=Date.now()+72*3600000;
+if(done.has(7))$('f7').textContent='Число и пример проверены.';
 report();show(idx,false);initializing=false;
 if(!ProfileStore.persistent)$('storageNote').hidden=false;})();
 </script></body></html>

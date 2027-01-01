@@ -79,17 +79,28 @@ function long(t,[a,b,c,d,e]) {
     case 13: {
       const numbers=s=>parser.parseAngleSet(s).coefficients.map(v=>v.split('/').map(Number).reduce((a,b)=>a/b));
       const shift=numbers(t.text.match(/x − (.+?)\./)[1])[0];
-      const actual=numbers(data.base);
-      for (let i=0;i<24;i++) {
-        const x=i/12, angle=(x-shift)*Math.PI;
-        const cos=Math.cos(angle),sin=Math.sin(angle);
-        const match=t.kind==='factors'?close(sin*(2*cos-1),0):!close(sin,0)&&close(cos,.5);
-        assert.equal(actual.some(r=>close(r,x)),match);
+      const [_,expression,left,right,end]=t.text.match(/уравнение (.+?)\. Отберите корни на \[(.+?); (.+?)(\]|\))\./);
+      const fn=expression.includes(' / cos t')||expression.startsWith('cos t ·') ? 'sin' : 'cos';
+      const den=fn==='cos'?'sin':'cos';
+      const positive=expression.includes(' − 1) = 0')||expression.includes(' + '+fn+' t = 1')||expression.includes(' − 1/4)');
+      const sign=positive?1:-1;
+      const bounds=[Math.round(numbers(left)[0]*12),Math.round(numbers(right)[0]*12)+Number(end===']')];
+      for (const [field,l,r] of [['base',0,24],['selected',...bounds]]) {
+        const actual=numbers(data[field]);
+        const roots=[];
+        for (let i=l;i<r;i++) {
+          const x=i/12, angle=(x-shift)*Math.PI;
+          const value=Math[fn](angle), divisor=Math[den](angle);
+          const match=t.kind==='factors'?close(divisor*(2*value-sign),0):!close(divisor,0)&&close(value,sign/2);
+          if(match) roots.push(i);
+        }
+        assert.deepEqual(actual.map(x=>Math.round(x*12)),roots);
+        assert(actual.every((x,i)=>close(x,roots[i]/12)));
       }
       return;
     }
     case 14:
-      if(t.kind==='prism') assert(close(ratio,a/b)&&close(final,b/a));
+      if(t.kind==='prism') assert(close(ratio,a/Math.hypot(a,b))&&close(final,b/a));
       if(t.kind==='section') assert(close(ratio,b/a)&&close(final,b/Math.sqrt(3)));
       if(t.kind==='skew') assert(close(ratio,b/a)&&close(final,Math.sqrt(c*c-b*b)));
       return;
@@ -106,7 +117,11 @@ function long(t,[a,b,c,d,e]) {
       let debt=a, paid=0;
       if (t.kind==='annuity') {
         assert(close(ratio,a*(1+b/100)));
-        for(let i=0;i<3;i++) debt=debt*(1+b/100)-final;
+        const years=t.text.includes('четырьмя')?4:3;
+        for(let i=0;i<years;i++) {
+          assert(debt>0);
+          debt=debt*(1+b/100)-final;
+        }
         assert(close(debt,0));
       } else {
         const linear=t.kind==='linear';
@@ -142,12 +157,24 @@ function long(t,[a,b,c,d,e]) {
     }
     case 19: {
       const [r,mod,sum,other,limit]=t.kind==='odd'?[1,2,a*3,b,c]:t.kind==='board'?[1,a,b,c,d]:[a,b,c,d,e];
-      const witness=nums(data.c);
-      assert(new Set(witness).size===3 && witness.every(x=>x>0&&x%mod===r));
-      assert.equal(witness.reduce((s,v)=>s+v),sum);
+      const valid=(triple,total)=>new Set(triple).size===3 && triple.every(x=>x>0&&x%mod===r) &&
+        triple.reduce((s,v)=>s+v)===total;
+      const witness=nums(data.c), first=nums(data.a);
+      assert(valid(first,sum)&&t.verifyWitnessA(first));
       assert((other-3*r)%mod!==0 && +data.mod===mod);
+      assert.equal(data.possible,'yes');
+      assert.equal(data.next,'no');
+      // Enumerate all distinct triples compatible with the bound in part (c).
       let best=0;
-      for(let i=r;i<=limit;i+=mod) if(i>r+mod && i+r+r+mod<=limit) best=i;
+      for(let i=r;3*i<=limit;i+=mod) for(let j=i+mod;i+2*j<limit;j+=mod)
+        for(let z=j+mod;i+j+z<=limit;z+=mod)
+          if(t.kind==='residue-bound'||i+j+z===limit) best=Math.max(z,best);
+      const attained=witness.reduce((s,v)=>s+v);
+      assert(attained!==sum && attained<=limit && valid(witness,attained));
+      if(t.kind!=='residue-bound') assert.equal(attained,limit);
+      assert.equal(Math.max(...witness),best);
+      assert(t.verifyWitnessC(best,witness));
+      assert(!t.verifyWitnessA(witness)&&!t.verifyWitnessC(best,first));
       assert.equal(best,value('max'));
       return;
     }
