@@ -69,6 +69,9 @@ h1 em{font-style:normal;color:var(--green)}
 .lesson-formats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .format-card{border:1px solid var(--line);border-radius:var(--radius);padding:clamp(20px,3vw,32px);background:#fff}
 .format-card:nth-child(2){background:#eff4eb}
+#formats .format-card{display:flex;flex-direction:column}
+.format-action{margin-top:auto;padding-top:22px}
+.format-action .button{max-width:100%;text-align:center;text-wrap:balance}
 .lesson-rate{margin:12px 0 18px;color:var(--green);font-size:16px}
 .lesson-rate strong{font-size:clamp(24px,3vw,34px);margin-right:4px;white-space:nowrap}
 .training-models h3{font-size:clamp(21px,2.4vw,28px)}

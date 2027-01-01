@@ -1,7 +1,7 @@
 {
   "trainers/oge-task11-graphs-trainer.html": {
     "beforeSha256": "2c1ebad6ccb72b90dde6a3738fa7c5e103f82036971448f879c220e88c3c313d",
-    "afterSha256": "2a427924b03ce43a85348fc1cab9df234cf55bc8b5ca7209f119f4ca465ecc78",
+    "afterSha256": "c3b637978242eb398dbe685eb216a8c24daf5a7741f82a1a2c046bb34ec70df5",
     "scripts": [
       {
         "beforeSha256": "2e90bc35ebb393c35b862be7b440e3b8e98fb6d4b9b6afe1d2985ad8f61110d2",
@@ -111,6 +111,18 @@
       }
     ],
     "html": [
+      {
+        "before": "",
+        "after": "#ch-notice .math{white-space:normal}\n"
+      },
+      {
+        "before": "    <p>У каждой функции есть коэффициенты, которыми можно «покрутить» и сразу увидеть, что меняется в графике.\n      Ползунков ровно столько, сколько у функции коэффициентов: у прямой два (<span class=\"math\"><i>k</i></span> и <span class=\"math\"><i>b</i></span>),\n      у параболы три (<span class=\"math\"><i>a</i></span>, <span class=\"math\"><i>b</i></span>, <span class=\"math\"><i>c</i></span>),\n      у гиперболы один (<span class=\"math\"><i>k</i></span>), у корня два (сдвиги <span class=\"math\"><i>c</i></span> и <span class=\"math\"><i>d</i></span>).\n      Выбери семейство и подвигай ползунки — рядом тренажёр объясняет, что именно видно по формуле.\n      У параболы вдобавок есть вершина и игра «угадай до построения»: она самая хитрая, поэтому разобрана подробнее.</p>\n",
+        "after": "    <p data-i18n=\"constructor.intro\">Выбери семейство и двигай по одному ползунку. Следи, как меняются формула и график.\n      У прямой два ползунка (<span class=\"math\"><i>k</i></span> и <span class=\"math\"><i>b</i></span>),\n      у параболы три (<span class=\"math\"><i>a</i></span>, <span class=\"math\"><i>b</i></span>, <span class=\"math\"><i>c</i></span>),\n      у корня два (сдвиги <span class=\"math\"><i>c</i></span> и <span class=\"math\"><i>d</i></span>).\n      У гиперболы три ползунка. Меняй <span class=\"math\"><i>k</i></span>, чтобы увидеть, как меняются ветви.\n      Сдвигай график по горизонтали с помощью <span class=\"math\"><i>a</i></span>, по вертикали — с помощью <span class=\"math\"><i>b</i></span>.\n      У параболы вдобавок есть вершина и игра «угадай до построения»: она самая хитрая, поэтому разобрана подробнее.</p>\n"
+      },
+      {
+        "before": "            <div class=\"note\">Знаменатель <span class=\"math\"><i>x</i> \\u2212 <i>a</i></span> обращается в ноль при <span class=\"math\"><i>x</i> = <i>a</i></span> — там вертикальная асимптота.</div>\n",
+        "after": "            <div class=\"note\" data-i18n=\"constructor.hyperbola.denominator\">Знаменатель <span class=\"math\"><i>x</i> − <i>a</i></span> обращается в ноль при <span class=\"math\"><i>x</i> = <i>a</i></span> — там вертикальная асимптота.</div>\n"
+      },
       {
         "before": "      <p class=\"note\">Результаты сохраняются в этом браузере. Подсказка не снижает результат.</p>\n",
         "after": "      <p class=\"note\">Результаты сохраняются в этом браузере. Задача с подсказкой остаётся в тренировке. Для самостоятельной проверки возьми новый график без помощи.</p>\n"

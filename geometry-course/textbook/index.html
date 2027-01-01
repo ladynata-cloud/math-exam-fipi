@@ -5,6 +5,9 @@
 <link rel="canonical" href="https://mathexam.space/geometry-course/textbook/">
 <link rel="stylesheet" href="assets/style.css">
 <style>
+#catalog-retry{max-width:76rem;margin:1rem auto;padding:.85rem 1rem;background:#f1f8f3;border-radius:.75rem;display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;overflow-wrap:anywhere}
+#catalog-retry p{margin:0}
+#catalog-retry button{min-height:44px;white-space:normal}
 .grade-route{margin:1rem 0 2rem;max-width:76rem}.grade-route>details{border:1px solid #9db8a6;background:#f8fbf8}.grade-route>details>summary{font-size:1.18rem;color:#174d30}.grade-route details details{margin:.5rem 0}.grade-route-links{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}.grade-route-links a,.grade-route-pending{display:inline-flex;align-items:center;min-height:44px;padding:.4rem .65rem;border:1px solid #9db8a6;border-radius:.45rem;overflow-wrap:anywhere;max-width:100%}.grade-route-pending{border-style:dashed;color:#526057}.grade-route h4{margin:.7rem 0 .35rem;font-size:1rem}.grade-route a:focus-visible{outline:3px solid #dd951a;outline-offset:2px}
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
@@ -19,7 +22,7 @@
    <button hidden type="button" data-book-grade="8">8 класс · № 462–925</button>
    <a id="grade9-course" class="catalog-lesson-link" href="/school/atanasyan9/"><strong>9 класс · № 926–1431</strong></a>
   </div>
-  <p>Введи «№ 106» для поиска задачи или «п. 106» для поиска теоремы косинусов. В 9 классе можно начать с <a href="/school/atanasyan9/?chapter=10">векторов</a> или <a href="/school/atanasyan9/?chapter=11">координат</a>.</p>
+  <p><span id="number-help">Введи «№ 106» для поиска задачи или «п. 106» для поиска теоремы косинусов.</span> В 9 классе можно начать с <a href="/school/atanasyan9/?chapter=10">векторов</a> или <a href="/school/atanasyan9/?chapter=11">координат</a>.</p>
   <small>Повышенная трудность · <a href="/school/atanasyan9/?chapter=16#atanasyan-7-9-main-1431-part-1">№ 1431. Окружность девяти точек</a></small>
  </nav>
  <h2 id="angle-question">Как найти третий угол треугольника?</h2>
@@ -95,13 +98,10 @@
    const coverage = container.querySelector('.course-coverage');
    if (coverage) {
      coverage.textContent = coverage.textContent.replace('В учебнике 1431 номеров задач.', '7–8 классы.');
-     const note = coverage.nextElementSibling;
-     if (note?.matches('p')) note.textContent = note.textContent.replace(' Остальные материалы готовятся.', ' Задачи за 9 класс открываются отдельно.');
    }
    const notice = inventory.nextElementSibling;
    if (notice?.matches('.course-note')) {
-     notice.textContent = 'Каталог ещё дополняется. Для 9 класса введи номер задачи от 926 до ' + lastNumber +
-       ' или номер пункта с буквой «п», например «п. 106».';
+     notice.textContent = catalogText.ninth({first: chapters[0][1], last: lastNumber});
    }
    const parts = ninth.querySelectorAll('.chapter-inventory > p:first-of-type, :scope > p');
    chapters.forEach(([chapter, start, end], index) => {
@@ -163,20 +163,6 @@
  });
  window.addEventListener('DOMContentLoaded', () => {
    const panel = document.getElementById('me-atanasyan-entry');
-   if (!panel) return;
-   const title = panel.querySelector('#me-live-heading');
-   const fallback = panel.querySelector('.me-live-fallback');
-   const book = panel.querySelector('[data-open-book]');
-   const summary = panel.querySelector('summary');
-   if (!title?.nextElementSibling || !fallback || !book || !summary) return;
-   // Reuse the original search, routes and angle drawing in the public panel.
-   title.textContent = 'Найди задачу по номеру';
-   title.nextElementSibling.textContent = 'Атанасян и соавторы · базовый уровень · издание 2023 года';
-   const selection = entry.querySelector('#class-start');
-   const buttons = selection.querySelectorAll('[data-book-grade]');
-   const choices = selection.querySelector('.grade-route-links');
-   const oldLinks = book.parentElement;
-   choices.prepend(book);
    const form = entry.querySelector('#check-third-angle');
    const input = form.querySelector('input');
    const response = form.querySelector('[role="status"]');
@@ -195,6 +181,20 @@
      if (response.getBoundingClientRect().bottom > innerHeight - 80) response.scrollIntoView({block:'end'});
    });
    form.hidden = false;
+   if (!panel) return;
+   const title = panel.querySelector('#me-live-heading');
+   const fallback = panel.querySelector('.me-live-fallback');
+   const book = panel.querySelector('[data-open-book]');
+   const summary = panel.querySelector('summary');
+   if (!title?.nextElementSibling || !fallback || !book || !summary) return;
+   // Reuse the original search, routes and angle drawing in the public panel.
+   title.textContent = 'Найди задачу по номеру';
+   title.nextElementSibling.textContent = 'Атанасян и соавторы · базовый уровень · издание 2023 года';
+   const selection = entry.querySelector('#class-start');
+   const buttons = selection.querySelectorAll('[data-book-grade]');
+   const choices = selection.querySelector('.grade-route-links');
+   const oldLinks = book.parentElement;
+   choices.prepend(book);
    // Wait for grade-routes.js to mount the two native lists and reuse each one.
    function showGrades() {
      for (const button of buttons) {
@@ -237,13 +237,25 @@
 </script>
 <!-- angle-entry:end --></div>
 <noscript>Для интерактивных чертежей нужен JavaScript.</noscript>
-<script src="assets/math-text.js"></script><script src="assets/planar-viewer.js"></script><script src="assets/engine.js"></script>
+<script src="assets/math-text.js"></script><script src="assets/planar-viewer.js"></script><script src="assets/engine.js?v=20270101"></script>
 <script src="/assets/geometry-step-views.js"></script>
 <script src="assets/additional-lessons.js"></script>
 <script src="assets/grade-routes.js"></script>
 <script>
 'use strict';
-fetch('data/course.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Не удалось загрузить курс');return response.json();}).then(GeometryAdditionalLessons.forCourse).then(bundle=>{
+// Online catalog start
+const catalogText = {
+ ninth: ({first,last}) => 'В 9 классе найди задачу по номеру от ' + first + ' до ' + last + ' или введи номер пункта, например «п. 106».',
+ exampleHeading: 'Задача про углы и темы по классам',
+ unavailable: 'Не удалось открыть каталог. Задачу про углы можно решить здесь.',
+ retry: 'Загрузить каталог ещё раз',
+ pending: 'Открываем каталог…'
+};
+async function openCatalog() {
+ const response = await fetch('data/course.json', {cache:'no-cache',signal:window.AbortSignal?.timeout?.(30000)});
+ if (!response.ok) throw Error('catalog');
+ const bundle = await GeometryAdditionalLessons.forCourse(await response.json());
+// Online catalog end
  const prepared=GeometryStepViews.prepare(bundle),container=document.getElementById('textbook-app');
  window.textbookApp=GeometryTextbook.createApp(container,prepared);
  // A navigation error must not make the original reviewed textbook unavailable.
@@ -251,5 +263,58 @@ fetch('data/course.json',{cache:'no-cache'}).then(response=>{if(!response.ok)thr
    const verified=GeometryTextbook.inspectBundle(prepared.catalog,prepared.lessons,{sceneViewer:PlanarViewer});
    GeometryGradeRoutes.mount(container,prepared,window.textbookApp,verified.available);
  } catch (error) { console.warn('Не удалось построить оглавление по классам',error); }
-}).catch(()=>{document.getElementById('textbook-app').textContent='Материалы сейчас не удалось открыть. Попробуй обновить страницу.';});
+// Online retry start
+}
+// The angle activity works independently of the catalog and its search panel.
+window.addEventListener('DOMContentLoaded', async () => {
+ const app = document.getElementById('textbook-app');
+ const panel = document.getElementById('me-atanasyan-entry');
+ const search = panel?.querySelector('[data-open-book]');
+ const tip = document.getElementById('number-help');
+ const ranges = document.getElementById('book-number-ranges');
+ const heading = panel?.querySelector('#me-live-heading');
+ const originalHeading = heading?.textContent;
+ const notice = document.createElement('aside');
+ const message = document.createElement('p');
+ const retry = document.createElement('button');
+ notice.id = 'catalog-retry';
+ notice.setAttribute('data-nosnippet', '');
+ message.setAttribute('role', 'status');
+ retry.type = 'button';
+ retry.textContent = catalogText.retry;
+ notice.append(message, retry);
+ // The optional drawing may load later and hide this panel on lesson URLs.
+ // Keep the example open only until the next catalog request starts.
+ const keepExample = panel && new MutationObserver(() => {
+   if (panel.hidden) panel.hidden = false;
+ });
+ async function load() {
+   keepExample?.disconnect();
+   retry.disabled = true;
+   message.textContent = catalogText.pending;
+   try {
+     await openCatalog();
+     notice.remove();
+     if (search) search.hidden = false;
+     if (tip) tip.hidden = false;
+     if (ranges) ranges.hidden = false;
+     if (heading) heading.textContent = originalHeading;
+   } catch {
+     if (panel) {
+       panel.hidden = false;
+       keepExample.observe(panel, {attributes:true, attributeFilter:['hidden']});
+     }
+     if (search) search.hidden = true;
+     if (tip) tip.hidden = true;
+     if (ranges) ranges.hidden = true;
+     if (heading) heading.textContent = catalogText.exampleHeading;
+     message.textContent = catalogText.unavailable;
+     retry.disabled = false;
+     (panel || app).before(notice);
+   }
+ }
+ retry.addEventListener('click', load);
+ await load();
+}, {once:true});
+// Online retry end
 </script></body></html>

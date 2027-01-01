@@ -1,0 +1,23 @@
+{
+  "task": "AUDIT_LEARNING_20270101",
+  "files": {
+    "geometry-course/textbook/assets/engine.js": {
+      "beforeSHA256": "1c145dac74b5d3f9925b67c8fe1b676c0c351c5de43bc7bbf4ca3c712c47e907",
+      "afterSHA256": "1326ad6dce6088c0a780a19e5b4cfecd8fb3e6f2e298f9c432d2d7fb7dc74416"
+    },
+    "geometry-course/textbook/assets/grade7-board-engine.js": {
+      "beforeSHA256": "1f65f754649d87b67d430268e102033daf348c3034c28152300f781b2fed3023",
+      "afterSHA256": "e874ab6d38f25088bc85dc9020bdbd0d456f1039053d536f522016bc11c2bfdd"
+    }
+  },
+  "changes": [
+    {
+      "before": "  if(!coverage.inventoryComplete)view.append(el('p','Подробный каталог ещё дополняется. Полный курс не готов: доступные материалы перечислены ниже.',{class:'course-note'}));",
+      "after": "  const catalogCopy = {find: 'Введи номер задачи или выбери тему в оглавлении.'};\n  if(!coverage.inventoryComplete)view.append(el('p',catalogCopy.find,{class:'course-note'}));"
+    },
+    {
+      "before": "+coverage.available+'. Остальные материалы готовятся.'",
+      "after": "+coverage.available+'.'"
+    }
+  ]
+}

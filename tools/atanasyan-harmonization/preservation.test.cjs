@@ -117,6 +117,21 @@ for (const [file, edit] of Object.entries(review.files)) {
   assert.notEqual(edit.beforeSHA256, edit.afterSHA256, 'unchanged file in amendment: ' + file);
 }
 appendAmendments(review);
+// A web catalog wording change only. All other bytes, including the lesson
+// code used by the classroom projection, must match the reviewed engines.
+const notice = require('../geometry-textbook/catalog-notice.json');
+const personalEngine = 'geometry-course/textbook/assets/engine.js';
+const boardEngine = 'geometry-course/textbook/assets/grade7-board-engine.js';
+assert.equal(notice.task, 'AUDIT_LEARNING_20270101');
+assert.deepEqual(Object.keys(notice.files), [personalEngine, boardEngine]);
+const reviewedCatalogEngine = require('../geometry-textbook/catalog-notice.cjs');
+for (const [file, binding] of Object.entries(notice.files)) {
+  const bytes = fs.readFileSync(path.join(root, file));
+  assert.equal(hash(reviewedCatalogEngine(file, bytes)), binding.beforeSHA256);
+  assert.throws(() => reviewedCatalogEngine(file, Buffer.concat([bytes,Buffer.from(' ')])));
+  assert.throws(() => reviewedCatalogEngine('unrelated.js', bytes));
+}
+appendAmendments(notice);
 assert.deepEqual(baseline.groups.map(group => group.group), ['geometry_textbook', 'first_steps', 'legacy_trainers', 'stereo_textbook', 'literacy', 'ege_bridge']);
 function filesAt(relative) {
   const name = path.join(root, relative);

@@ -22,3 +22,55 @@
 .trainer .panel-label .status{padding:1px 6px;font-size:11px;font-weight:600;white-space:normal;line-height:1.2;text-align:left}
 .trainer .panel-label .mirror-row .btn{font-size:11px;padding:3px 7px;min-height:28px}
 @media(max-width:720px){.trainer .head{padding:8px 12px}.trainer .panel-heading{gap:6px}}
+
+/* Lesson catalogue. Long textbook names must not set the dialog's width. */
+.picker-dialog {
+  max-width:calc(100% - 24px);
+  max-height:calc(100dvh - 32px);
+  overscroll-behavior:contain;
+}
+.picker-dialog .picker-filters {
+  grid-template-columns:minmax(0, .8fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+  margin:14px 0 0;
+}
+.picker-query {grid-column:1/-1}
+.picker-filters > div {min-width:0}
+.picker-dialog label {font-weight:600;color:#44516a;overflow-wrap:anywhere}
+.picker-filters input,.picker-filters select {display:block;text-overflow:ellipsis}
+.picker-filters select:has(option:checked:not([value=""])) {border-color:#85aaf4;background-color:#f4f8ff;color:#1e428b}
+.picker-dialog .board-courses {margin:12px 0 4px;gap:6px}
+.picker-dialog .board-courses[hidden],.picker-dialog #pickerMore[hidden] {display:none}
+.picker-dialog #pickerHistory {font-size:13px;font-weight:600;color:#44516a}
+.picker-dialog #pickerMore {grid-column:1/-1}
+.picker-dialog .picker-results {scroll-padding-block:4px;scrollbar-gutter:stable}
+.picker-dialog .board-courses .btn {font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.picker-dialog .board-courses [aria-pressed=true] {background:var(--blue-soft);border-color:#85aaf4;color:#1e428b}
+.picker-summary {display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.picker-summary .picker-count {margin:0 auto 0 0;color:#44516a;overflow-wrap:anywhere}
+.picker-summary button {
+  display:block;border:0;padding:6px 9px;border-radius:7px;background:transparent;
+  font:inherit;font-size:13px;font-weight:600;color:#1e55b3;cursor:pointer;
+  min-height:36px;min-width:0;overflow-wrap:anywhere;
+}
+.picker-summary button:disabled {cursor:default;color:var(--muted)}
+.picker-summary button:enabled:hover,.picker-summary button[data-recent=true] {background:var(--blue-soft)}
+.picker-notice {font-size:14px;color:#83541a;margin:4px 0 10px}
+.picker-dialog .picker-results {margin:4px 0 10px}
+.picker-item:focus-visible {outline:2px solid var(--blue);outline-offset:-3px}
+.picker-dialog .recent-trainers {gap:5px;margin:4px 0 0;font-weight:400}
+.picker-dialog .recent-item {min-height:32px}
+.picker-dialog .recent-item:first-child {max-width:230px}
+@media (max-width:720px) {
+  .picker-dialog {max-height:calc(100dvh - 20px);padding:12px}
+  .picker-dialog header {gap:6px}
+  .picker-dialog h2,.picker-dialog .btn {white-space:normal;overflow-wrap:anywhere}
+  .picker-dialog .picker-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+  .picker-filters select {padding-inline:6px;font-size:15px}
+  .picker-filters label {margin-bottom:2px}
+  .picker-dialog .board-courses {margin:10px 0 2px;gap:4px}
+  .picker-dialog .board-courses .btn {padding:6px 7px;min-height:36px}
+  .picker-summary button {min-height:40px;padding-inline:5px}
+  .picker-dialog .picker-results {max-height:clamp(175px,32dvh,310px)}
+  .picker-dialog .recent-item {max-width:100%;min-height:36px}
+  .picker-dialog .recent-item:first-child {max-width:100%}
+}

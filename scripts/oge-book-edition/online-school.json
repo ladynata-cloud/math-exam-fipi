@@ -8,151 +8,199 @@
   "pages": {
     "trainers/oge-task9-equations.html": {
       "before": "00ca209924a4df56cd99c1021bf3ec1d49790833b681faa4a45ce3cd4b1e92b5",
-      "after": "6c060ad81a3dc87e67b5005dff6002e31f3decf7a15fd66f2f808a2ca16ecc6e",
+      "after": "261bd7396d80f045f3b5ff71d509864a9834a63cfb35c43e726aaa0a8049af04",
       "changes": [
         {
-          "offset": 280029,
+          "offset": 292249,
+          "length": 199,
+          "sha256": "a915bffc09d6d7fe593432c71e6b808d21e0143180cb394e1626a1f787882ed7",
+          "original": "  root.appendChild(head);\n  const list=document.createElement('div'); list.className='card';\n  list.innerHTML='<h3 style=\"margin-top:2px\">Разбор зачёта"
+        },
+        {
+          "offset": 287380,
+          "length": 4233,
+          "sha256": "0a7cb2cfd3e781539ea312a85cdef684a7e15e0b4fbc3c9ed03872d1a517eec7",
+          "original": "function finishQuiz9(root,quiz,res){"
+        },
+        {
+          "offset": 281100,
           "length": 296,
           "sha256": "5e402b65271f88d303440a1f11e7bce2d040a3ccb745964fd075fbdea309719f",
           "original": "    onHint(explicit){ if(explicit)recordHelp('hint');else st.hinted=true; helped(); },\n    onShow(explicit){ if(explicit)recordHelp('shown');else st.shown=true; helped(); },\n"
         },
         {
-          "offset": 279827,
+          "offset": 280898,
           "length": 111,
           "sha256": "aae7013d2e63630c0071014228cba15229562df5a56d2e7b9eb2ee4024fb908a",
           "original": "  const hooks={note:true,\n"
         },
         {
-          "offset": 279198,
+          "offset": 280269,
           "length": 288,
           "sha256": "88569b405d8f5277216a4d6ed4373b5d0f85e91bcf94de3613bfc23e0f9fc408",
           "original": "    if(res.ok){ a._input.readOnly=true;bCheck.disabled=true;fb.className='fb good'; fb.innerHTML=(res.msg?res.msg+' ':'')+'✓ верно'; markSolved(); }\n"
         },
         {
-          "offset": 278955,
+          "offset": 280026,
           "length": 148,
           "sha256": "919b62e26e3127eea388eaeb23e55cf7947ac12d99f193a74036a006dc07c337",
           "original": "  function miss(){\n    if(!st.verdict&&!st.shown&&marathonHelp()[t.id]!=='shown'){ st.verdict='miss'; CP.mlog(t.fam,false); }\n  }\n"
         },
         {
-          "offset": 278769,
+          "offset": 279840,
           "length": 182,
           "sha256": "a80ca6179687ca6726b3bc6c61637199a0c013a389848d7122d7130d53e017a8",
           "original": "    if(!st.shown&&!st.counted){ st.counted=true; CP.solvedOne(t.fam); if(!st.verdict){ st.verdict='ok'; CP.mlog(t.fam,true); } }\n    onProgress&&onProgress();\n"
         },
         {
-          "offset": 278646,
+          "offset": 279717,
           "length": 71,
           "sha256": "fa0017d4753ff12eee7ba67009989c52ad00cadfd89cb1f001c98db770ce5d55",
           "original": "      if(!st.hinted&&!st.shown)maraState.clean.add(t.id);\n"
         },
         {
-          "offset": 278333,
+          "offset": 279404,
           "length": 120,
           "sha256": "257a3ef91c0864fbf5d59ef2bd758dca16f9c77aef1e97adb66aafd549bf8969",
           "original": "      maraState.shown.add(t.id); card.classList.add('shown'); sealSteps(); onProgress&&onProgress(); return;\n"
         },
         {
-          "offset": 274744,
+          "offset": 275815,
           "length": 1717,
           "sha256": "1db5d5a210e0ca8766ecbfb82f602e1f8219440ee70e309ef8615cedefa98f3f",
           "original": ""
         },
         {
-          "offset": 269615,
+          "offset": 270686,
           "length": 187,
           "sha256": "c32bb12391bc8340a65291ed339a589310dbb29d7aa666c624403355aa2651a4",
           "original": "      '<span>· без подсказок: <b>'+cleanN+'</b></span>'+(shownN?'<span>· показан разбор: <b>'+shownN+'</b></span>':'')+'</div>'+\n"
         },
         {
-          "offset": 263849,
+          "offset": 267363,
+          "length": 239,
+          "sha256": "f2abf7797f93a10e1fd212b4c41ea989c8775fe51fe43a49420592a5d76a36a3",
+          "original": "next.addEventListener('click',()=>renderGenTask(item,card));nextRow.appendChild(next);card.appendChild(nextRow);"
+        },
+        {
+          "offset": 264793,
           "length": 156,
           "sha256": "8bb55df32193eb5c1fbffcc478586138f1417250542623dd93cffbde4a155081",
           "original": "    if(result.ok){hooks.onComplete();feedback.className='fb good generated-feedback';feedback.textContent=hooks.wasShown()?'Верно. Были показанные шаги — задача в счёт решённых не идёт.':'✓ Верно';}\n"
         },
         {
-          "offset": 256901,
-          "length": 298,
-          "sha256": "b5f46e34b84b6f7e3668b054e1f19e9d086adccfb1bdc5ae52ab43acbf99c60f",
+          "offset": 263119,
+          "length": 65,
+          "sha256": "c07f40e693a34139eac131c12eaf04804f4326a794c58267ed1576112dccf9e7",
+          "original": "  const hooks=stepHooks(task);\n  const qEl="
+        },
+        {
+          "offset": 262137,
+          "length": 165,
+          "sha256": "bb58f91d2d6b488a3101a16ad0c03acd555e9240abedd649160d0db1b5126ff1",
+          "original": "  if(item.review){\n    if(!CP.openTypes()"
+        },
+        {
+          "offset": 257670,
+          "length": 327,
+          "sha256": "828a9e5e639ec8956687a109987041225590c4b6cc4c41ec43121a0d3f6011fc",
           "original": "    onHint(){},\n    onComplete(){if(rec.completed)return;rec.completed=true;if(rec.done||rec.shown)return;rec.done=true;CP.solvedOne(task.fam);if(!rec.missed)CP.mlog(task.fam,true);}};\n"
         },
         {
-          "offset": 256588,
+          "offset": 257549,
+          "length": 68,
+          "sha256": "fcdac408cd6b3bb3ccb4c6ea025c137d5ecad770f40ac4c0645457e096b3585e",
+          "original": "rec.missed=true;CP.mlog(task.fam,false);"
+        },
+        {
+          "offset": 257329,
           "length": 80,
           "sha256": "b769e08a41e88200d7cc696c754ba44d0f07a58751a3de2db3a95ccefe20d17b",
           "original": "  const rec={missed:false,shown:false,done:false,completed:false};\n"
         },
         {
-          "offset": 255912,
+          "offset": 257293,
+          "length": 35,
+          "sha256": "cff4763c313ebf8435ebcf3f97f87e0723528656daf0964ad96e733f16469e57",
+          "original": "function stepHooks(task){"
+        },
+        {
+          "offset": 256643,
           "length": 650,
           "sha256": "ca2357e579a38d22f94c2aa05fb8650f1c7a849a4e226fd257605bc71e830480",
           "original": ""
         },
         {
-          "offset": 254076,
+          "offset": 254807,
           "length": 49,
           "sha256": "7d62960f21da9e273368e2b1e3c2aa1377f890f7b9e11e4f6982a49bd41d84b1",
           "original": "  return {ok:false,msg:'Пока не сходится. Открой «Хочешь подсказку?» и попробуй решить по шагам.'};\n"
         },
         {
-          "offset": 253766,
+          "offset": 254497,
           "length": 212,
           "sha256": "2cbb0515000b616f8ddf02b0a30081569e19fbde78ff4d72aaf3933e232e23a8",
           "original": ""
         },
         {
-          "offset": 253292,
+          "offset": 254023,
           "length": 120,
           "sha256": "29ec7900f485ff14e1bec27cbdd2f9c415bb29db1063aba863be8f0057ce071c",
           "original": ""
         },
         {
-          "offset": 248555,
+          "offset": 249286,
           "length": 4574,
           "sha256": "043fa01428b06d47adbda26acc0f591a8d2ff9ac323cf6ba784a5c4229b58de3",
           "original": ""
         },
         {
-          "offset": 248172,
+          "offset": 248903,
           "length": 172,
           "sha256": "412457b876064c6b8f07a2963fc87261ced69f687e22fb088c57de240a171dfb",
           "original": "      o.m='Это второй корень: у уравнения корни '+numHTML(sol.roots[0])+' и '+numHTML(sol.roots[1])+', а по условию нужен '+askWord(t)+'.';\n"
         },
         {
-          "offset": 247415,
+          "offset": 248146,
           "length": 190,
           "sha256": "ab64627e62e35c2bf56b5cd4209c1cb2f5513bab258d48805658d5189ed7b6d4",
           "original": "    sign:'Верное по модулю, но знак не тот. Проверь знаки.'};\n"
         },
         {
-          "offset": 209074,
+          "offset": 209805,
           "length": 170,
           "sha256": "1f8e732ca8424d6bed887c0bb6aa499acc5ffc438f05974d64293882d3d49cab",
           "original": "      done.innerHTML=prior==='shown'&&!tally.shown?'Готово. Ранее ты уже открывал шаг этой задачи.':\n"
         },
         {
-          "offset": 208070,
+          "offset": 208801,
           "length": 371,
           "sha256": "5855bbda43d7104de08ce0937b7d38b8fd523a9821cd014258fb627b82de914a",
           "original": "    note.textContent='Подсказки ничего не отнимают. «Показать шаг» открывает результат ступени — после этого задача в счёт решённых не пойдёт (промахом это не считается). Ответ задачи — на последней ступени.';\n"
         },
         {
-          "offset": 176386,
+          "offset": 177117,
           "length": 84,
           "sha256": "da73c0da23fad9c06af4229f9643f97e28c3503a46426cac083f353b9d951ece",
           "original": "  inp.className='ans'+(cls?' '+cls:''); if(ph)inp.placeholder=ph;\n"
         },
         {
-          "offset": 47191,
+          "offset": 47922,
           "length": 37,
           "sha256": "12bc1dbfbcc0bd808f5bf9d82455a35bd2484af0b114ead4376f1e8b5acdd842",
           "original": "  if(!s)return null;\n"
         },
         {
-          "offset": 38254,
+          "offset": 38985,
           "length": 181,
           "sha256": "00135c104d97d040bfe08889d844b8794d1d8979f6f8fe08b9dd7eb79efe3c5f",
           "original": "    const next=document.createElement('button');next.type='button';next.className='btn minimal-next';next.textContent='Другое задание →';nav.appendChild(next);\n"
+        },
+        {
+          "offset": 20846,
+          "length": 770,
+          "sha256": "87608c045ae1ff5f54094e08d03b4d728aed89317cccca85699098dafc1c5b31",
+          "original": "/* A term and its sign travel together;"
         }
       ]
     },

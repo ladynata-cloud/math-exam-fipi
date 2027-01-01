@@ -1,11 +1,18 @@
 import fs from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import path from 'node:path';
+import reviewedCatalogEngine from '../tools/geometry-textbook/catalog-notice.cjs';
 import supplements from '../geometry-course/textbook/assets/additional-lessons.js';
 
 // Only the exported geometry copy is adapted. Published sources, lesson banks,
 // storage namespaces and the classroom board contracts stay byte-identical.
 export function prepareGeometryFolder(root, sourceDir, packageDir) {
+  // Keep the archived catalog copy byte-identical to its reviewed release.
+  for (const name of ['engine.js', 'grade7-board-engine.js']) {
+    const file = path.join(packageDir, 'textbook/assets', name);
+    const original = reviewedCatalogEngine('geometry-course/textbook/assets/' + name, fs.readFileSync(file));
+    fs.writeFileSync(file, original);
+  }
   const relative = name => path.relative(packageDir, name).split(path.sep).join('/');
   const htmlFiles = [];
   function visit(folder) {

@@ -6,14 +6,14 @@
   <title>Петерсон, 6 класс, часть 1 — задачи и решения по шагам | MathExam</title>
   <meta name="description" content="Разборы № 1–497 первой части учебника Дорофеева и Петерсон. Сохранение шагов, письменных решений и тренировка с новыми условиями.">
   <link rel="canonical" href="https://mathexam.space/school/peterson6/textbook/">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=20270101">
   <script defer src="../math.js"></script>
   <script defer src="engine.js"></script>
   <script defer src="ui.js"></script>
   <script defer src="/trainers/peterson6-workshop/generators.js"></script>
   <script defer src="analogues.js"></script>
   <script defer src="companion.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=20270101"></script>
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
@@ -22,7 +22,38 @@
   <a class="skip" href="#main">К заданию</a>
   <header class="sitebar"><a class="brand" href="/">Math<span>Exam</span></a><nav aria-label="Навигация курса"><a href="#map">Учебник</a><a href="/trainers/peterson6-workshop/">Тренировка по темам</a><a href="#progress">Мой прогресс</a><a id="board-link" href="/trainers/trainer-board.html?trainer=%2Ftrainers%2Fpeterson6-textbook.html%23map">Общая доска ↗</a></nav></header>
   <div id="storage-warning" role="status"></div>
-  <main id="main"><p class="loading">Открываем учебник…</p><noscript>Для сохранения шагов и проверки ответов включите JavaScript.</noscript></main>
+  <aside id="book-status" aria-live="polite" data-nosnippet hidden></aside>
+  <main id="main">
+    <section id="book-entry" aria-labelledby="book-title">
+      <span class="eyebrow">Дорофеев и Петерсон · часть 1</span>
+      <h1 id="book-title">Учебник Петерсон · 6 класс</h1>
+      <p data-copy="book.intro">Найди номер в первой части учебника. Сверь свой ответ или разбери решение по шагам.</p>
+      <div class="workspace">
+        <section class="card" aria-labelledby="contents-title">
+          <h2 id="contents-title" data-copy="book.contents">Задания по темам</h2>
+          <ol class="book-topics">
+            <li data-first="1" data-last="175"><b>№ 1–175</b> <span data-copy="book.logic">Высказывания, отрицания и переменные</span></li>
+            <li data-first="176" data-last="307"><b>№ 176–307</b> <span data-copy="book.numbers">Дроби, движение по реке и среднее арифметическое</span></li>
+            <li data-first="308" data-last="497"><b>№ 308–497</b> <span data-copy="book.percent">Проценты, простой и сложный рост</span></li>
+          </ol>
+          <a href="/trainers/peterson6-workshop/" data-copy="book.practice">Потренироваться на других числах</a>
+        </section>
+        <section id="book-example" class="card" aria-labelledby="strip-question">
+          <h2 id="strip-question" data-copy="strip.question">Сколько процентов ленты закрашено?</h2>
+          <div class="book-strip" role="img" aria-label="Из четырёх равных частей закрашены три" data-copy="strip.description">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <details>
+            <summary data-copy="strip.action">Проверить по частям</summary>
+            <p data-copy="strip.one">Вся лента — 100 %. В одной из четырёх равных частей 100 % : 4 = 25 %.</p>
+            <p data-copy="strip.three">Закрашены три части. Вместе они занимают 25 % · 3 = 75 % ленты.</p>
+          </details>
+          <p><a href="/topics/procenty/" data-copy="strip.next">Как найти процент от числа</a></p>
+        </section>
+      </div>
+      <noscript><p data-copy="book.offline">Для поиска по номеру, сохранения шагов и проверки ответов включи JavaScript.</p></noscript>
+    </section>
+  </main>
   <footer>Г. В. Дорофеев, Л. Г. Петерсон. Математика, 6 класс, часть 1. БИНОМ, 2019. Авторские разборы MathExam к печатным номерам. <a href="../">Тематический курс</a> · <a href="/trainers/maxim-peterson6/">Максим: движение и проценты</a></footer>
   <dialog id="source-dialog" aria-labelledby="source-title"><div class="dialog-head"><h2 id="source-title">Условие</h2><button id="close-source" class="secondary" type="button">Закрыть</button></div><div id="source-large"></div></dialog>
 </body>

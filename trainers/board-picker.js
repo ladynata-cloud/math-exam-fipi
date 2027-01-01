@@ -154,23 +154,117 @@ function petersonSelection(url, registered, origin) {
 function canonical(value){const u=new URL(normalize(value),location.href);u.searchParams.delete('seed');return u.origin===location.origin?u.pathname+u.search+u.hash:u.href;}
 function error(message){const el=document.getElementById('pickerError');if(el){el.textContent=message;el.hidden=false;}}
 function clearError(){const el=document.getElementById('pickerError');if(el)el.hidden=true;}
+// Catalogue facets describe the existing public materials only. Opening a result
+// still goes through exactly the same URL, registry and role checks as before.
+const pickerText={
+ grade:'Класс',subject:'Предмет',book:'Учебник',searchHint:'Например, углы или ОГЭ №9',
+ allGrades:'Все классы',allSubjects:'Все предметы',allBooks:'Все учебники',allGroups:'Все разделы',
+ gradeName:'{number} класс',college:'Колледж',ungraded:'Без класса',
+ subjects:{math:'Математика',algebra:'Алгебра',geometry:'Геометрия',statistics:'Вероятность и статистика',informatics:'Информатика'},
+ books:{atanasyan:'Атанасян',vilenkin:'Виленкин',makarychev:'Макарычев',merzlyak:'Мерзляк',mordkovich:'Мордкович',
+  muravin:'Муравин',peterson:'Петерсон',pogorelov:'Погорелов',tyurin:'Тюрин',yashchenko:'Ященко'},
+ recentLabel:'Недавно открывали',reset:'Сбросить',recent:'Недавние',all:'Весь каталог',count:'Найдено: {count}',
+ empty:'Ничего не найдено. Измените запрос или сбросьте фильтры.',
+ noRecent:'Здесь появятся занятия, которые вы откроете на этой доске.',
+ fallback:'Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.'
+};
+const searchKey=value=>value.toLocaleLowerCase('ru').replace(/ё/g,'е');
+const gradeName=grade=>pickerText[grade]||pickerText.gradeName.replace('{number}',grade);
+const schoolGrades=Array.from({length:11},(_,i)=>String(i+1));
+// Multi-year courses have finer-grained, stable lesson keys. Keep these in
+// sync with geometry-course/data/course.json and equations/data.js (tested).
+const atlasGrades=new Map();
+for(const [grade,ids] of Object.entries({
+ 7:'segments angles equality length measure-angle perpendicular triangle-sas cevians triangle-signs compass parallels parallel-angles triangle-angles right-triangle distance angle-locus perp-locus chords-tangent triangle-circles axis',
+ 8:'polygons parallelogram trapezoid rectangle rhombus central area-basics area-parallelogram area-triangle area-trapezoid pythagoras heron similarity similarity-signs midline centers projections similarity-measure trig-right circle-position inscribed chord-angles cyclic-quad',
+ 9:'vectors vector-add vector-scale vector-basis coordinates line-circle-equations trig-circle area-sine sine-rule cosine-rule solve-triangle dot-product regular-polygons circle-metric movement translation-rotation symmetry-method polygon-similarity homothety similarity-method'
+}))for(const id of ids.split(' '))atlasGrades.set('/geometry-course/atlas/'+id+'.html',grade);
+const equationGrades=new Map();
+for(const [grades,ids] of [
+ [['2','3'],'add subtract subtrahend'],[['3','4'],'multiply divide'],[['5','6'],'signed linear'],[['6','7'],'both'],
+ [['7'],'brackets fractions identity'],[['8'],'product square'],[['8','9'],'quadratic'],[['9'],'rational']
+])for(const id of ids.split(' '))equationGrades.set('/equations/#'+id,grades);
+
+function gradesFor({href,title,group}){
+ if(atlasGrades.has(href))return [atlasGrades.get(href)];
+ if(equationGrades.has(href))return equationGrades.get(href);
+ const atlas=/^\/geometry-(?:merzlyak|pogorelov)\/atlas\/\w+-(?:base|advanced)-([789])-/.exec(href);
+ if(atlas)return [atlas[1]];
+ const label=group+' '+title;
+ const explicit=/(?:^|\D)(1[01]|[1-9])(?:[–-](1[01]|[1-9]))?\s+класс/i.exec(label);
+ if(explicit)return schoolGrades.slice(Number(explicit[1])-1,Number(explicit[2]||explicit[1]));
+ const school=/^\/trainers\/(?:muravin|merzlyak|makarychev)([789])\b/.exec(href);
+ if(school)return [school[1]];
+ if(group.startsWith('Колледж')||/1 курс/.test(title))return ['college'];
+ if(/ОГЭ/.test(label))return ['9'];
+ if(/ЕГЭ|ДВИ|Старшие классы|Стереометрия|Мордкович|10–11/.test(label)||href.startsWith('/trainers/dvi/'))return ['10','11'];
+ if(/7–9/.test(label))return ['7','8','9'];
+ if(/5–6/.test(label)||group==='Математическая база / проценты')return ['5','6'];
+ if(group==='Отрицательные числа')return /неравенств/i.test(title)?['7','8']:['6'];
+ return ['ungraded'];
+}
+function textbookFor({href,title}){
+ if(/^\/geometry-course\/|^\/stereo-course\/(?:#|textbook|$)|\/geometry7-practice\.html/.test(href)||/Атанасян/i.test(title))return 'atanasyan';
+ if(href==='/school/')return 'vilenkin';
+ if(href==='/geometry-merzlyak/')return 'merzlyak';
+ if(href==='/geometry-pogorelov/')return 'pogorelov';
+ if(/^\/ege-profil\/circle\//.test(href))return 'mordkovich';
+ const author=/(?:\/|course=)(atanasyan|vilenkin|makarychev|merzlyak|muravin|peterson|pogorelov|tyurin|yashchenko)/.exec(href);
+ if(author)return author[1];
+ if(href.startsWith('/school/m9-exercises/'))return 'makarychev';
+ return '';
+}
+function subjectsFor({href,group,title},book){
+ const label=group+' '+title;
+ if(/информатик|тьюринг|python/i.test(label)||/informatics|ege-inf|yandex-task15|recursion_ladder/.test(href))return ['informatics'];
+ // Avoid matching an algebraic progression as geometry, or a triangle
+ // inequality as algebra. Prefer a course's own subject over keywords.
+ if(/^(?:Геометрия|Стереометрия|Мерзляк · геометрия)/.test(group)||/^\/geometry-/.test(href))return ['math','geometry'];
+ if(['makarychev','mordkovich','muravin'].includes(book)||/алгебра|тригонометрия/i.test(group)&&!group.startsWith('ОГЭ'))return ['math','algebra'];
+ if(/вероятност|статистик|случайные величины/i.test(label)||/probability|tyurin-statistics/.test(href))return ['math','statistics'];
+ const subjects=['math'];
+ if(/геометри|планиметри|стереометри|треугольник|биссектрис|смежные углы|вертикальные углы|окружность|теорема пифагора/i.test(label)||
+  /oge-task2[345]-|#lesson\/(?:geo-|vec-)|^(?:\/trainers\/)?ege-profile-vectors|yashchenko-lines|geometry.statements|midpoint/.test(href)||
+  /ЕГЭ база (?:№)?(?:9|10|11|12|13)\b/.test(title)||
+  /#lesson\/(?:v[56]f-)?(?:angle|segment|area|perimeter|volume|triangle|circle|coordinate|symmetry|shapes|parallel|perpendicular)/.test(href))subjects.push('geometry');
+ if(/алгебра|уравнени|неравенств|функци|прогресси|логарифм|производная|тригонометри|квадратные корни|подобны[ех] слагаем/i.test(label)||
+  /#lesson\/(?:v[56]f-)?(?:trig-|algebra-|equation|expression|brackets|like)/.test(href))subjects.push('algebra');
+ return subjects;
+}
+function indexedEntry(row,key){
+ // The same 70 activities have both a course URL and a board wrapper.
+ const group=['Геометрия 7','7 класс · геометрия'].includes(row.group)?'Геометрия / 7 класс':row.group;
+ const entry={...row,group,key};
+ entry.grades=gradesFor(entry);
+ entry.book=textbookFor(entry);
+ entry.subjects=subjectsFor(entry,entry.book);
+ entry.search=searchKey([row.title,row.group,group,row.href,pickerText.books[entry.book],
+  ...entry.grades.map(gradeName),...entry.subjects.map(id=>pickerText.subjects[id])].join(' '));
+ return entry;
+}
+
 function mount(options){
  const $=id=>document.getElementById(id),dialog=$('trainerPicker'),search=$('pickerSearch'),group=$('pickerGroup'),results=$('pickerResults'),frame=$('trainerFrame'),panel=frame.closest('.trainer'),status=$('frameStatus'),separate=$('openTrainerSeparate');
  let entries=[],recent=[],limit=60,expanded=false,generation=0,active='',loaded=false,check=null,timeout=null;
- const narrow=matchMedia('(max-width:720px)'),manual=$('manualTrainerEntry');manual.open=false;
+ $('manualTrainerEntry').open=false;
  const checks=new Map();
  try{const data=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');if(Array.isArray(data))recent=data.filter(x=>typeof x==='string').map(canonical).slice(0,12);}catch(_){}
- function titleFor(url){
+ const courses=dialog.querySelector('.board-courses'),shortcuts=[...courses.querySelectorAll('[data-course-picker]')];
+ const more=$('pickerMore'),grade=$('pickerGrade'),subject=$('pickerSubject'),book=$('pickerBook'),recentButton=$('pickerRecent'),reset=$('pickerReset');
+ for(const label of dialog.querySelectorAll('[data-picker-text]'))label.textContent=pickerText[label.dataset.pickerText];
+ search.placeholder=pickerText.searchHint;
+ grade.replaceChildren(new Option(pickerText.allGrades,''),...[...schoolGrades,'college','ungraded'].map(n=>new Option(gradeName(n),n)));
+ subject.replaceChildren(new Option(pickerText.allSubjects,''),...Object.entries(pickerText.subjects).map(([id,title])=>new Option(title,id)));
+ let byUrl=new Map();
+ function entryFor(url){
   let key=canonical(url);
   if(key.startsWith('/trainers/lesson-lab.html?')){
    const topic=new URL(key,location.href).searchParams.get('unit');
    if(topic)key='/trainers/lesson-lab.html?unit='+topic;
   }
-  const base=key.split('#')[0];
-  const entry=entries.find(x=>canonical(x.href)===key) ||
-    (base!==key && entries.find(x=>canonical(x.href)===base));
-  return entry?.title||'Тренажёр по ссылке';
+  return byUrl.get(key)||byUrl.get(key.split('#')[0]);
  }
+ function titleFor(url){return entryFor(url)?.title||'Тренажёр по ссылке';}
  function remember(url){try{const key=canonical(url);recent=[key,...recent.filter(x=>x!==key)].slice(0,12);localStorage.setItem(RECENT_KEY,JSON.stringify(recent));}catch(_){}renderRecent();}
  function choose(url){if(options.open(url)){remember(url);dialog.close();}}
  function button(entry){
@@ -195,12 +289,89 @@ function mount(options){
   return b;
  }
  function renderRecent(){const el=$('recentTrainers');el.replaceChildren();for(const href of recent.slice(0,3)){const b=document.createElement('button');b.type='button';b.className='recent-item';b.textContent=titleFor(href);b.title=b.textContent;b.onclick=()=>choose(href);el.append(b);}el.hidden=!recent.length||options.role()!=='teacher';}
- function render(){const words=search.value.toLocaleLowerCase('ru').trim().split(/\s+/).filter(Boolean),selected=group.value;let list=selected==='recent'?recent.map(href=>({href,title:titleFor(href),group:'Недавно открытые'})):entries.filter(x=>!selected||x.group===selected);list=list.filter(x=>words.every(w=>(x.title+' '+x.group+' '+x.href).toLocaleLowerCase('ru').includes(w)));results.replaceChildren(...list.slice(0,limit).map(button));$('pickerCount').textContent=list.length?'Найдено: '+list.length:'Ничего не найдено. Попробуйте тему, класс или номер задания.';$('pickerMore').hidden=list.length<=limit;}
- function openDialog(recentOnly=false){if(options.role()!=='teacher')return;group.value=recentOnly?'recent':'';limit=60;render();if(!dialog.open)dialog.showModal();search.focus();}
+ function matchesClassAndSubject(entry){
+  return (!grade.value||entry.grades.includes(grade.value))&&(!subject.value||entry.subjects.includes(subject.value));
+ }
+ function updateOptions(selected=group.value){
+  // Class and subject are independent. Keep narrower choices only where
+  // the new combination still has that textbook or section.
+  const rows=entries.filter(matchesClassAndSubject);
+  const books=new Set(rows.map(row=>row.book).filter(Boolean)),oldBook=book.value;
+  book.replaceChildren(new Option(pickerText.allBooks,''),...Object.entries(pickerText.books)
+   .filter(([id])=>books.has(id)).map(([id,title])=>new Option(title,id)));
+  if(books.has(oldBook))book.value=oldBook;
+  book.disabled=!books.size;
+  const groups=new Set(rows.filter(row=>!book.value||row.book===book.value).map(row=>row.group));
+  group.replaceChildren(new Option(pickerText.allGroups,''),new Option(pickerText.recent,'recent'),
+   ...[...groups].sort((a,b)=>a.localeCompare(b,'ru',{numeric:true})).map(title=>new Option(title,title)));
+  if(selected==='recent'||groups.has(selected))group.value=selected;
+ }
+ function render(){
+  const words=searchKey(search.value).trim().split(/\s+/).filter(Boolean),selected=group.value,isRecent=selected==='recent';
+  const source=isRecent?recent.map(href=>{
+   const row=entryFor(href);
+   // Always open the saved URL (including a lesson's own hash and parameters).
+   return row?{...row,href,key:href}:indexedEntry({href,title:titleFor(href),group:pickerText.recent},href);
+  }):entries;
+  // Deduplicate only after filtering, so a second valid section/URL remains searchable.
+  const found=new Map();
+  for(const row of source){
+   if(!matchesClassAndSubject(row)||(book.value&&book.value!==row.book))continue;
+   if(!isRecent&&selected&&selected!==row.group)continue;
+   if(!found.has(row.key)&&words.every(word=>row.search.includes(word)))found.set(row.key,row);
+  }
+  const list=[...found.values()];
+  // A teacher choosing a class sees its dedicated activities before survey
+  // courses spanning several years. Preserve catalogue order within each tier.
+  if(grade.value&&!selected)list.sort((a,b)=>a.grades.length-b.grades.length);
+  results.replaceChildren(...list.slice(0,limit).map(button),more);
+  $('pickerCount').textContent=found.size?pickerText.count.replace('{count}',found.size):
+   (isRecent&&!recent.length?pickerText.noRecent:pickerText.empty);
+  more.hidden=found.size<=limit;
+  courses.hidden=!!(grade.value||subject.value||book.value||isRecent)||shortcuts.every(b=>b.disabled);
+  $('pickerHistory').hidden=!!(grade.value||subject.value||book.value||selected||search.value)||!recent.length;
+  recentButton.textContent=isRecent?pickerText.all:pickerText.recent;
+  recentButton.dataset.recent=String(isRecent);
+  reset.disabled=!(grade.value||subject.value||book.value||selected||search.value);
+  for(const shortcut of shortcuts){
+   shortcut.setAttribute('aria-pressed',String(shortcut.dataset.coursePicker===selected));
+  }
+ }
+ function refresh(){
+  limit=60;
+  render();
+  results.scrollTop=0;
+ }
+ function showSection(selected=''){
+  search.value=grade.value=subject.value=book.value='';
+  updateOptions(selected);
+  refresh();
+ }
+ function openDialog(){
+  if(options.role()!=='teacher')return;
+  showSection();
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;
+  search.focus();
+ }
+ $('chooseTrainer').onclick=openDialog;
+ for(const shortcut of shortcuts){
+  shortcut.onclick=()=>showSection(shortcut.dataset.coursePicker);
+ }
+ recentButton.onclick=()=>showSection(group.value==='recent'?'':'recent');
+ reset.onclick=()=>{showSection();search.focus();};
+ grade.onchange=subject.onchange=book.onchange=()=>{updateOptions();refresh();};
+ search.oninput=group.onchange=refresh;
+ $('pickerClose').onclick=()=>dialog.close();
+ more.onclick=()=>{
+  const next=limit;
+  limit+=60;render();
+  results.children[next]?.focus();
+ };
+ dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
  document.addEventListener('mathexam:trainer-registry-change',()=>{if(dialog.open)render();});
- $('chooseTrainer').onclick=()=>openDialog();document.querySelectorAll('[data-course-picker]').forEach(b=>b.onclick=()=>{openDialog();group.value=b.dataset.coursePicker;search.value='';render();});
  $('boardLayout').onchange=e=>{document.getElementById('lesson').dataset.layout=e.target.value;window.dispatchEvent(new Event('resize'));};
- $('focusBoard').onclick=()=>{expand(false);document.getElementById('canvas').scrollIntoView({block:'center',behavior:'instant'});document.getElementById('canvas').focus({preventScroll:true});};$('pickerClose').onclick=()=>dialog.close();$('pickerMore').onclick=()=>{limit+=60;render();};search.oninput=group.onchange=()=>{limit=60;render();};dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
+ $('focusBoard').onclick=()=>{expand(false);document.getElementById('canvas').scrollIntoView({block:'center',behavior:'instant'});document.getElementById('canvas').focus({preventScroll:true});};
  function expand(value){expanded=value;panel.classList.toggle('trainer-expanded',value);document.body.classList.toggle('trainer-is-expanded',value);$('expandTrainer').textContent=value?'Вернуться к доске':'Развернуть';$('expandTrainer').setAttribute('aria-pressed',String(value));window.dispatchEvent(new Event('resize'));}
  $('expandTrainer').onclick=()=>expand(!expanded);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&expanded&&!document.querySelector('dialog[open]')){expand(false);$('expandTrainer').focus();}});
  function show(kind,text){status.dataset.state=kind;status.textContent=text;frame.setAttribute('aria-busy',String(kind==='loading'));}
@@ -211,9 +382,45 @@ function mount(options){
  function followLocation(){try{const u=frame.contentWindow.location;if(u.origin!==location.origin||u.href==='about:blank')return;const local=u.pathname+u.search+u.hash;separate.href=u.href;$('openedTrainerTitle').textContent=titleFor(local);if(options.role()==='teacher')remember(local);}catch(_){}}
  frame.addEventListener('load',()=>{try{frame.contentWindow.addEventListener('hashchange',followLocation);frame.contentWindow.addEventListener('mathexam:lesson-selection',followLocation);followLocation();}catch(_){}try{if(frame.contentWindow.location.href==='about:blank')return;}catch(_){}loaded=true;clearTimeout(timeout);update();});frame.addEventListener('error',()=>show('error','Не удалось загрузить тренажёр. Повторите попытку или откройте отдельно.'));new MutationObserver(loading).observe(frame,{attributes:true,attributeFilter:['src']});
  $('retryOpenedTrainer').onclick=()=>{if(!active)return;checks.delete(headerKey(active));loading();options.retry();};loading();
- function setEntries(list){const seen=new Set();entries=list.filter(x=>{try{const key=canonical(x.href);if(seen.has(key))return false;seen.add(key);return typeof x.title==='string';}catch(_){return false;}});const groups=[...new Set(entries.map(x=>x.group))];group.replaceChildren(new Option('Все разделы',''),new Option('Недавние','recent'),...groups.map(x=>new Option(x,x)));renderRecent();render();if(active)$('openedTrainerTitle').textContent=titleFor(active);}
+ function setEntries(list){
+  const nextEntries=[],nextByUrl=new Map();
+  for(const row of list){
+   if(![row?.title,row?.href,row?.group].every(value=>typeof value==='string'&&value.trim()))continue;
+   let key;
+   try{key=canonical(row.href);}catch(_){continue;}
+   const entry=indexedEntry(row,key),original=nextByUrl.get(key);
+   if(original?.group===entry.group){
+    // The geometry wrappers distinguish the first and second triangle tests.
+    // Keep the course address and allow a search by either of their titles.
+    if(row.href===key)original.title=entry.title;
+    original.search+=' '+entry.search;
+    continue;
+   }
+   nextEntries.push(entry);
+   if(!original)nextByUrl.set(key,entry);
+  }
+  // Keep the quick list and recent URL lookup if no valid row survived.
+  if(!nextEntries.length)return false;
+  entries=nextEntries;
+  byUrl=nextByUrl;
+  for(const shortcut of shortcuts)shortcut.disabled=!entries.some(row=>row.group===shortcut.dataset.coursePicker);
+  updateOptions();
+  renderRecent();
+  refresh();
+  if(active)$('openedTrainerTitle').textContent=titleFor(active);
+  return true;
+ }
  setEntries(options.fallback.map(x=>({href:'/'+x.file,title:x.title,group:x.group})));
- fetch('board-picker-data.json?v=20261220-lesson-lab').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if(Array.isArray(data.entries))setEntries(data.entries);followLocation();}).catch(()=>{$('pickerCount').textContent='Полный каталог недоступен. Можно воспользоваться быстрым списком или ссылкой.';});
+ fetch('board-picker-data.json?v=20261220-lesson-lab').then(r=>{
+  if(!r.ok)throw Error();
+  return r.json();
+ }).then(data=>{
+  if(!Array.isArray(data.entries)||!setEntries(data.entries))throw Error();
+  followLocation();
+ }).catch(()=>{
+  $('pickerNotice').textContent=pickerText.fallback;
+  $('pickerNotice').hidden=false;
+ });
  const query=new URLSearchParams(location.search).get('trainer');if(query&&options.role()==='teacher')choose(query);
 }
 root.BoardPicker={normalize,canonical,petersonSelection,mount,error,clearError};

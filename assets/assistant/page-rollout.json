@@ -955,10 +955,10 @@
       "sourceSha": "31a48eb2d6f85067c9d0a0c259d70aa1b790cedb"
     },
     "geometry-course/textbook/index.html": {
-      "beforeSha256": "ed1d55cc84b73cec8cf78ee2a44f6acc22c9423df9dbef0ca93663a74e914c09",
-      "afterSha256": "9d9d2192b8ccebf9a1f577f5e2c21fe16cd192d1ccaeed53a08b0d8053e28408",
+      "beforeSha256": "141d27b7fbf956e9282a69f87a730c2f6977e0452c0c5fa7c0acce7b36e4f516",
+      "afterSha256": "8384661ff4b0b3ab822073aa29d385e43c111972534524c185fbc07df216e3a6",
       "placement": "before-head-close",
-      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
       "beforeSha256": "c7147dc2ed9eea76110eaa85a8350af6a37f11632d3959b3132c749f6aecc9cd",
@@ -2489,10 +2489,10 @@
       "placement": "before-head-close"
     },
     "trainers/arifmetika.html": {
-      "beforeSha256": "84988f4bc6960a3659d419d0f4f8e24e693f02276afe188006635fa6275fa738",
-      "afterSha256": "31f8ee77b8c34d445b5a06268627200c853b09606705a0093b694b01a8d6e469",
+      "beforeSha256": "03f2aa5367a064f15e3b653661b4364ccbd9262c7ece662083f85b7b3b610f3d",
+      "afterSha256": "22e9c217905489e6aef5b6cfcd84fd8515dd43d7f338cf61042ed1a5664ef0da",
       "placement": "before-head-close",
-      "sourceSha": "5bdd6ade9dd1f97a8e24a1a6ad33766fd7902b36"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "trainers/attestaciya-1-kurs.html": {
       "beforeSha256": "e412f468cdf7ab983e0f3743307d6a827794b61db055e24558e191d74ccd631d",
@@ -3263,10 +3263,10 @@
       "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task11-graphs-trainer.html": {
-      "beforeSha256": "c83105225e2d333ba3ed5d268e86bb4802b78f95a6ff98299cf66e282eaf4c56",
-      "afterSha256": "2a427924b03ce43a85348fc1cab9df234cf55bc8b5ca7209f119f4ca465ecc78",
+      "beforeSha256": "0f9f75c9e7fb2168efd41451ee15f81bd416d48045fc6cd6f62fe5a04bd44e8e",
+      "afterSha256": "c3b637978242eb398dbe685eb216a8c24daf5a7741f82a1a2c046bb34ec70df5",
       "placement": "before-head-close",
-      "sourceSha": "f9e25fab7000a169385717842b56b49240c74cbe"
+      "sourceSha": "65507347e43f2a82d7cf93e13f84e7e13e75ee28"
     },
     "trainers/oge-task12-formulas-trainer.html": {
       "beforeSha256": "0787286ec3a6d092a53405e5cc6cf4e0e5bd8e36e122d83da71f85b326d0e5b1",
@@ -3363,10 +3363,10 @@
       "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task9-equations.html": {
-      "beforeSha256": "80cf5dc6b1cba85e1f7ae4766a25f73c64f6ed7084385fc6e43d8da08b374dce",
-      "afterSha256": "6c060ad81a3dc87e67b5005dff6002e31f3decf7a15fd66f2f808a2ca16ecc6e",
+      "beforeSha256": "09c1c8e33d6a571812701d6dafa9c7b544399d01b958fca26307f9af47bc0a66",
+      "afterSha256": "261bd7396d80f045f3b5ff71d509864a9834a63cfb35c43e726aaa0a8049af04",
       "placement": "before-head-close",
-      "sourceSha": "1ba20e8f377522230e1891a4ebda65e9e3a34718"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "trainers/oge13-inequalities-series.html": {
       "beforeSha256": "c9f518c057dd2acb2f46a0a9a8dcb20149c9d3a9636e778dc5b486e88935a8cc",
@@ -3557,10 +3557,10 @@
       "sourceSha": "2eae75c50390ff87b400925fa28dfc73b22a82c1"
     },
     "school/peterson6/textbook/index.html": {
-      "beforeSha256": "e873770fc21511f91d19ef3b3b743abf7e13afbb4031c742b134985824c31a8e",
-      "afterSha256": "648fa8e61b24d4224c930a2356e47b21ca79b02bcdde77bcc7b469657775f4f5",
+      "beforeSha256": "81b85b54508cd12419ecf7ab3b22883d5429f8ac41639c3ee88fee1aec32600b",
+      "afterSha256": "c612c5e5e902040b5af493e587bddcc6b95cb363d2269fd6f6b57ad904ea3ce5",
       "placement": "before-head-close",
-      "sourceSha": "d04a8dd8ae7b8d4a85a147e74233790173079612"
+      "sourceSha": "835806c31d17c9b2400d4015a79a1ce8133f5959"
     },
     "trainers/peterson6-workshop/index.html": {
       "beforeSha256": "aff5a4686e3a522eb30af65b8e89b325a77ea2798f61c203c7ca06a2755d2aea",
