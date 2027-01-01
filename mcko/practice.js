@@ -35,26 +35,51 @@
       }
     }
   }
-  const id=new URLSearchParams(location.search).get('work');
+  const params=new URLSearchParams(location.search);
+  const id=params.get('work');
   const link=links.find(l=>idOf(l)===id);
   if(!link){
     catalogue();
     window.addEventListener('pageshow',catalogue);
     return;
   }
+  // Keep the floating launcher clear of the feedback and review links on narrow screens.
+  window.addEventListener('DOMContentLoaded',()=>{
+    const host=$('#maxexam-public-assistant');
+    if(!host?.shadowRoot)return;
+    const style=document.createElement('style');
+    style.textContent=`.launcher{position:static;box-shadow:none;min-height:44px;padding:6px 10px}
+      .launcher-label span{display:none}
+      @media(max-width:700px){.launcher{width:44px;height:44px;padding:5px}.launcher-label{display:none}}`;
+    host.shadowRoot.append(style);
+    $('header nav').append(host);
+  });
   const root=$('#work');
   $('#catalog').hidden=true;
   root.hidden=false;
-  const tasks=build(link.dataset),total=tasks.length;
+  const {labels,reviewLink,exercises,setupPrint}=MckoPracticeTools;
+  const original=build(link.dataset);
+  const topic=original.find(item=>item.id===params.get('topic'));
+  const grade=link.closest('article');
+  const repeats=topic ? exercises(topic,[
+    ...links.filter(l=>grade.contains(l)),...links.filter(l=>!grade.contains(l))
+  ]) : [];
+  const repeating=repeats.length>0;
+  const tasks=repeating?repeats:original,total=tasks.length;
+  const practiceLink=t=>repeating?'':reviewLink(t,id);
   const fresh=()=>({index:0,items:tasks.map(t=>({id:t.id}))});
-  let state=get(id);
+  let state=repeating?fresh():get(id);
   if(!Array.isArray(state?.items)||state.items.length!==total||
       !Number.isInteger(state.index)||state.index<0||state.index>=total||
       tasks.some((t,i)=>state.items[i]?.id!==t.id)) state=fresh();
-  const save=()=>put(id,state);
-  const name=label(link);
+  const save=()=>{if(!repeating)put(id,state)};
+  const name=repeating?labels.retry(topic):label(link);
+  const openPrint=repeating?null:setupPrint({
+    id,name,duration:link.querySelector('span').textContent,tasks,figure
+  });
   document.title=name+' · МЦКО — MathExam';
-  const back=`<a href="./#${link.closest('article').id}">← К выбору работы</a>`;
+  const back=repeating?`<a href="?work=${id}">${labels.back}</a>`:
+    `<a href="./#${grade.id}">← К выбору работы</a>`;
   const solved=()=>state.items.filter(r=>r.done).length;
   const independent=r=>r.done&&!r.help&&!r.errors&&!r.reveal;
 
@@ -118,7 +143,8 @@
     const {index,items}=state,r=items[index],t=tasks[index],count=solved();
     const done=count===total;
     const remaining=items.findIndex(v=>!v.done);
-    const heading=`<div class="toolbar">${back}<span id="saving">Сохраняется в браузере</span></div>
+    const heading=`<div class="toolbar">${back}<span id="saving">${repeating?labels.repeatNote:'Сохраняется в браузере'}</span>
+      ${openPrint?`<button class="quiet" id="print-work">${labels.print}</button>`:''}</div>
       <div class="sheet-head"><div><small>МЦКО · Практика MathExam</small>
       <h1>${name}</h1></div><strong>${count} из ${total} решено</strong></div>
       <progress value="${count}" max="${total}" aria-label="Решено заданий"></progress>
@@ -128,7 +154,9 @@
       root.innerHTML=heading+`<section class="paper"><h2 tabindex="-1">${done?'Работа завершена':'Промежуточный итог'}</h2>
         <p>С первой попытки без помощи — ${own}. С подсказкой или повторной попытки — ${count-own}. Осталось — ${total-count}.</p>
         ${done?'':`<button data-go="${remaining}">Продолжить решение</button>`}
-        <h3>По заданиям</h3><div class="review">${tasks.map((item,i)=>`<button class="quiet" data-go="${i}">${i+1}. ${item.topic}<span>${independent(items[i])?'Самостоятельно':items[i].done?'С помощью или повтором':'Ещё не решено'}</span></button>`).join('')}</div>
+        <h3>По заданиям</h3><div class="review">${tasks.map((item,i)=>`<div>
+          <button class="quiet" data-go="${i}">${i+1}. ${item.topic}<span>${independent(items[i])?'Самостоятельно':items[i].done?'С помощью или повтором':'Ещё не решено'}</span></button>
+          ${items[i].help||items[i].errors?practiceLink(item):''}</div>`).join('')}</div>
         <p>Это результат тренировки. Официальная отметка за него не выставляется.</p>
         <button id="restart" class="quiet">Начать заново</button></section>`;
       $('#restart').onclick=()=>{
@@ -152,6 +180,7 @@
         ${!r.reveal&&(r.errors||r.stepDone)?'<button class="quiet" id="reveal">Показать решение</button>':''}</div>`}
         ${r.done||r.reveal?`<details class="solution" ${r.reveal?'open':''}><summary>Разбор решения</summary><p>${t.prompt} ${t.hint}</p>
         <strong>Первый шаг даёт ${show(t.step)}.</strong><p>${t.next}</p><strong>Ответ — ${show(t.answer)}.</strong></details>`:''}
+        <div id="review-topic">${r.errors||r.help?practiceLink(t):''}</div>
         <div class="bottom"><button class="quiet" id="summary">Итоги</button>
         ${done||(!r.done&&count===total-1)?'':`<button data-go="${next<0?remaining:next}">${r.done?'Дальше →':'Пропустить →'}</button>`}</div>
         </section>`;
@@ -170,6 +199,7 @@
             feedback.textContent=wrong(value,expected,t,part==='step');
             if(matches(value,expected)!==null){
               r.errors=(r.errors||0)+1;
+              $('#review-topic').innerHTML=practiceLink(t);
               if(!$('#reveal')&&!r.reveal){
                 const reveal=document.createElement('button');
                 reveal.className='quiet';reveal.id='reveal';
@@ -193,7 +223,9 @@
     root.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>{
       state.index=Number(btn.dataset.go);state.summary=false;render('h2');
     });
-    put('last',id);save();
+    if(openPrint)$('#print-work').onclick=openPrint;
+    if(!repeating)put('last',id);
+    save();
     if(focus){
       const dest=root.querySelector(focus);
       dest?.focus({preventScroll:true});
