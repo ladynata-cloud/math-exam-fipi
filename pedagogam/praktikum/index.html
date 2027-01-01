@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,follow">
+<title>Практикум по математике · 5–11 классы | MathExam</title>
+<meta name="description" content="Четыре варианта заданий по математике. Выберите вариант, покажите вопрос на проекторе или решите на бумаге.">
+<link rel="canonical" href="https://mathexam.space/pedagogam/praktikum/">
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6ef;color:#173f38;font:18px/1.5 system-ui,sans-serif}
+main{max-width:900px;margin:4vh auto;padding:0 16px}
+h1{font:700 clamp(25px,4vw,38px)/1.15 Georgia,serif}
+a{color:#005b4e}section{background:white;border:1px solid #ccdad4;border-radius:14px;padding:clamp(16px,4vw,36px);margin:18px 0}
+section p{margin:.4em 0}#prompt{font-size:clamp(21px,2.5vw,32px);overflow-wrap:anywhere;line-height:1.45}
+label{display:inline-flex;align-items:center;gap:8px}
+select,button{font:inherit;border:1px solid #729b90;padding:9px 12px;border-radius:8px;color:inherit;background:white;min-height:44px;cursor:pointer}
+button:last-child{background:#076556;color:#fff}button:disabled{opacity:.5;cursor:default}
+.controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}
+#progress{color:#386e62;font-weight:bold}
+[hidden]{display:none!important}
+@media print{.controls,[data-role],.mx-classbar{display:none!important}section{border:none}}
+</style>
+<script src="practice.js" defer></script>
+</head>
+<body>
+<main>
+<div data-role="teacher-only"><a data-mathexam-home-link href="/" target="_self">∑ MathExam</a> · <a href="/pedagogam/#school">Материалы к уроку</a></div>
+<h1 id="title">Практикум по математике</h1>
+<div id="chooser"></div>
+<div class="controls" id="controls" hidden>
+<label>Вариант <select id="variant"><option>А</option><option>Б</option><option>В</option><option>Г</option></select></label>
+<span id="progress"></span>
+</div>
+<section aria-live="polite"><p id="prompt">Выберите задание. Запишите первый ход и решение в тетради.</p></section>
+<div id="actions" class="controls" hidden><button id="prev">← Назад</button><button id="next">Дальше →</button></div>
+<p id="tip" hidden>Запиши первый шаг и решение в тетради. Объясни, как проверишь ответ.</p>
+<noscript>Для показа по одному заданию включите JavaScript. <a href="arith-decimals/work.pdf">Открыть четыре варианта на бумаге</a>.</noscript>
+</main>
+</body>
+</html>

@@ -68,6 +68,11 @@ async function download(page,selector){
   await p.goto(base+'/pedagogam/');
   await p.waitForSelector('.md-feature');
   assert.equal(await p.locator('a[href="/partners/"]:visible').count(),0);
+  for(const section of ['#materialy','.mx-start']) {
+   const trigger = p.locator('details.hub-shelf').filter({has:p.locator(section)}).locator(':scope > summary');
+   await trigger.click();
+   await p.locator(section).waitFor({state:'visible'});
+  }
   for(const width of [320,390,768,1024,1280]){
    await p.setViewportSize({width,height:900}); await checkWidth(p);
    for(const sel of ['#materialy .entry-grid','.mx-start .entry-grid']){

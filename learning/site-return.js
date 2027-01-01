@@ -3,6 +3,8 @@
   'use strict';
   const home = location.pathname.startsWith('/learning/') ? 'https://mathexam.space/' : '/';
   const params = new URLSearchParams(location.search);
+  // Printed links to a pair of pupil tasks also predate the mode parameter.
+  if (location.pathname === '/pedagogam/class.html' && params.has('set')) return;
   if (self !== top || !/^https?:$/.test(location.protocol) ||
       ['embed', 'embedded', 'print', 'board'].some(key => /^(1|true)$/.test(params.get(key)))) return;
 

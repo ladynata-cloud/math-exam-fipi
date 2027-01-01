@@ -98,11 +98,13 @@ def main(site,archive,assets,exe):
                     if not link.is_visible():card.locator('summary').click()
                     target=link.evaluate('a=>a.href')
                     link.click()
+                    page.wait_for_load_state('domcontentloaded')
                     check(page.url==target,code+' '+phase+' navigation')
                     check(page.locator('#title').inner_text()==title,'right task '+title)
                     back=page.get_by_role('link',name=re.compile('Карта.*стратег'))
                     check(back.count()==1,'one back control '+code)
                     back.click()
+                    page.wait_for_load_state('domcontentloaded')
                     check(page.locator('.method').count()==10,code+' return to map')
             if offline:
                 check(not [u for u in calls if u.startswith(('http:','https:','ws:','wss:'))],'zero network requests')

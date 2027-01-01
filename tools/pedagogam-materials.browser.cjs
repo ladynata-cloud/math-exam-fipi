@@ -15,4 +15,5 @@ await context.close();const offline=await browser.newContext({offline:true});con
 await require('./pedagogam-lesson-desk.browser.cjs')(browser,OUT,packs);
 await require('./pedagogam-deepseek.browser.cjs').verifyDeepSeekCourse(browser,OUT);
 await require('./pedagogam-site-building.browser.cjs').verifyTeacherSiteBuilding(browser,OUT);
+await require("./pedagogam-catalog.browser.cjs")();
 await browser.close();if(errors.length)throw Error(errors.join('\n'));console.log(JSON.stringify({result:'PASS',scenarios,widths:[320,390,1280],pageErrors:errors}));})();

@@ -127,7 +127,11 @@ async function run() {
           await solve(page,key,wrong,first,second,hints);
         }
       }
+      await page.goto(base+'class.html?set=drobi&hints=0');
+      await pupil(page,'check').waitFor();
+      assert.equal(await page.locator('#mx-site-return,nav,a').count(),0);
       await page.goto(base+'class.html');
+      await page.locator('#mx-site-return').waitFor();
       assert.ok(await page.locator('a[data-mathexam-home-link][href="/"]').isVisible());
       assert.ok(await page.locator('a[href="/pedagogam/#lesson-board"]').isVisible());
       assert.equal(await page.locator('[data-pupil]').count(),0);
@@ -136,7 +140,7 @@ async function run() {
         assert.match(await page.locator('#class-exercise').textContent(),/Ссылка/);
         assert.equal(await page.locator('button,a').count(),0);
       }
-      assert.deepEqual([...new Set(seen)].sort(),['/pedagogam/class-issue.css','/pedagogam/class.html','/pedagogam/lesson-desk.js','/shared/classroom-mode.css','/shared/classroom-mode.js']);
+      assert.deepEqual([...new Set(seen)].sort(),['/learning/site-return.js','/pedagogam/class-issue.css','/pedagogam/class.html','/pedagogam/lesson-desk.js','/shared/classroom-mode.css','/shared/classroom-mode.js']);
       assert.deepEqual(errors,[]);
       console.log('CLASS_ISSUE_OK',width,topics.length*2,'links, clipboard, QR, two attempts each');
       await context.close();

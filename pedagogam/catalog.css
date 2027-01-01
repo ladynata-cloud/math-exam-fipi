@@ -1,0 +1,112 @@
+.workshop-school [hidden]{display:none!important}
+.workshop-school .hero{padding-top:20px}
+.workshop-school .hero-inner{display:block;text-align:left}
+.hub-heading,.hub-line,.hub-links,.hub-actions,.hub-diagnostic,.hub-files{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px}
+.hub-heading,.hub-line{justify-content:space-between}
+.hub-heading h1{margin:0;font-size:clamp(2rem,4vw,3.25rem);max-width:none}
+.hub-heading .class-notice{max-width:38ch;padding-left:14px;border-left:3px solid #8ebfad;margin:0}
+.hub-roles{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:22px 0;padding:5px;border:1px solid #c6d9d2;background:#e8efeb;border-radius:14px}
+.hub-roles a{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px;color:#194d45;font:700 1.15rem/1.25 var(--work-text);text-decoration:none;border-radius:10px}
+.hub-roles a:hover{background:#fff}
+.hub-roles a[aria-current]{background:#0c564b;color:#fff;box-shadow:0 2px 4px #183a3522}
+.hub-roles svg{width:26px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:1.7}
+.hub-roles small{font:400 1rem var(--work-text)}
+#school,#tutor,#shared-board,#slozhnye-zadachi,.hub-shelf{scroll-margin-top:90px}
+.hub-shelf{border-top:1px solid #ceded8;background:#fff}
+.hub-shelf>summary{max-width:1120px;margin:auto;cursor:pointer;font:700 clamp(1.08rem,2vw,1.4rem)/1.35 var(--work-type);color:#174c43;padding:21px 24px}
+.hub-shelf>summary:hover,.hub-shelf[open]>summary{color:#00685b;background:#eff6f1}
+.hub-shelf .section{padding-block:26px}
+#school #na-urok{border:0;margin:0;padding:0}
+.hub-filters{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:14px}
+.hub-filters label,.hub-diagnostic label{display:grid;gap:5px;color:#385850;font:700 .94rem var(--work-text);min-width:0}
+.hub-filters :is(select,input),.hub-diagnostic select{height:46px;min-width:0;max-width:100%;background:white;color:#173c37;border:1px solid #aac5ba;border-radius:8px;font:400 1rem var(--work-text);padding:8px 10px}
+.hub-line{color:#465e58;font:400 1rem var(--work-text);margin:6px 0 14px}
+#school .ready-lessons,#hub-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#hub-results{margin-top:14px}
+#school .ready-lessons>*,.hub-lesson{display:flex;flex-direction:column;align-items:start;border:1px solid #cddfd9;border-radius:14px;background:#fff;min-width:0;padding:18px;font:400 1.04rem/1.4 var(--work-text);color:var(--work-quiet);overflow-wrap:anywhere}
+#school .ready-lessons>*{border-top:4px solid #3c8676}
+#school .hub-lesson h3,#school .ready-lessons h3{font:700 1.3rem/1.2 var(--work-type);margin:4px 0 10px}
+#school :is(.hub-lesson,.ready-lessons) h3 a{color:#143e38;text-decoration:underline;text-decoration-color:#b2d1c8}
+#school :is(.hub-lesson,.ready-lessons) p{margin:0 0 10px}
+#school :is(.hub-lesson,.ready-lessons) .work-label{font:700 .85rem var(--work-text);margin:0 0 8px}
+.hub-lesson details{width:100%}
+.hub-lesson summary{padding:11px 0;cursor:pointer}
+.hub-files{gap:0 14px;border-top:1px solid #d5e3dd;margin-block:4px 10px}
+.hub-actions{margin-top:auto;padding-top:10px;gap:8px}
+.hub-actions a,.hub-actions button,#na-urok .hub-actions button,#hub-diary button,.hub-links a,.hub-pair a,.hub-line a,.hub-files a,.hub-diagnostic a,.hub-lesson>a{display:inline-flex;align-items:center;min-height:44px;min-width:40px;color:#005e51;font:700 1rem/1.3 var(--work-text);text-underline-offset:4px}
+.hub-actions a,#hub-diary button,.hub-links a,.hub-pair a,.hub-diagnostic>a{border-radius:8px;border:1px solid #acc7bc;padding:10px 13px;cursor:pointer;text-decoration:none;background:white}
+.hub-actions a,#hub-diary button:first-child,.hub-diagnostic>a:first-of-type,#shared-board .hub-links a:first-child{border-color:#076358;background:#076358;color:white}
+.hub-actions a:hover,.hub-links a:hover,.hub-pair a:hover,.hub-diagnostic>a:hover,#hub-diary button:hover{color:#fff;background:#143e38}
+.hub-links{gap:8px;margin:16px 0}
+.hub-quick{margin-bottom:0}
+.hub-quick a{border:0;padding:5px 9px;text-decoration:underline;background:transparent}
+#na-urok #hub-more{margin-top:14px}
+.hub-diagnostic{padding:20px;background:#e4f0e9;border-radius:14px;gap:12px}
+.hub-diagnostic>div{margin-right:auto}
+.hub-diagnostic h2{font-size:clamp(1.35rem,2.6vw,1.8rem);margin:0}
+.hub-diagnostic label{display:flex;align-items:center;gap:12px}
+.hub-diagnostic select{min-width:76px}
+#hub-diary{width:min(94vw,530px);padding:20px;border:none;border-radius:16px;color:#143e38}
+#hub-diary::backdrop{background:#06332c99}
+#hub-diary textarea{width:100%;font:17px/1.5 var(--work-text);padding:10px;border:1px solid #759d90}
+#hub-diary h2{font-size:1.5rem}
+#tutor section{padding:24px 0;border-bottom:1px solid #bbd1c8}
+#tutor #shared-board{background:#e4f0e9;padding:18px 24px;border-radius:14px;border:0}
+#tutor p{max-width:80ch}
+.hub-pair{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #d1ded9}
+#hub-pairs h3{margin:24px 0 12px}
+.workshop-school .lesson-creator{padding-block:28px}
+#school .atlas-tools .work-map{margin-block:18px;gap:12px}
+#school .atlas-tools .work-map a{min-height:50px}
+#school .atlas-tools .work-map svg{flex:none}
+@media(max-width:930px){
+ #school .ready-lessons,#hub-results{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hub-filters{grid-template-columns:1fr 1fr}
+ .hub-heading .class-notice{max-width:none;margin-top:6px}
+ .hub-roles small{display:none}
+}
+@media(max-width:650px){
+ .hub-roles{margin:14px 0 18px;gap:4px}
+ .hub-roles a{font-size:1rem;text-align:center;gap:4px;padding:9px 6px}
+ .hub-roles svg{display:none}
+ #school .ready-lessons,#hub-results{grid-template-columns:1fr}
+ .hub-filters{grid-template-columns:minmax(0,1fr) auto;gap:7px 10px}
+ .hub-filters label:first-child,.hub-filters label:nth-child(2){grid-column:1/-1;display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center}
+ .hub-filters label:nth-child(3){font-size:0;display:block}
+ .hub-filters label:nth-child(3) input{width:100%}
+ #na-urok .ready-top{margin-bottom:10px}
+ #na-urok .lesson-grades button{padding:8px;min-width:40px}
+ .hub-line{margin-top:12px;gap:0}
+ .hub-pair{grid-template-columns:1fr 1.2fr}
+ .hub-pair strong{grid-column:1/-1}
+ .hub-pair a{padding:9px 7px;overflow-wrap:anywhere;font-size:.96rem}
+ #tutor #shared-board{padding:14px}
+ .hub-shelf>summary{padding:18px 16px}
+}
+@media print{
+ .site-header,.site-footer,.hub-roles,.hub-filters,.hub-actions,.hub-links,.lesson-grades,.hub-line,.hub-shelf:not([open]),.lesson-creator,#hub-diary,button{display:none!important}
+ .hub-pair,.hub-lesson,.ready-lessons article{break-inside:avoid}
+}
+.workshop-school .hero .teaching-lead{display:block;margin:0 0 12px;padding:0;border:none}
+.workshop-school .teaching-lead .md-head{margin:0}
+.workshop-school .hero .hub-heading{margin:0}
+#school .ready-lessons article .hub-actions{margin-top:0}
+#school .ready-lessons article [data-class-share]{background:#e4f0e9;color:#005e51;border-color:#bcd5c8}
+#school .ready-lessons article [data-class-share]:hover{background:#cfe9de}
+#na-urok .lesson-grades button{min-width:40px}
+@media(max-width:650px){
+ .workshop-school .hero{padding-top:8px}
+ .workshop-school .hero .teaching-lead{margin-bottom:4px}
+ .hub-heading .class-notice{font-size:.94rem;line-height:1.25;margin:0}
+ #na-urok .lesson-grades{display:grid;grid-template-columns:repeat(5,1fr);width:100%}
+ #na-urok .lesson-grades button:nth-last-child(2){grid-column:span 2}
+ #na-urok .lesson-grades button:last-child{grid-column:span 3}
+ #na-urok .lesson-grades[hidden]{display:none}
+}
+#school .hub-lesson h3 a,#school .ready-lessons h3 a,.hub-diagnostic>div>a,#grid-diary>a{display:inline-flex;align-items:center;min-height:40px}
+#school .hub-actions button{cursor:pointer}
+@media(max-width:650px){
+ #school .ready-top h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #school .hub-line a{font-size:.9rem}
+ #school .ready-top{padding:0}
+}
