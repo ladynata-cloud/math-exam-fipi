@@ -1805,6 +1805,14 @@ function render(){
  stopSpeech()
  $('nav').innerHTML=Object.entries(navs).map(([key,title])=>btn('nav',icon(key,18)+title,page===key?'active':'',key,page===key?'aria-current="page"':'')).join('')
  $('main').innerHTML=page==='topics'?topicsView():page==='progress'?progressView():page==='test'?testView():studyView()
+ const sketch=$('main').querySelector('.memory-sketch')
+ if(sketch){
+  const card=dict.get(lesson.id)
+  sketch.ontoggle=()=>{
+   if(sketch.open)sketch.querySelector('small').insertAdjacentHTML('beforebegin',figure(card,0))
+   else sketch.querySelector('svg')?.remove()
+  }
+ }
  if(page==='topics'){showTopics();bookView()}
  const back=$('backCourse')
  if(back){
@@ -1871,7 +1879,7 @@ function studyView(){
  <details><summary>Почему это работает</summary><p>${esc(c.why)}</p></details>
  ${l.help?(l.retry.includes(l.id)?'Завтра вернёмся к этой теме.':'Тема вернётся в конце занятия.'):`<b>Вспомнил все условия и вывод?</b>`}
  <div class="controls">${l.help?btn('practice','Перейти к задаче','prime','no'):btn('practice','Да, вспомнил','prime','yes')+btn('practice','Нужно повторить','','no')}</div>`
- if(level==='task')content=`<div class="row between">${tag('Примени в задаче')}<div id="star">${star(c)}</div></div><h2>${esc(t[0])}</h2><details class="memory-sketch"><summary>Схема к теме</summary>${figure(c,0)}<small>Схема из теории. Числа возьми из условия.</small></details>${inputArea(t)}<div class="controls">${btn('nudge','Подсказка','weak')}${btn('hint','Открыть теорию','link')}</div>`
+ if(level==='task')content=`<div class="row between">${tag('Примени в задаче')}<div id="star">${star(c)}</div></div><h2>${esc(t[0])}</h2><details class="memory-sketch"><summary>Схема к теме</summary><small>Схема из теории. Числа возьми из условия.</small></details>${inputArea(t)}<div class="controls">${btn('nudge','Подсказка','weak')}${btn('hint','Открыть теорию','link')}</div>`
  if(level==='result')content=`${tag('Разбор')}<h2>${esc(c.title)}</h2>
  <div class="banner ${l.correct?'good':'bad'}"><b>${l.correct?'Верно!':l.reply===null?'Задача пропущена.':'Твой ответ — '+esc(format(l.reply))+'.'} Ответ — ${esc(format(t[1]))}.</b></div>
  <p>${esc(t[2])}</p><details><summary>Условие и теория</summary><p>${esc(t[0])}</p><p>${esc(c.a)}</p></details>

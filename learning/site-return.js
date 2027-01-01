@@ -204,6 +204,13 @@
       const row = bodyStyle.display.includes('flex') && bodyStyle.flexDirection.startsWith('row');
       const container = row && (document.querySelector('main') || document.body.querySelector(':scope > div')) || document.body;
       container.prepend(host);
+      if (location.pathname === '/stereo-course/textbook/' || location.pathname === '/stereo-course/textbook/index.html') {
+        // The return row sits below the topic guide. Keep the entire diagram
+        // visible on narrow phones without reducing text or touch targets.
+        const style = document.createElement('style');
+        style.textContent = '@media(max-width:430px){body>#mx-site-return~#textbook-app.textbook-reading .textbook-lesson-header{margin-block:2px}}';
+        document.head.append(style);
+      }
       if (location.pathname === '/trainers/oge-basics/fraction-common-denominator.html') {
         // Keep the first answer button visible on short phones when the masthead is above it.
         const style = document.createElement('style');

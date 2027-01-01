@@ -107,6 +107,11 @@ def verify(browser, engine, width, height):
     act('practice','yes')
     check('exercise')
     assert page.locator('.sheet svg.diagram').count()==0
+    click('.memory-sketch summary')
+    page.locator('.memory-sketch svg.diagram').wait_for(state='visible')
+    check('sketch')
+    click('.memory-sketch summary')
+    page.locator('.memory-sketch svg.diagram').wait_for(state='detached')
     page.fill('#number','60')
     act('nudge')
     assert 'наклонной' in page.locator('#nudge').inner_text()
