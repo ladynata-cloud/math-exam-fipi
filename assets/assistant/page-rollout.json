@@ -3263,10 +3263,10 @@
       "sourceSha": "3066b1052e8bd742f984a20119d358f62c08a584"
     },
     "trainers/oge-task11-graphs-trainer.html": {
-      "beforeSha256": "c83105225e2d333ba3ed5d268e86bb4802b78f95a6ff98299cf66e282eaf4c56",
-      "afterSha256": "2a427924b03ce43a85348fc1cab9df234cf55bc8b5ca7209f119f4ca465ecc78",
+      "beforeSha256": "113da3fd6552166b05ae303b0e36755a1689d0a5ff19ceaa0d3bc170657cc7c7",
+      "afterSha256": "a726dbdbddf8938db1ca846f38dd20c93d1aa7648944a90c7f1a7d2b66a80e1f",
       "placement": "before-head-close",
-      "sourceSha": "f9e25fab7000a169385717842b56b49240c74cbe"
+      "sourceSha": "3fbb965fb4ab322f5ee870db8700240b81db0be9"
     },
     "trainers/oge-task12-formulas-trainer.html": {
       "beforeSha256": "0787286ec3a6d092a53405e5cc6cf4e0e5bd8e36e122d83da71f85b326d0e5b1",
