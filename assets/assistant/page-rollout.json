@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "77cfac4e7b315a790051d7ee4ea7eaa077608f63",
+  "baseSha": "9c54df93b52f15f1f2611530f25eca29ba35ed7d",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2760,10 +2760,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile-vectors-trainer.html": {
-      "beforeSha256": "9d212fe2e8bae63e755dcabe01ccf2af34a6091aab277d2ce1617bc90ce0bc27",
-      "afterSha256": "7741a6cb2cc59ad31adf02efa0ec56e0367b194738ea7e5dcfa5a10881508693",
+      "beforeSha256": "dd79e0eb9742cd18ce02fe87507c4ccf00727afddd0ab5e30457e11d6007109b",
+      "afterSha256": "8f3ba6ec7c9d240e1b23fc7fafe26081cbf5c503dd234b91eae2f20ae98a278f",
       "placement": "before-head-close",
-      "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
+      "sourceSha": "9c54df93b52f15f1f2611530f25eca29ba35ed7d"
     },
     "trainers/ege-profile/inequalities/index.html": {
       "beforeSha256": "417b53beac6f01998b0a262c2a127df8c97588f130be71c24ec1e2d8d99c592a",
@@ -17350,6 +17350,15 @@
       "task": "docs/tasks/CI_MAKARYCHEV8_TABLET_20270101.md",
       "changedPaths": [
         "school/makarychev8/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "77cfac4e7b315a790051d7ee4ea7eaa077608f63",
+      "sourceBaseSha": "9c54df93b52f15f1f2611530f25eca29ba35ed7d",
+      "task": "docs/tasks/CI_VECTOR_ANSWER_INTEGRITY_20270101.md",
+      "changedPaths": [
+        "trainers/ege-profile-vectors-trainer.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
