@@ -21,3 +21,12 @@
   .profile-practice-toolbar .button{min-width:104px}
   .profile-practice-toolbar details{justify-self:end}
 }
+
+.public-site-brand{display:inline-flex;align-items:center;gap:7px;min-height:44px;color:#122e42;font:bold 21px Georgia,serif;text-decoration:none}
+.public-site-brand b{display:grid;place-items:center;width:26px;height:26px;border-radius:6px;background:#086457;box-shadow:0 2px #e4a456;color:white;transform:rotate(-6deg)}
+@media(max-width:480px){
+  .public-practice-toolbar{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:2px 6px}
+  .public-practice-toolbar h1{grid-row:2;grid-column:1/-1}
+  .public-site-brand{font-size:15px;gap:4px}
+  .public-site-brand b{width:21px;height:21px}
+}

@@ -233,8 +233,11 @@ async function verifyReadyParent({ teacher, teacherId, origin, open }) {
   await pp.reload(); await codeOnly(pp); assert.equal(pp.url(), link);
   await pp.locator('.skip-link').focus(); await pp.keyboard.press('Enter');
   await codeOnly(pp); assert.equal(pp.url(), link, 'Skip navigation preserves the personal identity hint');
-  await pp.locator('.parent-header .brand').click(); await codeOnly(pp);
-  assert.equal(pp.url(), link, 'The parent brand returns to the same permanent personal link');
+  const header = pp.locator('.parent-header');
+  assert.equal(await header.getByRole('link', { name: 'На главную MathExam', exact: true }).getAttribute('href'), 'https://mathexam.space/');
+  await header.getByRole('link', { name: 'MathExam — кабинет родителя', exact: true }).click();
+  await codeOnly(pp);
+  assert.equal(pp.url(), link, 'The cabinet link returns to the same permanent personal link');
   if (process.env.LEARNING_QA_DIR) {
     fs.mkdirSync(process.env.LEARNING_QA_DIR, { recursive: true });
     await pp.screenshot({ path: path.join(process.env.LEARNING_QA_DIR, 'parent-code-only.png'), fullPage: true });

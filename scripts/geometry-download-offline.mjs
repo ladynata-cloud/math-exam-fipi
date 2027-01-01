@@ -19,6 +19,8 @@ export function prepareGeometryFolder(root, sourceDir, packageDir) {
   for (const file of htmlFiles) {
     const sourceFile = path.join(sourceDir, relative(file));
     let html = fs.readFileSync(file, 'utf8');
+    // The masthead is hosted on the live site. The archive already has local return links.
+    html = html.replace('<script defer src="/learning/site-return.js"></script>\n', '');
     if (relative(file) === 'textbook/index.html') {
       // The web card links to a separate online activity. Keep the original
       // offline entry and its embedded lesson bank, with a strict byte check.
@@ -38,7 +40,12 @@ export function prepareGeometryFolder(root, sourceDir, packageDir) {
       if (!asset.startsWith(root + path.sep) || !fs.existsSync(asset) || !fs.statSync(asset).isFile()) throw Error('Missing geometry package dependency: ' + ref + ' in ' + relative(file));
       const target = path.join(packageDir, '_shared', path.relative(root, asset));
       fs.mkdirSync(path.dirname(target), {recursive: true});
-      fs.copyFileSync(asset, target);
+      if (pathname === '/assets/assistant/home-link.js') {
+        const footer = fs.readFileSync(asset, 'utf8').replace(/\n\/\/ Load the same masthead used by standalone pages\.[\s\S]*?\/\/ End of online masthead\.\n/, '');
+        fs.writeFileSync(target, footer);
+      } else {
+        fs.copyFileSync(asset, target);
+      }
       return tag.replace(ref, path.relative(path.dirname(file), target).split(path.sep).join('/') + suffix);
     });
     // An outbound website link must remain an actual website link when the

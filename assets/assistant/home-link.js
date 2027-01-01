@@ -61,3 +61,15 @@
   if (document.readyState === 'complete') start();
   else root.addEventListener('DOMContentLoaded',start,{once:true});
 })(window);
+
+// Load the same masthead used by standalone pages.
+(function () {
+  if (self !== top || !/^https?:$/.test(location.protocol) ||
+      /(?:^|[?&])(?:embed|embedded|print|board)=(?:1|true)(?:&|$)/.test(location.search) ||
+      document.querySelector('script[src="/learning/site-return.js"]')) return;
+  const script = document.createElement('script');
+  script.dataset.mxSiteReturn = '';
+  script.src = '/learning/site-return.js';
+  document.head.append(script);
+})();
+// End of online masthead.

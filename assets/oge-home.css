@@ -207,3 +207,7 @@
   .oge-home .oge-hero .actions .btn.secondary{width:auto}
   .oge-home .oge-hero .hero-author{margin-top:12px}
 }
+
+/* Keep the book page lookup in the first screen alongside the return controls. */
+.oge-home:has(#mx-site-return) .oge-hero {padding-top:8px}
+.oge-home:has(#mx-site-return) .exam-intro .reader-start {margin-block:6px}
