@@ -660,6 +660,25 @@ PUBLIC_DISCOVERY_HOME_SHA = "863d1116f2aecbec352563052a2b60a7a62aa6fe8d484bdd0be
 PUBLIC_TEACHER_HOME_SHA = "91ef840e668dd2fc205c51651e087c7688d5e05f33e87aadca315e2cbb22e8e3"
 
 PUBLIC_MCKO_HOME_SHA = "9e51707c54c4b0f1c8122436b0579232c2ecb9fcdaf558df6c1cd5ecb8ff4933"
+PUBLIC_SEARCH_HOME_SHA = "287e0cb435963db57ae3064507e1c1a446550d752734b4ecf231f648847eb50c"
+
+
+def _undo_home_search(text):
+    # The visible page heading, picker label and stylesheet form one revision.
+    if sha(text.encode()) != PUBLIC_SEARCH_HOME_SHA:
+        return text
+    previous = text.replace("atlas-entrance.css?v=20270101search", "atlas-entrance.css?v=20270101teacher", 1)
+    previous = previous.replace(
+        'aria-labelledby="home-heading">\n      <h1 id="home-heading">Тренажёры по математике</h1>',
+        'aria-labelledby="home-title">', 1)
+    previous = previous.replace(
+        '<p class="picker-kicker">5–11 классы · Бесплатно</p>\n'
+        '          <h2 id="home-title" tabindex="-1">Что сейчас трудно?</h2>',
+        '<p class="picker-kicker">Тренажёры по математике · 5–11 классы · Бесплатно</p>\n'
+        '          <h1 id="home-title" tabindex="-1">Что сейчас трудно?</h1>', 1)
+    if sha(previous.encode()) != PUBLIC_MCKO_HOME_SHA:
+        raise ValueError("Public school journey changed; search did not restore the reviewed home")
+    return previous
 
 
 def _undo_home_mcko(text):
@@ -761,6 +780,7 @@ def _undo_home_proof(text):
 
 
 def _undo_home_lesson(text):
+    text = _undo_home_search(text)
     text = _undo_home_mcko(text)
     text = _undo_home_teacher(text)
     text = _undo_home_discovery(text)
@@ -1036,7 +1056,7 @@ PRE_SCHOOL_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
 
 # Online-only teaching changes. Pin the reversal data as well as the exact
 # inputs and outputs, independently of the live files being packaged.
-ONLINE_SCHOOL_SHA256 = "d88117a389fd76914cd0be3b1ce53c621c33338a9a72ff58038665a38c17cf44"
+ONLINE_SCHOOL_SHA256 = "884edf1a7d4430ca1871f7883aec7e4d6488a2d5ce181ebef9ef517ec5c57629"
 ONLINE_SCHOOL_FILE = DATA / "online-school.json"
 online_data = ONLINE_SCHOOL_FILE.read_bytes()
 if sha(online_data) != ONLINE_SCHOOL_SHA256:

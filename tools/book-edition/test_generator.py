@@ -430,6 +430,8 @@ class GeneratorTests(unittest.TestCase):
     def _startup_home(self):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
+        self.assertEqual(hashlib.sha256(current).hexdigest(), builder.PUBLIC_SEARCH_HOME_SHA)
+        current = builder._undo_home_search(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(), builder.PUBLIC_MCKO_HOME_SHA)
         current = builder._undo_home_mcko(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(),
@@ -466,15 +468,33 @@ class GeneratorTests(unittest.TestCase):
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
         return previous
 
-    def test_home_public_cache_keys_restore_only_reviewed_versions(self):
+    def test_search_heading_and_stylesheet_must_match(self):
         live = (ROOT / "index.html").read_text(encoding="utf-8")
-        teacher = builder._undo_home_mcko(live)
+        mcko = builder._undo_home_search(live)
+        self.assertEqual(builder.sha(mcko.encode()),
+                         "9e51707c54c4b0f1c8122436b0579232c2ecb9fcdaf558df6c1cd5ecb8ff4933")
+        self.assertEqual(builder.strip_public_school_home(live), builder.strip_public_school_home(mcko))
+        for fragment in ("atlas-entrance.css?v=20270101search", 'aria-labelledby="home-heading"',
+                         '<h1 id="home-heading">Тренажёры по математике</h1>',
+                         '<p class="picker-kicker">5–11 классы · Бесплатно</p>',
+                         '<h2 id="home-title" tabindex="-1">Что сейчас трудно?</h2>'):
+            self.assertEqual(live.count(fragment), 1)
+            for change in ("", fragment * 2):
+                with self.subTest(fragment=fragment, change=change), self.assertRaisesRegex(ValueError, "Public school journey"):
+                    builder.strip_public_school_home(live.replace(fragment, change, 1))
+        with patch.object(builder, "PUBLIC_MCKO_HOME_SHA", "other"):
+            with self.assertRaisesRegex(ValueError, "search did not restore"):
+                builder.strip_public_school_home(live)
+
+    def test_home_public_cache_keys_restore_only_reviewed_versions(self):
+        mcko = builder._undo_home_search((ROOT / "index.html").read_text(encoding="utf-8"))
+        teacher = builder._undo_home_mcko(mcko)
         self.assertEqual(builder.sha(teacher.encode()), builder.PUBLIC_TEACHER_HOME_SHA)
-        self.assertEqual(builder.strip_public_school_home(live), builder.strip_public_school_home(teacher))
+        self.assertEqual(builder.strip_public_school_home(mcko), builder.strip_public_school_home(teacher))
         for change in ("atlas-entrance.js?v=20270101mcko", "school-journey-home.js?v=20270101mcko",
                        "Выбрать ВПР, МЦКО, ОГЭ или ЕГЭ", 'href="/mcko/"'):
             with self.subTest(change=change), self.assertRaises(ValueError):
-                builder.strip_public_school_home(live.replace(change, change + "x", 1))
+                builder.strip_public_school_home(mcko.replace(change, change + "x", 1))
         discovery = builder._undo_home_teacher(teacher)
         current = builder._undo_home_discovery(discovery)
         self.assertEqual(builder.strip_public_school_home(discovery), builder.strip_public_school_home(current))
@@ -534,13 +554,16 @@ class GeneratorTests(unittest.TestCase):
 
     def test_home_teacher_links_require_the_matching_script_and_order(self):
         live = (ROOT / "index.html").read_text(encoding="utf-8")
-        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(builder._undo_home_mcko(live)))
+        mcko = builder._undo_home_search(live)
+        teacher = builder._undo_home_mcko(mcko)
+        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(teacher))
         pairs = builder._undo_home_ribbon(ribbon)
         author = builder._undo_home_pairs(pairs)
         editor = '      <a href="/pedagogam/konstruktor/">Конструктор тренажёров без кода</a>\n'
         site = '      <a href="/pedagogam/konstruktor/#site">Собрать сайт для класса</a>\n'
         links = editor + site
-        for version, page in (("teacher", live), ("ribbon", ribbon), ("pairs", pairs), ("author", author)):
+        for version, page in (("search", live), ("mcko", mcko), ("teacher", teacher),
+                              ("ribbon", ribbon), ("pairs", pairs), ("author", author)):
             self.assertEqual(page.count(links), 1)
             # Even the pre-merge ribbon page without either link was never published.
             for change in ("", editor, site, site + editor, links * 2,
@@ -554,8 +577,8 @@ class GeneratorTests(unittest.TestCase):
                 builder.strip_public_school_home(live)
 
     def test_home_lesson_references_must_match_together(self):
-        live = (ROOT / "index.html").read_text(encoding="utf-8")
-        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(builder._undo_home_mcko(live)))
+        mcko = builder._undo_home_search((ROOT / "index.html").read_text(encoding="utf-8"))
+        ribbon = builder._undo_home_discovery(builder._undo_home_teacher(builder._undo_home_mcko(mcko)))
         author = builder._undo_home_pairs(builder._undo_home_ribbon(ribbon))
         current = builder._undo_home_proof(builder._undo_home_author(author))
         previous = builder._undo_home_lesson(current)
@@ -696,8 +719,9 @@ class GeneratorTests(unittest.TestCase):
 
     def _picker_versions(self, live):
         resume = builder.PUBLIC_PICKER_ASSETS.replace("picker.js?v=20261204", "picker.js?v=20270101resume")
-        discovery = builder._undo_home_teacher(builder._undo_home_mcko(live))
-        return ((live, resume), (discovery, resume),
+        mcko = builder._undo_home_search(live)
+        discovery = builder._undo_home_teacher(builder._undo_home_mcko(mcko))
+        return ((live, resume), (mcko, resume), (discovery, resume),
                 (builder._undo_home_discovery(discovery), builder.PUBLIC_PICKER_ASSETS),
                 (self._startup_home(), builder.PUBLIC_PICKER_ASSETS))
 
@@ -950,6 +974,23 @@ class GeneratorTests(unittest.TestCase):
                              school["after"] if school else pages[path]["afterSha256"])
             self.assertEqual(old_sources[path]["sha256"], pages[path]["beforeSha256"])
             self.assertEqual(sources[path]["dependencies"], old_sources[path]["dependencies"])
+
+    def test_public_fraction_intro_and_multiplication_anchor_restore_exact_pages(self):
+        for source, digest, fragments in (
+            ("trainers/oge-basics/fraction-common-denominator.html",
+             "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
+             ('<noscript><style>', '<h1 id="pageTitle">Дроби:', '<summary>Проверить разность</summary>')),
+            ("trainers/oge-basics/multiplication-division/index.html",
+             "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
+             (' id="multiplication-table"',)),
+        ):
+            live = (ROOT / source).read_text(encoding="utf-8")
+            previous = builder.restore_online_school(source, live)
+            self.assertEqual(builder.sha(previous.encode()), digest)
+            for fragment in fragments:
+                self.assertEqual(live.count(fragment), 1)
+                with self.subTest(fragment=fragment), self.assertRaisesRegex(ValueError, "Public .* changed"):
+                    builder.restore_online_school(source, live.replace(fragment, "", 1))
 
     def test_live_number_inputs_preserve_both_origins_and_reject_other_changes(self):
         for path, expected in (

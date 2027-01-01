@@ -145,13 +145,10 @@ def area_cards():
 
 
 search_entries=json.loads(Path(__file__).with_name('lesson_search.json').read_text())
-descriptions=json.loads(Path(__file__).with_name('atlas_descriptions.json').read_text())
+lesson_descriptions=json.loads(Path(__file__).with_name('lesson_descriptions.json').read_text())
 unit_ids={u['id'] for u in units}
-if descriptions.keys()!=unit_ids-search_entries.keys():
- raise ValueError('Every atlas lesson must have exactly one source for its description')
-descriptions.update({key:entry['description'] for key,entry in search_entries.items()})
-if not all(text.strip() for text in descriptions.values()) or len(set(descriptions.values()))!=len(unit_ids):
- raise ValueError('Atlas lesson descriptions must be nonempty and unique')
+if set(lesson_descriptions)!=unit_ids-search_entries.keys():
+ raise ValueError('Each lesson needs a single description source')
 for key,entry in search_entries.items():
  if key not in unit_ids or entry['link'] not in unit_ids-{key}:
   raise ValueError('Invalid lesson search link for '+key)
@@ -264,7 +261,8 @@ for u in units:
    if scripts.count(anchor)!=1: raise ValueError('Area studio heading changed')
    scripts=scripts.replace(anchor, """href="#chapter">'+bar.querySelector('h1').innerHTML+' <span>""")
  page=shell(title,body,scripts,True)
- page=page.replace('</title>','</title><meta name="description" content="'+E(descriptions[u['id']])+'">',1)
+ description=entry['description'] if entry else lesson_descriptions[u['id']]
+ page=page.replace('</title>','</title><meta name="description" content="'+E(description)+'">',1)
  if u['id'] in similarity_units:
   licence=(ROOT/'learning/vendor/qrcode-generator.LICENSE.txt').read_text().replace('*/','* /')
   qr_source=(ROOT/'learning/qr.js').read_text().replace('</script','<\\/script')

@@ -188,11 +188,30 @@ async function checkDetours(browser,origin,width){
       const overflow=await page.locator('#learning-journey').evaluate(e=>e.scrollWidth>e.clientWidth+2);
       assert(!overflow,'route overflow at '+width);
       async function checkLesson(goal, content) {
-        await content.waitFor({state:'visible'});
         if (goal === 'base') {
           assert.equal(await page.title(), 'Площадь прямоугольника и квадрата — формулы и пример · 8 класс · MathExam');
-          await page.locator('[data-topic="area-basics"] .research-figure svg').waitFor({state:'visible'});
+          const lab=page.locator('[data-topic="area-basics"]');
+          await lab.getByRole('heading',{name:'Больше места. Больше бумаги?',exact:true}).waitFor({state:'visible'});
+          await lab.locator('.research-figure svg').waitFor({state:'visible'});
+          const prediction=lab.getByRole('combobox',{name:'Мой прогноз',exact:true});
+          await prediction.waitFor({state:'visible'});
+          // The compact atlas opens directly on the experiment. The chapter
+          // heading is available through the pupil's lesson menu.
+          if(width<=640){
+            const menu=page.getByRole('button',{name:'Меню урока',exact:true});
+            assert.equal(await menu.getAttribute('aria-expanded'),'false');
+            assert(await content.isHidden());
+            await menu.click();
+            assert.equal(await menu.getAttribute('aria-expanded'),'true');
+            await content.waitFor({state:'visible'});
+            await menu.click();
+            assert.equal(await menu.getAttribute('aria-expanded'),'false');
+            assert(await content.isHidden());
+            assert(await prediction.isVisible());
+            return;
+          }
         }
+        await content.waitFor({state:'visible'});
       }
       for(const [goal,href,content] of [
         ['school','/geometry-course/textbook/#atanasyan-7-9-main-1-part-1',page.locator('h1').filter({hasText:/К задаче №1/})],

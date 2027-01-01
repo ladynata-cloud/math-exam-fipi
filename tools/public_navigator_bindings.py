@@ -55,7 +55,7 @@ def refresh(manifest, source_base, task, paths, baseline, current):
         before, after = sha(old), sha(raw)
         if before != row['beforeSha256'] or after != row['afterSha256']:
             changed.append(name)
-            result['addedPages'][name].update(beforeSha256=before, afterSha256=after)
+            result['addedPages'][name].update(beforeSha256=before, afterSha256=after, sourceSha=source_base)
     previous = manifest.get('sourceBindingUpdates', [])
     repeat = (not changed and previous and previous[-1]['sourceBaseSha'] == source_base
               and previous[-1]['task'] == task and previous[-1]['changedPaths'] == sorted(paths)

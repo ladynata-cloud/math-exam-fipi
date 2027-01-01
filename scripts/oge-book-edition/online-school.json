@@ -158,97 +158,109 @@
     },
     "trainers/oge-basics/fraction-common-denominator.html": {
       "before": "11d94117dadd39aef82890d6bb7cfcec63a6a293d35cebb54758ddae08a62745",
-      "after": "023c9975c265b6d00491fb9a658a0492a4b0020c0e05b2ef42d4f06f7590135f",
+      "after": "06d3764b9a568750942212084632aa49b33a49aee1e60093634c623387a348c6",
       "changes": [
         {
-          "offset": 61395,
+          "offset": 64007,
           "length": 296,
           "sha256": "e6687e9aba86811fc057be615bfec8d22e5b3d8ea22cc16ff8671fe492f3068b",
           "original": "        <p>${task.prompt}</p><p>Ваш ответ <strong>${esc(selected ?? '—')}</strong>. Верный ответ <strong>${esc(correct ?? '—')}</strong>.</p>\n        <p>${task.solution}</p></div>`;\n"
         },
         {
-          "offset": 61246,
+          "offset": 63858,
           "length": 0,
           "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
           "original": "      const correct = task.kind === 'choice' ? task.options.find(option => option.id === task.answer)?.html : fmtAnswer(task.answer);\n"
         },
         {
-          "offset": 58296,
+          "offset": 60908,
           "length": 27,
           "sha256": "b92c6046703885c0978980d253b7ab85971757fc2f4dc19e24c63b0d23e2f6d0",
           "original": ""
         },
         {
-          "offset": 56803,
+          "offset": 59415,
           "length": 95,
           "sha256": "f9320fad16395eca5d65acb2180d5d4c9636d46051ca77949d6c282d351af8ce",
           "original": "    const near = task.strict && answerEqual(raw, task.answer, false);\n    feedback.className = 'feedback show bad';\n    feedback.innerHTML = near ? 'Значение верное, но дробь ещё не сокращена до конца. Разделите числитель и знаменатель на их общий делитель.'\n      : state.attempts >= 2 ? 'Пока не получилось. Откройте первую подсказку — она покажет следующий шаг.'\n        : (task.error || 'Проверьте ответ и попробуйте ещё раз.');\n"
         },
         {
-          "offset": 56599,
+          "offset": 59211,
           "length": 29,
           "sha256": "ee3cae8493a9470d05764346f125a710e19977c3861c434c21e5d37862ed375d",
           "original": ""
         },
         {
-          "offset": 56356,
+          "offset": 58968,
           "length": 198,
           "sha256": "a3f73cdfb67286482c98232c10e06c28d15f70fb38eb1de8869e3355c24c0928",
           "original": "        : `<strong>Получилось с поддержкой.</strong> ${task.solution}`;\n"
         },
         {
-          "offset": 55286,
+          "offset": 57898,
           "length": 287,
           "sha256": "f789a9e36e6ee64bbf34e7af751d75272db25a276b57db591bb3574ec33ad943",
           "original": "    if (qs('#checkTask').hidden || !raw.trim()) return;\n"
         },
         {
-          "offset": 50824,
+          "offset": 53436,
           "length": 4319,
           "sha256": "b9216fb398e6c4dde62f7b4c09fe908a2df588755bb10aef443016966c592585",
           "original": ""
         },
         {
-          "offset": 41466,
+          "offset": 44078,
           "length": 228,
           "sha256": "b40cf108b39a0664a11feb86ccc6d478738d821841d9ba9d8affe68c48dc0c21",
           "original": "      answer, error:'Проверьте общий знаменатель и вычислите числитель результата.',\n"
         },
         {
-          "offset": 40092,
+          "offset": 42704,
           "length": 230,
           "sha256": "085753a3b93285f869858180d705db57e426c9b12417784cf6953ff11f569d0c",
           "original": "        answer:n * factor, error:'Найдите, во сколько раз увеличился знаменатель. Во столько же раз увеличится числитель.',\n"
         },
         {
-          "offset": 39284,
+          "offset": 41896,
           "length": 67,
           "sha256": "422e99316c4cea52122aa609f8ede66a6944eb54e9e9eec6443bbadc77d8ea8a",
           "original": "        answer:denominator, error:scan, hint1:scan,\n"
         },
         {
-          "offset": 36555,
+          "offset": 39167,
           "length": 593,
           "sha256": "05528466b2cb802b0301ad96e475b0a11ab91769bc6962cae6d7676599040f70",
           "original": "      ...SPEC.lessons.slice(2),\n"
         },
         {
-          "offset": 34530,
+          "offset": 37142,
           "length": 64,
           "sha256": "0942ce3f4cebf9791e3854e3df669b7219752c3056d2685770ae0d53a6736ad4",
           "original": "      const v=p.type==='rat'?p.n/p.d:p.v;return Math.abs(v-answer)<1e-8;\n"
         },
         {
-          "offset": 33679,
+          "offset": 36291,
           "length": 177,
           "sha256": "2a2a3d3f9852978b7ea25da03e4c34750128d0e47571a68fb424b0f785fbaedf",
           "original": "      let [n,d]=s.split('/').map(Number);if(!d)return null;return {type:'rat',raw:(d<0?{n:-n,d:-d}:{n,d}),...simplify(n,d)};\n"
         },
         {
-          "offset": 33505,
+          "offset": 36117,
           "length": 134,
           "sha256": "44709f5dc279315b0688e8441abda9160647b19dcd56919a375391524bb1072a",
           "original": "    const s=normalize(raw);\n    if(!s) return null;\n"
+        },
+        {
+          "offset": 17956,
+          "length": 2409,
+          "sha256": "beef309663eaf28090e9648adfcde07961862352ee3a48b9b5aae41cc0303149",
+          "original": "  <div class=\"hero\"><div class=\"card hero-copy\"><span class=\"eyebrow\" id=\"topicEyebrow\"></span><h1 id=\"pageTitle\"></h1><p class=\"lead\" id=\"pageLead\"></p><div class=\"actions\"><button class=\"btn primary\" data-route=\"learn\">Начать с объяснения</button><button class=\"btn secondary\" data-route=\"check\">Сразу проверить себя</button></div></div><div class=\"card hero-art\"><div class=\"big-symbol\"><span id=\"heroSymbol\"></span><small id=\"heroSmall\"></small></div></div></div>\n"
+        },
+        {
+          "offset": 16520,
+          "length": 706,
+          "sha256": "21e8b5ef00940dfd019ce6c9da754ca138e9a7bc8347dbfc1d5d782394263d9e",
+          "original": ""
         },
         {
           "offset": 16018,
@@ -383,8 +395,14 @@
     "trainers/oge-basics/multiplication-division/index.html": {
       "base": "d35868c4504ce6fa0062a15f908cf4f0f589e4e2",
       "before": "afc95cb9fdf18400ea790d6b6912ad39aff84d63cc5b1f92eeecbe7aa66f7fef",
-      "after": "219a78b9f9ec31f2f6a73624e7ad897c160efe86c53274e5fa95aacfac07959b",
+      "after": "e1a995fb61ea8b03bcaa18a9d6c457eac73c4607a9e8276efc9fe9cae6a94a9a",
       "changes": [
+        {
+          "offset": 7408,
+          "length": 26,
+          "sha256": "aa2592039258098bb901ca6c828591bc44e241b452dfcff2e527e6ac15764cdf",
+          "original": ""
+        },
         {
           "offset": 5548,
           "length": 182,
