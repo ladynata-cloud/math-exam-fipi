@@ -21,3 +21,17 @@
 .exam-copy input {display:block; width:100%; font-size:16px}
 .exam-copy button:hover, .exam-filters button[aria-pressed=false]:hover {background:#e7f1df}
 @media(max-width:760px){.exam-rows {grid-template-columns:minmax(0,1fr)} .exam-filters button{font-size:12px;padding:6px 8px} .exam-map details summary{padding:10px;gap:9px;font-size:14px}}
+.exam-copy {flex-flow:row wrap; align-items:center; gap:6px}
+.exam-copy [role="status"] {order:3; flex-basis:100%; min-width:0; overflow-wrap:anywhere}
+.exam-copy [role="status"]:empty {display:none}
+.exam-copy [data-vpr-qr] {min-height:40px}
+.exam-ticket {position:fixed; inset:0; width:min(430px,94vw); max-width:none; max-height:94dvh; margin:auto; padding:clamp(14px,3vw,24px); background:#fff; color:#183d33; border:1px solid #b7d4c9; border-radius:18px; overflow:auto; box-sizing:border-box; text-align:center; font:16px/1.45 system-ui,sans-serif}
+.exam-ticket::backdrop {background:#102d27ad}
+.exam-ticket h2 {margin:0; font:bold 20px/1.25 system-ui,sans-serif; overflow-wrap:anywhere}
+.exam-ticket p {margin:.5em 0}
+.exam-ticket svg {display:block; max-width:min(360px,50vh); margin:auto}
+.exam-ticket a {color:#075d45; text-decoration:underline; text-underline-offset:3px}
+.exam-ticket a.exam-address {display:block; overflow-wrap:anywhere; font-size:13px; text-align:left}
+.exam-ticket div {display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:16px; flex-wrap:wrap}
+.exam-ticket button {min-height:44px; font-size:15px; background:#125846; color:white; padding:8px 14px; border:none; border-radius:10px; cursor:pointer}
+@media print { .exam-copy {display:none} }
