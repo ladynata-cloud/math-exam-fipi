@@ -64,9 +64,10 @@ def run():
         print(script,flush=True)
         if subprocess.run(command,env=env).returncode:
             failures.append(script)
-    integration=Path(__file__).with_name('test_school_http.py')
-    if subprocess.run([sys.executable,str(integration),'--root',str(root)],env=env).returncode:
-        failures.append(integration.name)
+    for script in ['test_school_http.py', 'test_classroom_cards.py']:
+        integration=Path(__file__).with_name(script)
+        if subprocess.run([sys.executable,str(integration),'--root',str(root)],env=env).returncode:
+            failures.append(integration.name)
     bundle_test=checks/'test_school_bundle.py'
     archive=root/'downloads/exam-lab/MathExam_School_Labs.zip'
     if subprocess.run([sys.executable,str(bundle_test),str(archive),'--repo',str(root)],env=env).returncode:
@@ -79,7 +80,7 @@ def run():
     if failures:
         print('Failed suites: '+', '.join(failures),file=sys.stderr)
         return 1
-    print(f'All {len(suites)+3} suites passed.')
+    print(f'All {len(suites)+4} suites passed.')
     return 0
 
 

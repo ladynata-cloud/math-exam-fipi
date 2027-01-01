@@ -5,6 +5,10 @@
 <title>Вспомогательная величина, малые случаи и графы · MathExam</title>
 <meta name="description" content="Три интерактивные лаборатории. Исследуйте суммы групп, собирайте замощения и стройте графы. Для каждого метода есть задачи на перенос и недельная проверка.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/methods/ideas-models.html">
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 <style>
@@ -63,11 +67,11 @@ summary{cursor:pointer;font-weight:650}[hidden]{display:none!important}
 </div>
 <p id="msg" class="notice" aria-live="polite"></p><p class="progress small" id="progress" aria-live="polite"></p>
 </article>
-<details id="teacher"><summary>Преподавателю · сценарий, ключ и рубрика</summary>
+<details data-role="teacher-only" id="teacher"><summary>Преподавателю · сценарий, ключ и рубрика</summary>
 <p id="scenario" class="note"></p><p id="key"></p>
 <label for="grade">Ручная оценка обоснования</label><select id="grade"><option value="">Предстоит оценить</option><option>Пока есть только пример</option><option>Идея верна, один переход требует обоснования</option><option>Обоснование полное и применимо к исходной задаче</option></select>
 </details>
-<details id="card"><summary>Карточка для доски и печати</summary><h2 id="cardTitle"></h2><p id="cardText"></p>
+<details data-role="teacher-only" id="card"><summary>Карточка для доски и печати</summary><h2 id="cardTitle"></h2><p id="cardText"></p>
 <p>Мой первый ход</p><p>Решение и проверка</p><div class="row controls"><button class="secondary" id="copy">Скопировать условие</button><button class="secondary" id="print">Распечатать</button></div><p id="copied" aria-live="polite"></p>
 </details>
 </main>

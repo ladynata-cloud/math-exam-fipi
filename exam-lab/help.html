@@ -5,6 +5,10 @@
 #caseWork{border-top:1px solid #c2cfc7;margin-top:1rem;padding-top:1rem}#caseWork input{font:inherit;border:1px solid #789088;border-radius:6px;padding:.45rem;width:6em}#caseWork button,#caseWork summary,.caseLinks a{min-height:44px}.caseLinks a,#caseWork summary{display:inline-flex;align-items:center;margin-right:1rem}#caseWork summary{cursor:pointer;color:#086153}#caseWork form{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}#caseWork form label{flex-basis:100%}#caseWork output{display:block;color:#175748}#caseWork .fine{margin-top:.7rem}[hidden]{display:none!important}
 </style><link rel="canonical" href="https://mathexam.space/exam-lab/help.html">
 
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body><main><nav><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Карта лабораторий</a><a href="#errors">Найти по ошибке</a></nav>
@@ -21,11 +25,11 @@
 <div class="caseLinks" data-path="example" hidden><a href="./methods/examples.html#recognise">Подобрать исключение</a><a href="./methods/examples.html#choose">Новая проверка · верна ли гипотеза?</a></div>
 <div class="caseLinks" data-path="boundary" hidden><a href="./methods/parameters.html#step-4">Исследовать выколотый конец</a><a href="./methods/parameters.html#step-6">Новая проверка · график с изломом</a></div>
 <div class="caseLinks" data-path="midpoint" hidden><a href="./methods/construction.html#point">Построить точку за серединой</a><a href="./methods/construction.html#perpendicular">Новая проверка · медиана и прямой угол</a></div>
-<details id="caseTeacher"><summary>Репетитору · возможная причина</summary><p id="caseReason"></p><p id="caseTeacherTip"></p></details>
-<p class="fine">Первое упражнение помогает исправить шаг. Второе дайте на новом условии и отдельно отметьте, понадобилась ли помощь.</p></div></section>
+<details data-role="teacher-only" id="caseTeacher"><summary>Репетитору · возможная причина</summary><p id="caseReason"></p><p id="caseTeacherTip"></p></details>
+<p data-role="teacher-only" class="fine">Первое упражнение помогает исправить шаг. Второе дайте на новом условии и отдельно отметьте, понадобилась ли помощь.</p></div></section>
 <section id="talk" hidden><h2 tabindex="-1" id="talkTitle">Вопрос к вашей попытке</h2><p id="question"></p><div id="experiment" hidden><svg id="circle" viewBox="0 0 280 208" role="img" aria-label="Единичная окружность с координатными осями"><path d="M32 104H247M140 7V200" fill="none" stroke="#91a69f"/><circle cx="140" cy="104" r="84" fill="none" stroke="#274e46" stroke-width="2.5"/><line id="level" x1="35" x2="244" stroke="#ad522a" stroke-width="2"/><text x="249" y="107">x</text><text x="146" y="12">y</text><text x="143" y="118">0</text><text x="227" y="118">1</text><text x="120" y="22">1</text><g id="dots"></g><circle id="pointer" r="4" fill="white" stroke="#123f63" stroke-width="2"/></svg><div id="marking"><p class="fine">Отметьте точки щелчком на рисунке. С клавиатуры выберите x стрелками и нажмите «Отметить».</p><div class="tools"><label for="cx">x = <output id="xLabel">0</output></label><input id="cx" type="range" min="-10" max="10" value="0"><button id="mark">Отметить</button><button id="undo">Убрать последнюю</button></div><button id="verify">Готово, проверить</button></div><p aria-live="polite" id="circleStatus"></p><div id="heights" hidden><label for="cy">Попробуйте другую высоту y = <output id="yLabel">0,6</output></label><input id="cy" type="range" min="-10" max="10" value="6"></div></div><div class="list" id="replies"><button id="realized"></button><button id="stuck">Пока не вижу. Нужен шаг поменьше.</button></div>
 <div id="action" hidden><p id="cue" aria-live="polite"></p></div>
-<p><a id="go">Проверить идею на задаче</a></p><small>Для учёта самостоятельности отметьте эту помощь в протоколе урока. В лаборатории отдельно учитываются подсказки, открытые на её странице.</small></section></section>
+<p><a id="go">Проверить идею на задаче</a></p><small data-role="teacher-only">Для учёта самостоятельности отметьте эту помощь в протоколе урока. В лаборатории отдельно учитываются подсказки, открытые на её странице.</small></section></section>
 <p class="fine">Вопросы и подсказки подготовлены для этих задач. Выбор реплик остаётся на устройстве.</p>
 </main><script>
 'use strict';

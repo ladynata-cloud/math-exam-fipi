@@ -6,7 +6,7 @@ import re
 from urllib.parse import urlsplit,urljoin,urlunsplit
 import zipfile
 
-from build_school import METHOD_PAGES, offline_examples, offline_lab
+from build_school import WEB_CLASSROOM, METHOD_PAGES, offline_examples, offline_lab
 
 SITE='https://mathexam.space'
 BASE='exam-lab/'
@@ -18,7 +18,9 @@ NAV=re.compile(r'<script\s+defer\s+src=["\']/assets/assistant/navigator-(?:data|
 ELEMENTS=re.compile(r'<(script|style)\b[^>]*>.*?</\1\s*>|<!--.*?-->|(?P<tag><a\b[^>]*>)(?P<label>.*?)</a\s*>',re.S|re.I)
 HREF=re.compile(r'\bhref\s*=\s*(["\'])(.*?)\1',re.S|re.I)
 def pack_page(src,html,repo=Path(__file__).resolve().parents[3]):
-    html = offline_lab(src, html, repo)
+    if html.count(WEB_CLASSROOM) != 1:
+        raise ValueError('Missing web classroom controls on '+src)
+    html = offline_lab(src, html.replace(WEB_CLASSROOM, '', 1), repo)
     if src == METHODS+'examples.html':
         html = offline_examples(html)
     def link(m):

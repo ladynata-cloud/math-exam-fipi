@@ -38,6 +38,10 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 </style>
 <link rel="canonical" href="https://mathexam.space/exam-lab/base21.html">
 
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -89,7 +93,7 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 </form>
 <p id="repairResult" class="notice" aria-live="polite"></p>
 </details>
-<details id="teacher"><summary>Преподавателю · сценарий, решение и рубрика</summary>
+<details data-role="teacher-only" id="teacher"><summary>Преподавателю · сценарий, решение и рубрика</summary>
 <p id="reverseGuide" class="note">На уроке дайте минуту на собственный ход. Предложите изменить сначала одну внутреннюю цифру, затем одну крайнюю. Попросите заменить наблюдение утверждением для всех допустимых чисел. Для переноса и отсроченных проверок сначала выдайте только условие.</p>
 <div id="rotationGuide" hidden>
 <p>Дайте ученическому листу минуту тишины. После первого хода выберите один опыт, опираясь на запись ученика.</p>
@@ -103,7 +107,7 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 <p id="solution"></p><label for="assessment">Оценка обоснования преподавателем</label>
 <select id="assessment"><option value="">Ещё не оценено</option><option>Есть отдельные примеры</option><option>Получено ограничение, остался пробел в доказательстве</option><option>Ограничение доказано, проверены все случаи и достижимость</option></select>
 </details>
-<details id="board"><summary>Карточка для доски или печати</summary><h2 id="boardTitle"></h2><p id="boardText" class="boardText"></p><p>Первый ход __________________________________________</p><p>Доказательство _______________________________________</p>
+<details data-role="teacher-only" id="board"><summary>Карточка для доски или печати</summary><h2 id="boardTitle"></h2><p id="boardText" class="boardText"></p><p>Первый ход __________________________________________</p><p>Доказательство _______________________________________</p>
 <div class="controls row"><button id="copy" class="secondary">Скопировать</button><button id="print" class="secondary">Распечатать</button></div><p id="copyMsg" class="small"></p>
 </details>
 </main>

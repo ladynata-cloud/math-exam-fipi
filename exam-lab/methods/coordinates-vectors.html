@@ -21,6 +21,10 @@ details{margin:.5em 0}summary{cursor:pointer;color:#115e4b;text-decoration:under
 
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 </style>
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -42,7 +46,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <label for="proof">Обоснование</label><textarea id="proof" rows="2" placeholder="Почему выбранная ось, уравнение или геометрический довод дают ответ?"></textarea>
 </div></section>
 <section class="card"><p id="record" aria-live="polite"></p><div class="row"><button id="next">Следующая задача</button><button id="print">Печать задачи</button></div>
-<details id="teacher"><summary>Репетитору</summary><p id="teacherQ"></p><button id="key">Открыть решение</button><p id="solution"></p><label for="grade">Оценка доказательства преподавателем</label><select id="grade"><option>Ещё не проверено</option><option>Нет обоснования</option><option>Остался пробел</option><option>Доказательство полное</option></select></details>
+<details data-role="teacher-only" id="teacher"><summary>Репетитору</summary><p id="teacherQ"></p><button id="key">Открыть решение</button><p id="solution"></p><label for="grade">Оценка доказательства преподавателем</label><select id="grade"><option>Ещё не проверено</option><option>Нет обоснования</option><option>Остался пробел</option><option>Доказательство полное</option></select></details>
 <details><summary>Предварительные навыки</summary><p><a href="/geometry-course/atlas/coordinates.html">Координаты точек</a> · <a href="/geometry-course/atlas/vectors.html">Вектор</a> · <a href="/geometry-course/atlas/vector-basis.html">Разложение по базису</a> · <a href="./construction.html">Дополнительное построение</a></p></details></section>
 </main><script>
 "use strict";

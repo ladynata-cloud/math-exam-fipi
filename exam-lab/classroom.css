@@ -1,0 +1,35 @@
+/* Keep each exercise's own tabs, drawing tools, input and feedback. */
+html[data-view-mode="class"] :is(
+  body > footer, body > nav, body > header:not(:has(h1)), body > header nav,
+  main > nav:first-child:has([data-mathexam-home-link]),
+  .lab-path, .lab-more, .lab-notes, .extras,
+  #topbar, #footer, #teacher, #teacher-panel, #caseTeacher,
+  #journal, #lesson-plan, #log-tools, #report, #gapOverview, #keys,
+  [data-role="teacher-only"], [data-class-hide]
+) { display:none!important }
+
+/* The Studio updates #main on hash changes, including returns to cached cards. */
+html[data-view-mode="class"] #main :is(
+  .handouts, .more, .text-link.back, .pw-head, .pw-goal, .pw-links, .paths, .pq-credit,
+  [data-nx=solve], .nx-step, .pw-recall, .pw-checkpoint,
+  .work .help, .work .assist, .work form .actions .meta, .work details.model, .work details.options,
+  .transfer-answer, .diagram-answer, .pw-signal, .pw-hints, .pw-tip, .pw-model, .pw-check,
+  .ab-answer > .ab-note, .ab-proof, .ab-hint, .ab-hints
+) { display:none!important }
+
+html[data-view-mode="class"][data-hints="off"] :is(
+  #hint,#hintBtn,#hintButton,#hintText,#helpBtn,#solutionBtn,#solution,#keyBtn,
+  #showKey,#key,#clues,#hmsg,#try-move,#move-panel,.pw-prompt,.pw-checkpoint,.pw-recall
+) { display:none!important }
+
+@media screen {
+  html[data-projector="on"] :is(
+    #statement, #problem, #setup, #ask, #given, #prompt, #firstQuestion,
+    #recommendation, #formula, #condition, #task, .formula, .equation,
+    .sheet .question, .pw-source p, .ab-stem, .nx-formula, .gx-question, #main .source p, #main .cover p
+  ) { font-size:clamp(1.25rem,2.2vw,1.75rem)!important; line-height:1.42!important; overflow-wrap:anywhere }
+  html[data-projector="on"] :is(
+    #hint,#hintBtn,#hintButton,#helpBtn,#solutionBtn,#keyBtn,#showKey,
+    #print,#progress,#stats,#storageNote,.pw-prompt,.pw-checkpoint,.pw-recall
+  ) { display:none!important }
+}

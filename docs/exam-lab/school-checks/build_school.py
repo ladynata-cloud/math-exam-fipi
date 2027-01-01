@@ -8,6 +8,10 @@ from html import escape, unescape
 from pathlib import Path, PurePosixPath
 from urllib.parse import urljoin, urlsplit, urlunsplit
 
+WEB_CLASSROOM = ('<link rel="stylesheet" href="/shared/classroom-mode.css">\n'
+                 '<script src="/shared/classroom-mode.js"></script>\n'
+                 '<link rel="stylesheet" href="/exam-lab/classroom.css">\n'
+                 '<script defer src="/exam-lab/classroom.js"></script>\n')
 NAVIGATOR = '\n<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>\n<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>\n'
 SITE = 'https://mathexam.space/'
 PUBLIC_PREFIX = 'exam-lab/'
@@ -110,6 +114,9 @@ def offline_examples(html):
 
 
 def rewrite_html(source, target, original, mapping, repo=Path(__file__).resolve().parents[3]):
+    if original.count(WEB_CLASSROOM) != 1:
+        raise ValueError('Missing web classroom controls on '+source)
+    original = original.replace(WEB_CLASSROOM, '', 1)
     if source == 'exam-lab/methods/examples.html':
         original = offline_examples(original)
     def replace(match):

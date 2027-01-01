@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Как сравнить два графика погашения кредита · ЕГЭ профиль №16 · MathExam</title>
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <style>
 :root{color-scheme:light;--ink:#192f35;--teal:#115e59;--paper:#fcfaf4;--line:#bdcac3}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1.125rem/1.55 system-ui,sans-serif}
@@ -57,7 +61,7 @@ button[type=submit],#next{background:var(--teal);color:white}button:disabled{opa
 <button id="print">Печать домашней работы</button>
 <a id="back-to-lesson" href="#lesson" hidden>К задаче занятия</a>
 </aside>
-<aside id="teacher-panel"><details><summary>Учителю · сценарий и ключи</summary>
+<aside data-role="teacher-only" id="teacher-panel"><details><summary>Учителю · сценарий и ключи</summary>
 <p>Дайте 90 секунд на первый шаг. Спросите, какое число в строке таблицы обозначает долг до начисления. Зафиксируйте, кто первым предложил сравнить суммы процентов. В третьей задаче дайте ученику самостоятельно выбрать способ. После первой попытки спросите, чем уменьшение основного долга отличается от платежа клиента.</p>
 <p>Обозначьте остатки после платежей D₁, D₂, D₃ = 0. За год платёж равен Dₖ₋₁(1 + rₖ) − Dₖ, где ставка выражена в долях. После сложения останутся первоначальная сумма и проценты на три начальных остатка.</p>
 <p>Домашняя 1. А: 600 + 60 + 60 + 7,5 = 727,5. Б: 600 + 60 + 52,5 + 12,5 = 725. Б дешевле на 2,5. При ставке r процентов разность А − Б равна 7,5 − r, равенство при 7,5%.</p>

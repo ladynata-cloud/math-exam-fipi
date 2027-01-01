@@ -2,6 +2,10 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="canonical" href="https://mathexam.space/exam-lab/methods/ideas-proof.html">
 <meta name="description" content="Постройте контрпример и проверьте доказательство от противного. Шесть интерактивных задач с переносом и проверкой через неделю.">
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 <title>Контрпример и доказательство от противного · MathExam</title>
@@ -25,7 +29,7 @@ h1,h2,h3,p{margin:0 0 10px}h1,h2{font-family:Georgia,serif;line-height:1.15}h1{f
 <button id="storeReason">Зафиксировать обоснование</button><p id="reasonStatus" role="status"></p>
 <details id="extra"><summary>Другой способ доказательства</summary><p>Если ваш способ обходится без предложенной таблицы, запишите или проговорите полное доказательство. Преподаватель может оценить его независимо от числовой проверки модели.</p></details>
 <h3>Моя попытка</h3><p id="rec" class="note"></p><button id="retry">Повторить задачу</button></section></div>
-<details id="teacher"><summary>Преподавателю · сценарий и ключ</summary><p id="teacherGuide"></p><button id="keyBtn">Открыть ключ этой задачи (учтётся помощь)</button><p id="keyText" class="msg" hidden></p>
+<details data-role="teacher-only" id="teacher"><summary>Преподавателю · сценарий и ключ</summary><p id="teacherGuide"></p><button id="keyBtn">Открыть ключ этой задачи (учтётся помощь)</button><p id="keyText" class="msg" hidden></p>
 <label>Оценка обоснования <select id="grade"><option value="">Ещё не проверено</option><option value="0">0 · нет обоснования</option><option value="1">1 · есть пробел</option><option value="2">2 · обоснование полное</option></select></label></details>
 <div class="group"><button id="print">Печать условия</button><button id="copy">Карточка для доски</button></div><p id="copyNote" role="status"></p><textarea id="copyFallback" aria-label="Текст для доски" readonly hidden></textarea>
 </main><section id="printOnly"></section>

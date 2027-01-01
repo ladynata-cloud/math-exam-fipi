@@ -6,6 +6,10 @@
 :root{color-scheme:light;--green:#185b4e;--ink:#172e2c;--line:#c6d6d1}*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f5f8f6;font:18px/1.53 system-ui,sans-serif}main,header{width:min(100% - 1.6rem,820px);margin:auto}header,.controls{display:flex;flex-wrap:wrap;gap:.7rem;align-items:end}header{padding:1rem 0}main{padding-bottom:2rem}a{color:var(--green)}h1,h2,h3{line-height:1.16}h1{font-size:clamp(1.7rem,5vw,2.7rem)}.sheet,details{margin:1rem 0;border:1px solid var(--line);border-radius:.7rem;background:white;padding:clamp(.8rem,3vw,1.6rem)}.controls{margin:.65rem 0}button,select{font:inherit;padding:.45rem .7rem;border:1px solid var(--green);border-radius:.35rem;background:white;color:var(--green)}button{cursor:pointer}label{display:grid;gap:.2rem}label,summary{font-weight:600}.question{font-size:1.17rem}svg{display:block;width:min(100%,18rem);height:10.4rem;margin:auto;text-align:center}.formula{font-size:clamp(1.15rem,4vw,1.55rem);text-align:center;overflow-wrap:anywhere}.frac{display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;text-align:center;line-height:1.1;margin:.1em}.frac>span{padding:.12em .2em}.frac>span:first-child{border-bottom:1.5px solid currentColor}.protocol{font-size:1rem}.write{min-height:2.5rem;border-bottom:1px solid var(--line);margin:.7rem 0}.argument{min-height:4rem}.tools{margin:.75rem 0}[hidden]{display:none!important}:focus-visible{outline:3px solid #bc7022;outline-offset:3px}
 @page{size:A4;margin:16mm}@media print{body{background:white;color:black;font:13pt/1.45 system-ui}header,.screen,main>h1,#teacher{display:none!important}main{width:100%;margin:0;padding:0}.sheet,details{border:none;margin:0;padding:0;break-inside:avoid}.sheet:not([hidden]){break-after:page}.sheet:last-of-type{break-after:auto}.write{min-height:2.3cm}.argument{min-height:5cm}body.key-print .sheet{display:none!important}body.key-print #teacher{display:block!important}body.key-print #teacher .screen{display:none!important}.key{break-inside:avoid}a{color:black}}
 </style>
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -143,7 +147,7 @@
 <p class="write"><strong>Мой первый ход</strong>
 </p><p class="write argument"><strong>Решение и обоснование</strong>
 </p></article>
-<details id="teacher">
+<details data-role="teacher-only" id="teacher">
 <summary class="screen">Преподавателю · ключ и проведение пробы</summary>
 <p class="protocol screen">Выдайте один вариант до занятия, второй — без подсказки после разбора похожей задачи или через неделю. Запишите первый ход, число подсказок и достаточность доказательства в <a href="./tutor.html#observed">журнал наблюдений</a>. Меняйте порядок А и Б между учениками. Пары подобраны по математической структуре. Сопоставимость трудности на реальных учениках предстоит проверить.</p>
 <p class="tools screen"><button type="button" id="print-key" hidden>Распечатать ключ этого варианта</button>

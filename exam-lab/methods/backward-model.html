@@ -236,6 +236,10 @@
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 </style>
 
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -250,7 +254,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
       <label for="stage" class="note">Шаг курса</label
       ><select id="stage"></select>
       <section id="panel" aria-labelledby="heading"></section>
-      <details id="teacher">
+      <details data-role="teacher-only" id="teacher">
         <summary>Вопросы репетитора и проверка довода</summary>
         <p id="question"></p>
         <button id="key">Открыть разбор этого шага</button>

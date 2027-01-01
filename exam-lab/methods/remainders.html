@@ -4,6 +4,10 @@
 <title>Задание 19 ЕГЭ 2027. Делимость, остатки и доказательство невозможности | MathExam</title>
 <meta name="description" content="Два хода, лента остатков и десять задач. Выберите модуль, докажите невозможность, проверьте достижимость и перенесите метод на новое правило.">
 <link rel="canonical" href="https://mathexam.space/exam-lab/methods/remainders.html">
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 <style>
@@ -88,8 +92,8 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <div class="row"><button id="microCheck">Проверить шаг</button></div><p id="microMsg" role="status"></p></div>
 <div class="row"><button id="next" class="primary" hidden>Следующее занятие →</button></div><p id="record" class="sub"></p></section>
 <section class="card" id="reasonSection" hidden><h3>Обоснование</h3><label id="whyLabel" for="reason"></label><textarea id="reason" maxlength="3600"></textarea><p class="sub">Доказательство проверяет преподаватель. Запись хранится в этом браузере, если доступно сохранение.</p></section>
-<details class="card" id="board" data-class-hide data-nosnippet><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
-<details class="card" id="teacher" data-class-hide data-nosnippet><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
+<details data-role="teacher-only" class="card" id="board" data-class-hide data-nosnippet><summary>Условие для общей доски</summary><label for="boardText">Карточка для учеников</label><textarea id="boardText" readonly rows="5"></textarea><button id="copyBoard">Скопировать условие</button><p id="copyStatus" role="status"></p></details>
+<details data-role="teacher-only" class="card" id="teacher" data-class-hide data-nosnippet><summary>Вопросы для преподавателя и решение</summary><p id="coach"></p><button id="key">Посмотреть решение этого занятия</button><p id="solution" hidden></p></details>
 <details class="lab-notes" data-class-hint hidden>
   <summary>№19 · Как записать решение в бланке</summary>
   <p>В задаче с кнопками цепочка ходов даёт пример. Чтобы доказать невозможность, найдите свойство, которое сохраняется при каждом разрешённом действии.</p>

@@ -12,6 +12,10 @@
 @media(max-width:600px){header{padding:8px 0;gap:6px 15px;font-size:.88rem}.top{padding-top:9px}.phases{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:1px 1px 4px;margin:8px 0;scrollbar-width:thin}.phases a{white-space:nowrap;flex:none}.card{margin:9px 0}.kicker{margin:2px 0}.formula{line-height:1.35}}
 @media print{body{background:white;font-size:11pt}header,.top,.phases,#active,.nav-foot,.screen{display:none!important}.print-only{display:block!important}main{width:100%;padding:0}.paper-task{break-inside:avoid;border-bottom:1px solid #aab2ae;padding:.6em 0 1em}.paper-task h2,.paper-task p{margin:.2em 0}.paper-task .formula{font-size:15pt}.writing{height:3em}.answers .writing{display:none}}
 </style>
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 <script src="/learning/classroom.js"></script>
@@ -76,8 +80,8 @@
 <noscript><p>Включите JavaScript для проверки. Решите на бумаге sin(2x) = sin x при 0 ≤ x ≤ 2π. Запишите первый ход, найдите все корни и обоснуйте их полноту.</p></noscript>
 <div id="active">
 <article class="card"><p class="kicker" id="phase-label"></p><h2 id="task-title"></h2><div id="formula" class="formula"></div><p id="domain" class="domain"></p>
-<button type="button" id="try-move" aria-expanded="false">Проверить первый шаг</button>
-<div id="move-panel" hidden><p>Какое преобразование сохраняет все решения?</p><div class="row" id="move-choices"></div><p role="status" id="move-result"></p></div>
+<button type="button" id="try-move" data-class-hint aria-expanded="false">Проверить первый шаг</button>
+<div id="move-panel" data-class-hint hidden><p>Какое преобразование сохраняет все решения?</p><div class="row" id="move-choices"></div><p role="status" id="move-result"></p></div>
 <div id="draft-area"><label for="first">Мой черновик (по желанию)</label><p class="quiet small" id="draft-note">Эту запись видите вы. Можно показать её преподавателю на своём экране. Тренажёр проверяет выбранный шаг и множество решений.</p><textarea aria-describedby="draft-note" id="first" maxlength="700" placeholder="Ваш способ решения"></textarea></div>
 <div class="row"><button id="commit" class="primary">Перейти к решению</button><button id="stuck" data-class-hint>Нужен первый шаг</button></div><p id="first-msg" class="quiet small" role="status"></p>
 </article>
@@ -97,7 +101,7 @@
 <details id="self-review" hidden><summary>Сверить с решением</summary><p id="self-key"></p></details>
 <div class="nav-foot"><a id="next" hidden></a></div>
 </section>
-<section class="card"><h2>Результат попытки</h2><p id="statusline" class="status" aria-live="polite"></p><details id="teacher" data-nosnippet data-class-hide><summary>Для преподавателя и печати</summary>
+<section class="card"><h2>Результат попытки</h2><p id="statusline" class="status" aria-live="polite"></p><details data-role="teacher-only" id="teacher" data-nosnippet data-class-hide><summary>Для преподавателя и печати</summary>
 <p>Отдельно отметьте, обосновал ли ученик преобразование и проверил ли все границы. Примите и другой строгий способ, изложенный письменно или устно. Для недельной пробы дайте прямую ссылку на последнее условие и запишите первый ход до обсуждения метода.</p>
 <label for="grade">Оценка обоснования преподавателем</label><select id="grade"><option value="">Ещё не оценено</option><option value="part">Нужно дополнение</option><option value="full">Полное обоснование</option></select>
 <p><button id="key">Показать решение текущей задачи</button></p><p id="key-text" hidden></p>

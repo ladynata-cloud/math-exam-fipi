@@ -7,6 +7,10 @@
 #family-return a{display:inline-flex;align-items:center;min-height:44px}
 </style><link rel="canonical" href="https://mathexam.space/exam-lab/rescue.html">
 
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head><body><header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа решения сложных задач</a></header><main>
@@ -20,12 +24,12 @@
 <p id="gapMessage" role="status" class="live"></p><button id="gapNext" hidden></button>
 <p id="gapRecord" class="muted"></p><div id="gapReviews" class="row"></div>
 <div id="gapLinks"><p>Потренироваться на заданиях номера</p><a id="gapLink1" href="/ege-profil/start/#fipi/2027/1" hidden>№1 · Углы</a><a id="gapLink2" href="/ege-profil/start/#fipi/2027/2" hidden>№2 · Векторы</a><a id="gapLink3" href="/ege-profil/start/#fipi/2027/3" hidden>№3 · Объём</a><a id="gapLink4" href="/ege-profil/start/#fipi/2027/4" hidden>№4 · Простая вероятность</a><a id="gapLink5" href="/ege-profil/start/#fipi/2027/5" hidden>№5 · Сложная вероятность</a><a id="gapLink6" href="/ege-profil/start/#fipi/2027/6" hidden>№6 · Уравнения</a><a id="gapLink7" href="/ege-profil/start/#fipi/2027/7" hidden>№7 · Степени и дроби</a><a id="gapLink8" href="/ege-profil/start/#fipi/2027/8" hidden>№8 · Производная</a><a id="gapLink9" href="/ege-profil/start/#fipi/2027/9" hidden>№9 · Прикладные формулы</a><a id="gapLink10" href="/ege-profil/start/#fipi/2027/10" hidden>№10 · Текстовые задачи</a><a id="gapLink11" href="/ege-profil/start/#fipi/2027/11" hidden>№11 · Функции</a><a id="gapLink12" href="/ege-profil/start/#fipi/2027/12" hidden>№12 · Экстремумы</a></div>
-<details class="card"><summary>Занятие на 55 минут и домашняя работа</summary>
+<details data-role="teacher-only" class="card"><summary>Занятие на 55 минут и домашняя работа</summary>
 <ol><li>0–5 мин. Дайте входную задачу и попросите ученика записать первый ход на доске.</li><li>5–15 мин. Если возникла трудность, предложите короткое упражнение по выбранной теме. Попросите ученика обозначить, что изменилось после объяснения.</li><li>15–25 мин. Вернитесь к исходному условию. Закройте образец и попросите объяснить каждый переход.</li><li>25–40 мин. Откройте тренажёр выбранного номера. Разберите один подходящий пример, затем попросите решить следующий самостоятельно.</li><li>40–50 мин. Проведите пробу на новом условии в этой карточке.</li><li>50–55 мин. Сверьте способ проверки и запишите даты домашней работы. Через 1, 3 и 7 дней ученик открывает по одной новой задаче в этом же браузере.</li></ol>
 <label for="gapBoard">Условие для общей доски</label><textarea id="gapBoard" readonly></textarea><a id="gapShare" target="_blank" rel="noopener">Открыть отдельную попытку по этой теме для ученика</a></details>
-<details class="card" id="gapOverview"><summary>Карта результатов по 12 номерам</summary>
+<details data-role="teacher-only" class="card" id="gapOverview"><summary>Карта результатов по 12 номерам</summary>
 <p>Здесь видны задачи, которые ученик пробовал на этом устройстве в этой попытке. Одна проба помогает выбрать следующий шаг.</p><ol id="gapMapRows"></ol></details>
-<p><a href="./tutor.html">К плану занятия и журналу преподавателя</a></p></details>
+<p data-role="teacher-only"><a href="./tutor.html">К плану занятия и журналу преподавателя</a></p></details>
 <label for="mode">Задание <select id="mode"><option value="lesson">На уроке</option><option value="transfer">Самостоятельный перенос</option><option value="later">Через 1 день</option><option value="third">Через 3 дня</option><option value="week">Через неделю</option></select></label>
 <section><h2 id="title"></h2><p id="condition" class="equation"></p><label for="idea">С чего начнёте?</label><textarea id="idea" maxlength="1400" placeholder="Короткий первый ход"></textarea>
 <label for="answer" id="answerLabel"></label><input id="answer" class="num" type="text" inputmode="decimal" autocomplete="off"><div class="row"><button class="primary" id="check">Проверить</button><button id="stuck">Пока не знаю</button></div><p id="result" class="live" aria-live="polite"></p><p id="record" class="muted"></p></section>
@@ -38,7 +42,7 @@
 
 <p id="family-return" hidden><a href="/lessons/#contact-vectors" rel="noreferrer">Обсудить с Натальей Михайловной задачу на векторы</a></p>
 <details class="card" id="vectorCalendar"><summary>Когда вернуться к векторам</summary>
-<p id="calendarNote"></p><ul id="dueList"></ul></details><details class="card"><summary>Репетитору и для доски</summary><p>Для общей доски скопируйте условие. Новую попытку для другого ученика можно открыть в отдельной вкладке. Открытие ключа фиксирует первый ход и не позволяет выдать последующую запись за самостоятельную.</p><div class="row"><button id="copy">Скопировать условие</button><button id="paper">Печатать карточку</button><a id="fresh" target="_blank" rel="noopener">Открыть чистый лист</a><button id="keyBtn">Показать ключ</button></div><textarea hidden id="clip" readonly aria-label="Карточка для копирования"></textarea><p id="copyMsg" role="status"></p><div id="keys" class="teacher" hidden></div></details></div>
+<p id="calendarNote"></p><ul id="dueList"></ul></details><details data-role="teacher-only" class="card"><summary>Репетитору и для доски</summary><p>Для общей доски скопируйте условие. Новую попытку для другого ученика можно открыть в отдельной вкладке. Открытие ключа фиксирует первый ход и не позволяет выдать последующую запись за самостоятельную.</p><div class="row"><button id="copy">Скопировать условие</button><button id="paper">Печатать карточку</button><a id="fresh" target="_blank" rel="noopener">Открыть чистый лист</a><button id="keyBtn">Показать ключ</button></div><textarea hidden id="clip" readonly aria-label="Карточка для копирования"></textarea><p id="copyMsg" role="status"></p><div id="keys" class="teacher" hidden></div></details></div>
 <div class="printonly"><p>MathExam · Векторы · Профиль №2</p><h1 id="printTitle"></h1><p class="equation" id="printTask"></p><h2>Первый ход</h2><div class="space"></div><h2>Вычисления и проверка прямого угла</h2><div class="space"></div></div>
 </main><script>
 'use strict';

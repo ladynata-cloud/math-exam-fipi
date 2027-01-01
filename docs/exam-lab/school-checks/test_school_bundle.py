@@ -13,7 +13,7 @@ from urllib.parse import unquote,urlsplit
 import zipfile
 import fitz
 from playwright.sync_api import sync_playwright
-from build_school import WEB_ASSETS, offline_examples, ATTACHMENTS, COINS, LEGACY_HTML, METHOD_PAGES, NAVIGATOR, REFERENCE_PDFS, CLASSROOM, LAB_PAGES
+from build_school import WEB_CLASSROOM, WEB_ASSETS, offline_examples, ATTACHMENTS, COINS, LEGACY_HTML, METHOD_PAGES, NAVIGATOR, REFERENCE_PDFS, CLASSROOM, LAB_PAGES
 
 def test(archive,repo,tutor_test,chrome):
     checked=0
@@ -89,6 +89,9 @@ def test(archive,repo,tutor_test,chrome):
                 src=(repo/('exam-lab/'+name if school_page else name)).read_text(encoding='utf-8')
                 bundled=(root/name).read_text(encoding='utf-8')
                 scripts=lambda doc:re.findall(r'<script\b[^>]*>(.*?)</script\s*>',doc,re.I|re.S)
+                check(src.count(WEB_CLASSROOM)==1 and '/shared/classroom-mode.' not in bundled
+                      and '/exam-lab/classroom.' not in bundled, name+' web classroom dependencies')
+                src=src.replace(WEB_CLASSROOM,'',1)
                 if school_page:
                     check(src.count(NAVIGATOR)==1 and 'navigator-widget.js' not in bundled,name+' offline navigator removal')
                     src=src.replace(NAVIGATOR,'',1)

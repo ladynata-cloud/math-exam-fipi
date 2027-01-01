@@ -10,6 +10,10 @@
 </style>
 <link rel="canonical" href="https://mathexam.space/exam-lab/strategies.html">
 
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -32,12 +36,12 @@
 <div class="row controls"><button id="check">Проверить ответ</button><button class="secondary" id="next" hidden>Следующее занятие</button></div>
 <div id="msg" class="notice" aria-live="polite"></div><p class="small" id="record" aria-live="polite"></p>
 </section>
-<details id="teacher"><summary>Преподавателю · занятие, ключ и оценка</summary>
+<details data-role="teacher-only" id="teacher"><summary>Преподавателю · занятие, ключ и оценка</summary>
 <p id="scenario"></p><p id="proof"></p>
 <div class="grade"><label for="rating">Оценка обоснования преподавателем</label><select id="rating"><option value="">Предстоит оценить</option><option>Есть пример, общего довода пока нет</option><option>Идея верна, один переход требует пояснения</option><option>Довод полный, пример или проверка приведены</option></select></div>
 <p class="small">Для сравнения дайте одному ученику сначала исследование с предметной моделью, другому — то же условие на чистой доске. На новой задаче обоим дайте одинаковое время без помощи. Через неделю запишите первый ход, помощь, числовой результат и качество довода по той же рубрике. Ответы сохраняются в этом браузере, если доступно локальное хранилище.</p>
 </details>
-<details id="boardCard"><summary>Карточка для совместной доски</summary><h3 id="boardTitle"></h3><p id="boardText"></p><p>Мой первый ход __________________________</p><p>Проверка или доказательство __________________________</p><div class="row controls"><button id="copy" class="secondary">Скопировать условие</button><button id="print" class="secondary">Распечатать карточку</button></div><p class="small" aria-live="polite" id="boardStatus"></p></details>
+<details data-role="teacher-only" id="boardCard"><summary>Карточка для совместной доски</summary><h3 id="boardTitle"></h3><p id="boardText"></p><p>Мой первый ход __________________________</p><p>Проверка или доказательство __________________________</p><div class="row controls"><button id="copy" class="secondary">Скопировать условие</button><button id="print" class="secondary">Распечатать карточку</button></div><p class="small" aria-live="polite" id="boardStatus"></p></details>
 </main>
 <script>
 'use strict';

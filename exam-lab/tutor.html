@@ -8,7 +8,7 @@
 <style>
 :root{color-scheme:light;--ink:#192c34;--soft:#eff4f1;--edge:#c6d5cd;--green:#17654d;--muted:#435e58}*{box-sizing:border-box}body{margin:0;background:#f4f6f2;color:var(--ink);font:17px/1.52 system-ui,sans-serif}main,header{width:min(980px,94%);margin:auto}header{display:flex;gap:1.3rem;flex-wrap:wrap;padding:1.1rem 0;border-bottom:1px solid var(--edge)}a{color:var(--green);text-underline-offset:.2em}h1{font-size:clamp(2rem,5vw,3.8rem);line-height:1.06;letter-spacing:-.045em;margin:1.9rem 0 .8rem}h2{font-size:1.4rem;line-height:1.25;margin:0 0 .7rem}h3{font-size:1.12rem;line-height:1.25;margin:.1rem 0 .45rem}p{margin:.4rem 0 .9rem}.hint{color:var(--muted)}section{margin:1.2rem 0;padding:clamp(1rem,3vw,1.65rem);border:1px solid var(--edge);border-radius:16px;background:white}.row{display:flex;gap:.55rem;flex-wrap:wrap;align-items:end}.row>*{min-width:0}.grow{flex:1 1 20rem}label{display:block;font-weight:650}select,button,textarea,input[type=date]{font:inherit;border:1px solid #8ea69a;background:#fff;color:var(--ink);border-radius:8px}button,select,input[type=date]{min-height:44px;max-width:100%;padding:.4rem .75rem}button{cursor:pointer;font-weight:620}button:disabled{opacity:.48;cursor:default}button.primary{background:var(--green);color:white;border-color:var(--green)}button:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #e09118;outline-offset:3px}select{width:100%}textarea{width:100%;min-height:6rem;padding:.6rem}.path{list-style:none;padding:0;margin:.6rem 0 .9rem;counter-reset:steps}.path li{counter-increment:steps;display:grid;grid-template-columns:2rem 1fr;gap:.45rem;margin:.5rem 0;padding:.8rem 0;border-top:1px solid var(--edge)}.path li::before{content:counter(steps);width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--green);font-weight:750}.links{display:flex;gap:.35rem 1rem;flex-wrap:wrap;margin:.3rem 0}.controls{margin-top:.55rem;display:flex;gap:.4rem;flex-wrap:wrap}.controls button{font-size:.9rem}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.9rem}.metrics label{font-size:.96rem}.metrics select{display:block;margin-top:.22rem}details{margin:.8rem 0}summary{font-weight:650;cursor:pointer;padding:.3rem 0}table{border-collapse:collapse;width:100%;text-align:left}td,th{border-bottom:1px solid var(--edge);padding:.55rem .4rem;overflow-wrap:anywhere}th{background:var(--soft)}.tag{font-size:.9rem;color:var(--muted);font-weight:620}#status{position:sticky;bottom:.5rem;max-width:80ch;margin:1rem auto;z-index:2}#status:not(:empty){background:#203f34;color:white;border-radius:.6rem;padding:.6rem .8rem}.printonly,[hidden]{display:none!important}
 @media(max-width:520px){body{font-size:16px}.row>label{flex:1 1 100%}.controls button{padding:.36rem .48rem}td,th{font-size:.86rem}.path li{grid-template-columns:1.8rem 1fr}}
-@media print{body{background:white;font-size:11pt}main{width:100%}body>*:not(main),main>:not(#packet),#packet .controls,.screenonly{display:none!important}.printonly{display:block!important}h2{font-size:18pt}#packet{border:0;padding:0}a{color:black;text-decoration:none}.links{display:block}.links a{display:block}.links a::after{content:" · " attr(data-public);font-size:9pt;overflow-wrap:anywhere}.path li{break-inside:avoid}#packet>.hint{display:none}@page{margin:16mm}}
+@media print{body{background:white;font-size:11pt}main{width:100%}body>*:not(main),main>:not(#packet),#packet .controls,#packet h3,.screenonly{display:none!important}.printonly{display:block!important}h2{font-size:18pt}#packet{border:0;padding:0}a{color:black;text-decoration:none}.links{display:block}.links a{display:block}.links a::after{content:" · " attr(data-public);font-size:9pt;overflow-wrap:anywhere}.path li{break-inside:avoid}#packet>.hint{display:none}@page{margin:16mm}}
 #try-now {display:inline-flex;align-items:center;min-height:44px;padding:.4rem .9rem;background:var(--green);color:white;border-radius:8px;text-decoration:none;font-weight:650}
 #recommendation {margin:.8rem 0}
 #builder > :first-child {margin-top:0}
@@ -19,6 +19,10 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 @media(max-width:520px){header{font-size:.88rem;gap:8px 16px;padding:.5rem 0}header a{display:inline-flex;align-items:center;min-height:44px}h1{margin:.75rem 0}}
 </style>
 
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -35,7 +39,7 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 <noscript><p>Для подбора включите JavaScript или откройте <a href="./index.html#routes">все задачи</a>.</p></noscript>
 <a id="finance-source" href="../docs/exam-lab/profile16-repayment-plans.html" hidden>Финансовая лаборатория</a>
 
-<details id="lesson-plan" data-nosnippet><summary>Преподавателю · план на 55 минут</summary>
+<details data-role="teacher-only" id="lesson-plan" data-nosnippet><summary>Преподавателю · план на 55 минут</summary>
 <label for="plan-method">Как будем разбирать затруднение?</label><select id="plan-method"></select>
 <ol class="path" id="timing"></ol>
 <button type="button" id="observe-plan">Начать пробу по этому плану</button></details>
@@ -43,10 +47,10 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 <section id="packet"><h2>Мои задачи</h2><p class="hint">Сначала запишите свой ход. После разбора решите другую задачу без образца. Оставьте две последние задачи на повторение.</p>
 <p class="printonly">Открой материал нужного дня. Сначала зафиксируй свой ход и объясни, почему он работает.</p>
 <p id="empty">Здесь появятся выбранные задачи. Маршрут хранится в этом браузере.</p><ol class="path" id="path"></ol>
-<div class="row screenonly" id="actions" hidden><button type="button" id="share">Скопировать маршрут</button><button type="button" id="download">Скачать лист для работы без сети</button><button type="button" id="print">Распечатать лист</button><button type="button" id="copy-board">Скопировать условия</button><a href="https://mathexam.space/trainers/trainer-board.html" target="_blank" rel="noopener" id="board-link">Открыть доску MathExam</a></div>
-<p class="hint screenonly" id="board-tip" hidden>На доске выберите «Текст», нажмите на лист и вставьте карточку. Скачанный HTML-лист открывается в папке с лабораториями.</p>
+<div class="row screenonly" id="actions" hidden><button type="button" id="share">Скопировать маршрут</button><button type="button" id="download">Скачать лист для работы без сети</button><button type="button" id="print">Распечатать лист</button><button data-role="teacher-only" type="button" id="copy-board">Скопировать условия</button><a data-role="teacher-only" href="https://mathexam.space/trainers/trainer-board.html" target="_blank" rel="noopener" id="board-link">Открыть доску MathExam</a></div>
+<p data-role="teacher-only" class="hint screenonly" id="board-tip" hidden>На доске выберите «Текст», нажмите на лист и вставьте карточку. Скачанный HTML-лист открывается в папке с лабораториями.</p>
 </section>
-<section id="journal" data-nosnippet><details id="log-tools"><summary>Преподавателю · наблюдения на уроке</summary><p>На каждый урок заведите отдельную запись. Введите только наблюдаемые результаты. Имена и контакты здесь не нужны.</p>
+<section data-role="teacher-only" id="journal" data-nosnippet><details data-role="teacher-only" id="log-tools"><summary>Преподавателю · наблюдения на уроке</summary><p>На каждый урок заведите отдельную запись. Введите только наблюдаемые результаты. Имена и контакты здесь не нужны.</p>
 <div class="row"><label class="grow" for="observed">Лаборатория для наблюдения<select id="observed"></select></label><button type="button" id="new-log">Начать запись</button></div>
 <div id="entries" hidden><label for="entry">Наблюдение<select id="entry"></select></label>
 <label for="lesson-date">Дата занятия <input id="lesson-date" type="date"></label><p id="due" class="hint"></p>
@@ -59,7 +63,7 @@ main:has(#log-tools[open],#lesson-plan[open]) :is(#board-link,#board-tip) {displ
 </details>
 <p><a href="./transfer-pairs.html">Распечатать пары задач для сравнения · №13–19</a></p>
 </details>
-<details id="report"><summary>Преподавателю · сравнить результаты</summary><div class="row"><label class="grow">Тема<select id="report-topic"></select></label><label class="grow">Результат на входе<select id="report-start"></select></label></div>
+<details data-role="teacher-only" id="report"><summary>Преподавателю · сравнить результаты</summary><div class="row"><label class="grow">Тема<select id="report-topic"></select></label><label class="grow">Результат на входе<select id="report-start"></select></label></div>
 <label for="report-measure">Что сопоставить с результатом через неделю?</label><select id="report-measure"></select>
 <p class="hint">В каждой ячейке указан результат среди проверенных по этому показателю. Записи без оценки в знаменатель не входят.</p>
 <table><caption id="report-caption">Наблюдения по выбранной теме и входной задаче</caption><thead><tr><th>Способ занятия</th><th id="measure-heading">Новая задача</th><th>Через неделю</th></tr></thead><tbody id="report-body"></tbody></table></details>
@@ -143,9 +147,12 @@ function getSharedRoute(){
  return hash.get('v')==='1' && parts.length===validateRoute(parts).length ? parts : [];
 }
 const shared=getSharedRoute();
-const state=shared===null?loadState():{...fresh(),route:shared};
+// Never read or overwrite a teacher's data on a device shared with the class.
+const classroom=document.documentElement.dataset.viewMode==='class';
+const pupil=classroom||shared!==null;
+const state=pupil?{...fresh(),route:shared||[]}:loadState();
 function save(){
- if(shared!==null)return;
+ if(pupil)return;
  try{localStorage.setItem(storageKey,JSON.stringify({version:1,...state}));}
  catch{byId('storage').textContent='Хранилище недоступно. Записи останутся только в текущей вкладке.';}
 }
@@ -161,8 +168,18 @@ function taskLink(item,stage){
  return './'+item.file+suffix;
 }
 function publicTaskLink(item,stage){
- if(item.id==='finance')return new URL('/'+item.file+'#'+stage,PUBLIC_ROOT).href;
- return new URL(taskLink(item,stage),PUBLIC_ROOT).href;
+ const link=new URL(taskLink(item,stage),PUBLIC_ROOT);
+ link.searchParams.set('mode','class');
+ if(document.documentElement.dataset.hints==='off')link.searchParams.set('hints','0');
+ return link.href;
+}
+function lessonLink(item,stage){
+ const path=taskLink(item,stage);
+ if(!pupil||location.protocol==='file:')return path;
+ const url=new URL(path,location.href);
+ url.searchParams.set('mode','class');
+ if(document.documentElement.dataset.hints==='off')url.searchParams.set('hints','0');
+ return url.pathname+url.search+url.hash;
 }
 function changeRoute(id,offset){
  const pos=state.route.indexOf(id);
@@ -308,12 +325,12 @@ function writeProblem(p,item){
 }
 function drawChoice(){
  const item=moduleById.get(byId('gap').value);
- drawPlan(item);
+ if(!pupil)drawPlan(item);
  const prompt=byId('recommendation');
  prompt.replaceChildren();
  writeProblem(prompt,item);
- prompt.prepend(item.title+'. ');
- byId('try-now').setAttribute('href',taskLink(item,'lesson'));
+ if(!pupil)prompt.prepend(item.title+'. ');
+ byId('try-now').setAttribute('href',lessonLink(item,'lesson'));
  const selected=state.route.includes(item.id);
  byId('add').disabled=selected;
  byId('add').textContent=selected?'Уже в маршруте':'Добавить в маршрут';
@@ -322,11 +339,11 @@ function drawRoute(){
  const list=byId('path');list.replaceChildren();
  for(const [index,id] of state.route.entries()){
   const item=moduleById.get(id), li=document.createElement('li'), cell=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),links=document.createElement('div');
-  h.textContent=item.title;
+  h.textContent=pupil?'Задача '+(index+1):item.title;
   writeProblem(p,item);
   links.className='links';
   for(const [stage,label] of stages){
-   const a=document.createElement('a');a.href=taskLink(item,stage);a.dataset.public=location.protocol==='file:'?taskLink(item,stage):publicTaskLink(item,stage);a.textContent=label;
+   const a=document.createElement('a');a.href=lessonLink(item,stage);a.dataset.public=location.protocol==='file:'?taskLink(item,stage):publicTaskLink(item,stage);a.textContent=label;
    links.append(a);
   }
   cell.append(h,p,links);
@@ -338,7 +355,7 @@ function drawRoute(){
   li.append(cell);list.append(li);
  }
  byId('empty').hidden=state.route.length>0;byId('actions').hidden=!state.route.length;
- byId('board-tip').hidden=!state.route.length||shared!==null;
+ byId('board-tip').hidden=!state.route.length||pupil;
  if(shared===null)drawChoice();
 }
 function fillReport(){
@@ -379,6 +396,7 @@ async function copyValue(value,notice){
 }
 function shareAddress(){
  const url=new URL('tutor.html',PUBLIC_ROOT);
+ url.searchParams.set('mode','class');
  url.hash=new URLSearchParams({v:'1',route:state.route.join(',')}).toString();
  return url.href;
 }
@@ -392,9 +410,11 @@ function downloadSheet(){
  const heading=sheet.createElement('h1');heading.textContent='Мой маршрут';
  const help=sheet.createElement('p');help.textContent='Храните этот лист и файлы лабораторий в одной папке. Откройте нужное задание и запишите свой первый ход.';
  const list=byId('path').cloneNode(true);list.removeAttribute('id');
- for(const controls of list.querySelectorAll('.controls'))controls.remove();
+ for(const controls of list.querySelectorAll('.controls,h3'))controls.remove();
  for(const link of list.querySelectorAll('a')){
   const href=link.getAttribute('href');
+  if(href.startsWith('/exam-lab/'))link.setAttribute('href','./'+href.slice('/exam-lab/'.length));
+  if(href.startsWith('/docs/'))link.setAttribute('href',href.slice(1));
   if(href.startsWith('../docs/'))link.setAttribute('href',href.slice(3));
   link.removeAttribute('data-public');
  }
@@ -408,16 +428,29 @@ function downloadSheet(){
 function boardText(){
  return state.route.map((id,index)=>{
   const item=moduleById.get(id);
-  return (index+1)+'. '+item.title+'\n'+item.ask+'\n'+(location.protocol==='file:'?taskLink(item,'lesson'):publicTaskLink(item,'lesson'))+'\nПервый ход: __________\nПочему он подходит: __________';
+  return (index+1)+'. '+item.ask+'\n'+(location.protocol==='file:'?taskLink(item,'lesson'):publicTaskLink(item,'lesson'))+'\nПервый ход: __________\nПочему он подходит: __________';
  }).join('\n\n');
 }
 byId('print').onclick=()=>window.print();
 byId('download').onclick=downloadSheet;
-if(location.protocol==='file:')byId('share').hidden=true;
+if(location.protocol==='file:'||pupil)byId('share').hidden=true;
+if(pupil){
+ document.querySelector('body > header').hidden=true;
+ for(const id of ['journal','lesson-plan','copy-board','board-link','board-tip'])byId(id).hidden=true;
+ byId('empty').textContent='Выберите задачу. Маршрут останется в этой вкладке до перезагрузки.';
+}
 if(shared!==null){
  byId('heading').textContent='Мой маршрут';
- for(const id of ['builder','journal','share','copy-board','board-link'])byId(id).hidden=true;
+ byId('builder').hidden=true;
  if(!shared.length)byId('empty').textContent='Эта ссылка повреждена. Попроси у преподавателя новый маршрут.';
+}else if(classroom){
+ for(const [i,item] of modules.entries())option(byId('gap'),item.id,item.title.split(' · ')[0]+' · задача '+(i+1));
+ byId('gap').onchange=drawChoice;
+ byId('add').onclick=()=>{
+  const id=byId('gap').value;
+  if(!state.route.includes(id))state.route.push(id);
+  drawRoute();
+ };
 }else{
  for(const [id,label] of techniques)option(byId('plan-method'),id,label);
  for(const [id,label] of measures)option(byId('report-measure'),id,label);

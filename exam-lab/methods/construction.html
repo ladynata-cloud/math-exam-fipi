@@ -19,6 +19,10 @@ textarea{width:100%;padding:8px}input[type=range]{width:100%;padding:0;accent-co
 
 a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 </style>
+<link rel="stylesheet" href="/shared/classroom-mode.css">
+<script src="/shared/classroom-mode.js"></script>
+<link rel="stylesheet" href="/exam-lab/classroom.css">
+<script defer src="/exam-lab/classroom.js"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
@@ -40,7 +44,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <div id="repair" hidden class="card"><label for="mini" id="miniQuestion"></label><div class="row"><input id="mini" type="text"><button id="miniCheck">Проверить и вернуться</button></div><p id="miniReply" aria-live="polite"></p></div>
 </div></section>
 <section class="card"><p id="record" aria-live="polite"></p><div class="row"><button id="next">Следующая задача</button><button id="print">Печать условия</button></div>
-<details id="teacher"><summary>Репетитору</summary><p id="teacherQuestion"></p><p>Попросите ученика обосновать каждый переход. Свой способ можно оценить по устному или письменному решению.</p>
+<details data-role="teacher-only" id="teacher"><summary>Репетитору</summary><p id="teacherQuestion"></p><p>Попросите ученика обосновать каждый переход. Свой способ можно оценить по устному или письменному решению.</p>
 <button id="key">Открыть решение этой задачи</button><p id="solution"></p>
 <label for="rating">Обоснование · оценка преподавателя</label><select id="rating"><option value="">Ещё не проверено</option><option>Пока нет обоснования</option><option>Остался пробел</option><option>Полное доказательство</option></select>
 </details><details><summary>Предварительные навыки</summary><p><a href="/school-discovery/labs/parallelogram-signs/index.html">Как распознать параллелограмм</a> · <a href="/geometry-course/atlas/pythagoras.html">Теорема Пифагора</a> · <a href="/geometry-course/atlas/parallelogram.html">Свойства диагоналей</a></p></details></section>
