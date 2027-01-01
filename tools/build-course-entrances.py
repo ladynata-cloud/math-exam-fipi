@@ -44,6 +44,9 @@ outputs['assets/course-examples-data.js']='/* Authored source: content/course-en
 node="global.window=global;require('./school/peterson6/data.js');require('./school/makarychev8/data.js');global.PathData=require('./ege-baza/path/data.js');require('./ege-baza/path/practice.js');require('./ege-baza/path/equation-practice.js');console.log(JSON.stringify({peterson6:PetersonCourse.lessons.map(l=>({id:l.id,title:l.title})),makarychev8:MakarychevCourse.lessons.map(l=>({id:l.id,title:l.title})), 'ege-baza':PathData.meta.filter(l=>l.pos&&!l.grade7&&!l.pre7).map(l=>({id:l.id,title:l.title,pos:l.pos}))}));"
 catalogues=json.loads(subprocess.check_output(['node','-e',node],cwd=ROOT,text=True))
 for key,c in COURSES.items():
+ if key=='ege-baza':
+  # The numbered catalogue and the no-script lesson reader share the same registry.
+  continue
  path=c['path'].strip('/')+'/index.html';s=(ROOT/path).read_text();topics=[t for t in DATA if t['course']==key]
  links=''.join('<li><a href="'+lesson(dict(course=key,lesson=l['id']))+'">'+e(l['title'])+'</a></li>' for l in catalogues[key])
  catalog=f'''<section class="ce-catalog"><h1>{e(c['title'])}</h1><p class="ce-lead">{e(c['desc'])}</p><h2>Начать с наглядного примера</h2>{cards(topics)}<h2>Все темы курса</h2><ul class="ce-links">{links}</ul><p>Попробуй решить задачу сам, затем при необходимости открой подсказку. После разбора переходи к новому условию. Курс сохраняет работу в этом браузере и отдельно показывает самостоятельные ответы и решения с помощью.</p><noscript><p>Краткие разборы доступны по ссылкам выше. Для интерактивных заданий и сохранения результатов включите JavaScript.</p></noscript></section>'''
@@ -101,6 +104,7 @@ def makarychev7_entry():
 outputs.update(makarychev7_entry())
 outputs.update(grade5_entries(ROOT))
 args=argparse.ArgumentParser();args.add_argument('--check',action='store_true');check=args.parse_args().check
+subprocess.run(['node','tools/build-base-catalog.cjs']+(['--check'] if check else []),cwd=ROOT,check=True)
 changed=[]
 for name,content in outputs.items():
  p=ROOT/name
