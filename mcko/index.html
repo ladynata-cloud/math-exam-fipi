@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>МЦКО по математике для 4–11 классов — MathExam</title>
-<meta name="description" content="Демоверсии МЦКО по математике для 4–11 классов. Базовый и углублённый уровни, задания по частям, тренажёры и PDF с ответами.">
+<meta name="description" content="Тренажёр МЦКО по математике для 4–11 классов на MathExam. Базовый и углублённый уровни, подсказки по шагам и проверка ответов.">
 <link rel="canonical" href="https://mathexam.space/mcko/">
 <style>
 *{box-sizing:border-box}
@@ -19,35 +19,35 @@ h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.1;letter-spacing:-.035em;margi
 .intro{margin:42px 0 28px}
 .intro p{max-width:720px;color:#425e55;font-size:1.08rem}
 .intro strong,small{font-weight:650;color:#30634f}
-.intro nav a,.links a,button{padding:10px 15px;border:1px solid #c3d6c9;border-radius:10px;background:white;text-decoration:none;font-weight:650}
+.intro nav a,.links a,.run,button{padding:10px 15px;border:1px solid #c3d6c9;border-radius:10px;background:white;text-decoration:none;font-weight:650}
 .intro nav a{min-width:50px;text-align:center}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 article{background:white;border:1px solid #d4dfd7;border-radius:18px;padding:clamp(16px,3vw,26px);scroll-margin-top:18px}
 article:target{outline:3px solid #b77422}
 h2{font-size:1.75rem;margin:0 0 12px}
 h3{margin:14px 0 6px;font-size:1rem}
-form{margin:0}
-button{font:inherit;font-weight:650;cursor:pointer;text-align:left;background:#246349;color:white;border-color:#246349}
-button span{display:block;font-size:.86rem;font-weight:400}
-.parts button{flex:1 1 145px}
+.run,button{text-decoration:none;font:inherit;font-weight:650;cursor:pointer;text-align:left;background:#246349;color:white;border-color:#246349}
+.run span{display:block;font-size:.86rem;font-weight:400}
+.parts .run{flex:1 1 145px}
 details{margin-top:16px;border-top:1px solid #dce6de;padding-top:10px}
 summary{cursor:pointer;padding:6px 0;font-weight:650;color:#245c49}
-details button{color:#184c3c;background:#edf5ef;border-color:transparent;font-size:.94rem}
+details .run{color:#184c3c;background:#edf5ef;border-color:transparent;font-size:.94rem}
 .links{margin-top:10px;font-size:.94rem}
 .links a{padding:9px 12px}
-button:hover,.intro nav a:hover,.links a:hover{background:#123d31;color:white}
+.run:hover,button:hover,.intro nav a:hover,.links a:hover{background:#123d31;color:white}
 :focus-visible{outline:3px solid #b77422;outline-offset:3px}
 footer{padding:30px 0 120px}
 @media(max-width:760px){.grid{grid-template-columns:1fr}.intro{margin-top:24px}header nav{gap:12px}header a:first-child{width:100%}}
 </style>
+<link rel="stylesheet" href="practice.css">
 </head>
 <body>
 <header><nav aria-label="Разделы"><a href="/">∑ MathExam</a><a href="/trainers/#vpr">Тренажёры</a><a href="/vpr/">ВПР</a><a aria-current="page" href="/mcko/">МЦКО</a></nav></header>
-<main>
+<main id="catalog">
 <div class="intro" id="classes">
-<strong>Демоверсии · 4–11 классы</strong>
+<strong>Практика MathExam · 4–11 классы</strong>
 <h1>МЦКО по математике</h1>
-<p>Выбери класс и часть работы. В новой вкладке откроется сайт МЦКО. Нажми на название теста, чтобы перейти к инструкции.</p>
+<p>Выбери класс и решай прямо здесь. Сначала попробуй сам. Если трудно, открой подсказку и проверь первый шаг. Время указано для ориентира.</p>
 <nav aria-label="Выбрать класс">
   <a href="#class4" aria-label="4 класс">4</a>
   <a href="#class5" aria-label="5 класс">5</a>
@@ -58,47 +58,42 @@ footer{padding:30px 0 120px}
   <a href="#class10" aria-label="10 класс">10</a>
   <a href="#class11" aria-label="11 класс">11</a>
 </nav>
+<p class="note">Авторские тренировки по формату МЦКО. Числа и условия отличаются от официальных демоверсий. Результаты сохраняются в этом браузере.</p>
+<div id="resume"></div>
 </div>
 <div class="grid">
 <article id="class4">
   <h2>4 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Математика · 2024</h3>
     <div class="parts">
-      <button name="login" value="test_23844">Открыть работу<span>10 заданий · 45 мин</span></button>
+      <a class="run" href="?work=23844" data-plan="4" data-size="10" data-seed="0 0 0 0 0 0 0 0 0 0" data-title="Математика · 2024">Решать<span>10 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_24540">2024 · АООП · комплект 1<span>9 заданий · 80 мин</span></button>
-      <button name="login" value="test_24818">2024 · Эффективная началка<span>13 заданий · 45 мин</span></button>
-      <button name="login" value="test_20794">Декабрь 2022 · ОВЗ<span>9 заданий · 60 мин</span></button>
-      <button name="login" value="test_nach4">2022 · Эффективная началка · выбор предмета</button>
-      <button name="login" value="test_ma4_ovz">Январь 2022 · ОВЗ<span>9 заданий · 60 мин</span></button>
-      <button name="login" value="test_mat">Начальная школа · 2 варианта</button>
+      <a class="run" href="?work=24540" data-plan="4" data-size="9" data-seed="1 1 1 1 1 1 1 1 1" data-title="2024 · АООП · комплект 1">2024 · АООП · комплект 1<span>9 заданий · 80 мин</span></a>
+      <a class="run" href="?work=24818" data-plan="4" data-size="13" data-seed="2 2 2 2 2 2 2 2 2 2 2 2 2" data-title="2024 · Эффективная началка">2024 · Эффективная началка<span>13 заданий · 45 мин</span></a>
+      <a class="run" href="?work=20794" data-plan="4" data-size="9" data-seed="3 3 3 3 3 3 3 3 3" data-title="Декабрь 2022 · ОВЗ">Декабрь 2022 · ОВЗ<span>9 заданий · 60 мин</span></a>
+      <a class="run" href="?work=nach4" data-plan="4" data-size="13" data-seed="4 4 4 4 4 4 4 4 4 4 4 4 4" data-title="2022 · Эффективная началка · математика">2022 · Эффективная началка · математика<span>13 заданий · 45 мин</span></a>
+      <a class="run" href="?work=ma4_ovz" data-plan="4" data-size="9" data-seed="5 5 5 5 5 5 5 5 5" data-title="Январь 2022 · ОВЗ">Январь 2022 · ОВЗ<span>9 заданий · 60 мин</span></a>
+      <a class="run" href="?work=mat-4-1" data-plan="4" data-size="15" data-seed="6 6 6 6 6 6 6 6 6 6 6 6 6 6 6" data-title="Начальная школа · вариант 1">Начальная школа · вариант 1<span>15 заданий · 60 мин</span></a>
+      <a class="run" href="?work=mat-4-2" data-plan="4" data-size="15" data-seed="7 7 7 7 7 7 7 7 7 7 7 7 7 7 7" data-title="Начальная школа · вариант 2">Начальная школа · вариант 2<span>15 заданий · 60 мин</span></a>
       </div>
     </details>
-  </form>
 </article>
 <article id="class5">
   <h2>5 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Математика</h3>
     <div class="parts">
-      <button name="login" value="test_41986">Открыть работу<span>11 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41986" data-plan="5" data-size="11" data-seed="0 0 0 8 8 0 0 0 8 0 1" data-title="Математика">Решать<span>11 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_28259">К6 · Математика<span>11 заданий · 45 мин</span></button>
-      <button name="login" value="test_24089">2024 · Математика<span>10 заданий · 45 мин</span></button>
+      <a class="run" href="?work=28259" data-plan="5" data-size="11" data-seed="1 1 1 9 9 1 1 1 9 1 3" data-title="К6 · Математика">К6 · Математика<span>11 заданий · 45 мин</span></a>
+      <a class="run" href="?work=24089" data-plan="5" data-size="10" data-seed="2 2 3 10 10 2 2 2 10 2" data-title="2024 · Математика">2024 · Математика<span>10 заданий · 45 мин</span></a>
       </div>
     </details>
-  </form>
   <details>
     <summary>Тренировочные PDF с ответами · Академия СОВА</summary>
     <h3>Математика</h3><div class="links"><a href="https://co8a.ru/wp-content/uploads/sova-mcko-matematika-5-klass-2027-01-v1/tasks.pdf">Задания PDF</a><a href="https://co8a.ru/wp-content/uploads/sova-mcko-matematika-5-klass-2027-01-v1/answers.pdf">Ответы PDF</a></div>
@@ -106,21 +101,17 @@ footer{padding:30px 0 120px}
 </article>
 <article id="class6">
   <h2>6 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Математика</h3>
     <div class="parts">
-      <button name="login" value="test_41987">Открыть работу<span>10 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41987" data-plan="6" data-size="10" data-seed="0 0 3 0 3 0 0 0 0 0" data-title="Математика">Решать<span>10 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_32721">К6 · Математика<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_28215">К5 · Математика<span>9 заданий · 45 мин</span></button>
+      <a class="run" href="?work=32721" data-plan="6" data-size="10" data-seed="1 1 4 1 4 1 1 1 1 1" data-title="К6 · Математика">К6 · Математика<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28215" data-plan="6" data-size="9" data-seed="2 2 5 2 5 2 2 2 2" data-title="К5 · Математика">К5 · Математика<span>9 заданий · 45 мин</span></a>
       </div>
     </details>
-  </form>
   <div class="links"><a href="/trainers/trenazher-mcko-linejka-progress.html">Ежедневная тренировка</a><a href="/trainers/mcko-linejka-4-variants.pdf">4 варианта с ответами · PDF</a></div>
   <details>
     <summary>Тренировочные PDF с ответами · Академия СОВА</summary>
@@ -129,36 +120,33 @@ footer{padding:30px 0 120px}
 </article>
 <article id="class7">
   <h2>7 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Базовый уровень</h3>
     <div class="parts">
-      <button name="login" value="test_41985">Часть 1<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_41988">Часть 2<span>9 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41985" data-plan="7p1" data-size="10" data-seed="3 6 0 3 6 0 0 0 0 2" data-title="Базовый · Часть 1">Часть 1<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=41988" data-plan="7p2" data-size="9" data-seed="1 1 1 1 1 11 1 3 1" data-title="Базовый · Часть 2">Часть 2<span>9 заданий · 45 мин</span></a>
     </div>
     <h3>Углублённый уровень</h3>
     <div class="parts">
-      <button name="login" value="test_41989">Часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_41965">Часть 2<span>9 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41989" data-plan="7up1" data-size="9" data-seed="2 2 2 2 2 2 2 2 2" data-title="Углублённый · Часть 1">Часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=41965" data-plan="7up2" data-size="9" data-seed="3 3 3 3 3 3 3 3 3" data-title="Углублённый · Часть 2">Часть 2<span>9 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_32706">К6 · Базовый · часть 1<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_33726">К6 · Базовый · часть 2<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_28217">К6 · Углублённый · часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_28218">К6 · Углублённый · часть 2<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_28213">К5 · Базовый · часть 1<span>11 заданий · 45 мин</span></button>
-      <button name="login" value="test_28214">К5 · Базовый · часть 2<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_25007">2024 · Базовый<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_25006">2024 · Углублённый<span>14 заданий · 80 мин</span></button>
-      <button name="login" value="test_18752">2022 · Базовый<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_18821">2022 · Углублённый<span>15 заданий · 80 мин</span></button>
-      <button name="login" value="test_mat">Алгебра · 2 варианта</button>
+      <a class="run" href="?work=32706" data-plan="7p1" data-size="10" data-seed="4 7 4 4 7 4 4 4 4 4" data-title="К6 · Базовый · часть 1">К6 · Базовый · часть 1<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=33726" data-plan="7p2" data-size="9" data-seed="5 5 5 5 5 12 5 5 5" data-title="К6 · Базовый · часть 2">К6 · Базовый · часть 2<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28217" data-plan="7up1" data-size="9" data-seed="6 6 6 6 6 6 6 6 6" data-title="К6 · Углублённый · часть 1">К6 · Углублённый · часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28218" data-plan="7up2" data-size="10" data-seed="7 7 7 7 7 7 7 7 7 7" data-title="К6 · Углублённый · часть 2">К6 · Углублённый · часть 2<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28213" data-plan="7p1" data-size="11" data-seed="8 8 8 8 8 8 8 8 8 8 8" data-title="К5 · Базовый · часть 1">К5 · Базовый · часть 1<span>11 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28214" data-plan="7p2" data-size="9" data-seed="9 9 9 9 9 13 9 9 9" data-title="К5 · Базовый · часть 2">К5 · Базовый · часть 2<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=25007" data-plan="7" data-size="10" data-seed="10 10 10 10 10 10 10 10 10 10" data-title="2024 · Базовый">2024 · Базовый<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=25006" data-plan="7u" data-size="14" data-seed="11 11 11 11 11 11 11 11 11 11 11 11 11 11" data-title="2024 · Углублённый">2024 · Углублённый<span>14 заданий · 80 мин</span></a>
+      <a class="run" href="?work=18752" data-plan="7" data-size="10" data-seed="12 12 12 12 12 12 12 12 12 12" data-title="2022 · Базовый">2022 · Базовый<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=18821" data-plan="7u" data-size="15" data-seed="13 13 13 13 13 13 13 13 13 13 13 13 13 13 13" data-title="2022 · Углублённый">2022 · Углублённый<span>15 заданий · 80 мин</span></a>
+      <a class="run" href="?work=mat-7-1" data-plan="7a" data-size="12" data-seed="14 14 14 14 14 14 14 14 14 14 14 14" data-title="Алгебра · вариант 1">Алгебра · вариант 1<span>12 заданий · 60 мин</span></a>
+      <a class="run" href="?work=mat-7-2" data-plan="7a" data-size="12" data-seed="15 15 15 15 15 15 15 15 15 15 15 15" data-title="Алгебра · вариант 2">Алгебра · вариант 2<span>12 заданий · 60 мин</span></a>
       </div>
     </details>
-  </form>
   <div class="links"><a href="/grade7/mcko.html">3 варианта MathExam · базовый уровень</a></div>
   <details>
     <summary>Тренировочные PDF с ответами · Академия СОВА</summary>
@@ -170,36 +158,32 @@ footer{padding:30px 0 120px}
 </article>
 <article id="class8">
   <h2>8 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Базовый уровень</h3>
     <div class="parts">
-      <button name="login" value="test_41997">Часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_41999">Часть 2<span>8 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41997" data-plan="8p1" data-size="9" data-seed="9 0 0 0 1 0 0 0 0" data-title="Базовый · Часть 1">Часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=41999" data-plan="8p2" data-size="8" data-seed="1 1 1 1 4 0 1 0" data-title="Базовый · Часть 2">Часть 2<span>8 заданий · 45 мин</span></a>
     </div>
     <h3>Углублённый уровень</h3>
     <div class="parts">
-      <button name="login" value="test_41994">Часть 1<span>8 заданий · 45 мин</span></button>
-      <button name="login" value="test_41995">Часть 2<span>9 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41994" data-plan="8up1" data-size="8" data-seed="2 2 2 2 0 2 2 2" data-title="Углублённый · Часть 1">Часть 1<span>8 заданий · 45 мин</span></a>
+      <a class="run" href="?work=41995" data-plan="8up2" data-size="9" data-seed="3 3 0 3 3 0 3 0 3" data-title="Углублённый · Часть 2">Часть 2<span>9 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_32707">К6 · Базовый · часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_28219">К6 · Базовый · часть 2<span>8 заданий · 45 мин</span></button>
-      <button name="login" value="test_32718">К6 · Углублённый · часть 1<span>8 заданий · 45 мин</span></button>
-      <button name="login" value="test_32716">К6 · Углублённый · часть 2<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_28216">К5 · Базовый · часть 1<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_28227">К5 · Углублённый · часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_28228">К5 · Углублённый · часть 2<span>8 заданий · 45 мин</span></button>
-      <button name="login" value="test_25008">2024 · Базовый<span>11 заданий · 45 мин</span></button>
-      <button name="login" value="test_25015">2024 · Углублённый<span>15 заданий · 90 мин</span></button>
-      <button name="login" value="test_18753">2022 · Базовый<span>10 заданий · 45 мин</span></button>
-      <button name="login" value="test_18822">2022 · Углублённый<span>17 заданий · 90 мин</span></button>
+      <a class="run" href="?work=32707" data-plan="8p1" data-size="9" data-seed="10 4 4 4 2 4 4 4 4" data-title="К6 · Базовый · часть 1">К6 · Базовый · часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28219" data-plan="8p2" data-size="8" data-seed="5 5 5 5 6 2 5 2" data-title="К6 · Базовый · часть 2">К6 · Базовый · часть 2<span>8 заданий · 45 мин</span></a>
+      <a class="run" href="?work=32718" data-plan="8up1" data-size="8" data-seed="6 6 6 6 1 6 6 6" data-title="К6 · Углублённый · часть 1">К6 · Углублённый · часть 1<span>8 заданий · 45 мин</span></a>
+      <a class="run" href="?work=32716" data-plan="8up2" data-size="9" data-seed="7 7 1 7 7 1 0 1 7" data-title="К6 · Углублённый · часть 2">К6 · Углублённый · часть 2<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28216" data-plan="8p1" data-size="10" data-seed="11 8 8 8 3 8 8 8 8 8" data-title="К5 · Базовый · часть 1">К5 · Базовый · часть 1<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28227" data-plan="8up1" data-size="9" data-seed="9 9 9 9 9 9 9 9 9" data-title="К5 · Углублённый · часть 1">К5 · Углублённый · часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28228" data-plan="8up2" data-size="8" data-seed="10 10 10 10 10 10 10 10" data-title="К5 · Углублённый · часть 2">К5 · Углублённый · часть 2<span>8 заданий · 45 мин</span></a>
+      <a class="run" href="?work=25008" data-plan="8" data-size="11" data-seed="11 11 11 11 11 11 0 11 11 11 4" data-title="2024 · Базовый">2024 · Базовый<span>11 заданий · 45 мин</span></a>
+      <a class="run" href="?work=25015" data-plan="8u" data-size="15" data-seed="12 12 12 12 12 12 12 12 12 12 12 12 12 12 12" data-title="2024 · Углублённый">2024 · Углублённый<span>15 заданий · 90 мин</span></a>
+      <a class="run" href="?work=18753" data-plan="8" data-size="10" data-seed="13 13 13 13 13 13 2 13 13 13" data-title="2022 · Базовый">2022 · Базовый<span>10 заданий · 45 мин</span></a>
+      <a class="run" href="?work=18822" data-plan="8u" data-size="17" data-seed="14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 1 14" data-title="2022 · Углублённый">2022 · Углублённый<span>17 заданий · 90 мин</span></a>
       </div>
     </details>
-  </form>
   <details>
     <summary>Тренировочные PDF с ответами · Академия СОВА</summary>
     <h3>Базовый уровень · часть 1</h3><div class="links"><a href="https://co8a.ru/wp-content/uploads/sova-mcko-matematika-8-klass-chast-1-2027-01-v1/tasks.pdf">Задания PDF</a><a href="https://co8a.ru/wp-content/uploads/sova-mcko-matematika-8-klass-chast-1-2027-01-v1/answers.pdf">Ответы PDF</a></div>
@@ -208,20 +192,16 @@ footer{padding:30px 0 120px}
 </article>
 <article id="class9">
   <h2>9 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Вероятность и статистика</h3>
     <div class="parts">
-      <button name="login" value="test_43103">Открыть работу<span>7 заданий · 45 мин</span></button>
+      <a class="run" href="?work=43103" data-plan="9s" data-size="7" data-seed="14 0 0 2 0 2 0" data-title="Вероятность и статистика">Решать<span>7 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_20942">2023 · Математика<span>12 заданий · 60 мин</span></button>
+      <a class="run" href="?work=20942" data-plan="9" data-size="12" data-seed="1 1 1 1 1 1 1 0 0 0 0 3" data-title="2023 · Математика">2023 · Математика<span>12 заданий · 60 мин</span></a>
       </div>
     </details>
-  </form>
   <details>
     <summary>Тренировочные PDF с ответами · Академия СОВА</summary>
     <h3>Вероятность и статистика</h3><div class="links"><a href="https://co8a.ru/wp-content/uploads/sova-mcko-veroyatnost-i-statistika-9-klass-2027-01-v1/tasks.pdf">Задания PDF</a><a href="https://co8a.ru/wp-content/uploads/sova-mcko-veroyatnost-i-statistika-9-klass-2027-01-v1/answers.pdf">Ответы PDF</a></div>
@@ -229,33 +209,31 @@ footer{padding:30px 0 120px}
 </article>
 <article id="class10">
   <h2>10 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Базовый уровень</h3>
     <div class="parts">
-      <button name="login" value="test_41993">Часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_42001">Часть 2<span>8 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41993" data-plan="10p1" data-size="9" data-seed="0 3 0 0 0 0 1 0 0" data-title="Базовый · Часть 1">Часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=42001" data-plan="10p2" data-size="8" data-seed="1 1 1 1 4 2 4 1" data-title="Базовый · Часть 2">Часть 2<span>8 заданий · 45 мин</span></a>
     </div>
     <h3>Углублённый уровень</h3>
     <div class="parts">
-      <button name="login" value="test_41996">Часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_41990">Часть 2<span>8 заданий · 45 мин</span></button>
+      <a class="run" href="?work=41996" data-plan="10up1" data-size="9" data-seed="3 2 2 2 3 2 2 3 2" data-title="Углублённый · Часть 1">Часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=41990" data-plan="10up2" data-size="8" data-seed="3 3 3 3 3 3 3 3" data-title="Углублённый · Часть 2">Часть 2<span>8 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_32782">К6 · Базовый · часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_32847">К6 · Базовый · часть 2<span>8 заданий · 45 мин</span></button>
-      <button name="login" value="test_32848">К6 · Углублённый · часть 1<span>9 заданий · 45 мин</span></button>
-      <button name="login" value="test_32849">К6 · Углублённый · часть 2<span>8 заданий · 45 мин</span></button>
-      <button name="login" value="test_28288">К5 · Базовый<span>13 заданий · 45 мин</span></button>
-      <button name="login" value="test_25081">К5 · Углублённый<span>12 заданий · 60 мин</span></button>
-      <button name="login" value="test_24417">2023 · Базовый и профильный</button>
-      <button name="login" value="test_21119">2022 · Базовый и профильный</button>
+      <a class="run" href="?work=32782" data-plan="10p1" data-size="9" data-seed="4 5 4 4 4 4 5 4 4" data-title="К6 · Базовый · часть 1">К6 · Базовый · часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=32847" data-plan="10p2" data-size="8" data-seed="5 5 5 5 6 5 5 5" data-title="К6 · Базовый · часть 2">К6 · Базовый · часть 2<span>8 заданий · 45 мин</span></a>
+      <a class="run" href="?work=32848" data-plan="10up1" data-size="9" data-seed="7 6 6 6 6 6 6 5 6" data-title="К6 · Углублённый · часть 1">К6 · Углублённый · часть 1<span>9 заданий · 45 мин</span></a>
+      <a class="run" href="?work=32849" data-plan="10up2" data-size="8" data-seed="7 7 7 7 7 7 7 7" data-title="К6 · Углублённый · часть 2">К6 · Углублённый · часть 2<span>8 заданий · 45 мин</span></a>
+      <a class="run" href="?work=28288" data-plan="10" data-size="13" data-seed="8 7 8 8 2 5 8 8 8 8 8 8 8" data-title="К5 · Базовый">К5 · Базовый<span>13 заданий · 45 мин</span></a>
+      <a class="run" href="?work=25081" data-plan="10u" data-size="12" data-seed="9 9 9 9 9 9 9 9 9 9 9 9" data-title="К5 · Углублённый">К5 · Углублённый<span>12 заданий · 60 мин</span></a>
+      <a class="run" href="?work=24417-b" data-plan="10" data-size="12" data-seed="10 10 10 10 10 6 10 10 7 6 10 10" data-title="2023 · базовый">2023 · базовый<span>12 заданий · 60 мин</span></a>
+      <a class="run" href="?work=24417-u" data-plan="10u" data-size="10" data-seed="11 11 11 11 11 11 11 11 11 11" data-title="2023 · профильный">2023 · профильный<span>10 заданий · 60 мин</span></a>
+      <a class="run" href="?work=21119-b" data-plan="10" data-size="12" data-seed="12 12 12 12 12 7 12 12 14 9 12 12" data-title="2022 · базовый">2022 · базовый<span>12 заданий · 60 мин</span></a>
+      <a class="run" href="?work=21119-u" data-plan="10u" data-size="10" data-seed="13 13 13 13 13 13 13 13 13 13" data-title="2022 · профильный">2022 · профильный<span>10 заданий · 60 мин</span></a>
       </div>
     </details>
-  </form>
   <details>
     <summary>Тренировочные PDF с ответами · Академия СОВА</summary>
     <h3>Базовый уровень · часть 1</h3><div class="links"><a href="https://co8a.ru/wp-content/uploads/sova-mcko-matematika-10-chast-1-2027-01-v1/tasks.pdf">Задания PDF</a><a href="https://co8a.ru/wp-content/uploads/sova-mcko-matematika-10-chast-1-2027-01-v1/answers.pdf">Ответы PDF</a></div>
@@ -263,20 +241,16 @@ footer{padding:30px 0 120px}
 </article>
 <article id="class11">
   <h2>11 класс</h2>
-  <form method="post" action="https://demo.mcko.ru/test/" target="_blank" rel="noopener">
-    <input type="hidden" name="action" value="DoLogin">
-    <input type="hidden" name="password" value="">
     <h3>Вероятность и статистика</h3>
     <div class="parts">
-      <button name="login" value="test_43113">Открыть работу<span>7 заданий · 45 мин</span></button>
+      <a class="run" href="?work=43113" data-plan="11s" data-size="7" data-seed="1 1 2 2 1 0 0" data-title="Вероятность и статистика">Решать<span>7 заданий · 45 мин</span></a>
     </div>
     <details>
-      <summary>Архив МЦКО</summary>
+      <summary>По материалам прошлых лет</summary>
       <div class="parts">
-      <button name="login" value="test_20812">2023 · Математика<span>11 заданий · 60 мин</span></button>
+      <a class="run" href="?work=20812" data-plan="11" data-size="11" data-seed="1 1 1 1 1 1 0 0 4 1 7" data-title="2023 · Математика">2023 · Математика<span>11 заданий · 60 мин</span></a>
       </div>
     </details>
-  </form>
   <details>
     <summary>Тренировочные PDF с ответами · Академия СОВА</summary>
     <h3>Вероятность и статистика</h3><div class="links"><a href="https://co8a.ru/wp-content/uploads/sova-mcko-veroyatnost-i-statistika-11-klass-2027-01-v1/tasks.pdf">Задания PDF</a><a href="https://co8a.ru/wp-content/uploads/sova-mcko-veroyatnost-i-statistika-11-klass-2027-01-v1/answers.pdf">Ответы PDF</a></div>
@@ -285,10 +259,12 @@ footer{padding:30px 0 120px}
 </div>
 <footer>
 <p><a href="#classes">К выбору класса ↑</a></p>
-<p>Источник — <a href="https://demo.mcko.ru/test/#moko">«Готовимся к МОКО»</a> и <a href="https://demo.mcko.ru/test/">архив демоверсий МЦКО</a>. К5 и К6 — обозначения комплектов в архиве. Для 4 класса приведены архивные варианты.</p>
-<p>Для 7, 8 и 10 классов обычные работы обозначены как базовые. Углублённые работы отмечены в источнике. У каждой части свой лимит времени.</p>
+<p>Для 7, 8 и 10 классов выбери уровень и часть. Для 9 и 11 классов доступны вероятность и статистика, а в архиве — математика. К5 и К6 обозначают комплекты. Названия архивных программ относятся к образцу работы.</p>
 </footer>
 </main>
+<main id="work" hidden></main>
+<script defer src="bank.js"></script>
+<script defer src="practice.js"></script>
 <!-- MathExam public navigator -->
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
