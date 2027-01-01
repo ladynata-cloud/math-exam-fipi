@@ -141,20 +141,88 @@ details.foundation-options,details.foundation-results,details.foundation-referen
 
 <script src="/books/ege/shared-catalog.js" defer></script>
 <style>.reader-map{display:inline-flex;align-items:center;min-height:44px;max-width:100%;padding:6px 12px;background:#e4f4ed;color:#105449;border-radius:10px;font:650 15px/1.28 system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px}.reader-map:hover{background:#c5ecdc}.reader-map:focus-visible{outline:3px solid #a44300;outline-offset:2px}@media print{.reader-map{display:none}}</style>
+<style id="arithmetic-counting">
+/* Keep the exercise, input and response together, also with the maths keyboard. */
+#arithmetic-answer-preview:empty{display:none}
+/* The fixed calculator owns its bottom row while open. The corner launcher
+   otherwise covers the right-hand submit key on narrow touch screens. */
+#answrap #mx-atlas-keys{position:relative;z-index:2147482001}
+#fb{overflow-wrap:anywhere;scroll-margin-block:12px}
+#arithmetic-choices summary,#arithmetic-results summary,.foundation-reference summary{min-height:44px;line-height:1.4;padding-block:9px}
+.page.counting{max-width:660px;padding-block:12px 48px}
+.counting .hero,.counting .card{margin-bottom:12px}
+.counting .hero{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:0}
+.counting #arithmetic-title{font:700 clamp(19px,4vw,26px)/1.3 Arial,sans-serif;margin:2px 0}
+.counting .back{display:inline-flex;align-items:center;min-height:44px;font-size:16px}
+.counting>.back{margin-top:12px}
+.counting .grid>.card{padding:16px clamp(10px,3vw,24px);border-color:#bad4c9;overflow-wrap:anywhere}
+.counting #prompt{color:#315c54;font-size:17px;line-height:1.35;font-weight:600;margin:0}
+.counting #instruction{display:none}
+.counting #answrap{margin:14px 0 10px;gap:12px 8px;justify-content:center}
+.counting #qlabel,.counting #ans{font:700 clamp(27px,8.8vw,38px)/1.25 Arial,sans-serif;font-variant-numeric:tabular-nums}
+.counting #qlabel{white-space:nowrap;letter-spacing:-.02em}
+.counting #qlabel .start{color:#075e52}
+.counting #qlabel .change{color:#984500}
+.counting #ans{width:2.4em;padding:6px 2px;min-height:52px;border:2px solid #537f71;background:white;color:#102e26}
+.counting #ans[aria-invalid=true]{border-color:#9f3822}
+.counting #ans::placeholder{color:#62766d}
+.counting #fb{line-height:1.4;padding:10px 12px;margin:10px 0;border-radius:10px;font-size:17px}
+.counting button{overflow-wrap:anywhere;white-space:normal;line-height:1.25;touch-action:manipulation;min-width:0}
+.counting #count-buttons,#chip-controls{display:flex;gap:8px;flex:1 0 100%;max-width:440px;margin-inline:auto}
+.counting #count-buttons button,#chip-controls button{flex:1;padding:9px 5px;min-height:48px;font-size:17px}
+.counting #check,.counting #next.good{background:#086452!important;border-color:#086452}
+.counting #hint,#chip-controls button{background:#fff;border-color:#77a89d;color:#07594d}
+.counting #move{color:#753a00;background:#fff3df;border-color:#ce8d3a}
+.counting #counters{margin:16px auto 6px;max-width:440px}
+.counting #chip-board{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:352px;margin:auto}
+.chip-pile{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.chip-name{font-size:16px;line-height:1.3;text-align:center;color:#075e52;font-weight:700}
+#chip-tray .chip-name{color:#984500}
+.ten-frame{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#f7faf8;border:1px solid #94b6ac;border-radius:8px;width:100%;overflow:hidden}
+.ten-frame i{display:grid;place-items:center;aspect-ratio:1;border-right:1px solid #c4d7cf;border-bottom:1px solid #c4d7cf}
+.ten-frame i:nth-child(5n){border-right:0}
+.ten-frame i:nth-child(n+6){border-bottom:0}
+.ten-frame i::before{content:"";display:block;width:74%;aspect-ratio:1;border-radius:50%;box-sizing:border-box}
+.ten-frame i.start::before{background:#096957;border:2px solid #096957}
+.ten-frame i.change::before{background:#ffbd5b;border:2px solid #944600}
+.ten-frame i.removed::before{border:2px dashed #a7570f}
+.chip-tens{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;width:100%}
+.chip-tens i{height:10px;border-radius:2px;border:1px solid #94b6ac}
+.chip-tens i.start{background:#096957;border-color:#096957}
+.chip-tens i.change{background:#ffbd5b;border-color:#944600}
+.chip-tens i.removed{border:1px dashed #a7570f}
+#chip-controls,#fb{scroll-margin-block-end:76px}
+#chip-key,#chip-step{font-size:16px;line-height:1.4;margin:12px 0;text-align:center}
+@media(max-height:660px){
+  #chip-key,#chip-step{margin-block:6px}
+}
+.counting .foundation-actions{justify-content:center;margin:8px 0}
+.counting #next:not(.good){font-size:16px;background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+.counting details.foundation-reference,.counting details.foundation-options,.counting details.foundation-results{padding:4px 12px;margin:10px 0 0}
+.counting #course-context{margin:12px 0 0;font-size:16px}
+.counting #course-context h2{font-size:18px}
+.counting #course-progress{margin:4px 0}
+.counting .stat{min-width:0;padding:4px}
+.counting .stats{grid-template-columns:repeat(3,minmax(0,1fr));overflow-wrap:anywhere}
+@media print{
+  #chip-board{print-color-adjust:exact}
+  .counting #count-buttons,.counting #chip-controls,.counting .foundation-actions{display:none}
+}
+@media(forced-colors:active){
+  .ten-frame i.start::before,.chip-tens i.start{background:CanvasText;forced-color-adjust:none}
+  .ten-frame i.change::before,.chip-tens i.change{border:3px double CanvasText}
+}
+</style>
 </head>
 <body>
 <nav class="oge-wayfinding" aria-label="Навигация ОГЭ"><a href="/trainers/oge-course/">← Все темы ОГЭ</a><a href="/">Главная</a></nav>
 
-<details class="reader-routes" hidden style="max-width:1060px;margin:0 auto;padding:0 16px;font:16px/1.4 system-ui,sans-serif;color:#163841">
-<summary style="min-height:44px;line-height:44px;cursor:pointer;font-weight:650">Из книги ЕГЭ? Каталог курса</summary>
-<div style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 12px"><a class="reader-map" href="/ege-baza/#map" target="_blank" rel="noopener" title="Каталог откроется в новой вкладке">База · №1–21</a> <a class="reader-map" href="/ege-profil/#course-catalog" target="_blank" rel="noopener" title="Каталог откроется в новой вкладке">Профиль · №1–19</a></div>
-</details>
 <main class="page">
-<section class="hero"><a id="preoge-return" class="back" href="../index.html">← На главную</a><h1 id="arithmetic-title">Арифметика: 1–5 класс</h1><details class="foundation-reference"><summary>О тренажёре</summary><p id="arithmetic-intro" class="sub">Полный курс: сложение, вычитание, умножение и деление натуральных чисел и десятичных дробей. Устный счёт, столбики с переносами и займами, деление уголком, запятые в десятичных. Генератор любит примеры с нулями в середине — там, где чаще всего ошибаются.</p></details></section>
+<section class="hero"><a id="preoge-return" class="back" href="../index.html">← На главную</a><h1 id="arithmetic-title">Арифметика: 1–5 класс</h1></section>
 <section class="grid">
 <div class="card">
 <section id="course-context" class="course-context" hidden><h2 id="course-skill"></h2><p id="course-progress" aria-live="polite"></p><p id="course-save-warning" role="status" hidden>Результат не сохранился в браузере. Можно продолжать решать, но после закрытия страницы он может потеряться.</p><div id="course-tools" class="course-tools"><a id="course-guided" hidden>Разобрать деление ещё подробнее</a></div></section>
-<details id="arithmetic-choices" class="foundation-options"><summary>Тема и режим</summary><div id="level-row" class="row"><b>Уровень:</b><select id="level">
+<details id="arithmetic-choices" class="foundation-options"><summary>Тема и режим</summary><div id="level-row" class="row"><label for="level">Уровень:</label><select id="level">
 <optgroup label="1 класс">
 <option value="n1a">Сложение до 10</option>
 <option value="n1b">Вычитание до 10</option>
@@ -239,9 +307,24 @@ details.foundation-options,details.foundation-results,details.foundation-referen
 <div class="vert" id="vertwrap" hidden><div class="vgrid" id="vgrid"></div></div>
 <div class="instruction" id="instruction"></div>
 <div id="selctl" class="selctl" hidden><button id="less">◄ меньше</button><b id="selval"></b><button id="more">больше ►</button><button id="selok" class="primary">Выбрать</button></div>
-<div class="answer" id="answrap"><label id="qlabel" for="ans"></label><input id="ans" type="text" inputmode="decimal"><button id="check" class="primary">Проверить</button></div>
+<div class="answer" id="answrap"><label id="qlabel" for="ans"></label><input id="ans" type="text" inputmode="decimal" aria-describedby="fb" autocomplete="off"><button id="check" class="primary">Проверить</button></div>
+<div id="fb" class="fb" role="status" aria-live="polite" aria-atomic="true"></div>
+<section id="counters" hidden>
+  <div id="chip-board" role="img">
+    <div id="chip-frame" class="chip-pile"></div>
+    <div id="chip-tray" class="chip-pile"></div>
+  </div>
+  <p id="chip-key" hidden></p>
+  <div id="chip-guide" hidden>
+    <p id="chip-step" aria-live="polite"></p>
+    <div id="chip-controls">
+      <button type="button" id="move"></button>
+      <button type="button" id="undo-chip"></button>
+    </div>
+  </div>
+</section>
 <div class="foundation-actions"><button id="hint" type="button">Хочешь подсказку?</button><button id="next" class="good">Следующий пример</button></div><details class="foundation-reference"><summary>Показать решение</summary><button id="solution">Открыть все шаги</button></details>
-<div id="fb" class="fb" aria-live="polite"></div><p id="legacy-save-warning" class="mini" role="status" hidden>Прежнюю статистику не удалось прочитать или сохранить. Сохранённые данные не изменены.</p>
+<p id="legacy-save-warning" class="mini" role="status" hidden>Прежнюю статистику не удалось прочитать или сохранить. Сохранённые данные не изменены.</p>
 <div id="division-refresh" class="multiplication-refresh-link" hidden><button id="multiplication-refresh-button" type="button">Повторить таблицу умножения</button></div>
 <a id="course-next" class="course-next" hidden>Вернуться к маршруту →</a>
 </div>
@@ -255,8 +338,13 @@ details.foundation-options,details.foundation-results,details.foundation-referen
 <details id="arithmetic-rules" class="box rules"><summary>Памятка</summary><p><b>Через десяток:</b> дополни до 10, разложи второе число, досчитай. Состав числа (домики) — ключ к этому приёму.</p><p><b>Таблица умножения:</b> ×5 — половина от ×10; ×9 — на 10 и отними; ×4 и ×8 — удваивай; перестановка множителей ответ не меняет.</p><p><b>Столбик:</b> считай справа налево; лишнее держим в уме, не хватает — занимаем слева.</p><p><b>Уголок:</b> неполное делимое → цифра → умножь → вычти → снеси.</p><p><b>± десятичных:</b> запятая под запятой, недостающие знаки — нули.</p><p><b>× десятичных:</b> умножай, не глядя на запятые, потом отсчитай столько знаков, сколько их в обоих множителях вместе.</p><p><b>Общий знаменатель:</b> перебирай кратные большего знаменателя, пока не разделится на меньший. Дополнительный множитель = НОЗ ÷ знаменатель.</p><p><b>НОК двумя способами:</b> 5 класс — перебирай кратные большего числа; 6 класс — разложи оба на простые множители и возьми каждый столько раз, сколько его в числе, где его больше.</p><p><b>÷ на десятичную дробь:</b> сдвинь запятую в обоих числах на одинаковое число знаков, чтобы делитель стал натуральным.</p></details>
 <div class="legacy-progress"><h2>История</h2><div id="history"></div></div>
 </aside></details>
+<details class="foundation-reference"><summary>О тренажёре</summary><p id="arithmetic-intro" class="sub">Полный курс: сложение, вычитание, умножение и деление натуральных чисел и десятичных дробей. Устный счёт, столбики с переносами и займами, деление уголком, запятые в десятичных. Генератор любит примеры с нулями в середине — там, где чаще всего ошибаются.</p></details>
 </section>
 </main>
+<details class="reader-routes" hidden style="max-width:1060px;margin:0 auto;padding:0 16px;font:16px/1.4 system-ui,sans-serif;color:#163841">
+<summary style="min-height:44px;line-height:44px;cursor:pointer;font-weight:650">Из книги ЕГЭ? Каталог курса</summary>
+<div style="display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 12px"><a class="reader-map" href="/ege-baza/#map" target="_blank" rel="noopener" title="Каталог откроется в новой вкладке">База · №1–21</a> <a class="reader-map" href="/ege-profil/#course-catalog" target="_blank" rel="noopener" title="Каталог откроется в новой вкладке">Профиль · №1–19</a></div>
+</details>
 <script src="oge-basics/multiplication-division/division-lab-core.js"></script>
 <script src="oge-basics/multiplication-division/division-guided-core.js"></script>
 <script src="oge-basics/arithmetic-route.js"></script>
@@ -984,6 +1072,246 @@ function renderDivisionTools(){
  wrap.hidden=!decimalShift;
  if(decimalShift&&phase!=='shiftM'){decimalShift.setValue(task.m);decimalShift.setLocked(true)}
 }
+/* The two trays model a transfer, not another way to submit a result.
+   A learner should discover when ten single chips make a bar (or the reverse).
+   Translations must preserve the direction of the move and never name the
+   resulting total in an instruction, label, retry or spoken description. */
+var counting = (function(){
+ 'use strict';
+ const handles = t => t && t.mode === 'simple' && ['add10','sub10','cross20','mental100'].includes(t.kind);
+ const chips = n => n+' '+plural(n,'фишку','фишки','фишек');
+ const steps = n => n+' '+plural(n,'шаг','шага','шагов');
+ const ru = {
+   add10: 'Сложение до 10', sub10: 'Вычитание до 10', cross20: 'Счёт до 20', mental100: 'Счёт до 100',
+   check: 'Проверить', hint: 'Хочешь подсказку?', close: 'Скрыть подсказку', next: 'Следующий пример', skip: 'Другой пример',
+   frame: 'В начале', now: 'Сейчас', add: 'Добавить', take: 'Сюда убрать', taken: 'Убрали', reserve: 'Ещё добавить', transferred: 'Всё слева',
+   place: 'Добавить 1', remove: 'Убрать 1', placeTen: 'Добавить 10', removeTen: 'Убрать 10', undo: 'Шаг назад',
+   addImage: ({a,b,moved}) => 'В начале слева '+a+', справа '+b+'. Справа налево переложили '+chips(moved)+'.',
+   takeImage: ({a,b,moved}) => 'В начале слева '+a+'. Нужно убрать '+chips(b)+'. Переложили вправо '+chips(moved)+'.',
+   tens: 'Полоска — 10 кружков.',
+   addGuide: ({a,b}) => 'К '+a+' добавь '+chips(b)+' справа. Перекладывай по одной в левую рамку.',
+   takeGuide: ({a,b}) => 'Из '+a+' убери '+chips(b)+'. Перекладывай по одной в правую рамку.',
+   addCross: ({a,b}) => 'Добавляй фишки к '+a+', пока не заполнишь первую рамку. Сколько из '+b+' пойдёт во вторую?',
+   takeCross: ({a,b}) => 'Из '+a+' сначала убери фишки второй рамки. Сколько из '+b+' ещё нужно убрать?',
+   addTens: ({a,b}) => 'К '+a+' прибавь десяток. Затем прибавь ещё '+(b-10)+'.',
+   takeTens: ({a,b}) => 'Из '+a+' вычти десяток. Затем вычти ещё '+(b-10)+'.',
+   addBar: ({a}) => 'Добавь одну полоску к десяткам числа '+a+'. Что будет с единицами?',
+   takeBar: ({a}) => 'Убери одну полоску из десятков числа '+a+'. Что будет с единицами?',
+   addOnes: ({a,b}) => 'Прибавь '+b+' к единицам числа '+a+'. Хватит ли одной рамки?',
+   takeOnes: ({a,b}) => 'Убери '+chips(b)+' из '+a+'. Если фишек не хватит, разменяй десяток.',
+   moreAdd: ({b,moved}) => 'Добавь ещё '+chips(b-moved)+'. Что изменится слева?',
+   moreTake: ({b,moved}) => 'Убери ещё '+chips(b-moved)+'. Что останется слева?',
+   checkAdd: 'Сколько мест занято слева? Объясни, почему фишек стало больше.',
+   checkTens: 'Сколько десятков и единиц теперь слева?',
+   checkTake: 'Сколько фишек осталось слева? Как вернуть исходное число?',
+   movingAdd: ({moved,b}) => 'Добавили '+moved+' из '+b+'.',
+   movingTake: ({moved,b}) => 'Убрали '+moved+' из '+b+'.',
+   full: 'Первая рамка полна. Куда пойдёт следующая фишка?',
+   empty: 'Вторая рамка пуста. Из какой рамки убирать дальше?',
+   exchange: 'Десять фишек заменили одной полоской.',
+   borrow: 'Одну полоску разменяли на десять фишек.',
+   count: 'Запиши ответ.',
+   blank: 'Запиши число в окошке со знаком вопроса.',
+   invalid: 'Запиши ответ числом. Здесь считаем целые фишки.',
+   reverseAdd: ({a,b}) => 'При сложении с '+b+' получится больше '+a+'. Считай вперёд от '+a+'.',
+   reverseTake: ({a,b}) => 'Если вычесть '+b+', останется меньше '+a+'. Считай назад от '+a+'.',
+   decadeOnlyAdd: ({a,b}) => 'К '+a+' прибавили только десяток. Сколько единиц из '+b+' ещё нужно добавить?',
+   decadeOnlyTake: ({a,b}) => 'Из '+a+' вычли только десяток. Сколько единиц из '+b+' ещё нужно убрать?',
+   product: ({a,b}) => 'Так получится, если умножить '+a+' на '+b+'. Здесь знак «+». От '+a+' сделай '+steps(b)+' вперёд.',
+   missedAdd: ({a,b,difference}) => 'От '+a+' до '+(a+difference)+' — '+steps(difference)+'. Сделай от '+a+' ровно '+steps(b)+' вперёд.',
+   missedTake: ({a,b,difference}) => 'От '+a+' до '+(a-difference)+' — '+steps(difference)+'. Сделай от '+a+' ровно '+steps(b)+' назад.',
+   incomplete: ({moved,b}) => 'Выполнена только часть действия. Переложили '+moved+' из '+b+'. Продолжи.',
+   solved: ({equation}) => 'Верно! '+equation+'.',
+   corrected: ({equation}) => 'Теперь верно! '+equation+'. Проверь себя на новом примере.',
+   assisted: ({equation}) => 'Верно! '+equation+'. Попробуй следующий пример без подсказки.',
+   revealed: ({equation,path}) => 'По шагам получается '+path.join(' → ')+'. '+equation+'. Пример не засчитан.'
+ };
+ const controls = document.createElement('div');
+ controls.id = 'count-buttons';
+ const solution = el('solution').closest('details');
+ const actions = el('next').parentElement;
+ const question = el('answrap');
+ const answer = el('ans');
+ const feedback = el('fb');
+ const page = document.querySelector('.page');
+ const frame = el('chip-frame');
+ const tray = el('chip-tray');
+ const saved = {check:el('check').textContent,hint:el('hint').textContent,next:el('next').textContent};
+ let words = ru, moved = 0, error = '', difference = 0, guide = false;
+ const addition = () => task.op === '+';
+ const hasTens = () => task.kind === 'mental100';
+ const stride = () => hasTens() && task.b >= 10 && moved === 0 ? 10 : 1;
+ function pathToResult() {
+   const path = [task.a];
+   for (let i=0;i<task.b;) {
+     i += hasTens() && i===0 && task.b>=10 ? 10 : 1;
+     path.push(task.a+(addition()?i:-i));
+   }
+   return path;
+ }
+ function phrase(key) {
+   const value = words[key];
+   return typeof value === 'function' ? value({a:task.a,b:task.b,moved,difference,equation:finished?resultText():'',path:revealed?pathToResult():[]}) : value;
+ }
+ function cue() {
+   if (moved===task.b) return hasTens()?'checkTens':addition()?'checkAdd':'checkTake';
+   if (moved>0) return addition()?'moreAdd':'moreTake';
+   const action = addition() ? 'add' : 'take';
+   if (hasTens()) return action + (task.b > 10 ? 'Tens' : task.b === 10 ? 'Bar' : 'Ones');
+   return action + (task.kind === 'cross20' ? 'Cross' : 'Guide');
+ }
+ function pile(node,name,value,original) {
+   const title = document.createElement('div');
+   title.className = 'chip-name';
+   title.textContent = phrase(name);
+   node.replaceChildren(title);
+   function row(kind,amount,start) {
+     const row = document.createElement('div');
+     row.className = kind;
+     for (let i=0;i<10;i++) {
+       const cell = document.createElement('i');
+       if (i < amount) cell.className = node === tray || (addition() && i >= start) ? 'change' : 'start';
+       else if (!addition() && i < start) cell.className = 'removed';
+       row.append(cell);
+     }
+     node.append(row);
+   }
+   if (hasTens()) {
+     row('chip-tens',Math.floor(value/10),Math.floor(original/10));
+     value %= 10;
+     original %= 10;
+     // After a carry, all the original units have gone into the new bar.
+     // After borrowing, the frame started full before we took units away.
+     if (node === frame && addition() && value < original) original = 0;
+     if (node === frame && !addition() && value > original) original = 10;
+   }
+   row('ten-frame',value,original);
+   if (task.kind === 'cross20' && node === frame) row('ten-frame',value-10,original-10);
+ }
+ function draw() {
+   const plus = addition(), complete = moved === task.b;
+   const value = task.a + (plus ? moved : -moved);
+   pile(frame,moved?'now':'frame',value,task.a);
+   const destination = plus ? (complete ? 'transferred' : moved ? 'reserve' : 'add') : (moved ? 'taken' : 'take');
+   pile(tray,destination,plus ? task.b-moved : moved,task.b);
+   el('chip-key').hidden = !hasTens();
+   el('chip-key').textContent = hasTens()?phrase('tens'):'';
+   const board = el('chip-board');
+   board.setAttribute('aria-label',phrase(plus?'addImage':'takeImage')+(hasTens()?' '+phrase('tens'):''));
+   el('chip-guide').hidden = !guide;
+   el('move').disabled = complete;
+   el('move').textContent = phrase((plus?'place':'remove')+(stride()===10?'Ten':''));
+   el('undo-chip').textContent = phrase('undo');
+   el('undo-chip').disabled = !moved;
+   let step = phrase(plus?'movingAdd':'movingTake');
+   if (task.kind==='cross20' && value===10) step += ' '+phrase(plus?'full':'empty');
+   if (hasTens() && moved > task.b-task.b%10 && value%10===(plus?0:9)) step += ' '+phrase(plus?'exchange':'borrow');
+   if (complete) step += ' '+phrase('count');
+   const note = guide ? step : '';
+   if (el('chip-step').textContent !== note) el('chip-step').textContent = note;
+ }
+ function render() {
+   if (!handles(task)) return;
+   el('prompt').textContent = phrase(task.kind);
+   const a = document.createElement('span'), b = document.createElement('span');
+   a.className = 'start'; a.textContent = task.a;
+   b.className = 'change'; b.textContent = task.b;
+   el('qlabel').replaceChildren(a,' '+task.op+' ',b,' =');
+   el('check').textContent = phrase('check');
+   el('hint').textContent = phrase(guide?'close':'hint');
+   el('hint').setAttribute('aria-expanded',String(guide));
+   el('next').classList.toggle('good',finished);
+   el('next').textContent = phrase(finished?'next':'skip');
+   solution.hidden = finished;
+   const key = finished ? (revealed?'revealed':hints?'assisted':errors?'corrected':'solved') : error || (guide ? cue() : '');
+   feedback.dataset.reason = key;
+   answer.setAttribute('aria-invalid',String(!!error && !finished));
+   const content = key ? phrase(key) : '';
+   if (feedback.textContent !== content) feedback.textContent = content;
+   feedback.className = 'fb '+(finished&&!revealed?'ok':error?'err':'tip');
+   el('counters').hidden = finished;
+   if (!finished) draw();
+ }
+ function begin() {
+   const active = handles(task);
+   moved = 0; guide = false; error = ''; difference = 0;
+   delete feedback.dataset.reason;
+   answer.removeAttribute('aria-invalid');
+   solution.hidden = false;
+   if (active) solution.open = false;
+   if (active === page.classList.contains('counting')) return;
+   page.classList.toggle('counting',active);
+   if (active) {
+     controls.append(el('check'),el('hint'));
+     question.append(controls);
+     el('hint').setAttribute('aria-controls','chip-guide');
+     answer.placeholder = '?';
+     el('arithmetic-results').before(el('course-context'),el('arithmetic-choices'));
+     if (!courseMode) page.append(el('preoge-return'));
+   } else {
+     el('counters').hidden = true;
+     el('hint').removeAttribute('aria-expanded');
+     el('hint').removeAttribute('aria-controls');
+     answer.removeAttribute('placeholder');
+     question.append(el('check'));
+     actions.prepend(el('hint'));
+     controls.remove();
+     el('next').classList.add('good');
+     Object.keys(saved).forEach(key=>el(key).textContent=saved[key]);
+     el('prompt').before(el('course-context'),el('arithmetic-choices'));
+     if (!courseMode) el('arithmetic-title').before(el('preoge-return'));
+   }
+ }
+ function showResponse() {
+   render();
+   const target = finished ? el('next') : feedback;
+   if (finished) target.focus({preventScroll:true});
+   target.scrollIntoView?.({block:'nearest'});
+ }
+ function retry(value) {
+   if (!Number.isSafeInteger(value) || Math.abs(value)>999) error = 'invalid';
+   else if (addition() && task.a>1 && task.b>1 && value===task.a*task.b) error = 'product';
+   else if (guide && moved>0 && moved<task.b && value===task.a+(addition()?moved:-moved)) error = 'incomplete';
+   else {
+     difference = (value-task.a)*(addition()?1:-1);
+     const reason = task.b>10 && difference===10 ? 'decadeOnly' : difference>0 ? 'missed' : 'reverse';
+     error = reason+(addition()?'Add':'Take');
+   }
+   showResponse();
+ }
+ function toggle() {
+   guide = !guide;
+   if (guide) hints++;
+   error = '';
+   render();
+   if (guide) el('chip-controls').scrollIntoView?.({block:'nearest'});
+ }
+ function move(forward,keyboard) {
+   if (!handles(task) || !guide || finished) return;
+   if (forward && moved<task.b) moved += stride();
+   else if (!forward && moved>0) moved -= hasTens() && task.b>=10 && moved===10 ? 10 : 1;
+   else return;
+   error = '';
+   render();
+   if (moved === task.b && keyboard) {
+     answer.focus({preventScroll:true});
+     answer.select();
+     question.scrollIntoView?.({block:'nearest'});
+     return;
+   }
+   if (!moved) el('move').focus({preventScroll:true});
+   el('chip-controls').scrollIntoView?.({block:'nearest'});
+ }
+ el('move').addEventListener('click',event=>move(true,event.detail===0));
+ el('undo-chip').addEventListener('click',()=>move(false));
+ answer.addEventListener('input',()=>{
+   if (handles(task) && error) {error = '';render();}
+ });
+ return {handles,begin,render,retry,toggle,showResponse,
+   invalid(key){error=key;showResponse();},
+   setMessages(replacements){words = Object.assign({},ru,replacements);render();}
+ };
+})();
 function setInstr(){var t='';
  if(phase==='simple')t=cfg.kind==='multable'?'Вспомни таблицу умножения.':cfg.kind==='mulinv'?'Умножение наоборот: какой множитель пропущен? Это подготовка к делению.':'Посчитай устно и введи ответ.';
  if(phase==='vis')t='Умножение — это сложение одинаковых чисел: несколько рядов по несколько точек.';
@@ -1063,7 +1391,8 @@ function setQuestion(){var w=el('answrap');w.hidden=false;
  if(phase==='yn'||phase==='cmp'||phase==='pr')w.hidden=true;
  el('selctl').hidden=phase!=='select';
  if(phase==='select')el('selval').textContent=task.digits.slice(0,selLen);
- el('ans').value='';if(!w.hidden)el('ans').focus()}
+ el('ans').value='';
+ if(!w.hidden && !counting.handles(task)) el('ans').focus()}
 function foundationMathText(node,text){node.textContent='';var re=/(-?\d+)\/(\d+)/g,last=0,m;while((m=re.exec(String(text)))){node.appendChild(document.createTextNode(String(text).slice(last,m.index)));var f=document.createElement('span');f.className='frac';var n=document.createElement('span'),d=document.createElement('span');n.className='fnum';d.className='fden';n.textContent=m[1];d.textContent=m[2];f.appendChild(n);f.appendChild(d);f.setAttribute('aria-label',m[1]+' делить на '+m[2]);node.appendChild(f);last=re.lastIndex;}node.appendChild(document.createTextNode(String(text).slice(last)));}
 function msg(t,c){foundationMathText(el('fb'),t);el('fb').className='fb '+(c||'')}
 function refresh(){renderCorner();renderVert();if(task.mode==='mulvis'||task.mode==='mulseq'||task.mode==='pyth'){renderExtras()}else{el('viswrap').hidden=true;el('ladwrap').hidden=true;el('pythwrap').hidden=true;el('tblpick').hidden=cfg.mode==='mulseq'?false:true}renderFrac();if(task.mode==='lcm5'||task.mode==='prime'||task.mode==='factor'||task.mode==='lcm6'){renderNok()}else{el('primegrid').hidden=true;el('primerow').hidden=true;el('factwrap').hidden=true;el('assemble').hidden=true}if(task.mode==='compose'||task.mode==='cross'){renderGrade1()}else{el('housewrap').hidden=true;el('crosswrap').hidden=true;el('comppick').hidden=cfg.mode==='compose'?false:true}renderDivisionTools();setInstr();setQuestion();foundationMathText(el('qlabel'),el('qlabel').textContent);el('arithmetic-answer-preview').textContent=''}
@@ -1105,6 +1434,7 @@ function finish(){if(finished)return;finished=true;phase='done';refresh();record
  stats.history=stats.history||[];
  stats.history.unshift({text:'['+cfg.tag+'] '+resultText()+'. '+(ok?'Без ошибок.':'Ошибок: '+errors+'.')});
  stats.history=stats.history.slice(0,12);save();renderStats();
+ if(counting.handles(task)){counting.showResponse();return}
  msg('Готово! '+resultText()+'. '+(hints?'Решено с подсказкой.':ok?'Без единой ошибки!':'Ошибок по ходу: '+errors+'.'),ok?'ok':'tip')}
 function afterDigitConfirmed(){qDone++;var s=curStep();
  if(s.qd===0){refresh();advanceStep('Делитель не помещается — в частное пишем 0.');return}
@@ -1115,7 +1445,16 @@ function afterDigitConfirmed(){qDone++;var s=curStep();
 function check(){if(phase==='select'){selOk();return}
  if(phase==='done'){msg('Пример уже решён. Нажми «Следующий пример».','tip');return}
  if(phase==='yn'||phase==='cmp'||phase==='pr'){msg('Выбери ответ кнопкой.','tip');return}
- var raw=el('ans').value.trim();if(raw===''){msg('Введи ответ.','err');return}
+ var raw=el('ans').value.trim();
+ if(counting.handles(task)){
+  if(!raw){counting.invalid('blank');return}
+  var candidate=norm(raw);
+  if(!Number.isFinite(candidate)){counting.invalid('invalid');return}
+  if(candidate===task.ansv)finish();
+  else{errors++;counting.retry(candidate)}
+  return
+ }
+ if(raw===''){msg('Введи ответ.','err');return}
  if(phase==='fshadeq'||phase==='fsame'){
   var fm=raw.match(/^(\d+)\s*[\/:]\s*(\d+)$/);
   if(!fm){msg('Введи дробь в виде а/б, например 3/7.','err');return}
@@ -1265,12 +1604,10 @@ function check(){if(phase==='select'){selOk();return}
   if(v===s.rem){advanceStep('Остаток '+s.rem+' — верно.')}
   else{errors++;msg('Посчитай ещё раз: '+s.partial+' − '+s.prod+'.','err')}
   return}}
-function hint(){if(!finished)hints++;
- if(phase==='simple'){var k=cfg.kind;
-  if(k==='cross20'&&task.op==='+')msg('Дополни до 10: '+task.a+' + '+(10-task.a)+' = 10, потом прибавь остальное.','tip');
-  else if(k==='cross20')msg('Вычитай по частям: сначала до 10, потом остальное.','tip');
-  else if(k==='multable'||k==='mulinv')msg(trickFor(task.a,task.b),'tip');
-  else msg('Сначала посчитай круглые десятки, затем добавь оставшееся.','tip');return}
+function hint(){
+ if(counting.handles(task)){if(!finished)counting.toggle();return}
+ if(!finished)hints++;
+ if(phase==='simple'){msg(trickFor(task.a,task.b),'tip');return}
  if(phase==='vis'){var sq='';for(var hz=1;hz<=task.a;hz++)sq+=(hz>1?', ':'')+(task.b*hz);msg('Считай рядами: '+sq+'.','tip');return}
  if(phase==='seq'){var hk=seqIdx+1;msg(hk===1?'Любое число × 1 — само число.':('Предыдущая ступенька: '+task.N+' × '+(hk-1)+' = '+(task.N*(hk-1))+'. Прибавь '+task.N+'. '+trickFor(task.N,hk)),'tip');return}
  if(phase==='pyth'){msg(trickFor(task.a,task.b),'tip');return}
@@ -1311,6 +1648,7 @@ function hint(){if(!finished)hints++;
  else if(phase==='mult')msg('Умножь '+(trialDigit!==null?trialDigit:s.qd)+' × '+task.d+' в столбик или по частям.','tip');
  else if(phase==='sub')msg('Вычти: '+s.partial+' − '+s.prod+'.','tip')}
 function solution(){if(finished)return;revealed=true;recordCourseAttempt(true);
+ if(counting.handles(task)){phase='done';finished=true;refresh();counting.showResponse();return}
  if(task.mode==='compose'){seqIdx=task.N-1;phase='done';finished=true;refresh();msg(resultText()+' Разобранный пример в статистику не идёт.','tip');return}
  if(task.mode==='cross'){task.s1=true;task.s2=true;phase='done';finished=true;refresh();msg(resultText()+'. Разобранный пример в статистику не идёт.','tip');return}
  if(task.mode==='lcm5'){var Vv2;while(true){Vv2=task.D*task.mIdx;var dv2=Vv2%task.dm===0;task.chips.push([Vv2,dv2]);if(dv2)break;task.mIdx++}
@@ -1338,10 +1676,27 @@ function solution(){if(finished)return;revealed=true;recordCourseAttempt(true);
  if(task.mode==='decdec'&&(phase==='shiftM'||phase==='shiftA'||phase==='shiftB')){el('prompt').textContent=task.title+' → '+task.disp+' ÷ '+task.d}
  stepIdx=task.steps.length;qDone=task.q.length;prodShown=false;trialDigit=null;finished=true;phase='done';refresh();
  msg(resultText()+'. Разобранный пример в статистику не идёт.','tip')}
-function next(){task=makeTask();errors=0;hints=0;revealed=false;attemptRecorded=false;attemptFingerprint=levelId+'|'+task.label;selLen=1;qDone=0;stepIdx=0;cIdx=0;prodShown=false;trialDigit=null;finished=false;
+function next(){
+ var previous=task;
+ task=makeTask();
+ if(counting.handles(task)){
+  for(var retry=0;previous && task.label===previous.label && retry<8;retry++)task=makeTask();
+ }
+ counting.begin();
+ errors=0;hints=0;revealed=false;attemptRecorded=false;attemptFingerprint=levelId+'|'+task.label;selLen=1;qDone=0;stepIdx=0;cIdx=0;prodShown=false;trialDigit=null;finished=false;
  el('course-next').hidden=true;updateCourse();
  el('prompt').textContent=task.title;
- if(task.mode==='simple'){phase='simple';refresh();msg('Введи ответ.','');return}
+ if(task.mode==='simple'){
+  phase='simple';refresh();
+  if(counting.handles(task)){
+   counting.render();
+   if(previous){
+    el('ans').focus({preventScroll:true});
+    el('answrap').scrollIntoView?.({block:'nearest'});
+   }
+  }else msg('Введи ответ.','');
+  return
+ }
  if(task.mode==='mulvis'){phase='vis';refresh();msg('Посчитай точки — рядами, не по одной!','');return}
  if(task.mode==='mulseq'){seqIdx=0;phase='seq';refresh();msg('Иди по ступенькам снизу вверх: каждая следующая — на '+task.N+' больше.','');return}
  if(task.mode==='pyth'){phase='pyth';refresh();msg('Найди клетку на пересечении подсвеченных строки и столбца.','');return}
