@@ -5,7 +5,7 @@ const path=require('node:path');
 const http=require('node:http');
 const root=path.resolve(__dirname,'../..');
 const front='/ege-profil/masterskaya/';
-const allowed=/^\/(?:ege-profil\/(?:exam-map\.js|masterskaya\/(?:index\.html|[a-z]+\.(?:js|css)|fonts\/[a-z0-9-]+\.woff2))|assets\/atlas(?:\.css|(?:-aids)?\.js)|assets\/assistant\/(?:navigator-(?:data|widget)\.js|widget\.css)|assets\/profile-workshops\/(?:pair\/styles\.css|(?:14|17|18|19|workshop|catalog|answer|18-graphs|17-geometry|draft|quick-data|quick-form|pair\/(?:content|models|view))\.js))$/;
+const allowed=/^\/(?:ege-profil\/(?:exam-map\.js|shared\/(?:math-parser|profile-store)\.js|masterskaya\/(?:index\.html|[a-z]+\.(?:js|css)|fonts\/[a-z0-9-]+\.woff2))|assets\/atlas(?:\.css|(?:-aids)?\.js)|assets\/assistant\/(?:navigator-(?:data|widget)\.js|widget\.css)|assets\/profile-workshops\/(?:pair\/styles\.css|(?:14|17|18|19|14-(?:geometry|skew|section)|17-(?:tangents|circle)|18-(?:symmetry|degree)|19-(?:digits|boxes)|workshop|catalog|answer|18-graphs|17-geometry|draft|quick-data|quick-form|pair\/(?:content|models|view))\.js))$/;
 const types={'.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.woff2':'font/woff2'};
 function handler(req,res){
   res.setHeader('Cache-Control','no-store');

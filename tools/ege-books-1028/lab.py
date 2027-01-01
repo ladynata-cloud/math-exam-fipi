@@ -51,6 +51,7 @@ def run(browser,site,width,blocked):
         assert at('next').is_enabled()
         at('next').click()
         fit()
+    p.clock.install()
     p.goto(site+'/books/ege/profile-19.html')
     fit()
     choice(0,'7')
@@ -58,14 +59,18 @@ def run(browser,site,width,blocked):
     choice(0,'14')
     advance()
     cards=p.locator('#pool button')
-    for i in range(2,7):
+    assert at('blueValues').input_value()==at('blueCount').input_value()==''
+    assert not p.locator('[data-stage="1"] .chip.b').count()
+    at('blueCount').select_option('1')
+    at('blueValues').fill('5')
+    for i in range(4,9):
         cards.nth(i).press('Space')
         assert cards.nth(i).evaluate("e=>e===document.activeElement")
     at('checkBuild').click()
     assert at('next').is_enabled()
-    cards.nth(6).click()
+    cards.nth(8).click()
     assert at('next').is_disabled()
-    cards.nth(6).click()
+    cards.nth(8).click()
     at('checkBuild').click()
     advance()
     at('redSlider').press('Home')
@@ -92,11 +97,31 @@ def run(browser,site,width,blocked):
     advance()
     choice(6,'exact')
     assert at('next').is_disabled()
-    at('fillMax').click()
+    def witness(step,*nums):
+        for field,v in zip(('s','k','first','step','last'),nums,strict=True):
+            at('rows'+str(step)).locator('[name="'+field+'"]').fill(str(v))
+        fit()
+    witness(6,45,105,-120,5,90)
+    at('checkRows').click()
+    assert at('next').is_disabled() and '−120' in at('f6').inner_text()
+    witness(6,45,105,-115,5,90)
+    at('checkRows').click()
+    assert at('rows6').locator('.chip').count()==150
     assert at('maxValidation').is_visible()
     choice(6,'exact')
     advance()
     at('proofText').fill('Сначала ограничиваю число мест.')
+    assert at('compareProof').is_disabled() and not at('proofSample').is_visible()
+    first='Сначала считаю красные карточки. Их не больше s + 60. Синих не больше 24 + k/5. Совмещаю оценки, проверяю максимум на примере.'
+    at('proofText').fill(first)
+    at('compareProof').click()
+    assert at('proofSample').is_visible()
+    at('proofText').fill(first+' Исправляю.')
+    at('compareProof').click()
+    assert at('firstProofView').text_content()==first
+    try_answer('transferInput',100)
+    assert at('next').is_disabled()
+    witness(7,30,70,-75,5,60)
     try_answer('transferInput',101)
     assert at('next').is_disabled()
     try_answer('transferInput',100)
@@ -104,12 +129,28 @@ def run(browser,site,width,blocked):
     at('transferInput').fill('10')
     assert at('next').is_disabled() and not at('transferSolution').is_visible()
     try_answer('transferInput',100)
-    assert '8 из 8' in at('progressCount').inner_text()
+    assert '8 из 9' in at('progressCount').inner_text()
     if not blocked:
         p.reload()
         assert at('transferInput').input_value()=='100' and at('proofText').input_value().startswith('Сначала')
     else:
         assert at('storageNote').is_visible()
+    advance()
+    assert not at('revisitInput').is_visible()
+    if not blocked:
+        key='mathexam-ege19-cards-lab-v2'
+        persisted=p.evaluate('key=>JSON.parse(localStorage.getItem(key))',key)
+        assert persisted['firstProofSnapshot']==first and persisted['assistedSteps']['1']
+        assert persisted['stepErrors']['1']==1 and persisted['revisitDueAt']
+        p.clock.fast_forward(72*3600*1000+60000)
+    else:
+        at('early').click()
+    assert at('revisitInput').is_visible()
+    try_answer('revisitInput',122)
+    assert at('next').is_disabled()
+    witness(8,37,85,-95,5,74)
+    try_answer('revisitInput',122)
+    assert at('next').is_enabled() and '9 из 9' in at('progressCount').inner_text()
     p.goto(site+'/books/ege/base-20.html')
     for i,(bad,good) in enumerate([(75,360),(75,72),(75,78),(50,48),(80,60),(72,80)]):
         assert str(i+1) in at('counter').inner_text()

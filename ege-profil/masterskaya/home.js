@@ -1,3 +1,4 @@
+import {shelf} from './experiments.js';
 import {icon} from './icons.js';
 import {mountCover,miniature} from './cover.js';
 export const topics={
@@ -34,6 +35,7 @@ export function home(main) {
        <h3>${topics[n].title}</h3><p>${topics[n].note}</p>
      </a>`).join('')}</div>
    </section>
+   <section><h2>Опыты по заданиям №13–19</h2>${shelf()}</section>
    <section class="more" aria-label="Другие способы работы">
      <a class="more-link" href="#lab">${icon('angle',32)}<div><h3>Лаборатория</h3><p>Меняй условие и сравнивай результаты опытов.</p></div>${icon('arrow')}</a>
      <a class="more-link" href="#review">${icon('pencil',30)}<div><h3>Чужое решение</h3><p>Можно ли согласиться с каждой строчкой?</p></div>${icon('arrow')}</a>

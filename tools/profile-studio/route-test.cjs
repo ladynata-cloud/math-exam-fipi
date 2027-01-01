@@ -152,6 +152,7 @@ async function repeat(p){
    for(const [v,msg] of Object.entries(t.mistakes)){
      await answer.fill(v);await answer.press('Enter');
      assert.equal(await p.locator('form .response').textContent(),msg);
+     if(await p.locator('form button[type=submit]').isDisabled())await p.clock.fastForward(12000);
      total++;
    }
    if(t.code==='К-71') {
@@ -276,6 +277,7 @@ async function dates(browser){
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium'});
  try{
    const p=await browser.newPage({viewport:{width:1280,height:840},reducedMotion:'reduce'});listen(p);
+   await p.clock.install();
    await lessonFlow(p);
    await reasoning(p);
    await repeat(p);

@@ -37,6 +37,13 @@ def stored(page, key):
 
 
 def wrong(answer):
+    # Use well-formed, incorrect objects to exercise feedback rather than format warnings.
+    if 'π' in answer:
+        return '99π'
+    if answer.startswith(('(', '[', '{', '∅')):
+        return '{99}'
+    if ' ' in answer:
+        return '99 100'
     value = Decimal(str(answer).strip().replace('−', '-').replace(',', '.'))
     return '87654321' if value != 87654321 else '87654322'
 

@@ -1,3 +1,14 @@
+import {shelf} from './experiments.js';
+import {track} from './checks.js';
+import * as section from '../../assets/profile-workshops/14-section.js';
+import * as skew from '../../assets/profile-workshops/14-skew.js';
+import * as circle from '../../assets/profile-workshops/17-circle.js';
+import * as tangents from '../../assets/profile-workshops/17-tangents.js';
+import * as symmetry from '../../assets/profile-workshops/18-symmetry.js';
+import * as degree from '../../assets/profile-workshops/18-degree.js';
+import * as digits from '../../assets/profile-workshops/19-digits.js';
+import * as boxes from '../../assets/profile-workshops/19-boxes.js';
+import {attachDrawing} from './autosave.js';
 import {beyondHub} from './independent.js';
 import {drawingArea} from './notebook.js';
 import {compareLab} from './compare.js';
@@ -19,20 +30,33 @@ import * as n19 from '../../assets/profile-workshops/19.js?v=20261231-studio';
 import '../exam-map.js';
 
 const modules={14:n14,17:n17,18:n18,19:n19};
+const variants={14:{section,skew},17:{circle,tangents},18:{symmetry,degree},19:{digits,boxes}};
+export const validVariant=(n,method)=>variants[n] && Object.hasOwn(variants[n],method);
+export function moreLessons(){
+ return '<nav class="more-lessons" aria-label="Другие сюжеты">'+nums.map(n=>
+   '<section><h3>№ '+n+' · '+topics[n].name+'</h3>'+catalog[n].topics.filter(([key])=>validVariant(n,key))
+    .map(([key,title])=>'<a class="text-link" href="#lesson/'+n+'/try/'+key+'">'+title+' →</a>').join('')+'</section>').join('')+'</nav>';
+}
 const stageKey={solve:'independent',bridge:'bridge',again:'transfer'};
 const views=new Map(),lastStage=new Map();
 export function clearLessons(){views.clear();lastStage.clear();}
 export const validStage=(n,key)=>nums.includes(n)&&(['try','steps','solve','again','quick','pair-a','pair-b'].includes(key)||key==='bridge'&&!!modules[n].lesson.bridge);
 const url=(n,s)=>s?'#lesson/'+n+'/'+s:'#home';
 
-function written(container,n,stage){
+function written(container,n,stage,data,method){
  const short=stage==='quick';
- const task=short?quick[n]:modules[n].lesson[stageKey[stage]];
+ const task=short?quick[n]:data.lesson[stageKey[stage]];
  const work=container.querySelector('.pw-action');
  const sketch=drawingArea(container.querySelector('.pw-source'));
  const draft=work.querySelector('textarea');
  const input=work.querySelector('input[type=text]');
  const query=sel=>work.querySelector(sel);
+ attachDrawing(query('form'),container,sketch);
+ const id='lesson/'+n+'/'+stage+(method?'/'+method:'');
+ const answer=short?query('.pq-answer')||input:input;
+ track(query('form'),{n,id,stage:short?'guided':stage==='again'?'transfer':'solo',answer,expected:task.answer,
+    ready:()=>!!input.value.trim(),correct:()=>query('form + .pw-feedback').classList.contains('pw-right'),
+    assisted:()=>!!query('.pw-assisted').textContent});
  draft.maxLength=6000;
  if(!short)work.querySelector('h3 + p').textContent='Сайт сверяет только итог. Для сравнения версий сохрани свою запись в тетрадь.';
  const save=document.createElement('div');
@@ -43,7 +67,7 @@ function written(container,n,stage){
    container.dispatchEvent(new CustomEvent('studio-snapshot',{detail}));
    const first=query('.pw-draft').textContent;
    return {sketch:sketch.snapshot(),title:'№ '+n+' · '+(task.title||(stage==='solve'?'Самостоятельно':n===17?'Новый приём':'Повторение')),
-    id:'lesson/'+n+'/'+stage,problem:task.problem,
+    id,problem:task.problem,
     first,before:query('.pw-before').textContent,
     draft:short?[draft.value,detail.summary].filter(Boolean).join('\n'):draft.value,answer:short?'':input.value,help:[query('.pw-assisted').textContent,feedbackSeen&&!query('.pw-assisted').textContent?'Был отзыв на запись, которую сайт не принял.':''].filter(Boolean).join(' '),
     status:[query('form + .pw-feedback').classList.contains('pw-right')?(short?'Шаг и итог совпали. Обоснование нужно проверить отдельно.':'Итог совпал. Доказательство нужно проверить отдельно.'):query('form + .pw-feedback').textContent,query('.pw-review').textContent].filter(Boolean).join(' ')};
@@ -63,12 +87,14 @@ function written(container,n,stage){
  const schedule=document.createElement('div');schedule.className='poster';
  container.append(schedule);
 }
-function build(n) {
+function build(n,method) {
+ const data=method?variants[n][method]:modules[n];
+ const route=s=>url(n,s)+(s&&method?'/'+method:'');
  const root=document.createElement('section');root.className='wrap pw';
- const workshop=createWorkshop(modules[n],n,s=>url(n,s),site+window.ProfileExamMap.href(n),catalog[n].topics[0][3],'','studio:');
+ const workshop=createWorkshop(data,n,route,site+window.ProfileExamMap.href(n),catalog[n].topics[0][3],method,'studio:');
  root.append(workshop.root);
  root.querySelector('.pw-head a').outerHTML=back('home','Все занятия');
- root.querySelector('.pq-link').insertAdjacentHTML('beforebegin',`<span class="meta">Профильный ЕГЭ · № ${n}</span>`);
+ root.querySelector('.pq-link')?.insertAdjacentHTML('beforebegin',`<span class="meta">Профильный ЕГЭ · № ${n}</span>`);
  const h=root.querySelector('h2'),headline=document.createElement('h1');
  headline.textContent=h.textContent;h.replaceWith(headline);
  const footer=root.querySelector('.pw-links');
@@ -92,7 +118,7 @@ function build(n) {
       const h2=document.createElement('h2');
       h2.textContent=heading.textContent;
       heading.replaceWith(h2);
-      if(stage==='quick'||Object.hasOwn(stageKey,stage))written(curr,n,stage);
+      if(stage==='quick'||Object.hasOwn(stageKey,stage))written(curr,n,stage,data,method);
       if(stage==='again'){
         const next=curr.querySelector('.pw-bottom a');next.href='#review/'+n+'/1';next.textContent='Проверить чужое решение →';
       }
@@ -103,7 +129,7 @@ function build(n) {
     more.querySelector('.print').hidden=stage==='try';
  }};
 }
-export function lessonPage(main,n,stage){
+export function lessonPage(main,n,stage,method=''){
  if(stage==='pair-a'||stage==='pair-b'){
    const key=n+'/'+stage;
    if(!views.has(key))views.set(key,makePair(n,stage,s=>url(n,s)));
@@ -111,14 +137,15 @@ export function lessonPage(main,n,stage){
    pair.show(lastStage.get(n)||'try');
    main.replaceChildren(pair.root);return;
  }
- lastStage.set(n,stage);
- if(!views.has(n))views.set(n,build(n));
- const view=views.get(n);view.show(stage);main.replaceChildren(view.root);
+ if(!method)lastStage.set(n,stage);
+ const key=n+'/'+method;
+ if(!views.has(key))views.set(key,build(n,method));
+ const view=views.get(key);view.show(stage);main.replaceChildren(view.root);
 }
 export function labIndex(main){
  main.innerHTML=selectTopic('lab','Математические опыты','Сначала предположи, что изменится. Проверь догадку, меняя по одному условию.',
    n=>`<a class="activity" href="#lab/${n}">${icon('angle')}${topics[n].lab} ${icon('arrow')}</a>`);
- main.querySelector('.page').insertAdjacentHTML('beforeend',beyondHub());
+ main.querySelector('.page').insertAdjacentHTML('beforeend',shelf()+moreLessons()+beyondHub());
 }
 export function makeLab(n){
  const root=document.createElement('div');root.className='wrap study lab';

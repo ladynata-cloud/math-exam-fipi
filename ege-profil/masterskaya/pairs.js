@@ -1,3 +1,5 @@
+import {track} from './checks.js';
+import {attachDrawing} from './autosave.js';
 import {createPair} from '../../assets/profile-workshops/pair/view.js?v=20261231-studio';
 import {tasks} from '../../assets/profile-workshops/pair/content.js';
 import {savePanel,drawingArea} from './notebook.js';
@@ -32,6 +34,9 @@ export function makePair(n,stage,url){
  const form=q('.ab-form'),draft=q('textarea');
  const inputs=[...form.querySelectorAll('input')];
  const drawing=drawingArea(q('.ab-source'));
+ attachDrawing(form,panel,drawing);
+ track(form,{n,id:'lesson/'+n+'/'+stage,stage:i?'transfer':'solo',answer:inputs[1],expected:t.fields[1].answer,
+  ready:()=>!!inputs[0].value.trim(),correct:()=>!!q('.ab-match'),assisted:()=>!!q('.ab-used').textContent});
  const deposit=document.createElement('div');
  q('.ab-proof').after(deposit);
  const text=(note,values)=>[note,...values.map((v,j)=>v.trim()?t.fields[j].label+' — '+v:'')].filter(x=>x.trim()).join('\n');

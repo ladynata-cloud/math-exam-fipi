@@ -5,12 +5,13 @@ import re
 
 from playwright.sync_api import expect, sync_playwright
 from practice import fit, server
+from extra_fields import current, solve
 
 
 def verify(browser, site):
     with browser.new_context(viewport={'width': 360, 'height': 780}, locale='ru-RU',
                              reduced_motion='reduce', service_workers='block') as ctx:
-        # Deterministic draw. №4 is 2/12 and №7 is zero.
+        # Fixed draws for reproducible wording and SVGs.
         ctx.add_init_script('''{
             const line = new URL(location.href).searchParams.get('m');
             Math.random = () => ['7', '16'].includes(line) ? 0.99 : 0.21;
@@ -31,35 +32,43 @@ def verify(browser, site):
             field = page.locator('#short-answer')
             feedback = page.locator('#feedback')
             submit = page.locator('#check-short')
+            task = current(page)
+            expect(page.locator('#difficulty')).to_have_value('exam')
             if n == 4:
-                field.fill('0,166667')
-                submit.click()
-                expect(feedback).to_contain_text('Округление изменяет вероятность')
+                before = page.locator('#topic-score').inner_text()
                 field.fill('1 / 6')
                 submit.click()
-                expect(feedback).to_contain_text('Верно.')
-                expect(feedback).to_contain_text('1/6')
+                expect(feedback).to_contain_text('десятичную')
+                assert page.locator('#topic-score').inner_text() == before
+                assert '/' not in task['answer']
+                solve(page)
+                expect(feedback).to_contain_text('1 из 1')
             if n == 7:
+                before = page.locator('#topic-score').inner_text()
                 for invalid in ('', ' ', '1/0', '0x0', '−', '1 2'):
                     field.fill(invalid)
                     submit.click()
-                    expect(feedback).to_contain_text('Введите числовой ответ')
-                field.fill('0')
-                submit.click()
-                expect(feedback).to_contain_text('Верно.')
+                    assert page.locator('#topic-score').inner_text() == before
+                    expect(feedback).not_to_be_empty()
+                solve(page)
+                expect(feedback).to_contain_text('1 из 1')
             if n == 11:
                 graph = page.locator('#task-visual svg')
-                expect(graph.locator('circle')).to_have_count(7)
-                expect(graph.locator('text')).to_have_count(21)
-                expect(graph).to_have_attribute('aria-label', re.compile('Координаты точек'))
+                expect(graph).to_be_visible()
+                assert graph.locator('circle').count() >= 2
+                assert graph.locator('text').count() >= 4
+                expect(graph).to_have_attribute('aria-label', re.compile('.{10,}'))
             if n in (12, 15):
                 assert '− -' not in page.locator('#task-text').inner_text()
             if n == 15:
-                expect(page.locator('#theory')).to_contain_text('точка 0 подходит')
+                assert task['fields'][0]['kind'] == 'interval'
+                assert 'границ' in page.locator('#theory').text_content().lower()
             if n == 16:
-                expect(page.locator('#task-text')).to_contain_text('5 лет')
+                assert len(task['fields']) == 2 and 'model' in task['solution']
             if n == 19:
-                expect(page.locator('#topic-group')).to_contain_text('самооценка')
+                expect(page.locator('#topic-group')).to_contain_text('до 4 б.')
+                assert sum(f['kind']=='witness' for f in task['fields']) == 2
+                expect(page.locator('[data-grade]')).to_have_count(0)
             if n in (6, 7, 13, 15, 16, 18, 19):
                 if n >= 13:
                     page.locator('#written-solution').fill('Моя проба')

@@ -1,5 +1,8 @@
+let studioDraft;
+export function setStudioDraft(handler) { studioDraft = handler; }
 // Opt in separately for each exercise. Do not store open models, ticks or grades.
 export function mountDraft(form, key, read, restore) {
+  if (key.startsWith('studio:') && studioDraft) return studioDraft(form,key,read,restore);
   const box = form.querySelector('.pq-save');
   const button = box.querySelector('button');
   const note = box.querySelector('small');

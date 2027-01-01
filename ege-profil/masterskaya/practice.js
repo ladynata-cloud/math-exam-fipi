@@ -1,3 +1,4 @@
+import {track} from './checks.js';
 import {challenges} from './counterexamples.js';
 import {drawingArea} from './notebook.js';
 import {icon} from './icons.js';
@@ -345,6 +346,9 @@ export function makeCard(task){
    }
    clear();feedback.scrollIntoView({block:'nearest'});
  };
+ track(select(root,'form'),{n,id:'repeat/'+code,stage:due?.code===code?'revisit':'transfer',answer,expected:task.answer,
+   ready:()=>!count||!!count.value.trim(),correct:()=>feedback.classList.contains('success'),
+   assisted:()=>!!(help.size||early||prior)});
  const clear=savePanel(select(root,'.deposit'),()=>{
     freeze();
     return {sketch:sketch.snapshot(),id:'repeat/'+code.slice(2),title:'Карточка '+code,problem:task.problem,first:select(first,'div').textContent,before:select(first,'p').textContent,

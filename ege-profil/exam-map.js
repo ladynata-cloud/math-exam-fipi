@@ -93,8 +93,28 @@
     const number = numberValue(value);
     return number == null ? null : all.find(item => item.legacyPartTwo === number) || null;
   };
-  const forLesson = id => typeof id === 'string' ? all.find(item => item.lessonIds.includes(id)) ||
-    all.find(item => item.preparationIds.includes(id)) || null : null;
+  // Keep lesson and saved-work IDs stable. A printed hash and its public
+  // numbered spelling both resolve to exactly the same lesson object.
+  const writtenFinance = ['h12-monthly-balance','h12-two-stage-balance','h12-equal-annual-payments'];
+  const legacy = {};
+  const aliases = new Map();
+  for (const entry of entries.filter(item=>item.part===2)) {
+    const ids = entry.number===16 ? writtenFinance : entry.lessonIds;
+    for (const id of ids) {
+      const canonical = 't'+entry.number+'-'+id.replace(/^(?:p14|p16|p2-15|p2-18|h12|param|numbers)-/,'');
+      legacy['#lesson/'+id] = '#lesson/'+canonical;
+      aliases.set(canonical,id);
+    }
+  }
+  const LEGACY_HASH_REDIRECTS = Object.freeze(legacy);
+  const lessonId = id => aliases.get(id) || id;
+  const forLesson = id => {
+    if (typeof id !== 'string') return null;
+    id=lessonId(id);
+    if (writtenFinance.includes(id)) return get(16);
+    return all.find(item=>item.lessonIds.includes(id)) ||
+      all.find(item=>item.preparationIds.includes(id)) || null;
+  };
   const label = value => { const item = resolve(value); return item ? item.number == null ? 'Дополнительная тема' : '№ ' + item.number : ''; };
   const hash = value => {
     const item = resolve(value);
@@ -104,5 +124,5 @@
     const item = resolve(value);
     return item ? '/ege-profil/' + item.source + '/' + hash(item) : '';
   };
-  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href});
+  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, lessonId, LEGACY_HASH_REDIRECTS, label, hash, href});
 });

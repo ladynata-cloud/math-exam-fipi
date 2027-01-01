@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const {handler}=require('./preview.cjs');
 const {beyond}=require('../../ege-profil/masterskaya/beyond.js');
 const server=http.createServer(handler),errors=[];
-const numbers=[17,19,14,18];
+const numbers=[14,17,18,19];
 const link=n=>'a[href="#beyond/'+n+'"]';
 const text=s=>s.replace(/\s+/g,' ').trim();
 function includesAll(actual,...expected){
@@ -172,7 +172,7 @@ async function chronology(browser,base){
 async function solo(browser,base){
  const p=await reader(browser,base,320);
  try{
-   await p.goto(base+'#beyond/17');
+   await p.goto(base+'#beyond/'+numbers[0]);
    for(const [index,n] of numbers.entries()){
      await fresh(p,n);
      const idea='Моё решение '+beyond[n].code;
@@ -182,7 +182,7 @@ async function solo(browser,base){
      assert.match(row.help,/не открывались/);
      await p.locator('.next '+link(numbers[(index+1)%numbers.length])).click();
    }
-   assert.equal(await p.locator('.work textarea').inputValue(),'Моё решение '+beyond[17].code);
+   assert.equal(await p.locator('.work textarea').inputValue(),'Моё решение '+beyond[numbers[0]].code);
    console.log('PASS complete unaided cycle with a separate draft and record for each task.');
  }finally{await p.close();}
 }

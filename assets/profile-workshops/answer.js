@@ -1,4 +1,8 @@
 import {quick} from './quick-data.js';
+import * as sharedMath from '../../ege-profil/shared/math-parser.js';
+
+// Native ES modules expose the browser API. Node and the single-file build use CommonJS.
+const math = globalThis.ProfileMath || sharedMath.default;
 
 // Match exact rational values and the bounded intervals used in these exercises.
 function intervalNotation(value) {
@@ -15,17 +19,13 @@ function integerToken(value) {
 function endpoint(value) {
   const integer = integerToken(value);
   if (integer !== null) return integer;
-  // Other № 18 cards also accept an integer written as an exact quotient.
-  if (value.includes('/')) {
-    const x = rational(value);
-    return x && x[0]%x[1] === 0n ? String(x[0]/x[1]) : null;
-  }
-  const terms = value.replace(/^\+\s*/, '').split(/\s*\+\s*/);
-  if (terms.length !== 2) return null;
-  if (/^(?:sqrt|√)/i.test(terms[0])) terms.reverse();
-  const k = integerToken(terms[0]);
-  const root = /^(?:√\s*(\d+(?:[.,]0+)?)|(?:sqrt|√)\((\d+(?:[.,]0+)?)\))$/i.exec(terms[1]);
-  return k !== null && root ? k+'+√'+integerToken(root[1]||root[2]) : null;
+  // These exercises ask for a simplified expression. Reject repeated signs
+  // and trailing summands without restricting the sign or coefficient of a radical.
+  if (/[+-]\s*[+-]/.test(value) || /[+-]\s*0$/.test(value)) return null;
+  const x = math.parseRadicalExpr(value);
+  if (!x.ok || !x.tuple) return null;
+  const [p,q,,m] = x.tuple;
+  return q === '0' ? (m === '1' ? p : p+'/'+m) : x.key;
 }
 
 function bracketed(text, parseBound=endpoint) {
@@ -85,6 +85,13 @@ function interval(value,allowUnion=false) {
   return null;
 }
 
+export function wrongBrackets(raw, expected) {
+  const normalize = value => value.trim().replace(/[−–]/g,'-').replaceAll('⩽','≤').replaceAll('⩾','≥')
+    .replace(/\s*([;,()\[\]<>≥≤=∈/])\s*/g,'$1');
+  const a = interval(normalize(raw)), b = interval(normalize(expected));
+  return !!(a && b && a !== b && a.slice(1,-1) === b.slice(1,-1));
+}
+
 function rational(value) {
   const signed = value.replace(/^([+-])\s+/,'$1').replace(/\/([+-])\s+/,'/$1');
   const m = /^([+-]?\d+)(?:\/([+-]?\d+)|[.,](\d+))?$/.exec(signed);
@@ -142,6 +149,10 @@ export function checkAnswer(task, raw) {
     }
     if (range) return x && x === interval(key);
     return equalNumbers(x,rational(key));
+  }
+  if (!range && !collection && /√|sqrt/i.test(task.answer+value)) {
+    const y = math.parseRadicalExpr(value), z = math.parseRadicalExpr(task.answer);
+    if (y.ok && z.ok && y.key === z.key) return [true,'Ответ совпал. Обоснуй преобразования с корнем.'];
   }
   if (matches(task.answer)) return [true, 'Ответ совпал. Проверь по образцу, все ли переходы в твоём решении обоснованы.'];
   for (const [key,help] of Object.entries(task.mistakes)) {

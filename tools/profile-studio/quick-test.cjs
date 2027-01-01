@@ -93,6 +93,10 @@ async function exercise(p, base, task) {
   await answer(p,wrong);
   await check(false,tip);
   if (n===18) {
+    const submit=p.locator('form button[type=submit]');
+    assert(await submit.isDisabled());
+    await p.clock.fastForward(12000);
+    assert(await submit.isEnabled());
     await answer(p,'a = [2;6)');
     await check(false,/множество.*∈/);
     await answer(p,'2,1 ≤ a < 6,0');
@@ -146,6 +150,7 @@ async function exercise(p, base, task) {
 
 async function run(browser,base) {
   const p = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
+  await p.clock.install();
   const errors = [];
   p.setDefaultTimeout(8000);
   p.on('pageerror',e=>errors.push(e.message));

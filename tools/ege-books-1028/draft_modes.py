@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 from playwright.sync_api import expect, sync_playwright
+from extra_fields import solve
 
 
 def check(page):
@@ -17,13 +18,9 @@ def check(page):
     write.fill('Запись А')
     get('#hint').click()
     get('[data-mode="variant"]').click()
-    for _ in range(12):
-        get('#short-answer').fill(page.evaluate('currentTask.exactAnswer || fmt(currentTask.answer)'))
-        get('#check-short').click()
+    for _ in range(13):
+        solve(page)
         get('#next').click()
-    get('#show-model').click()
-    get('[data-grade="0"]').click()
-    get('#next').click()
     expect(get('#jump')).to_have_value('14')
     second = task.inner_html()
     write.fill('Запись Б')
@@ -35,11 +32,11 @@ def check(page):
     expect(buttons).to_have_count(1)
     buttons.filter(has_text='Запись Б').click()
     expect(write).to_have_value('Запись Б')
-    expect(write).to_be_disabled()
+    expect(get('#model')).to_be_visible()
     assert task.inner_html() == second
 
-    # With no mastered topics, seed 2 selects №14 from the pool of 19.
-    page.evaluate('bankSeed(2)')
+    # Draw №14 from the unmastered topics.
+    page.evaluate('Math.random=()=>13.5/19')
     get('[data-mode="mix"]').click()
     expect(get('#jump')).to_have_value('14')
     third = task.inner_html()
@@ -53,25 +50,24 @@ def check(page):
     write.fill('Запись В после правки')
     buttons.filter(has_text='Запись Б').click()
     expect(write).to_have_value('Запись Б')
-    expect(write).to_be_disabled()
-    get('[data-grade="2"]').click()
-    expect(score).to_have_text('Попыток 1 · баллов за самостоятельные решения 2')
+    expect(get('#model')).to_be_visible()
+    solve(page)
+    expect(score).to_have_text('Попыток 1 · баллов за самостоятельные решения 0')
     buttons.filter(has_text='Запись А').click()
     expect(write).to_have_value('Запись А')
     expect(buttons).to_have_count(1)
     get('#show-model').click()
-    get('[data-grade="2"]').click()
-    expect(score).to_have_text('Попыток 2 · баллов за самостоятельные решения 2')
+    solve(page)
+    expect(score).to_have_text('Попыток 2 · баллов за самостоятельные решения 0')
     buttons.filter(has_text='Запись В после правки').click()
     expect(write).to_have_value('Запись В после правки')
     expect(buttons).to_have_count(0)
-    get('#show-model').click()
-    get('[data-grade="2"]').click()
-    expect(score).to_have_text('Попыток 3 · баллов за самостоятельные решения 4')
+    solve(page)
+    expect(score).to_have_text('Попыток 3 · баллов за самостоятельные решения 3')
     get('[data-mode="topic"]').click()
     expect(write).to_have_value('')
     expect(get('#draft-picker')).to_be_hidden()
-    expect(score).to_have_text('Попыток 3 · баллов за самостоятельные решения 4')
+    expect(score).to_have_text('Попыток 3 · баллов за самостоятельные решения 3')
 
 
 if __name__ == '__main__':
@@ -86,7 +82,23 @@ if __name__ == '__main__':
                 page = ctx.new_page()
                 page.on('pageerror', lambda e: errors.append(str(e)))
                 page.set_default_timeout(5000)
-                page.goto(path.resolve(strict=True).as_uri() + '?m=14')
+                # Exercise the exact files offline even if Chromium disallows file URLs.
+                local='https://mathexam.test'
+                root=path.resolve(strict=True).parents[2]
+                assets={'/books/ege/profile-extra.html':path}
+                for source in ['books/ege/profile-extra.js','ege-profil/exam-map.js',
+                               'ege-profil/exam/profile-bank.js','ege-profil/shared/math-parser.js',
+                               'ege-profil/shared/profile-store.js']:
+                    assets['/'+source]=root/source
+                def load(route):
+                    url=route.request.url.split('?')[0]
+                    file=assets.get(url.removeprefix(local))
+                    if file and url.startswith(local+'/'):
+                        route.fulfill(path=file)
+                    else:
+                        route.abort()
+                page.route('**/*',load)
+                page.goto(local+'/books/ege/profile-extra.html?m=14')
                 check(page)
                 assert not errors, errors
         browser.close()

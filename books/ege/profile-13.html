@@ -25,13 +25,20 @@ small,.small{font-size:.83em;color:#425869}summary{cursor:pointer;min-height:44p
 .junction{display:flex;align-items:center;gap:12px;margin:12px 0 0;color:var(--deep);font-size:.92em}.junction img{flex-shrink:0;width:104px;height:104px}.junction a{font-weight:bold}.junction span{display:block;font-size:.91em;margin-top:4px}
 @media print{.junction{margin:0;position:absolute;bottom:22mm;left:18mm;right:18mm}.junction img{width:27mm;height:27mm}.junction a{text-decoration:none}.sheet{padding-top:16mm}.sheet:nth-last-of-type(1) .keys{font-size:11.1pt}footer a{text-decoration:none}}
 @media(max-width:450px){.junction{display:block}.junction img{display:none}}
-</style></head><body class="pro"><main>
- <nav><a href="https://mathexam.space/books/kurs-molodogo-egeshnika-profil.pdf#page=55">Краткая книга · с. 55</a><a href="#paper">Прочитать главу</a><a href="/ege-profil/#course-catalog" target="_blank" rel="noopener noreferrer" title="Откроется в новой вкладке">Каталог курса · №1–19</a></nav>
+@media screen{body:not(.paper-open) .sheet{display:none}}
+</style>
+<noscript><style>@media screen{body.pro:not(.paper-open) .sheet{display:block}}</style></noscript>
+<script src="../../ege-profil/shared/math-parser.js"></script>
+<script src="../../ege-profil/exam-map.js"></script>
+<script src="../../ege-profil/shared/profile-store.js"></script>
+</head><body class="pro"><main>
+ <nav><a href="https://mathexam.space/books/kurs-molodogo-egeshnika-profil.pdf#page=55">Краткая книга · с. 55</a><a href="#paper">Глава и ключи · с опорой</a><a href="/ege-profil/#course-catalog" target="_blank" rel="noopener noreferrer" title="Откроется в новой вкладке">Каталог курса · №1–19</a></nav>
  <section id="lab" hidden><header>MathExam · ЕГЭ <b>Профиль · №13</b></header>
  <h1>Три серии и оба конца отрезка</h1>
 
  <span class="badge" id="status" tabindex="-1"></span>
- <p id="question" class="q"></p>
+ <div id="waiting" class="note" hidden><p id="timer"></p><button id="early">Открыть досрочно · без зачёта повтора</button></div>
+ <div id="exercise"><p id="question" class="q"></p>
  <form id="form" autocomplete="off">
  <div id="explain" hidden><label for="proof">Какие серии вы получили? Почему ни один допустимый корень не пропущен?</label><textarea id="proof" maxlength="1600" placeholder="Можно написать здесь или в тетради"></textarea></div>
  <label id="label" for="answer"></label><input id="answer" maxlength="200" aria-describedby="fmt" autocapitalize="off" spellcheck="false">
@@ -56,13 +63,14 @@ small,.small{font-size:.83em;color:#425869}summary{cursor:pointer;min-height:44p
  <p id="solution" class="eq" hidden></p><button id="checkproof" hidden>Сверил ход решения в тетради</button>
  <div class="tools"><button id="back" hidden>Назад</button><button id="next" class="go" hidden>Следующий шаг</button></div>
  <p id="revisit" hidden>Вернитесь через три дня. Попробуйте решить без образца, а затем объяснить каждый шаг. <a href="https://mathexam.space/ege-profil/part-two/index.html#lesson/p14-trig-factors">Ещё практика по теме</a></p>
+ </div>
  <h3>Выберите другой шаг</h3>
  <div class="tools" aria-label="Выберите режим"><button data-step="0">С начала</button><button data-step="1">Период</button><button data-step="2">Отбор</button><button data-step="3">Самостоятельно</button><button data-step="4">Перенос</button><button data-step="5">Через 3 дня</button></div>
  <p id="progress" class="small"></p><small id="saved"></small>
  </section>
  <noscript>Прочитайте главу и решите задания на бумаге. Для проверки в браузере нужен JavaScript.</noscript>
  <nav class="web"><a href="https://mathexam.space/ege-profil/part-two/index.html#lesson/p14-circle-selection">Продолжить на сайте</a></nav>
- <div class="tools web"><a href="#lab">↑ К упражнениям</a><button id="print">Распечатать главу</button></div>
+ <div class="tools web"><a href="#lab">↑ К упражнениям</a><button id="paper-open" aria-expanded="false">Открыть конспект главы и ключи · незавершённые шаги будут отмечены «с опорой»</button><button id="print">Печать главы с ключами · с опорой</button></div>
  <section class="sheet" id="paper">
 <header>Курс молодого ЕГЭшника · Профильный уровень <b>№ 13</b></header>
 <h1>У корня есть приглашение?</h1>
@@ -114,7 +122,7 @@ small,.small{font-size:.83em;color:#425869}summary{cursor:pointer;min-height:44p
  'use strict';
 const $=id=>document.getElementById(id),lsKey='mathexam:book:20261212:'+level;
 if($('pi'))$('pi').onclick=()=>{const el=$('answer');if(el.value.length<200){el.setRangeText('π',el.selectionStart,el.selectionEnd,'end');el.dispatchEvent(new Event('input'));el.focus()}};
-const pro=level==='pro', count=items.length;
+const count=items.length;
 let state={index:0,work:{}};
 const validIndex=i=>Number.isInteger(i)&&i>=0&&i<count;
 // Keep a conflicting answer in this tab only. Never promote it on reload.
@@ -179,46 +187,74 @@ try {
  const saved=JSON.parse(readLocal());
  if(saved&&validIndex(saved.index)&&saved.work&&typeof saved.work==='object'&&!Array.isArray(saved.work)){
    state.index=saved.index;
+   if(Number.isSafeInteger(saved.revisitDueAt)&&saved.revisitDueAt>0)state.revisitDueAt=saved.revisitDueAt;
+   state.earlyRevisit=saved.earlyRevisit===true;
+   if(saved.earlyWork)state.earlyWork=saved.earlyWork;
    for(const [i,r] of Object.entries(saved.work)){
      if(validIndex(+i)&&r&&typeof r==='object') state.work[i]={
        raw:typeof r.raw==='string'?r.raw.slice(0,200):'',proof:typeof r.proof==='string'?r.proof.slice(0,1600):'',
        help:Math.min(items[i].h.length,Math.max(0,parseInt(r.help)||0)),
-       tries:Number.isSafeInteger(r.tries)?r.tries:0,seen:r.seen===true,correct:r.correct===true,checked:r.checked===true,first:r.first===true};
+       tries:Number.isSafeInteger(r.tries)?r.tries:0,seen:r.seen===true,correct:r.correct===true,checked:r.checked===true,first:r.first===true,reviewed:r.reviewed===true};
    }
  }
 } catch{}
 function save(){try{if(initializing){localStorage.getItem(lsKey);return}if(!saveLocal(JSON.stringify(state)))return;$('saved').textContent='Запись хранится только в этом браузере.'}catch{$('saved').textContent='Память браузера недоступна. Запишите решение в тетрадь до закрытия страницы.'}}
-function angle(token){
- let x=token.toLowerCase().replace(/−/g,'-').replace(/pi/g,'π').trim();
- if(/\d\s+\d/.test(x))return null;
- x=x.replace(/\s/g,'');
- if(/^[+-]?0$/.test(x))return '0';
- let m=x.match(/^([+-]?)(?:(\d{1,7})[·*]?)?π(?:\/(\d{1,7}))?$/);
- if(!m)m=x.match(/^([+-]?)(\d{1,7})\/(\d{1,7})[·*]?π$/);
- if(!m)return null;
- const d=Number(m[3]??1),n=Number(m[2]??1)*(m[1]==='-'?-1:1);
- if(d===0)return null;
- const gcd=(a,b)=>b?gcd(b,a%b):a;
- const g=gcd(Math.abs(n),d);
- return String(n/g)+(d/g===1?'':'/'+(d/g));
+function parse(raw){
+ const result=ProfileMath.parseAngleSet(raw);
+ return result.ok?result:{error:result.message};
 }
-function parse(v){
- if(!v.trim())return {error:'Поле пока пустое. Запишите свой ответ.'};
- if(pro){
-  const tokens=v.split(/[;,]/).map(angle);
-  if(tokens.includes(null))return {error:'Запишите каждый угол целиком. Например, −π/4 или 3pi/8. Между углами ставьте точку с запятой.'};
-  if(tokens.length!==new Set(tokens).size)return {error:'В списке есть одинаковые числа. Равные дроби обозначают один и тот же угол. Уберите повтор.'};
-  return {value:tokens};
+const angleText=xs=>xs.map(x=>x==='0'?x:x+'π').join('; ');
+const matches=(parsed,q)=>!parsed.error&&parsed.key===parse(angleText(q.a)).key;
+function valid(r,q){return !!(r?.correct&&matches(parse(r.raw??''),q))}
+function track(i,correct,tag){
+ const r=state.work[i];
+ if(privateCopy||i<3)return;
+ ProfileStore.record(13,{
+  source:'lab',id:'roots-'+i+(i===5&&state.earlyRevisit?'-early':''),
+  stage:['solo','transfer','revisit'][i-3],difficulty:'exam',
+  correct,assisted:!!(r.seen||r.help||!r.first||(i===5&&state.earlyRevisit)),errorTag:tag
+ });
+}
+function markPaper(){
+ for(let i=0;i<count;i++){
+  const r=state.work[i]??={raw:'',proof:'',tries:0,help:0};
+  if(!valid(r,items[i]))r.seen=true;
  }
- let x=v.trim().replace('−','-').replace(',','.');
- if(!/^[+-]?(?:\d{1,8}(?:\.\d{1,8})?|\.\d{1,8})$/.test(x))return {error:'Нужно число без единиц измерения. Можно поставить десятичную запятую.'};
- return {value:Number(x)};
+ progress();save();
 }
-const matches=(v,a)=>pro?Array.isArray(v)&&v.length===a.length&&v.every(n=>a.includes(n)):v===a;
-function valid(r,q){return !!(r?.correct&&matches(parse(r.raw??'').value,q.a))}
+function openPaper(){
+ markPaper();
+ document.body.classList.add('paper-open');
+ $('paper-open').setAttribute('aria-expanded','true');
+ $('paper-open').textContent='Перейти к конспекту и ключам';
+ $('paper').scrollIntoView({block:'start'});
+}
+$('paper-open').onclick=openPaper;
+document.querySelector('nav a[href="#paper"]').onclick=openPaper;
+window.addEventListener('beforeprint',markPaper);
+window.addEventListener('hashchange',()=>{if(location.hash==='#paper')openPaper()});
+let clock;
+function waitForReview(){
+ clearInterval(clock);
+ const locked=state.index===5&&!state.earlyRevisit&&(!state.revisitDueAt||Date.now()<state.revisitDueAt);
+ $('exercise').hidden=locked;$('waiting').hidden=!locked;
+ if(!locked)return;
+ const tick=()=>{
+  const remaining=state.revisitDueAt-Date.now();
+  if(remaining<=0){goTo(5,false);return}
+  const minutes=Math.ceil(remaining/60000);
+  $('timer').textContent='Откроется через '+Math.floor(minutes/60)+' ч '+minutes%60+' мин. Так можно проверить, что запомнилось без образца.';
+ };
+ if(state.revisitDueAt){tick();clock=setInterval(tick,30000)}
+ else $('timer').textContent='Сначала решите задачу «Перенос» и сверьте запись. Через три дня откроется проверка по памяти.';
+}
+$('early').onclick=()=>{
+ if(!state.revisitDueAt||Date.now()<state.revisitDueAt)state.earlyRevisit=true;
+ goTo(5);
+};
 function progress(){
  let i=state.index,r=state.work[i],q=items[i];
- $('status').textContent=(i<3?'Разбор · шаг '+(i+1)+' из 3':i===3?'Самостоятельная задача':i===4?'Перенос в другую ситуацию':'Повторение через 3 дня')+(r.help||r.seen?' · с опорой':'');
+ $('status').textContent=(i<3?'Разбор · шаг '+(i+1)+' из 3':i===3?'Самостоятельная задача':i===4?'Перенос в другую ситуацию':state.earlyRevisit?'Досрочная тренировка · без зачёта повтора':'Повторение через 3 дня')+(r.help||r.seen?' · с опорой':'');
  $('progress').textContent=items.map((t,n)=>{let w=state.work[n];return valid(w,t)?(n+1)+' — '+(w.seen||w.help?'с опорой':w.first?'с первой попытки':'после исправления')+(n>=3&&!w.checked?', сверьте запись':''):''}).filter(Boolean).join(' · ');
  $('progress').hidden=!$('progress').textContent;
  for(const el of document.querySelectorAll('[data-step]')) el.setAttribute('aria-pressed',String(+el.dataset.step===i));
@@ -226,12 +262,16 @@ function progress(){
 function reply(msg,good=false){$('reply').textContent=msg;$('reply').classList.toggle('good',good)}
 function goTo(i,focus=true){
  if(!validIndex(i))return;
+ if(i===5&&state.earlyRevisit&&state.revisitDueAt&&Date.now()>=state.revisitDueAt){
+  state.earlyWork=state.work[5];delete state.work[5];state.earlyRevisit=false;
+ }
  $('micro').hidden=true; $('feedback').textContent=''; $('partial').value='';
  $('model').open=false;
  state.index=i;let q=items[i],r=state.work[i]??={raw:'',proof:'',tries:0,help:0};
  $('question').textContent=q.q;$('label').textContent=q.t;
  $('answer').value=r.raw;$('proof').value=r.proof;
- $('answer').inputMode=pro?'text':'decimal';
+ $('answer').inputMode='text';
+ waitForReview();
  $('hint').hidden=i>=3||r.help>=q.h.length;
  $('guidance').hidden=!r.help;$('guidance').textContent=q.h.slice(0,r.help).join(' ');
  $('model').hidden=i>=3;$('explain').hidden=i<3;
@@ -242,13 +282,13 @@ function goTo(i,focus=true){
  $('revisit').hidden=true;$('repair').hidden=true;
  reply('');
  if(valid(r,q)) after();
- else if(r.seen) showSolution();
+ else if(r.reviewed) showSolution();
  else if(r.tries)reply('Ваша запись сохранена. Можно её исправить и проверить заново.');
  progress();save();if(focus){$('status').focus();$('status').scrollIntoView({block:'start'})}
 }
 function after(){
  const i=state.index,q=items[i],r=state.work[i];
- reply((pro?'Набор значений верный. ':'Число верное. ')+(i<3?q.why:(r.checked?'Сверка записи отмечена вами.':'Теперь сверьте ход решения. Автоматически проверены только значения.')),true);
+ reply('Набор значений верный. '+(i<3?q.why:(r.checked?'Сверка записи отмечена вами.':'Теперь сверьте ход решения. Автоматически проверены только значения.')),true);
  $('hint').hidden=true;$('repair').hidden=true;$('micro').hidden=true;
  $('key').hidden=i<3;$('next').hidden=i>=3&&(!r.checked||i===5);
  if(i>=3){$('key').textContent='Сверить письменное решение';if(r.checked||r.seen||r.reviewed)showSolution()}
@@ -266,20 +306,26 @@ function showSolution(){
 }
 $('form').onsubmit=e=>{
  e.preventDefault();const i=state.index,q=items[i],r=state.work[i],parsed=parse(r.raw);
+ if($('exercise').hidden)return;
  if(parsed.error){reply(parsed.error);return}
  if(valid(r,q)){after();return}
- r.tries++;r.correct=matches(parsed.value,q.a);
- if(r.tries===1) r.first=r.correct&&!r.help&&!r.seen;
+ r.tries++;r.correct=matches(parsed,q);
+ r.first=r.tries===1&&r.correct&&!r.help&&!r.seen;
+ if(!r.correct)track(i,false,'wrong_roots');
  if(r.correct)after();
- else if(i>=3){reply('Пока не совпадает. Проверьте свои вычисления на бумаге. Если открыть разбор сейчас, эта задача будет отмечена «с опорой».');$('key').textContent='Открыть разбор с отметкой «с опорой»';$('key').hidden=r.seen}
+ else if(i>=3){reply('Пока не совпадает. Проверьте свои вычисления на бумаге. Если открыть разбор сейчас, эта задача будет отмечена «с опорой».');$('key').textContent='Открыть разбор с отметкой «с опорой»';$('key').hidden=false}
  else{
-  let msg=q.err[String(parsed.value)]||'';
-  if(!msg&&pro&&i===1)msg='Ищем наименьшее положительное число T, для которого аргумент меняется на полный оборот.';
-  if(!msg&&pro){
-   const wrong=parsed.value.some(x=>!q.a.includes(x));
-   msg=wrong?'Проверьте каждое число и в уравнении, и в указанном промежутке.':!parsed.value.includes('5/2')?'Сравните правый конец с условием. Он включён. Обнуляет ли он один из множителей?':'Часть корней уже есть. Проверьте обе ветви и обе точки с нужной ординатой.';
+  const angles=parsed.value;
+  let msg='';
+  if(i===1){
+   msg=(angles.length===1&&q.err[angles[0]===0.5?'1/2':String(angles[0])])||'Ищем наименьшее положительное число T, для которого аргумент меняется на полный оборот.';
+  }else{
+   const roots=parse(angleText(q.a)).value;
+   if(angles.some(x=>!roots.includes(x)))msg='Проверьте каждое число и в уравнении, и в указанном промежутке.';
+   else if(i===0)msg='Найден только один нуль косинуса на отрезке. Проверьте шаг π от π/2 до обеих границ.';
+   else if(i===2)msg=!angles.includes(5/2)?'Сравните правый конец с условием. Он включён. Обнуляет ли он один из множителей?':'Часть корней уже есть. Проверьте обе ветви и обе точки с нужной ординатой.';
   }
-  reply(msg||'Проверьте, какой сумме соответствуют 100%. Попробуйте подставить свой ответ в условие.');
+  reply(msg||'Проверьте подстановкой уравнение и обе границы промежутка.');
   $('repair').hidden=false
  }
  progress();save()
@@ -291,17 +337,16 @@ $('answer').oninput=e=>{
  $('key').hidden=state.index<3||!r.tries;$('key').textContent='Сверить с разбором';reply('');progress();save()
 };
 $('proof').oninput=e=>{const r=state.work[state.index];r.proof=e.target.value;r.checked=false;$('next').hidden=true;if(valid(r,items[state.index]))$('checkproof').hidden=false;progress();save()};
-$('checkproof').onclick=()=>{let r=state.work[state.index];if(valid(r,items[state.index])){r.checked=true;after();progress();save()}};
+$('checkproof').onclick=()=>{let r=state.work[state.index];if(valid(r,items[state.index])){
+ r.checked=true;
+ if(state.index===4&&!state.revisitDueAt)state.revisitDueAt=Date.now()+72*3600000;
+ after();progress();save();track(state.index,true);
+}};
 $('key').onclick=showSolution;
 $('hint').onclick=()=>{let i=state.index,r=state.work[i];if(!valid(r,items[i])&&r.help<items[i].h.length){r.help++;goTo(i,false)}};
 $('next').onclick=()=>goTo(state.index+1);
 $('back').onclick=()=>goTo(state.index-1);
 for(const el of document.querySelectorAll('[data-step]'))el.onclick=()=>goTo(+el.dataset.step);
-const shortBase=[
- ['Из 100 рублей потратили 20%. Сколько рублей осталось?',80,'Уберите 20 рублей из ста. Оставшаяся доля такая же для тысячи.'],
- ['800 рублей соответствуют 100%. Сколько рублей приходится на 1%?',8,'Разделите сумму на 100. Прибавка равна двадцати таким частям.'],
- ['Мысленно возьмите 100 ₽. Прибавьте 20%, затем вычтите четверть новой суммы. Сколько рублей осталось?',90,'Четверть от 120 равна 30. Какую долю начальной цены получим?']
-];
 const shortPro=[
  ['Для x = π/2 + πk на [π; 5π/2] нашли 1/2 ≤ k ≤ 2. Какое наибольшее целое k подходит?',2,'Знак ≤ разрешает взять правую границу, если она целая.'],
  ['Сколько полных оборотов делает аргумент 2x, пока x проходит от 0 до 2π?',2,'Аргумент проходит от 0 до 4π. Один полный оборот — 2π.'],
@@ -309,12 +354,12 @@ const shortPro=[
 ];
 $('repair').onclick=()=>{
  const i=state.index,r=state.work[i];if(i>=3)return;
- r.seen=true;$('micro').hidden=false;$('subq').textContent=(pro?shortPro:shortBase)[i][0];
+ r.seen=true;$('micro').hidden=false;$('subq').textContent=shortPro[i][0];
  $('partial').focus();progress();save()
 };
 $('mini').onclick=()=>{
  if(state.index>=3)return;
- const [,value,why]=(pro?shortPro:shortBase)[state.index],x=$('partial').value.trim();
+ const [,value,why]=shortPro[state.index],x=$('partial').value.trim();
  $('feedback').textContent=(/^[-+]?\d+$/.test(x)&&Number(x)===value?'Верно. Теперь вернитесь к своей попытке. ':'Проверьте ещё раз. ')+why
 };
 $('ret').onclick=()=>{$('micro').hidden=true;$('answer').focus()};
@@ -322,18 +367,18 @@ $('return').onclick=()=>{$('model').open=false;$('answer').focus()};
 $('model').ontoggle=()=>{if($('model').open&&state.index<3){let r=state.work[state.index];if(!valid(r,items[state.index]))r.seen=true;progress();save()}};
 $('range').oninput=()=>{
  let k=+$('range').value;
- if(!pro){
-  $('result').textContent='100% — '+k+' ₽. Тогда 1% — '+k/100+' ₽, а 20% — '+k/5+' ₽.';
-  $('bar').style.width=k/10+'%';$('bar').textContent=k+' ₽';
- }else{
   const x=85+56*Math.cos(k*Math.PI/12),y=70-56*Math.sin(k*Math.PI/12);
   $('point').setAttribute('cx',x);$('point').setAttribute('cy',y);
   $('ray').setAttribute('x2',x);$('ray').setAttribute('y2',y);
   $('tick').setAttribute('cx',18+(k+12)*7);
   const g=(a,b)=>b?g(b,a%b):a,d=g(Math.abs(k),12),n=k/d;
   $('result').textContent=(n===0?'0':(n<0?'−':'')+(Math.abs(n)===1?'':Math.abs(n))+'π'+(d===12?'':'/'+(12/d)))+(k>=12&&k<=30?' входит в [π; 5π/2].':' вне [π; 5π/2].');
- }
 };
+// A legacy draft can have a checked transfer without a scheduled review.
+const needsSchedule=!state.revisitDueAt&&state.work[4]?.checked&&valid(state.work[4],items[4]);
+if(needsSchedule)state.revisitDueAt=Date.now()+72*3600000;
 $('range').oninput();goTo(state.index,false);initializing=false;
+if(needsSchedule)save();
+if(location.hash==='#paper')openPaper();
 
  </script></body></html>

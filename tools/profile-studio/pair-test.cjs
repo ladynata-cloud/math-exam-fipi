@@ -20,6 +20,7 @@ async function run(browser,width){
  const origin='http://127.0.0.1:'+server.address().port;
  const base=origin+'/ege-profil/masterskaya/';
  const page=await browser.newPage({viewport:{width,height:840},hasTouch:width<760,reducedMotion:'reduce',serviceWorkers:'block'});
+ await page.clock.install();
  page.setDefaultTimeout(8000);
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -68,6 +69,7 @@ async function run(browser,width){
        assert.equal(await fields[j].getAttribute('aria-invalid'),'true',key+' '+wrong);
        assert((await feedback.innerText()).endsWith(message),key+' '+wrong);
        assert.equal(await fields[j].evaluate(el=>el===document.activeElement),true,key+' focus '+wrong);
+       if(await root.locator('.ab-check').isDisabled())await page.clock.fastForward(12000);
        mistakes++;
      }
      assert.equal(await more.count(),0,key+' stale hints');

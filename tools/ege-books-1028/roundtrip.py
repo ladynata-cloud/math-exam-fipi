@@ -44,6 +44,8 @@ def run(browser, host, width):
         for n in range(1,total+1):
             row=rows[n-1]
             a=page.locator(f'#n{n} a.study')
+            if level=='profile' and n!=sample:
+                page.locator(f'#n{n} .formats > summary').click()
             link=a.get_attribute('href')
             p=page.locator(f'#n{n} a[data-book]').get_attribute('href')
             a.click()

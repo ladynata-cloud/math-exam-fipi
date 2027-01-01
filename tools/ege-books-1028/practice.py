@@ -98,42 +98,55 @@ def exercise(page, url, level, n, bank, row, blocked):
     button(page, 'К главе').click()
 
 
-def profile_dialogs(page, url):
-    page.goto(url+'#try14')
-    work=page.locator('#work')
-    button(work,'В тетрадь №14').click()
-    paper=page.frame_locator('#paper30 iframe')
-    expect(paper.locator('#title')).to_contain_text('14.1')
-    expect(paper.locator('#select option')).to_have_count(30)
-    expect(paper.locator('#source a')).to_have_attribute('href', '../kurs-molodogo-egeshnika-profil.pdf#page=61')
-    paper.locator('#answer').fill('777')
-    paper.locator('#help').click()
-    paper.locator('#back').click()
-    expect(paper.locator('#answer')).to_have_value('777')
-    assert paper.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#paper30 form button').click()
-    expect(page.locator('#paper30')).not_to_be_visible()
-    button(work,'В тетрадь №14').click()
-    expect(paper.locator('#answer')).to_have_value('777')
-    paper.locator('#answer').press('Escape')
-    expect(page.locator('#paper30')).not_to_be_visible()
-    button(work,'Ещё №14').click()
-    more=page.frame_locator('#extra iframe')
-    expect(more.locator('#jump')).to_have_value('14')
-    expect(more.locator('#jump option')).to_have_count(19)
-    expect(more.locator('#task-text')).not_to_be_empty()
-    assert more.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#extra form button').click()
-    page.goto(url+'#try19')
-    button(work,'В тетрадь №19').click()
-    expect(paper.locator('#title')).to_contain_text('19.1')
-    assert paper.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#paper30 form button').click()
-    button(work,'Ещё №19').click()
-    expect(more.locator('#jump')).to_have_value('19')
-    assert more.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#extra form button').click()
-    fit(page)
+def profile_links(page, url, blocked):
+    for n in (14,19):
+        page.goto(url+f'#try{n}')
+        work=page.locator('#work')
+        notebook=work.get_by_role('link',name=f'В тетрадь №{n}')
+        expect(notebook).to_have_attribute('href',f'profile-notebook.html?task={n}&from=book')
+        if blocked:
+            # Keep the unsaved book draft open in the original tab.
+            with page.expect_popup() as new:
+                notebook.click()
+            paper=new.value
+        else:
+            notebook.click()
+            paper=page
+        expect(paper.locator('#title')).to_contain_text(f'{n}.1')
+        expect(paper.locator('#select option')).to_have_count(30)
+        if n==14:
+            expect(paper.locator('#source a')).to_have_attribute('href', '../kurs-molodogo-egeshnika-profil.pdf#page=61')
+            paper.locator('#answer').fill('777')
+            paper.locator('#help').click()
+            paper.locator('#back').click()
+            expect(paper.locator('#answer')).to_have_value('777')
+            if not blocked:
+                paper.reload()
+                expect(paper.locator('#answer')).to_have_value('777')
+        fit(paper)
+        if blocked:
+            paper.close()
+        else:
+            page.go_back()
+        more=work.get_by_role('link',name=f'Ещё №{n}')
+        expect(more).to_have_attribute('href',f'profile-extra.html?task={n}&from=book')
+        if blocked:
+            with page.expect_popup() as new:
+                more.click()
+            extra=new.value
+        else:
+            more.click()
+            extra=page
+        expect(extra.locator('#jump')).to_have_value(str(n))
+        expect(extra.locator('#jump option')).to_have_count(19)
+        expect(extra.locator('#task-text')).not_to_be_empty()
+        fit(extra)
+        if blocked:
+            extra.close()
+        else:
+            page.go_back()
+        expect(work).to_be_visible()
+        fit(page)
 
 
 def run(browser, site, width, blocked):
@@ -149,11 +162,11 @@ def run(browser, site, width, blocked):
     page=ctx.new_page()
     page.set_default_timeout(5000)
     errors=[]
-    page.on('pageerror',lambda e:errors.append(str(e)))
-    page.route('**/*',lambda r:r.continue_() if r.request.url.startswith(site+'/') else r.abort())
+    ctx.on('weberror',lambda e:errors.append(str(e.error)))
+    ctx.route('**/*',lambda r:r.continue_() if r.request.url.startswith(site+'/') else r.abort())
     count=0
     requested=[]
-    page.on('request',lambda req:requested.append(req.url))
+    ctx.on('request',lambda req:requested.append(req.url))
     for level,limit in [('base',21),('profile',19)]:
         url=site+f'/books/ege/{level}.html'
         page.goto(url)
@@ -181,9 +194,10 @@ def run(browser, site, width, blocked):
         if level=='profile':
             assert not any(s in target for target in requested for s in ('/profile-notebook.html', '/profile-extra.html'))
             expect(page.locator('dialog iframe')).to_have_count(0)
-            profile_dialogs(page,url)
+            profile_links(page,url,blocked)
             for resource in ['profile-extra.html','profile-notebook.html']:
-                assert sum(x.endswith('/'+resource) for x in requested)==1
+                for n in (14,19):
+                    assert any(x.endswith(f'/{resource}?task={n}&from=book') for x in requested)
 
             page.goto(url+'#square')
             expect(page.locator('#work')).to_be_hidden()
@@ -208,7 +222,7 @@ def run(browser, site, width, blocked):
 
         assert not errors, errors
     ctx.close()
-    print(f'width={width}, storage blocked={blocked}, exercises={count}, dialogs OK', flush=True)
+    print(f'width={width}, storage blocked={blocked}, exercises={count}, direct links OK', flush=True)
 
 
 if __name__=='__main__':

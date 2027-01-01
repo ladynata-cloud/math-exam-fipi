@@ -18,8 +18,8 @@ KEYS = {
     ],
     'profile': [
         '10² − 6²','(5, −2)','Треть','1/3','1/2','2ˣ = 2³','−9','−2',
-        'Только 5','120/v + 0,5','(2, 3)','Нет','Три','∠SAO','Нельзя','80',
-        'Нет, двух углов хватит','Один','Нет'
+        'Только 5','120/v + 0,5','(2, 3)','Оба конца и 0','0, π и 2π','∠SAO','Все числа, кроме 3','80',
+        'Нет, двух углов хватит','Только x = 1','Показать допустимый пример с n = 12'
     ],
 }
 
@@ -47,6 +47,9 @@ def check(browser, host, width):
             answers=fold.locator('button[aria-pressed]')
             onward=fold.locator('button.go')
             opt=fold.locator('summary')
+            pro=level=='profile'
+            if pro:
+                page.locator(f'#n{n} .formats > summary').click()
             if n==1:
                 opt.focus()
                 opt.press('Enter')
@@ -54,12 +57,13 @@ def check(browser, host, width):
                 opt.click()
             expect(onward).to_be_hidden()
             expect(status).to_be_empty()
-            expect(answers).to_have_count(2)
+            expect(answers).to_have_count(4 if pro else 2)
             labels=answers.all_text_contents()
             assert labels.count(key)==1, (level,n,labels)
             yes=labels.index(key)
             before=page.evaluate("()=>{try{return JSON.stringify(localStorage)}catch{return ''}}")
-            for index in [1-yes,yes,1-yes,yes]:
+            order=[i for i in range(4) if i!=yes]+[yes] if pro else [1-yes,yes,1-yes,yes]
+            for index in order:
                 choice=answers.nth(index)
                 bb=choice.bounding_box()
                 assert bb['width']>=44 and bb['height']>=44
@@ -67,11 +71,21 @@ def check(browser, host, width):
                 if n==1:choice.press('Enter')
                 else:choice.click()
                 expect(choice).to_have_attribute('aria-pressed','true')
-                expect(answers.nth(1-index)).to_have_attribute('aria-pressed','false')
-                expect(status).to_contain_text('Верно.' if index==yes else 'Попробуйте ещё раз.')
+                expect(fold.locator('button[aria-pressed=true]')).to_have_count(1)
+                hint='Попробуйте другой ход.' if pro else 'Попробуйте ещё раз.'
+                expect(status).to_contain_text('Верно.' if index==yes else hint)
+                if pro:
+                    expect(choice).to_be_disabled()
+                    if index==yes:
+                        expect(fold.locator('button[aria-pressed]:disabled')).to_have_count(4)
+                        expect(status).to_contain_text('После исправления')
                 assert onward.is_visible()==(index==yes)
                 fit(page)
-            assert before==page.evaluate("()=>{try{return JSON.stringify(localStorage)}catch{return ''}}")
+            if pro and width!=320:
+                state=page.evaluate("n=>JSON.parse(localStorage.getItem('mathExam:book:practice:1:profile:'+n))",n)
+                assert state['hints'] and not state['correct'] and state['ideaTried']==15
+            else:
+                assert before==page.evaluate("()=>{try{return JSON.stringify(localStorage)}catch{return ''}}")
             url=fold.locator('[data-idea-lesson]').get_attribute('href')
             assert url.startswith(prefix) and '#lesson' in url and 'oge-' not in url
             if width==360:

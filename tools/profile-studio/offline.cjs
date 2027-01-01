@@ -10,6 +10,8 @@ const output=path.resolve(process.argv[2]);
 let html=fs.readFileSync(path.join(source,'index.html'),'utf8');
 // The shared site navigator needs the network. The course link in the offline footer is absolute.
 html=html.replace(/  <script defer src="\/assets\/assistant\/navigator-(?:data|widget)\.js\?v=20261105-site1"><\/script>\n/g,'');
+html=html.replace(/<script src="\.\.\/shared\/(math-parser|profile-store)\.js"><\/script>/g,(_,file)=>
+ '<script>'+fs.readFileSync(path.join(source,'../shared',file+'.js'),'utf8').replace(/<\/script/gi,'<\\/script')+'</script>');
 async function build() {
 const js=(await esbuild.build({
  // The studio statically imports its four lessons. Omit the full course's

@@ -4,11 +4,12 @@ import {drawingArea,escape,paragraphs,savePanel} from './notebook.js';
 import {back,attempt,observeHelp} from './practice.js';
 import {icon} from './icons.js';
 
-const order=[17,19,14,18];
+const order=[14,17,18,19];
+const names={14:'Стереометрия',17:'Планиметрия',18:'Параметр',19:'Числа и свойства'};
 export function beyondHub(){
  return `<section class="beyond-hub"><div><h2>А теперь без ползунка</h2>
-   <p>Выбери букву. Здесь условия выходят за пределы опыта. Какие из твоих выводов пригодятся?</p></div>
-   <div class="letters">${order.map(n=>`<a href="#beyond/${n}" aria-label="Задача ${beyond[n].code}">${beyond[n].code}</a>`).join('')}</div></section>`;
+   <p>Выбери номер. Буквы из печатного листа указаны рядом. Здесь условия выходят за пределы опыта. Какие из твоих выводов пригодятся?</p></div>
+   <div class="letters">${order.map(n=>`<a href="#beyond/${n}">№${n} · ${names[n]} (${beyond[n].code})</a>`).join('')}</div></section>`;
 }
 export function independent(n){
  const t=beyond[n],next=order[(order.indexOf(n)+1)%order.length];

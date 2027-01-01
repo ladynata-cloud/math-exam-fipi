@@ -145,7 +145,7 @@ export function mountSketch(root) {
       ? 'Стрелки перемещают курсор. С Shift шаг короче. Enter начинает и завершает линию, Esc отменяет.'
       : tool==='line'
         ? (pending?'Отметь второй конец. Для отмены нажми Esc или стрелку назад.':'Отметь два конца отрезка или протяни линию.')
-        : 'Рисуй пером, пальцем или мышью. До сохранения набросок живёт только на этой странице.';
+        : 'Рисуй пером, пальцем или мышью. В тетрадь попадёт уменьшенная копия рисунка.';
     draw();
   }
   function cancel() {
@@ -347,6 +347,16 @@ export function mountSketch(root) {
         status.textContent='Новый лист.';
         root.dispatchEvent(new CustomEvent('sketchchange',{bubbles:true}));
       }
+    },
+    strokes(){return strokes;},
+    restore(saved) {
+      if (!Array.isArray(saved) || !saved.length || saved.length>5000 ||
+          !saved.every(s=>colors.includes(s?.color) && Array.isArray(s.points) && s.points.length &&
+            s.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))) return;
+      history.push(...saved);
+      index=history.length;
+      strokes=history.slice();
+      update();
     },
     snapshot() {
       if(!strokes.length) return '';

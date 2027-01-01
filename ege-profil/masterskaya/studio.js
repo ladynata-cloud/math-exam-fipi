@@ -1,8 +1,11 @@
+import {experiment,hasExperiment} from './experiments.js';
+import {studioDraft} from './autosave.js';
+import {setStudioDraft} from '../../assets/profile-workshops/draft.js';
 import {independent} from './independent.js';
 import {transfer} from './transfer.js';
 import {notebook,storageChanged,refreshPlans} from './notebook.js';
 import {reviewIndex,makeReview,repeatIndex,findCard,makeCard} from './practice.js';
-import {clearLessons,lessonPage,validStage,labIndex,makeLab} from './lessons.js';
+import {clearLessons,lessonPage,validStage,validVariant,labIndex,makeLab} from './lessons.js';
 import {icon} from './icons.js';
 import {home,portrait,site,topics,nums} from './home.js';
 // In the compact workshop header, keep the visible “Навигатор” in both
@@ -13,6 +16,7 @@ if(caption){
  launcher.title=caption.textContent+' на MathExam';
  caption.remove();
 }
+setStudioDraft(studioDraft);
 const main=document.getElementById('main');
 const nav=[['home','Занятия'],['lab','Опыты'],['review','Разборы'],['repeat','Повторение']];
 const topbar=document.getElementById('topbar');
@@ -27,7 +31,7 @@ function cache(key,build) {
  main.replaceChildren(screens.get(key));
 }
 function route(){
- const [page,nText,stage]=location.hash.slice(1).split('/');
+ const [page,nText,stage,method]=location.hash.slice(1).split('/');
  const n=Number(nText);
  const screen=page||'home';
 
@@ -36,7 +40,12 @@ function route(){
    else link.removeAttribute('aria-current');
  }
  if(screen==='book')notebook(main,transfer);
- else if(screen==='lesson'&&validStage(n,stage))lessonPage(main,n,stage);
+ else if(hasExperiment(n) && (screen==='experiment'||!nums.includes(n)&&['lesson','lab'].includes(screen)))
+   cache('experiment/'+n,()=>experiment(n));
+ else if(screen==='lesson'&&validStage(n,stage)){
+  const useMethod=validVariant(n,method)&&['try','steps','solve','again'].includes(stage);
+  lessonPage(main,n,stage,useMethod?method:'');
+ }
  else if(screen==='beyond'&&nums.includes(n))cache('beyond/'+n,()=>independent(n));
  else if(screen==='lab') {
    if(nums.includes(n))cache('lab/'+n,()=>makeLab(n));

@@ -17,6 +17,16 @@ const lessonLabel=lesson=>isFinance(lesson)?examMap.label(16):labelFor(lesson.ex
 const lessonGroupURL=lesson=>isFinance(lesson)?examMap.hash(16):groupURL(lesson.exam);
 // Route by the public exam map. The stored legacy keys put optimization
 // between inequalities and geometry, and finance has a separate question bank.
+function recordPractice(taskId,record){
+ const item=byTask.get(taskId);
+ const number=item&&examMap?.forLesson(item.lesson.id)?.number;
+ if(!number||!root.ProfileStore)return;
+ const last=record.attempts.at(-1);
+ if(last?.kind!=='final')return;
+ root.ProfileStore.record(number,{source:'course',id:'written-'+taskId,
+  stage:'solo',difficulty:'exam',correct:last.correct,
+  assisted:!record.independent||record.wrong>0||last.helped,errorTag:last.correct?undefined:'final'});
+}
 function chapterLessons(number){
  const group=lessons.filter(l=>l.exam===number);
  return number===20&&root.Profile19Route?root.Profile19Route.order(group):group;
@@ -960,6 +970,7 @@ function bindEquationForm(equation,context){
    return change==='updated'||outcome==='correct'||outcome==='wrong';
   });
   if(!isCurrent())return;
+  if(outcome==='correct'||outcome==='wrong')recordPractice(id,updated);
   if(outcome==='conflict'){show(updated);conflictButton.focus();return;}
   for(const {descriptor} of fields){
    const key=descriptor.key;
@@ -1374,6 +1385,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   }),correct=results.every(Boolean);
   const mistake=is15&&!correct?(openResult?.mistake||'field-'+results.indexOf(false)):undefined;
   const updated=await store.attempt(task.id,{kind:'final',answers:values,correct,mode,independentEligible,openFinal:!!openFinal,saveFinalDraft:true,mistake});
+  recordPractice(task.id,updated);
   if(!isCurrent())return;
   if(correct){
    await taskView(item,mode,viewVersion);if(!isCurrent())return;
@@ -1566,7 +1578,9 @@ function addVisualPractice(route){
   box.append(' ',link);
  }
 }
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');
+ if(route[0]==='lesson' && examMap?.lessonId)route[1]=examMap.lessonId(route[1]);
+ if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
  const view=route[1]==='first'?root.Profile19First:route[1]==='bridge'?root.Profile19Route:null;
  (view||root.Profile19Workshop).render(main,route.slice(1));
 }else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);

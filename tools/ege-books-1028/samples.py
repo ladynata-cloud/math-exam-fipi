@@ -25,6 +25,9 @@ def run(p,file,w):
   el('pi').click();assert el('answer').input_value()=='π';el('answer').fill('')
  send('' ,False);send('1+1',False)
  send('3π/2' if pro else '200',False)
+ if pro:
+  assert 'один нуль косинуса' in el('reply').inner_text()
+  assert p.locator('.sheet:visible').count()==0
  el('repair').click();assert el('partial').is_visible()
  el('partial').fill('0');el('mini').click();assert 'ещё раз' in el('feedback').inner_text()
  el('partial').fill('2' if pro else '80');el('mini').click();assert 'Верно' in el('feedback').inner_text()
@@ -50,7 +53,11 @@ def run(p,file,w):
  send('−2pi; -4π/3; 0; 2π/3; -2π/3' if pro else '20',True);el('key').click();el('checkproof').click()
  assert '5 — с первой попытки' in el('progress').inner_text()
  el('next').click()
- if pro:send('3π/2;π/6;π/2;5π/6',False)
+ if pro:
+  assert el('answer').is_hidden() and 'Откроется через' in el('timer').inner_text()
+  el('early').click()
+  assert 'Досрочная' in el('status').inner_text()
+  send('3π/2;π/6;π/2;5π/6',False)
  send('−π/2;π/6;π/2;5π/6' if pro else '100',True)
  el('key').click();el('checkproof').click();fit()
  assert el('revisit').is_visible()

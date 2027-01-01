@@ -28,6 +28,10 @@ def check(browser, host, width):
         for i in range(1,count+1):
             p.goto(host+'/books/ege/'+level+'.html#n'+str(i))
             a=p.locator(f'#n{i} .links a').first
+            if level=='profile' and i in (13,19):
+                expect(a).to_have_attribute('href',f'profile-{i}.html')
+                p.locator(f'#n{i} .formats > summary').click()
+                a=p.locator(f'#n{i} .second-try')
             assert 'по шагам' in a.inner_text(),(level,i,a.inner_text())
             a.click()
             if level=='base':
