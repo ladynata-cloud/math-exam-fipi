@@ -7,6 +7,7 @@ Only explicitly reviewed prompt+geometry fixtures may receive a PASS.
 import argparse, datetime, hashlib, json, math, pathlib, re, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
+from oge_seo_preservation import PAGES as SEO_PAGES, restore_seo_description
 from oge_litres_edits import LITRES, restore_litres_edits
 from oge_video_models_book_context import restore_book_school, verified_context
 from oge_worked_steps_book_context import matches_worked_steps_ui
@@ -86,14 +87,16 @@ def percent_entry_receipt(record):
     file = PERCENT_ROUTE[1:]
     raw = (ROOT / file).read_bytes()
     live = digest(raw)
+    prior = restore_seo_description(file, raw)
     page = record.get('resources', {}).get(PERCENT_ROUTE, {})
     navigation = record.get('publicWayfinding') or {}
     return (isinstance(page, dict) and page.get('status') == 200 and
             page.get('sha256') == navigation.get('servedHtmlSha256') == live and
             record.get('sha256') == record.get('finalHtmlSha256') == live and
             navigation.get('originalHtmlSha256') == PERCENT_WITHOUT_NAV_SHA and
-            live == LITRES[file]['afterSha256'] and live != PERCENT_REVIEWED_SHA and
-            digest(restore_litres_edits(file, raw)) == PERCENT_REVIEWED_SHA)
+            live == SEO_PAGES[file]['after'] and live != PERCENT_REVIEWED_SHA and
+            digest(prior) == LITRES[file]['afterSha256'] and
+            digest(restore_litres_edits(file, prior)) == PERCENT_REVIEWED_SHA)
 
 
 def without_trainer_entry(record, text):
@@ -114,8 +117,14 @@ def without_trainer_entry(record, text):
         if record['id'] == '58':
             html_sha = digest(raw)
             historical = restore_book_school(file, raw)
+        elif record['id'] == '59':
+            html_sha = SEO_PAGES[file]['after']
+            prior = restore_seo_description(file, raw)
+            if digest(prior) != LITRES[file]['afterSha256']:
+                raise ValueError('Unreviewed quadrilateral lesson')
+            historical = restore_litres_edits(file, prior)
         else:
-            html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+            html_sha = reviewed_sha
             historical = restore_litres_edits(file, raw)
         page = record['resources'].get(route, {})
         prefix = label + ' ' + labels + ' '

@@ -1,0 +1,191 @@
+{
+  "baseCommit": "83900fb2a19f97d1666976603b907612cf3a2bed",
+  "pages": {
+    "trainers/oge-1-5-trainers/percent-table-trainer.html": {
+      "before": "2ee5e0aef8a0f8a33ae9c3085b0d747682ee0d741cd582e99ed723572aafab24",
+      "after": "e68a52b0039dcd8ea0b38a03dc38caa1ee58ba73cae6b321cf7e4062063b8362",
+      "offset": 275,
+      "length": 283
+    },
+    "trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": {
+      "before": "4818555acdd87eee0f0f741766fdd879d21cf2349f567019ec50049dd6187084",
+      "after": "778f22deeded1b3e726742d91dfb8b44fe3a4c106195616e714b468f6f7c92a7",
+      "offset": 290,
+      "length": 289
+    },
+    "trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html": {
+      "before": "d2be255dea713cb813ab9299e7710f378d760dfa202554cf0f0626bf2a5b0681",
+      "after": "ea6e5d55ca06dbd2dfff35b5c2e6811e4e2d26552a607590645ccf926b3a443d",
+      "offset": 312,
+      "length": 284
+    },
+    "trainers/oge-basics/multiplication-division/decimal-division-natural.html": {
+      "before": "ac840b2cd87088ead18545e9b0392695014ca03115af65a6fc4c98c682587c4b",
+      "after": "7783809f9892d616fcb1ad2e464852202656a63388f1c8998f8dd857f65d34b6",
+      "offset": 263,
+      "length": 295
+    },
+    "trainers/oge-basics/multiplication-division/division-append-zeros.html": {
+      "before": "9c2ce4e7a056a0405bc3b8c5df254bd8bc884d597a7f8950aed4b5eb459d46ce",
+      "after": "346957f0d0379bc3f7467c4bdf5c709e4b4e61fb100173fc52ac35d3a5c4f6da",
+      "offset": 258,
+      "length": 288
+    },
+    "trainers/oge-basics/multiplication-division/division-with-remainder.html": {
+      "before": "ef4f92bad8170ac192b53634aeb931a58cd141807dd6df18a8812ff7e7536f3a",
+      "after": "0b511cd2f6db25d04f5d382f261aee91e2b465c1657d639a581d50c43b983e05",
+      "offset": 288,
+      "length": 266
+    },
+    "trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": {
+      "before": "933663eb356fcfa870cddd5f1ad70712564ae30746ff7e492e08b2a082c0bc54",
+      "after": "eef5d16d43c7972e9bf23c0bc3679ab921fee0a408db5c3a1de207c6239d21ff",
+      "offset": 261,
+      "length": 263
+    },
+    "trainers/oge-basics/multiplication-division/long-division-one-digit.html": {
+      "before": "4500cda6a75b68efcf4dcb5387a2109f5eb5cf5fd7428a4c154f6bba7a986858",
+      "after": "3cffe7a5e7184c5bb8cecca34579f2a680a984f18aee12f6c3a222c97df800e1",
+      "offset": 270,
+      "length": 292
+    },
+    "trainers/oge-basics/multiplication-division/long-division-quotient-digit.html": {
+      "before": "13662d4474f3a913a09f04c6c19e872ab0aa3db55c3556845dcd9eb4b301dfe6",
+      "after": "a50831706bb6ccf8a4bbc85d049a55c57effdecaf374d8658ebcd9607bb69119",
+      "offset": 255,
+      "length": 283
+    },
+    "trainers/oge-basics/multiplication-division/long-division-two-digit.html": {
+      "before": "358cf0dfe3fec9eaf20bf5495c1f9b6ef665cd8e5bdd3b05987825bdec616def",
+      "after": "15adafe587caf0bc52b22577972ae19535ba0847552993413011a82bd3cd0bdb",
+      "offset": 267,
+      "length": 294
+    },
+    "trainers/oge-basics/multiplication-division/long-division-with-remainder.html": {
+      "before": "13043539f65704e3fb3fc346f9b8dfdd4bc95a79bae5143912d4a2826ec1b749",
+      "after": "2116a537ee409ef8078eb9399bc3943910cb6f128067d1a7e397f663175fc34c",
+      "offset": 244,
+      "length": 286
+    },
+    "trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": {
+      "before": "d224c5734861fd28f711557e1c67e66ac27b5be282ac54f2b8990d80cd5b51c0",
+      "after": "70451ce320ad9af8df5ae7859de88ed88904498dc7364dfa3cfe207f7e3ec6de",
+      "offset": 256,
+      "length": 289
+    },
+    "trainers/oge-basics/multiplication-division/multiplication-meaning.html": {
+      "before": "668246244f3758e027d98355dbb55c09d4c04722bdb5495ef8032e9c9f6d6c52",
+      "after": "0ee7c9a301a65daabe090c884f6297e6a8c6e08eea3758f6cbe5c05c882e5968",
+      "offset": 285,
+      "length": 277
+    },
+    "trainers/oge-basics/multiplication-division/tabular-division.html": {
+      "before": "80c27f7a71e6562d21ac0b840548094598b6f1e9d6f93014bf6f2dc660235c63",
+      "after": "d7545d1e4573948da1d4f8745364ba0284e78c8df91d790e627fbf6c68c03eb2",
+      "offset": 272,
+      "length": 283
+    },
+    "trainers/oge-basics/percentages/percent-change.html": {
+      "before": "b6c363ddf134f251701cebda51f9acfca02cb13e8210f609e313fa11d8c7c167",
+      "after": "5561c60d362cb61c94079913db7aa907e4622a16554ac36c635de2871729fce8",
+      "offset": 295,
+      "length": 277
+    },
+    "trainers/oge-basics/percentages/percent-choose-question.html": {
+      "before": "8f701a99636a02427cdf12f8860b2f4eaa866c2cd51209b7575c162b82b1ea47",
+      "after": "1262585d86010ba05752d3b0a1272613dfe8b976aa8557628989040dcae2838a",
+      "offset": 274,
+      "length": 284
+    },
+    "trainers/oge-basics/percentages/percent-final-checkpoint.html": {
+      "before": "380dcad68de5824620dc44a48bc6b896ac424a89385e9bff7e8ed59ec3f65731",
+      "after": "25b9901ea0e4ff2c40927c19a48ead7756daeb100711853d34cde0fc552fee1e",
+      "offset": 288,
+      "length": 286
+    },
+    "trainers/oge-basics/percentages/percent-meaning.html": {
+      "before": "07c4b04ca1a5806955bc6dd5ae4b7311d2e7ccbee54181e7fb4698ad5c0d37ba",
+      "after": "e4e273fcba1aca6bcc407bb92093f098de3739c4c6cf8a26c711d735675a316e",
+      "offset": 251,
+      "length": 287
+    },
+    "trainers/oge-basics/percentages/percent-of-number-and-whole.html": {
+      "before": "6460229eab3c4e50f5c5a6d105f5771c077489112913dc55b0191fd7caa860f8",
+      "after": "722bf88c54e75b7f9ae36b4e5edbbdd098769c22ec087d62431e542709128721",
+      "offset": 272,
+      "length": 275
+    },
+    "trainers/oge-basics/percentages/proportion.html": {
+      "before": "49d4f80af50ff207871220d85021add3986c2b7344a5c9dd7dd85c484042f0dd",
+      "after": "7cdfae8be217f26919c619e99b4927c20d8881265c6037c3384fb3344adf3af6",
+      "offset": 249,
+      "length": 277
+    },
+    "trainers/oge-task10-probability.html": {
+      "before": "7b44b4815f705941d62cc7f6a16281c5a58ed4520bb42e4c7a4a7f4fbbec0722",
+      "after": "471f1bd4e782d0cc93d7b0563fd0d990329472fb201b26eaba6aa66e7a175321",
+      "offset": 223,
+      "length": 300
+    },
+    "trainers/oge-task12-formulas-trainer.html": {
+      "before": "0129d7ad2b3b3cb5c01cbb70f0e08fbc8d3d783fe1195f2b13e94882095ad1d5",
+      "after": "2042314502a70dbe21f5fe18f69018273500e725dce0f4204957c0fada524ba7",
+      "offset": 237,
+      "length": 290
+    },
+    "trainers/oge-task14-progressions.html": {
+      "before": "e31a7a1fe1882e8a1e0aba419ad7328627e1c63b615d212c4740ffc8077692f8",
+      "after": "d861d1035a764cc36cd754bb6d4daf5fe902e9036686e50066452eb1db3658f3",
+      "offset": 232,
+      "length": 300
+    },
+    "trainers/oge-task17-quadrilaterals.html": {
+      "before": "1e632a2117ed556ff8d8cfe564595edb09a9d1af951cb84560a43fe6aa03b39a",
+      "after": "1f329a5526a83d07d07f5e78dc892dfcb631f8753525ba5e0504c6012be20e7d",
+      "offset": 394,
+      "length": 288
+    },
+    "trainers/oge-task20-equations.html": {
+      "before": "f653797d44b146b4aabeaf4a9781495ff944fb4126fb2e7f4456fd7c66ce9c7c",
+      "after": "5a59eca38928cd04057411d1316868dffe78304adfac51096949fcca9b0e54d4",
+      "offset": 256,
+      "length": 278
+    },
+    "trainers/oge-task21-word-problems.html": {
+      "before": "1c92658c305c8e1c7bf1afdee6b4ccc2b84c1fd8c06eb0050902762371e679d7",
+      "after": "1cb1de62489e2d8b441c325fb46fea84cc6e4c615665037c54e61cafae974e92",
+      "offset": 312,
+      "length": 291
+    },
+    "trainers/oge-task22-functions-graphs.html": {
+      "before": "cf86fb713572e59ef12526189a90d0fc3dc2aceb74c72cf14b40c69829453e4d",
+      "after": "97bfbbbcf341f3c135a26f1cc8e2ce7c7b3a726da6204a2214d8c77ab9dcb488",
+      "offset": 269,
+      "length": 291
+    },
+    "trainers/oge-task23-geometry-calculations.html": {
+      "before": "8b213941d04b310935c641e950e7553fe525c2c35c83d0eb892bf769a69f6236",
+      "after": "327884b4cde564639e95294a8741ffc67d52f78136b5121d0f4182b4de318c06",
+      "offset": 250,
+      "length": 281
+    },
+    "trainers/oge-task24-proofs.html": {
+      "before": "36020eba08cf9d1e7815ba86240026d37171a3ba810acf3b90b6a80febb48981",
+      "after": "a8a183490d653a15b935d9e339cb02dd7c85c009ac207ba9f77470f02f95cd76",
+      "offset": 229,
+      "length": 269
+    },
+    "trainers/oge-task25-geometry.html": {
+      "before": "f3d58540f2506ef5f70dec3a20522ef87cf20ac3bfd7e5871ed9ea8b17c30616",
+      "after": "fd8b4a00116aff000c2daf3a29cf51b9f3d1b9661b6706946a4571b2bfb7d218",
+      "offset": 241,
+      "length": 285
+    },
+    "trainers/oge-task8-powers-roots.html": {
+      "before": "283d19f96de3054d418d2713cc4c5f21fb23a5d8416f10e66a1bd6032472fe3c",
+      "after": "e4266e819d9664e25d43e9d5b3743bf9e1e911f3352a27e929e3425a1c81f751",
+      "offset": 268,
+      "length": 316
+    }
+  }
+}

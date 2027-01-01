@@ -14,27 +14,10 @@ COURSE_DESCRIPTION = ('Курс геометрии по темам Погоре�
                       'стройте дополнительные линии, разбирайте доказательства и решайте задачи.')
 NAVIGATOR = json.loads((ROOT/'assets/assistant/page-rollout.json').read_text(encoding='utf-8'))['snippet']
 MIDLINE = 'pogorelov-base-8-58'
-LESSON_DESCRIPTIONS = {
-    'pogorelov-base-8-50': ('Четырёхугольники в 8 классе по Погорелову. Проведите диагональ и разберите, '
-                           'почему сумма углов выпуклого четырёхугольника равна 360°.'),
-    'pogorelov-base-8-51': ('Свойства и признаки параллелограмма по Погорелову. '
-                           'Исследуйте диагонали на чертеже и найдите сумму их длин.'),
-    'pogorelov-base-8-54': ('Прямоугольник в курсе Погорелова. Разберите, почему его диагонали равны, '
-                           'и найдите длину отрезка от вершины до точки их пересечения.'),
-    'pogorelov-base-8-55': ('Ромб в курсе Погорелова. Разберите, почему диагонали перпендикулярны '
-                           'и делят углы пополам, и решите задачу на угол ромба.'),
-    'pogorelov-base-8-56': ('Квадрат как прямоугольник и ромб. Разберите свойства его диагоналей '
-                           'и найдите периметр по длине стороны в уроке Погорелова.'),
-    'pogorelov-base-8-57': ('Теорема Фалеса по Погорелову. Разберите, почему параллельные прямые отсекают '
-                           'равные отрезки на втором луче, если они равны на первом.'),
-    MIDLINE: ('Постройте среднюю линию треугольника на интерактивном чертеже, разберите доказательство '
-              'и найдите её длину. Бесплатный урок по Погорелову для 8 класса.'),
-    'pogorelov-base-8-59': ('Средняя линия трапеции по Погорелову. Проведите диагональ, разберите '
-                           'доказательство и найдите длину средней линии по двум основаниям.'),
-    'pogorelov-base-8-60': ('Пропорциональные отрезки по Погорелову. Найдите недостающую длину на втором луче, '
-                           'используя отношение отрезков, отсечённых параллельными прямыми.'),
-    'pogorelov-base-8-61': ('Замечательные точки треугольника по Погорелову. Постройте медиану и разберите, '
-                           'как точка пересечения медиан делит её в отношении 2:1 от вершины.'),
+LESSON_DESCRIPTIONS = json.loads(Path(__file__).with_name('lesson_descriptions.json').read_text(encoding='utf-8'))
+LESSON_HEADINGS = {
+    'pogorelov-base-7-9': 'Треугольник и понятие равенства треугольников',
+    'pogorelov-base-7-20': 'Равенство треугольников по первому и второму признакам',
 }
 MIDLINE_BACKLINKS = {
     'pogorelov-base-8-51': 'Применить свойства параллелограмма к средней линии треугольника',
@@ -63,10 +46,8 @@ def course_metadata():
 
 def lesson_metadata(lesson_id):
     canonical = f'<link rel="canonical" href="{COURSE_URL}atlas/{lesson_id}.html">'
-    description = LESSON_DESCRIPTIONS.get(lesson_id)
-    if description:
-        return f'<meta name="description" content="{E(description)}">{canonical}'
-    return canonical
+    description = LESSON_DESCRIPTIONS[lesson_id]
+    return f'<meta name="description" content="{E(description)}">{canonical}'
 
 
 def lesson_link(lesson_id, label=None):
@@ -94,6 +75,7 @@ def shell(title, body, code, *, up='', metadata='', head_scripts=NAVIGATOR, cour
 (D/'atlas').mkdir(exist_ok=True)
 for u in units:
     lesson_id = u['id']
+    heading = LESSON_HEADINGS.get(lesson_id, u['title'])
     source = '; '.join(
         f'{s["grade"]} класс, {s["track"]}, п. {s["point"]} «{s["title"]}»'
         + (f', с. {s["page"]}' if s.get('page') else '')
@@ -135,7 +117,7 @@ for u in units:
     track = 'Основной маршрут' if u['track'] == 'base' else 'Углубление'
     body = (
         f'<div class="lesson-head"><p class="eyebrow">{u["grade"]} класс · {track}</p>'
-        f'<h1>{E(u["title"])}</h1><span class="pill">Исследуй → построй → объясни → реши</span></div>'
+        f'<h1>{E(heading)}</h1><span class="pill">Исследуй → построй → объясни → реши</span></div>'
         '<nav class="stage-nav" aria-label="Этапы урока"></nav>'
         f'<div class="layout"><section class="panel" id="lesson">{introduction}</section>{sidebar}</div>'
     )
@@ -155,7 +137,7 @@ for u in units:
     if lesson_id == MIDLINE:
         code = code.replace('<script src="../assets/lesson.js"></script>',
             '<script src="/geometry-course/assets/midline-diagram.js?v=20261114"></script><script src="../assets/lesson.js?v=20261114-midline"></script>')
-    title = f'{u["title"]} · {c["name"]} · MathExam'
+    title = f'{heading} · {c["name"]} · MathExam'
     page = shell(title, body, code, up='../', metadata=lesson_metadata(lesson_id), course_fragment=course_fragment)
     (D/'atlas'/(lesson_id+'.html')).write_text(page, encoding='utf-8')
 body='<section class="hero"><div><p class="eyebrow">'+E(c['name'])+' · 7–9 классы</p><h1>Геометрию можно<br>построить самому.</h1><p class="lead">Двигай точки, выбирай дополнительные линии, собирай доказательство и проверяй новый вариант без подсказки.</p><div class="row"><a class="button primary" href="atlas/'+units[0]['id']+'.html">Начать с основ →</a><a class="button" href="#course">Найти тему</a><a class="button" href="study/index.html">Практика по полугодиям</a><a class="button" href="textbook/">К задачам учебника 2022 →</a></div></div><div class="panel"><h2>'+str(len(units))+' учебных узла</h2><p>'+str(len(c['sources']))+' пунктов в карте источников. Объяснение, построение, рассуждение и числовая практика в каждом узле.</p><p><strong id="independent-count">0</strong> тем с самостоятельным решением в этом браузере.</p><p>Начальная версия курса: отдельные типы задач, а не весь задачник. Углублённые темы явно выделены.</p></div></section><div class="filters" id="course"><button class="on" data-grade="all">Все классы</button><button data-grade="7">7 класс</button><button data-grade="8">8 класс</button><button data-grade="9">9 класс</button><input id="search" type="search" aria-label="Найти тему" placeholder="Тема, теорема или пункт…"></div>'

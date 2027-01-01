@@ -4,6 +4,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -24,6 +25,30 @@ def load_tool(name, path):
 
 
 class CatalogRouteTests(unittest.TestCase):
+    def test_sitemap_pages_have_distinct_titles_and_static_descriptions(self):
+        root = GENERATOR.parent.parent
+        routes = load_tool("seo_routes", GENERATOR.with_name("seo-catalog-routes.test.py"))
+        seo = load_tool("seo_metadata", GENERATOR.with_name("seo-check.py"))
+        titles = {}
+        for loc in ET.parse(root / "sitemap.xml").iter(NS + "loc"):
+            path = routes.route(loc.text)
+            file = root / path.lstrip("/")
+            if file.is_dir():
+                file /= "index.html"
+            # HTML also allows an implicit opening head tag.
+            text = file.read_text(encoding="utf-8")
+            head = re.split(r"</head\s*>|<body\b", text, maxsplit=1, flags=re.I)[0]
+            page = seo.Page("<head>" + head)
+            with self.subTest(path=path):
+                self.assertEqual(len(page.title), 1)
+                title = " ".join(page.title[0].casefold().split())
+                self.assertTrue(title)
+                self.assertNotIn(title, titles, f"Same title as {titles.get(title)}")
+                titles[title] = path
+                descriptions = page.meta.get("description", [])
+                self.assertEqual(len(descriptions), 1)
+                self.assertTrue(descriptions[0].strip())
+
     def test_every_sitemap_page_has_an_html_route_from_home(self):
         routes = load_tool("seo_catalog_routes", GENERATOR.with_name("seo-catalog-routes.test.py"))
         routes.main()

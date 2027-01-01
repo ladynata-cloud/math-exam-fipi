@@ -173,6 +173,7 @@ function checkGuided(file,html){
 }
 // Undo only the eight reviewed full-page edits before the older navigation,
 // managed runtime and original mathematics checks. A rollback must fail too.
+const {restoreSeoDescription}=require('./oge-seo-preservation.cjs');
 const {restorePublicNavigator,snippet}=require('./public-navigator-preservation.cjs');
 const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
 const receipts=require('./fixtures/oge-litres-native-edits.json');
@@ -182,7 +183,7 @@ assert.deepEqual(changed,linked.filter(file=>file!==searchEntry&&file!==prefix+'
 function predecessor(file,html){
  if(!changed.includes(file))return restorePublicNavigator(file,html).toString('utf8');
  const receipt=receipts[file];
- assert.equal(digest(html),receipt.afterSha256,file+': exact reviewed live source');
+ assert.equal(digest(restoreSeoDescription(file,html)),receipt.afterSha256,file+': exact reviewed live source');
  // Both receipts authenticate the full live document, including navigation.
  assert.equal(html.split(snippet).length,2,file+': one navigator pair');
  assert.equal(restorePublicNavigator(file,html).toString('utf8'),html.replace(snippet,''),file);

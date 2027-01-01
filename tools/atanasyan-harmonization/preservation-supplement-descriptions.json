@@ -1,0 +1,288 @@
+{
+  "schemaVersion": 1,
+  "base": "5f25f75b6e7178ad1d492c7bcb28ed9e63c97bae",
+  "sourceCommit": "83900fb2a19f97d1666976603b907612cf3a2bed",
+  "task": "SEO_DESCRIPTIONS_20270101",
+  "files": {
+    "geometry-course/trainers/ch1-p3-t2-fold-imprint.html": {
+      "beforeSHA256": "639e8e6dcad693996ac75592456c3c2ec63436d3e3ac2390258c3eccfa3fc0ea",
+      "afterSHA256": "2e0ebec4ac9a59aa091b70a9c2008c7cce265dbe0a906ead43ab3242fa02c9b4"
+    },
+    "geometry-course/trainers/ch1-p6-t1-adjacent-vertical.html": {
+      "beforeSHA256": "c6ca27bd8820c8a9828aaf5c7d880502503e0705ecd49ae1fe632f0d0569e9c5",
+      "afterSHA256": "62713c654bbfae2ddc44a10ef78f0a8f26923bf0fd48ef51f6bd5e5315954224"
+    },
+    "geometry-course/trainers/ch1-p6-t2-angle-problems.html": {
+      "beforeSHA256": "819dd9df23e404bc7ef606e6e4b0474f292498d431435c23eeaefa99cce11a54",
+      "afterSHA256": "0c06b1de2a2b45d7cf0f6bb57c2e3673577d9de72b0f04d7dfe0bcdf1fea4140"
+    },
+    "geometry-course/trainers/ch1-p6-t3-two-perpendiculars.html": {
+      "beforeSHA256": "92d77609e2652341da8e4465a3faf0d7227c964671ccf791f48a447c8ae41469",
+      "afterSHA256": "61e5c38b7eea75a9786d80958472b5c9c5da44afdd49abbd7470e8e7a33afed7"
+    },
+    "geometry-course/trainers/ch2-constr-angle-bisector.html": {
+      "beforeSHA256": "8e87d22fa7c151957ed157cf57fdad085991b2bf86679f4413186cbf5d0149b5",
+      "afterSHA256": "6fe7829aafbafc030a469840bb10aefa95ae56b089b2244fd820161f543baf2d"
+    },
+    "geometry-course/trainers/ch2-constr-copy-angle.html": {
+      "beforeSHA256": "2e1df2c6f8277080d402301a58cbb4dd5f162555faa6ae6f5e69328ef8546792",
+      "afterSHA256": "60366ed338bb694df0a444c3cfabc4b29dca52c69594591a177e7eaa764061b3"
+    },
+    "geometry-course/trainers/ch2-constr-perp-bisector.html": {
+      "beforeSHA256": "d5e6a098220214bee1a79305d806b378a6838c416d096a1d718dfaa3a638b2a6",
+      "afterSHA256": "f0701a556dc2383542b8097b78f8eef6f8407000227368ed27e0a099773c50cd"
+    },
+    "geometry-course/trainers/ch2-constr-perpendicular-point.html": {
+      "beforeSHA256": "cef3ec7d88fb231917a61e35926dd3ed972126fe2460a05fd522d507640e75cb",
+      "afterSHA256": "d259ca10a5242879b3fa405295fedea08f35b9008f109e87e18fb290f4d0f6b8"
+    },
+    "geometry-course/trainers/ch2-p1-t1-overlay-equality.html": {
+      "beforeSHA256": "6f0d7a0c21d2c5f3f0cd8f161f6d84ce2162209614a727cb4fe83d090422e0e7",
+      "afterSHA256": "dfff933ed176f0d293e626614307c8e47a64a29a6351fa3289760d72c4bf4574"
+    },
+    "geometry-course/trainers/ch2-p1-t2-overlay-sas.html": {
+      "beforeSHA256": "776b8ef6b9d5c89a525ceb8e426902b2420e9555968a3102fa74444e80de6742",
+      "afterSHA256": "113cfbe18916fd2da1ad218f866841480c134026f63414170719a98b68682325"
+    },
+    "geometry-course/trainers/ch2-p1-t3-proof-sas.html": {
+      "beforeSHA256": "e4e9ad12ce7fed0060a1e7561f0c4c684635d84675958a83d8405aedbcd32142",
+      "afterSHA256": "b5e15ca866a8a235ba515e3b4867d8be0ba1319672c19ee465b210eb0f9bc53f"
+    },
+    "geometry-course/trainers/ch2-p1-t4-find-equal.html": {
+      "beforeSHA256": "de302d67f5c5ed29bf0523196a59e04c7a244ad35cffec473f5c690cf0ac4628",
+      "afterSHA256": "7808ed59230a4b018fe2687533b1212c7b6aa9b42f48080080a62817e251e79f"
+    },
+    "geometry-course/trainers/ch2-p1-t5-quiz.html": {
+      "beforeSHA256": "f860bd0c0345bb7db86bc67bb7ef168dee945a1678a5e595c27d10c4124417ad",
+      "afterSHA256": "cf48bb678ef0a8c05dc12bd73cf2ab65c1efb6e09c4c31951e6169c119245d58"
+    },
+    "geometry-course/trainers/ch2-p2-t0-three-cevians.html": {
+      "beforeSHA256": "d0fb34900ddb4cf4a5fffe774a059dd0bc777c2cdfa2c54a073a353193b770e2",
+      "afterSHA256": "15682f8de82966e870c8378177f804539f427edf1883221059752d7b4b18a9cb"
+    },
+    "geometry-course/trainers/ch2-p2-t1-perp-fold.html": {
+      "beforeSHA256": "5c55f2be57dfb4ce705c4a22ec45b3d0b09b82ccd99045dbe036e13749e80f6f",
+      "afterSHA256": "3dc5fc7e9976c063ecc56fc22775a8e3dc07b6ea2dcfe492e969cfdc588d6b04"
+    },
+    "geometry-course/trainers/ch2-p2-t2-isosceles-intro.html": {
+      "beforeSHA256": "cb7a0568acd4c7711f3dd51b7bd9e604ba091c9eeb50d0d7bf9fac36cbba6dc1",
+      "afterSHA256": "95b222420ae43c2ba76aa17cbc51d270b175187792b6a3ac1a21f2d3618de560"
+    },
+    "geometry-course/trainers/ch2-p2-t3-proof-base-angles.html": {
+      "beforeSHA256": "24450be233ca579ad7e14c90387cd2149bc9ab99c892656b4a1162461a07d41d",
+      "afterSHA256": "467019be9f107b627469d7825ffc4e9e9f9785953ca35fe38753a2446f483b55"
+    },
+    "geometry-course/trainers/ch2-p2-t4-three-in-one.html": {
+      "beforeSHA256": "16d36dc6081abc6e7ec9d6f850f80d7a337c062499826ee54a28aa63ecc13fd0",
+      "afterSHA256": "c1e960f72263506ad84639726c3c40496b07d0896228205971ec8ebbe0544fef"
+    },
+    "geometry-course/trainers/ch2-p2-t5-find-equal-iso.html": {
+      "beforeSHA256": "0d7142966e424c8674fea9fb15f93f9925e4ed2ca027fe9c710a83bbe271735a",
+      "afterSHA256": "3208a9bc97aa20f6a1a3f8dacbd8d7817f5e9e7681d8103cc991963c1ceeb1c2"
+    },
+    "geometry-course/trainers/ch2-p2-t6-quiz.html": {
+      "beforeSHA256": "80a8bccc741f43e9eb5aec3a242183aa2158031f4729ecee5ecffd352b057261",
+      "afterSHA256": "12e943bff79680cef056da603c59c7fbc06083616a83786faaca2a7c612627dc"
+    },
+    "geometry-course/trainers/ch2-p3-t0-adjacent-opposite.html": {
+      "beforeSHA256": "536af1a83b3d9adae4320dca7b98c0fdfd2c8c962205c1aaadb813a8a0abbfdf",
+      "afterSHA256": "76286242a8df3ace806aa65b681a5bf36aeb9c430218eef47818956b18934a29"
+    },
+    "geometry-course/trainers/ch2-p3-t1-overlay-asa.html": {
+      "beforeSHA256": "ba259e8857e10fab821d20be779c060912003420308a5baed49abfc51f779d59",
+      "afterSHA256": "351871080f810572fcd47dd8dacaf71208de3a6265d085cc66a9543f4e5a0718"
+    },
+    "geometry-course/trainers/ch2-p3-t2-proof-asa.html": {
+      "beforeSHA256": "4bff5e12c0008effb6707d09c1f0bf183f265ba672d36f9659e2b8db95ba813d",
+      "afterSHA256": "e55c62e5c8ba3a7d0f64d2a6c10ea2926d5d39bb7fcf06ae1066d57ad06d0481"
+    },
+    "geometry-course/trainers/ch2-p3-t3-which-sign.html": {
+      "beforeSHA256": "9f2d01e1ba0430b9302de48df5a30c99ff0e260b2800d975e65659af0e87905d",
+      "afterSHA256": "1535fa11ea54f7424a3435a6c66426568987ea330b27518552a509a83181f898"
+    },
+    "geometry-course/trainers/ch2-p3-t4-find-equal-asa.html": {
+      "beforeSHA256": "103f4e6b248dd0bc62aed0486462bda4839f613e272a363f8b7e5f0a89ab0ae6",
+      "afterSHA256": "de0c6b29ee1d15c6437367a70ec37da773c6e3b83d4950de58249de4a43a5669"
+    },
+    "geometry-course/trainers/ch2-p3-t5-quiz.html": {
+      "beforeSHA256": "3725ce6ea563178ea9c2de826e0a2f865303837fa71c480394e5a3bbc821fdfc",
+      "afterSHA256": "29ba57db1eda85aa6e4a1ea200d32bd526f25912fe6d1118b131e4b90245313c"
+    },
+    "geometry-course/trainers/ch2-p4-t0-rigidity.html": {
+      "beforeSHA256": "7cb4f23ffa24041e9ab5f1383ce1d3227d0ab7fbc3c73a41beec08573fdd096e",
+      "afterSHA256": "9d613247245213bfb3b40b4833da5a35d3b847070827c0cae7ceef39d86b7e0a"
+    },
+    "geometry-course/trainers/ch2-p4-t1-overlay-sss.html": {
+      "beforeSHA256": "8e65c71430f5cbf80b6706b65cd847a7fe34f12a404dd878bd8e22eb0b4106fc",
+      "afterSHA256": "4394b534f78509523a7888dcadb9ddf107c4782b11ce12b730d8225ae83e791f"
+    },
+    "geometry-course/trainers/ch2-p4-t2-proof-sss.html": {
+      "beforeSHA256": "f90518cc1843d77e6b34e52352f15f7cf40c707f6b4e3b12a971ab8f735fff31",
+      "afterSHA256": "0d9dd313802886e1ea7d0962983cc36e97de725d5312f0438f21d25127689438"
+    },
+    "geometry-course/trainers/ch2-p4-t3-which-sign.html": {
+      "beforeSHA256": "4c457bd81ceb262544aec5e6b760d4567c6b02e95f0d1773788fed0da84ef354",
+      "afterSHA256": "73917c244f6f5000151350f455c9c5a708a6f28e290886a1e11023761eb8c78f"
+    },
+    "geometry-course/trainers/ch2-p4-t4-find-equal-sss.html": {
+      "beforeSHA256": "60d7630699b052e92be91b959c7e5b5324e14e4570665e6fc92c3cdaaae28a75",
+      "afterSHA256": "9d1e2f71b0ba5a87120eaec0cc341daea77c6da67cc0fae99ee02db456569c77"
+    },
+    "geometry-course/trainers/ch2-p4-t5-quiz.html": {
+      "beforeSHA256": "e01fa5c598805885abb7f533fef50a165ac10836d09f916b7dc86cbfaaec2bd1",
+      "afterSHA256": "8e0c649fe606f9e1bed58ddbdd472e9df6f81c2223d71b85ccf395f693220929"
+    },
+    "geometry-course/trainers/ch3-p1-t1-crossing-parallel.html": {
+      "beforeSHA256": "240b90029784dc86382ea3f4f91b44c38f9a6c1872c38bf8f1f6c3bcfa0e0231",
+      "afterSHA256": "0f375b3c477af2326fca185150feeae4c0c4133b0f248d0ceddb1b20b4bfcf8c"
+    },
+    "geometry-course/trainers/ch3-p1-t2-eight-angles.html": {
+      "beforeSHA256": "a3ebabc70d75fbc281366185e3b1e317efe24154c6a47db54d75b88a3c9a0cdb",
+      "afterSHA256": "3a5081bc0654d14f185988cf49a1e5a88773d3ec1d9cd30a8e977e6bef50b156"
+    },
+    "geometry-course/trainers/ch3-p1-t3-sign-lab.html": {
+      "beforeSHA256": "fbe8d190bfca285b3ade5605da85b3a588d33a620de5e427b2ebd627859251f4",
+      "afterSHA256": "27de6c1633888bfcf7b6785c27fed4f7aeb3239778d76e4c081548cb88027216"
+    },
+    "geometry-course/trainers/ch3-p1-t4-proof-sign.html": {
+      "beforeSHA256": "87dd0cb6109159209b6d6ab1596ef57d8362d6145bbeda7c3709adba6c73b962",
+      "afterSHA256": "cb0b5206a51a871e8b0aecf8e520f59cc33241fee0394a6ef81bbefb920d5e20"
+    },
+    "geometry-course/trainers/ch3-p1-t5-two-more-signs.html": {
+      "beforeSHA256": "844c0734aefabff4ed4d8ec1c1e96fb94c2f5775d68e7b64233ae9c8bfdb3c3a",
+      "afterSHA256": "6b75d0e24bfa052a2cca630b6fe4907f0efcf92d3de2480bc1d40499e87f532e"
+    },
+    "geometry-course/trainers/ch3-p1-t6-practical.html": {
+      "beforeSHA256": "b271874105bb86f04c6be14e0f025feb2128667052c31386826b10f4f30dcea2",
+      "afterSHA256": "24c03d7a6d422d7cf0e526e6d044b8fdcffe58252acb93883d04c210ee9924f8"
+    },
+    "geometry-course/trainers/ch3-p1-t7-find-equal.html": {
+      "beforeSHA256": "0461fbc10953f21716033595181981e4740700424b48a61d7b228c4ab92cfca8",
+      "afterSHA256": "a2175ccb8acd49d23fabd18dbb365b73324afb7710ac696fb4fb5bb5be2cd13f"
+    },
+    "geometry-course/trainers/ch3-p2-t1-parallel-axiom.html": {
+      "beforeSHA256": "f0f3ea0e0fcd1c3c4b325944e9057d8132daa11d3377f6623b3c919d57e3b7a5",
+      "afterSHA256": "52dfd757e56522c193167fac0a1b3249327a92c2ce33bc39e4e7c82c45eb8115"
+    },
+    "geometry-course/trainers/ch3-p2-t4-property-alt-angles.html": {
+      "beforeSHA256": "e16518833684d7e395d296d8baf2978546f12c5dc391b01ab8b905ca3180acc6",
+      "afterSHA256": "7ae942f35f0ce0c1143acb64e7ea52b6d54ed717bb4eb11e793ef7feda5c24b1"
+    },
+    "geometry-course/trainers/ch3-p2-t5-properties-2-3.html": {
+      "beforeSHA256": "8754588a517662cc987f7c13d0706763040e882ef45c5901812aa21cbad66035",
+      "afterSHA256": "97fda08744b49ae72c2c886c6655865122dc2f6caa78d7be0fc028fb0dd3653f"
+    },
+    "geometry-course/trainers/ch3-p2-t6-direct-converse.html": {
+      "beforeSHA256": "a2571034ae72c655078cdb9adb4d06641899489a9e0b338e9d57825e6ad46513",
+      "afterSHA256": "41c4b342dec282b5b1af9a56f2f08afe88ea461a9d1c6dadd8ee2f51feb5d7fc"
+    },
+    "geometry-course/trainers/ch4-p1-t1-angle-sum-lab.html": {
+      "beforeSHA256": "65b50a59324e89f74b99aae63dc25ca14a668cc1b3147ca2525a1591479eb9f3",
+      "afterSHA256": "6aa9be6c17d3e9c7635a356ef164577357f31a069f9e35a56221d8fa020aa954"
+    },
+    "geometry-course/trainers/ch4-p1-t2-proof-angle-sum.html": {
+      "beforeSHA256": "e7ae573b4e27a99a35ee37091455929f6e574f92b876e955fcc4d90c57a379b8",
+      "afterSHA256": "f63f67c6cd40e86c79bb20c6839352b3b12b889a43e8ac4ae251b744adcf7af9"
+    },
+    "geometry-course/trainers/ch4-p1-t3-exterior-angle.html": {
+      "beforeSHA256": "affd6898f90c2a4f3fb229a59fd1253f87861ba6f6a34c7b94525fb05dfc35c1",
+      "afterSHA256": "900550cdda32c041bf62006ba5851eb9f4bdc82f2e6ed8296cbfba8b5f4a4a4c"
+    },
+    "geometry-course/trainers/ch4-p1-t4-triangle-types.html": {
+      "beforeSHA256": "1f489df48aa5d319be46f85e7eb842f68b57463a8c4d8d2adac703f04615392d",
+      "afterSHA256": "12b481782fa76f90b6fabfb347772fd57a3e817e4881c6ca4d3f9820b2412ee3"
+    },
+    "geometry-course/trainers/ch4-p1-t5-find-angles.html": {
+      "beforeSHA256": "2a579f8915651461264d8ba966a37e6a545930e75f04a15204da4101f10ab524",
+      "afterSHA256": "8e5a69b0db26f4b2217802bfca21a9a15d3889cfcf3649391f697b636a52c818"
+    },
+    "geometry-course/trainers/ch4-p1-t6-quiz.html": {
+      "beforeSHA256": "f093d9a657008bd4a60ea1f4f46c1aa387acd4dcd302da346060f67013dac110",
+      "afterSHA256": "1c07a6e2ee067f8c6dd4d71d564b3f983b7b0f84ba64e838513de003581fb976"
+    },
+    "geometry-course/trainers/ch4-p2-t1-side-angle-lab.html": {
+      "beforeSHA256": "ad0c5ca37505fb839768bdca34dc2876ec14aa3bfc250bbecdf5713383ffc0e1",
+      "afterSHA256": "8fd60f2aa0ea6d31b7a87aa6598f7c4ce328d36bf0f99cc9f1490ea75ae4a429"
+    },
+    "geometry-course/trainers/ch4-p2-t2-proof-side-angle.html": {
+      "beforeSHA256": "b9dd080203e0747c4bdda20b42eb8dea0e459e45ed5c770de554db921247ba54",
+      "afterSHA256": "f63cc1a64540bd431caccbde39b80afb9ee0905d9ed1d042b1b129f96b03640f"
+    },
+    "geometry-course/trainers/ch4-p2-t3-converse-iso.html": {
+      "beforeSHA256": "af82d5f255e79a34b1283d03c6c1b4c1cc041bad55d62047f6bd4e54cc1d7d0d",
+      "afterSHA256": "bb348bce15aed8c52980423717b04741db29ca25383eb5075ff912ead06aab25"
+    },
+    "geometry-course/trainers/ch4-p2-t4-hypotenuse-leg.html": {
+      "beforeSHA256": "133beb4a38a11ef5917ea6d9149d586a679c890860b86d2f19496c5eda04bed1",
+      "afterSHA256": "494ce77fd0d0e31d3645bfc911f276358557ecefbeda673dda81be373533dd64"
+    },
+    "geometry-course/trainers/ch4-p2-t5-triangle-inequality.html": {
+      "beforeSHA256": "5048cf0c61b79534f33149543c70c040853ab332a5d398022b7b7590958790ec",
+      "afterSHA256": "8988ed4030126ccacdf752b2bd59248d56302b49488bbbf24b5543dea8cc1288"
+    },
+    "geometry-course/trainers/ch4-p2-t6-prove-inequality.html": {
+      "beforeSHA256": "04ae3e7b00f14b3a6f6cbfaa16f3e729b9016c4701354e22b6efbdfde7bdcda3",
+      "afterSHA256": "3c279097e52d818badbd5644c0a1334d1e150ce6f95f42de1693a07087f9fb16"
+    },
+    "geometry-course/trainers/ch4-p2-t7-triangle-generator.html": {
+      "beforeSHA256": "8972616f29f5bcc34ca1148eb57f920c01eb97960776c1629dce038639680320",
+      "afterSHA256": "db737511ad95f6aba4c9468114971ef9beed650dcc60deba00f5c69dfc1ead7f"
+    },
+    "geometry-course/trainers/ch4-p2-t8-quiz.html": {
+      "beforeSHA256": "b92dc54c5d9a0e6d7dd045f65d77a459b945cec7419410ebe7262168e8152237",
+      "afterSHA256": "6295818e5267da1717a64b12b257e03be3c149083ede49916fa62e2594fe6bb4"
+    },
+    "geometry-course/trainers/ch4-p3-t1-two-acute-angles.html": {
+      "beforeSHA256": "38c85bed4e9dc0b6443a7bf2a7e215cc89d614d6fbfcd9a31150b379d1d7d4ea",
+      "afterSHA256": "bf4a0a474348165e409a27fb546734e05f37bb2a64113b8a57747141945e577f"
+    },
+    "geometry-course/trainers/ch4-p3-t2-leg-against-30.html": {
+      "beforeSHA256": "3501a2516374cf4f6e639e586175883a2fc795bb83187cb101154cf6d544565d",
+      "afterSHA256": "3a897f1550ac2f6689e0fdf683e26aba01de31ca00d5012c4b75e508ee38c7d4"
+    },
+    "geometry-course/trainers/ch4-p3-t3-half-means-30.html": {
+      "beforeSHA256": "7af3ab53f560c8bd1310481c16d138ca5cfc88530418486376fc2868b4e4c3bc",
+      "afterSHA256": "197418aeba6cb67173818b500a4e2116d5440cda227ebd9dfd6f54217489a43a"
+    },
+    "geometry-course/trainers/ch4-p3-t4-median-to-hypotenuse.html": {
+      "beforeSHA256": "81e564bf1b6194d13d62ae2b57e0b86bf3833562074ac87ddd0dac452fd29db1",
+      "afterSHA256": "e75fa3ce7fbabb1bc26d716d8fb7b689ecde33c893b8574dcfeaa61cdb41ed70"
+    },
+    "geometry-course/trainers/ch4-p3-t5-median-converse.html": {
+      "beforeSHA256": "32a8dac3d5941f5ea2ec3fe0405590c4366d2ef8828770b5cf7ce974fed3a56b",
+      "afterSHA256": "81f28bd288ef167d71a19e545808bf8f9f15212be63889f8a7cf1177d13dc7c2"
+    },
+    "geometry-course/trainers/ch4-p3-t6-which-sign.html": {
+      "beforeSHA256": "e6812fc10e482a695cd31b439544585f6b190483be5df0fee39f31872c5b8c56",
+      "afterSHA256": "4bfc62cfa5f0ce244af950762510b5ceb45de9630121c2f43dbcdff27112049b"
+    },
+    "geometry-course/trainers/ch4-p3-t7-hyp-leg-congruence.html": {
+      "beforeSHA256": "3f796bdd5b2fac46a25e39c385c0cc3948eb8db202412b2893c1a63486493bd8",
+      "afterSHA256": "934a5bdbb0931bc3252454a58453003712a2c18e8b7061ae450f18fd3b76549d"
+    },
+    "geometry-course/trainers/ch4-p3-t8-generator.html": {
+      "beforeSHA256": "2a7501945dd002568b341d4bf6619648783dadcf83803438eaa01c9346e8a40e",
+      "afterSHA256": "4cce83b18c125b5b96b92333527aa25ec925a69d60f0cca7726d186a90006f6f"
+    },
+    "geometry-course/trainers/ch4-p3-t9-quiz.html": {
+      "beforeSHA256": "7f31211723f3b66d40ec8cddc50e60b79cb2a6b0d9e25f740e4cd4bba333019b",
+      "afterSHA256": "77b7aca92271808594889723f15340158e3e0bdf7f59af8850cd8b8397d38c30"
+    },
+    "geometry-course/trainers/ch4-p4-t1-distance-point-line.html": {
+      "beforeSHA256": "f02a4eb29f09bb083400be05c11d07b267187567ed664aa92e217c4264e56d5f",
+      "afterSHA256": "697deb6f492bf347e99d5b8ecddc16ccef17727cd7199e4cfc87bafffb7ce918"
+    },
+    "geometry-course/trainers/ch4-p4-t2-distance-parallels.html": {
+      "beforeSHA256": "d878b2418bf031994ba0d7cb3dda74844d2cc8afc97ad4162aed86149d3b7431",
+      "afterSHA256": "3c1de12f39f4c5356ff6dac9601cfbbed129a9ff6329bf1e802da4b4f7467001"
+    },
+    "geometry-course/trainers/ch4-p4-t3-construct-sss.html": {
+      "beforeSHA256": "7e390ba0804f691494c1e34bec8a1051fc4cbf13e0b472c15d4b135c5bf43532",
+      "afterSHA256": "98c477a96d93e0ee2f437c0a40587e1378f545e2cf1fa34c1b595b5ba6fc552f"
+    },
+    "geometry-course/trainers/ch4-p4-t4-construct-two-sides-angle.html": {
+      "beforeSHA256": "a7cff04d1e362cf96252bef1b3fe132fe29dd519ac5df9b6a0c4c3ad1db956aa",
+      "afterSHA256": "4bffd6c1dedd4111b1c53768f61c6ce68a33fb12eec541ba10136f4fbcd59821"
+    }
+  }
+}

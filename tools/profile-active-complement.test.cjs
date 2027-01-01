@@ -26,12 +26,15 @@ async function run(browser, width, blocked, standalone = false) {
   });
   const answer = page.locator('#answer');
   const trigger = page.locator('#feedback [data-rehearse="evAny"]');
-  const dialog = page.locator('[data-profile-practice] dialog[open]');
+  const practice = page.locator('[data-profile-practice]');
+  const dialog = practice.locator('dialog[open]');
+  // Closing removes [open] before the close handler removes the host and restores focus.
+  const waitForClose = ()=>practice.waitFor({state:'detached'});
   const input = dialog.locator('#value');
   const enter = async (field,value)=>{await field.fill(value);await field.press('Enter');};
   const close = async ()=>{
     await dialog.getByRole('button',{name:'К уроку',exact:true}).press('Enter');
-    await dialog.waitFor({state:'detached'});
+    await waitForClose();
     assert.ok(await trigger.evaluate(el=>el===document.activeElement));
   };
   const original = ()=>page.evaluate(()=>[
@@ -53,7 +56,7 @@ async function run(browser, width, blocked, standalone = false) {
   await page.locator('#feedback [data-rehearse="evBoth"]').press('Enter');
   await dialog.getByLabel('Ответ ко всей задаче').waitFor();
   await page.keyboard.press('Escape');
-  await dialog.waitFor({state:'detached'});
+  await waitForClose();
   await enter(answer,'0,72');
   await page.locator('#next').press('Enter');
   await page.locator('#another').click();
@@ -69,7 +72,7 @@ async function run(browser, width, blocked, standalone = false) {
   await ordinary();
   await input.fill('17/20');
   await page.keyboard.press('Escape');
-  await dialog.waitFor({state:'detached'});
+  await waitForClose();
   const draft = await page.evaluate(k=>localStorage.getItem(k),key);
   if (!blocked) assert.equal(JSON.parse(draft).draft,'17/20');
   await trigger.press('Enter');

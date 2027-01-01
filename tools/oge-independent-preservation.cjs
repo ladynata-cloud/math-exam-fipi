@@ -1,4 +1,5 @@
 'use strict';
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 const {createHash} = require('node:crypto');
 // The recovery fix has its own exact pre-change page and inline script pins.
 const rules = {
@@ -25,6 +26,7 @@ function reverseScript(source, rule) {
 
 function restoreIndependentLesson(file, source) {
   if (!Object.hasOwn(rules, file)) return source;
+  source = restoreSeoDescription(file, source);
   const page = rules[file];
   // The route audit passes each inline engine separately. Native-byte tests
   // may first remove separately verified download / video markup.

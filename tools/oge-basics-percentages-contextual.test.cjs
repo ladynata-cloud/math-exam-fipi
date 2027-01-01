@@ -42,11 +42,12 @@ function assertPreservedMap(html) {
 }
 
 function assertPreservedTrainer(html, file) {
+  const {restoreSeoDescription}=require('./oge-seo-preservation.cjs');
   const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
   const {snippet}=require('./public-navigator-preservation.cjs');
   const entry=require('./fixtures/oge-litres-native-edits.json')[file.path];
   assert.equal(restorePublicNavigator(file.path,html).toString('utf8'),html.replace(snippet,''),file.path+' exact live navigator');
-  const prior = restorePercentFeedback(file.path,html);
+  const prior = restorePercentFeedback(file.path,restoreSeoDescription(file.path,html));
   assert.equal(sha(prior),entry.afterSha256,file.path+' exact last Litres page after the percent feedback inverse');
   const original=restoreLitresEdits(file.path,prior);
   assert.equal(sha(original),entry.beforeSha256,file.path+' exact previous page');

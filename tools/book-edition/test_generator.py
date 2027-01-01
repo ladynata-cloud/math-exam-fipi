@@ -238,7 +238,7 @@ class GeneratorTests(unittest.TestCase):
                           b'<script defer src="/assets/download-adaptation.js"></script>\n')
             self.assertTrue(block.encode() + b"</head>" in raw or
                             block.encode() + adaptation + b"</head>" in raw)
-            old_html[ROOT / entry] = raw.replace(block.encode(), b"", 1)
+            old_html[ROOT / entry] = builder.seo.restore_seo_description(entry, raw).replace(block.encode(), b"", 1)
             if number == 15:
                 # The established 71-entry book maps no source to this newer
                 # standalone trainer; adding lessons must not expand its routes.
@@ -891,6 +891,25 @@ class GeneratorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Public graph wayfinding"):
                 builder.sanitize(path, changed, edition)
 
+    def test_seo_descriptions_restore_only_the_reviewed_book_sources(self):
+        restore = builder.seo.restore_seo_description
+        self.assertEqual(len(builder.seo.PAGES), 31)
+        for file, receipt in builder.seo.PAGES.items():
+            with self.subTest(file=file):
+                raw = (ROOT / file).read_bytes()
+                self.assertEqual(builder.sha(raw), receipt["after"])
+                start = receipt["offset"]
+                end = start + receipt["length"]
+                tag = raw[start:end]
+                prior = restore(file, raw)
+                self.assertEqual(builder.sha(prior), receipt["before"])
+                self.assertEqual(prior, raw[:start] + raw[end:])
+                self.assertEqual(restore("other.html", raw), raw)
+                for changed in (prior, raw + b"!", raw[:start] + tag + raw[start:],
+                                raw[:start] + tag[1:] + raw[end:], raw.replace(b"</body>", b"!</body>", 1)):
+                    self.assertNotEqual(changed, raw)
+                    self.assertEqual(restore(file, changed), changed)
+
     def test_litres_inverse_precedes_number_input_and_public_navigation(self):
         pages = builder.litres.LITRES
         scripts = {'trainers/oge-1-5-trainers/practical-variant.js',
@@ -905,7 +924,8 @@ class GeneratorTests(unittest.TestCase):
                 live = (ROOT / source).read_bytes()
                 raw = builder.restore_online_school(source, live.decode()).encode()
                 if source in builder.ONLINE_SCHOOL["pages"]:
-                    self.assertEqual(builder.sha(live), builder.ONLINE_SCHOOL["pages"][source]["after"])
+                    self.assertEqual(builder.sha(builder.seo.restore_seo_description(source, live)),
+                                     builder.ONLINE_SCHOOL["pages"][source]["after"])
                     self.assertNotEqual(live, raw)
                     with self.assertRaisesRegex(ValueError, "Public .* changed"):
                         builder.restore_online_school(source, live.decode() + "!")
@@ -948,7 +968,10 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(sources.keys(), old_sources.keys())
         for path in pages.keys() & sources.keys():
             school = builder.ONLINE_SCHOOL["pages"].get(path)
-            self.assertEqual(sources[path]["sha256"], school["after"] if school else pages[path]["afterSha256"])
+            raw = (ROOT / path).read_bytes()
+            self.assertEqual(sources[path]["sha256"], builder.sha(raw))
+            self.assertEqual(builder.sha(builder.seo.restore_seo_description(path, raw)),
+                             school["after"] if school else pages[path]["afterSha256"])
             self.assertEqual(old_sources[path]["sha256"], pages[path]["beforeSha256"])
             self.assertEqual(sources[path]["dependencies"], old_sources[path]["dependencies"])
 
