@@ -1,0 +1,126 @@
+:root {
+  --ink: #163e3d;
+  --teal: #126451;
+  --soft: #4a6661;
+  --line: #ccdbd2;
+  --mint: #e0f0e8;
+  --gold: #f5cd72;
+  --paper: #fffefb;
+  background: #f5f3ec;
+  color: var(--ink);
+  font: 16px/1.45 system-ui, sans-serif;
+}
+* {box-sizing: border-box}
+[hidden] {display: none !important}
+body {margin: 0}
+header, main {width: min(100% - 24px, 820px); margin: auto}
+header, .row, .brand, .actions, nav, #class-note {display: flex; justify-content: space-between; align-items: center; gap: 6px}
+header {min-height: 58px}
+main {padding-bottom: 24px; overflow-wrap: anywhere}
+a, button, summary {cursor: pointer; color: var(--teal); font: inherit; font-weight: 650; text-underline-offset: 4px; touch-action: manipulation}
+:focus-visible {outline: 3px solid #ac6214; outline-offset: 2px}
+button {border: 1px solid var(--line); background: var(--paper); border-radius: 10px; padding: 8px; min-height: 44px}
+a:hover, summary:hover {color: #894600}
+button:hover {background: var(--mint)}
+button:active {transform: translateY(1px)}
+.primary, .choice b {background: var(--teal); color: white; border: 0; padding-inline: 16px; border-radius: 11px}
+.primary:hover, .choice:hover b {background: var(--ink)}
+.brand {font-size: 18px; text-decoration: none; color: var(--ink); font-weight: 800}
+.brand span {background: var(--ink); color: var(--gold); width: 30px; line-height: 30px; text-align: center; border-radius: 8px}
+#storage, #class-note {background: #fff0cd; padding: 6px 10px; border-radius: 10px}
+h1, h2, h3, p {margin: 0}
+h1 {font-size: clamp(1.6rem, 4vw, 2.25rem); line-height: 1.2; letter-spacing: -.035em; margin: 14px 0 10px}
+h2 {font-size: 1.25rem; line-height: 1.25; margin: 26px 0 12px}
+h3 {font-size: 1.05rem; margin-bottom: 4px}
+p {color: var(--soft)}
+nav {flex-wrap: wrap; margin-top: 12px}
+nav a, summary {padding: 10px 0}
+.cards {display: grid; gap: 14px; margin: 18px 0}
+article, .choice, dialog {display: block; padding: 14px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); color: var(--ink)}
+dialog:not([open]), .projector .personal {display: none}
+.choice {text-decoration: none; display: grid; align-items: center; gap: 5px; grid-template-columns: minmax(0,1fr) 96px}
+.choice:hover {color: var(--ink); border-color: var(--teal)}
+.choice svg {width: 100%; grid-column: 2; grid-row: 1 / 3}
+.choice strong {font-size: 1.22rem; line-height: 1.15}
+.choice span {font-size: .91rem; color: var(--teal)}
+.choice p, .choice b {grid-column: 1/-1}
+.choice p {font-weight: 450; margin: 4px 0}
+.choice b {text-align: center; padding-block: 11px}
+#quiz, #review-screen, #report {margin-inline: auto; max-width: 650px}
+.row {font-size: .94rem}
+.row button {font-size: .9rem; flex: 0 1 auto; max-width: 49%}
+.mode-link {font-size: .92rem; font-weight: 650}
+#steps {display: grid; grid-template-columns: repeat(var(--count),1fr); gap: 4px; margin: 8px 0 12px}
+#steps button {font-size: .94rem; padding: 2px; min-height: 36px; position: relative}
+#steps .filled {background: var(--mint); border-color: #91bcab}
+#steps .filled::after {position: absolute; content: ''; bottom: 3px; left: 40%; width: 20%; height: 3px; border-radius: 2px; background: currentColor}
+#steps [aria-current] {background: var(--ink); color: white; border-color: var(--ink)}
+#steps button[data-partial] {background: #fff0cd; color: var(--ink)}
+#question {font-size: clamp(1.08rem, 2vw, 1.4rem); letter-spacing: -.012em; line-height: 1.35; margin: 9px 0 12px; font-weight: 600}
+#question:focus, [tabindex="-1"]:focus {outline: none}
+#picture svg, .result svg {display: block; height: 108px; max-width: 100%; margin: 8px auto 12px}
+#picture svg.axis {height: 60px}
+.formula {display: block; text-align: center; font-family: Georgia,serif; font-size: 1.24em; margin-top: 16px; line-height: 1.4}
+#response {border-radius: 11px; border: 2px solid var(--teal); background: #f8fbf8; font-weight: 650; line-height: 48px; text-align: center; font-size: 1.45rem; min-height: 52px; font-variant-numeric: tabular-nums}
+#response:empty::after {content: attr(data-placeholder); color: var(--soft); font-weight: 500; font-size: 1rem; vertical-align: top}
+#notice {font-size: .92rem; color: #903b12; margin-top: 4px}
+#pad {display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin-block: 11px}
+#pad button {font-size: 1.2rem; padding: 0; color: var(--ink); background: #edf4ef; border: 1px solid #dce8e0; min-height: 45px}
+#pad button:hover {background: #c7e2d7}
+#pad button:nth-child(7n) {background: #faedce}
+.actions {gap: 8px}
+.actions button {flex: 1 1 auto; min-width: 0}
+#class-note button {max-width: 50%}
+.projector #quiz article {padding-block: 9px}
+#answers {display: grid; gap: 5px; margin-block: 14px}
+#answers button {text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .95rem}
+#answers b {font-variant-numeric: tabular-nums}
+#answers .empty {color: var(--soft); font-weight: 450}
+#finish {width: 100%}
+#totals {display: flex; gap: 8px; margin: 14px 0}
+#totals div {background: var(--paper); border-radius: 14px; padding: 10px; flex: 1; font-size: .94rem}
+#totals div:first-child {background: var(--ink); color: var(--paper)}
+#totals strong {display: block; font-size: 1.7rem; line-height: 1.2}
+#groups article {margin-block: 10px}
+#groups article:target, #groups article:focus {border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal)}
+.result p {margin: 6px 0}
+.result .entered {color: var(--ink); font-size: .94rem; background: var(--mint); border-radius: 7px; padding: 4px 9px; display: inline-block}
+.result a {display: block; width: fit-content; padding: 10px 0}
+.result .entered.wrong {background: #fff0cd}
+.result details {border-top: 1px solid var(--line); margin-top: 10px}
+.result details p {padding-block: 4px}
+.result .experiment {background: #f6f5ef; padding: 12px; border-radius: 10px; margin-block: 8px}
+.result .experiment svg {width: 100%; height: auto; max-width: 385px; margin: 3px 0}
+.experiment input {display: block; width: 100%; min-height: 36px; accent-color: var(--teal)}
+.experiment output {font-weight: 600}
+#groups a.primary {display: inline-flex; text-decoration: none; padding: 11px 15px}
+dialog {max-width: min(90vw, 380px); text-align: center}
+dialog form {text-align: right}
+dialog h2 {margin-top: 0}
+dialog::backdrop {background: #0d322f99}
+@media (max-width: 359px) {
+  header, .brand, .actions button {font-size: .91rem}
+  article {padding: 10px}
+  #steps {gap: 2px}
+  #steps button {font-size: .86rem; border-radius: 6px}
+  .choice {grid-template-columns: minmax(0, 1fr) 51px}
+  #totals div {font-size: .83rem; padding: 8px}
+}
+@media (min-width: 640px) {
+  header {min-height: 80px}
+  .cards {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px}
+  .choice {display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 24px}
+  .choice svg {height: 105px; margin: 8px auto}
+  .choice strong {font-size: 1.35rem}
+  .choice p {flex: 1}
+  article {padding: 20px 24px}
+  #steps button {min-height: 44px}
+  #picture svg {height: 150px}
+  #pad button {min-height: 48px}
+}
+@media (min-width: 960px) {
+  .projector #quiz {max-width: none}
+  .projector #question {font-size: 1.75rem}
+  .projector #picture svg:not(.axis) {height: 190px}
+}
+@media (prefers-reduced-motion: reduce) {button:active {transform: none}}

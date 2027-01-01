@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f6f6ee;color:#163f3b;font:17px/1.45 system-ui,sans-serif}
+header,main,footer{width:min(100% - 28px,720px);margin:auto}
+header,footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;padding:14px 0}
+a{color:#13594d;text-underline-offset:3px}
+h1{font:700 clamp(24px,4vw,36px)/1.2 Georgia,serif;margin:8px 0 16px}
+button,select{font:inherit;cursor:pointer;color:inherit;background:white;border:1px solid #b2cac1;padding:9px 12px;border-radius:12px;min-height:44px}
+button{font-weight:650;touch-action:manipulation}
+button:hover,button:focus-visible,select:focus-visible{outline:2px solid #00897c;outline-offset:1px}
+nav,.actions{display:flex;gap:6px;margin:10px 0}
+nav button,.actions button{flex:auto}
+nav button{font-size:15px}
+nav button[aria-pressed=true],#check{background:#105745;color:white;border-color:transparent}
+select{width:100%;background:#eaf2e9;margin-bottom:10px;font-weight:600}
+article{background:#fffefa;padding:16px;border-radius:16px;border:1px solid #c8d9cd;margin-bottom:9px;display:grid;gap:8px 15px;align-items:center;grid-template-columns:auto minmax(0,1fr) minmax(96px,22%)}
+article p{margin:0}
+article b{display:grid;place-content:center;color:white;background:#0b5360;width:32px;height:32px;border-radius:50%}
+article:nth-child(2) b{color:#593a13;background:#f7cc82}
+article button{font-variant-numeric:tabular-nums;font-size:19px;overflow-wrap:anywhere;padding:8px 2px}
+article button[aria-current=true]{outline:2px solid #158574;background:#effdf6}
+article small,article blockquote{grid-column:2/-1;font-size:16px}
+article small:empty,#result:empty{display:none}
+article small[data-ok=false]{color:#8c3111}
+article blockquote{margin:0;background:repeating-linear-gradient(#eff4fc,#eff4fc 23px,#cfe2f9 24px);padding:10px;color:#183e72;font-size:18px}
+#result{font-weight:650;margin:10px 0}
+#pad{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#pad button{font-size:19px}
+#next,#other{background:transparent;border:0;font-size:15px}
+dialog{border:0;padding:20px;max-width:min(100%,560px);border-radius:18px;color:inherit}
+dialog::backdrop{background:#09212599}
+dialog button{float:right}
+dialog h2{margin:4px 0 20px;font-size:21px}
+@media(max-width:560px){
+ body{font-size:15px;line-height:1.35}
+ header,footer{font-size:14px;padding:10px 0}
+ nav button{padding:6px 5px;font-size:13px}
+ h1{margin:4px 0 10px}
+ article{padding:11px 9px;grid-template-columns:24px minmax(0,1fr) 80px;gap:8px}
+ article b{width:24px;height:24px}
+ article button{font-size:16px}
+ article small,article blockquote{font-size:14px}
+ #pad button{padding:5px 2px}
+ .actions button{padding:7px 6px}
+}
+@media(max-width:354px){
+ article{grid-template-columns:1fr 84px}
+ article b{display:none}
+ article small,article blockquote{grid-column:1/-1}
+}
+
+article,nav {overflow-wrap:anywhere}
+nav,.actions{flex-wrap:wrap}
+article p{hyphens:auto}

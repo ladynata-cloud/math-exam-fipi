@@ -1,5 +1,6 @@
 (function(){'use strict';if(new URLSearchParams(location.search).get('learning')==='1')return;const D=PathData,$=s=>document.querySelector(s),root=$('#main'),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let writable=true,state={version:1,serial:11,lessons:{},seen:{},runs:[],active:null};
 const separatePractice=new URLSearchParams(location.search).get('practice')==='recovery';
+const isolated=window.EgeClassroom?.active||new URLSearchParams(location.search).get('challenge')==='1';
 const courseKey='mathexam.ege-baza.path.v1';
 const KEY=separatePractice?courseKey+'.separate':courseKey;
 let lastSeparateSave=null;
@@ -13,7 +14,7 @@ function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof 
 
 function readProgress(raw){const value=JSON.parse(raw);return D.practice?.expandTask21Progress?.(value)??value;}
 function writeProgress(value){return D.practice?.packTask21Progress?.(value)??value;}
-try{let raw=localStorage.getItem(KEY);if(separatePractice)lastSeparateSave=raw;if(raw){let x=readProgress(raw);if(!valid(x))throw Error();state=x;}}catch(e){writable=false;notice('Сохранение недоступно или повреждено. Исходные данные оставлены без изменений. Текущую работу можно скачать.');}
+try{let raw=isolated?null:localStorage.getItem(KEY);if(separatePractice)lastSeparateSave=raw;if(raw){let x=readProgress(raw);if(!valid(x))throw Error();state=x;}}catch(e){writable=false;notice('Сохранение недоступно или повреждено. Исходные данные оставлены без изменений. Текущую работу можно скачать.');}
 function notice(t){$('#storage').hidden=false;$('#storage').textContent=t;}
 if(separatePractice){
  const banner=document.createElement('p');
@@ -22,7 +23,7 @@ if(separatePractice){
  $('#storage').before(banner);
 }
 function save(){
- if(!writable)return;
+ if(isolated||!writable)return;
  try{
   if(separatePractice&&localStorage.getItem(KEY)!==lastSeparateSave){
    writable=false;notice('Эту тренировку изменили в другой вкладке. Текущие ответы можно скачать в отчёте.');return;
@@ -158,6 +159,8 @@ function fresh(id,stage=3){
  if(id==='practice-right-ratio'&&typeof D.rightRatioPractice==='function'){
   l.ratioVersion=2;
   l.seed=nextRatioSeed(previous,l.seed);
+ }else if((id==='practice-logic-all'||id==='practice-logic-order')&&D.nextLogicSeed){
+  l.seed=D.nextLogicSeed(previous,l.seed,seen);
  }else if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
   let candidate=personalTask(id,l);
@@ -357,5 +360,10 @@ function openSeparateLesson(hash){
  if(row&&(!row.done||missingBank)){render();return;}
  fresh(id);
 }
-function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
+function render(){window.EgeLessonExtras?.clear();let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam'){
+  startRun(h);
+  if(h==='diagnostic'&&!isolated&&state.active?.i===0&&!state.active.draft){
+   root.insertAdjacentHTML('beforeend','<p><a href="../diagnostics/">Выбрать короткую диагностику · 10 или 8 задач</a></p>');
+  }
+ }else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
 window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:true});});window.addEventListener('pagehide',save);window.PathCourse={state:()=>state,valid,KEY};render();})();
