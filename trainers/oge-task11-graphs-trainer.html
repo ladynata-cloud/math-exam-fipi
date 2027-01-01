@@ -424,11 +424,12 @@ nav.tabs button .n{display:none}
 <section class="module" id="m2">
   <div class="card intro">
     <h2>Конструктор функций</h2>
-    <p>У каждой функции есть коэффициенты, которыми можно «покрутить» и сразу увидеть, что меняется в графике.
-      Ползунков ровно столько, сколько у функции коэффициентов: у прямой два (<span class="math"><i>k</i></span> и <span class="math"><i>b</i></span>),
+    <p data-i18n="constructor.intro">Выбери семейство и двигай по одному ползунку. Следи, как меняются формула и график.
+      У прямой два ползунка (<span class="math"><i>k</i></span> и <span class="math"><i>b</i></span>),
       у параболы три (<span class="math"><i>a</i></span>, <span class="math"><i>b</i></span>, <span class="math"><i>c</i></span>),
-      у гиперболы один (<span class="math"><i>k</i></span>), у корня два (сдвиги <span class="math"><i>c</i></span> и <span class="math"><i>d</i></span>).
-      Выбери семейство и подвигай ползунки — рядом тренажёр объясняет, что именно видно по формуле.
+      у корня два (сдвиги <span class="math"><i>c</i></span> и <span class="math"><i>d</i></span>).
+      У гиперболы три ползунка. Меняй <span class="math"><i>k</i></span>, чтобы увидеть, как меняются ветви.
+      Сдвигай график по горизонтали с помощью <span class="math"><i>a</i></span>, по вертикали — с помощью <span class="math"><i>b</i></span>.
       У параболы вдобавок есть вершина и игра «угадай до построения»: она самая хитрая, поэтому разобрана подробнее.</p>
     <div class="chips" id="m2-chips">
       <button class="btn picked" data-k="lin">Прямая</button>
@@ -557,7 +558,7 @@ nav.tabs button .n{display:none}
           <div class="slbox">
             <label><span class="math"><i>a</i></span> — число в знаменателе, сдвиг вбок <span class="slval" id="ch-aval"></span></label>
             <input type="range" id="ch-a" min="-4" max="4" step="1" value="0">
-            <div class="note">Знаменатель <span class="math"><i>x</i> \u2212 <i>a</i></span> обращается в ноль при <span class="math"><i>x</i> = <i>a</i></span> — там вертикальная асимптота.</div>
+            <div class="note" data-i18n="constructor.hyperbola.denominator">Знаменатель <span class="math"><i>x</i> − <i>a</i></span> обращается в ноль при <span class="math"><i>x</i> = <i>a</i></span> — там вертикальная асимптота.</div>
           </div>
           <div class="slbox">
             <label><span class="math"><i>b</i></span> — сдвиг вверх-вниз <span class="slval" id="ch-bval"></span></label>
