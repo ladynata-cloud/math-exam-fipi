@@ -175,7 +175,17 @@ async function generatedJourney(page,width,seen){
  return coverage;
 }
 async function completeKnownLinearStep(panel){
- const step=panel.locator('.step.active');await step.getByRole('textbox',{name:'Число перед x после сложения',exact:true}).fill('2');await step.getByRole('textbox',{name:'Число справа после сложения',exact:true}).fill('20');await step.getByRole('button',{name:'Проверить',exact:true}).click();
+ const step=panel.locator('.step.active');
+ const coefficient=step.getByRole('textbox',{name:'Число перед x после сложения',exact:true});
+ const constant=step.getByRole('textbox',{name:'Число справа после сложения',exact:true});
+ // The new step focuses its first input asynchronously. Wait for that focus
+ // before typing, just as in the exam journey, so it cannot steal the second entry.
+ await panel.page().waitForFunction(input=>input===document.activeElement,await coefficient.elementHandle());
+ await coefficient.fill('2');
+ await constant.fill('20');
+ assert.equal(await coefficient.inputValue(),'2');
+ assert.equal(await constant.inputValue(),'20');
+ await step.getByRole('button',{name:'Проверить',exact:true}).click();
 }
 async function completedStepJourney(page,url,width){
  for(const useBeforeFinish of[true,false]){
