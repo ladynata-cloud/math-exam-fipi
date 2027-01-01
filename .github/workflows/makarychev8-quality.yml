@@ -5,6 +5,16 @@ on:
       - 'school/makarychev8/**'
       - 'school/peterson6/math.js'
       - 'trainers/makarychev8.html'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
+      - 'learning/site-return.js'
+      - 'assets/course-examples.css'
+      - 'assets/course-examples-data.js'
+      - 'assets/course-examples.js'
+      - 'assets/download-panel.css'
+      - 'assets/download-adaptation.css'
+      - 'assets/download-adaptation.js'
       - '.github/workflows/makarychev8-quality.yml'
   push:
     branches: [main]
@@ -12,6 +22,16 @@ on:
       - 'school/makarychev8/**'
       - 'school/peterson6/math.js'
       - 'trainers/makarychev8.html'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
+      - 'learning/site-return.js'
+      - 'assets/course-examples.css'
+      - 'assets/course-examples-data.js'
+      - 'assets/course-examples.js'
+      - 'assets/download-panel.css'
+      - 'assets/download-adaptation.css'
+      - 'assets/download-adaptation.js'
 permissions:
   contents: read
 jobs:

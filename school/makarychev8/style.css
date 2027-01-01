@@ -35,15 +35,16 @@
  .lesson-page .lesson-layout{gap:14px}
  .lesson-page .side details{margin:0 0 8px}
 }
-/* Keep the stacked tablet lesson header compact without shrinking its mathematics. */
+/* Keep the complete condition and source diagram in the first tablet screen.
+   Reclaim vertical whitespace rather than shrinking text or plotted mathematics. */
 @media(min-width:601px) and (max-width:900px){
- body:has(.lesson-page) .topbar{padding-block:16px}
- main.lesson-page{padding-top:18px}
+ body:has(.lesson-page) .topbar{padding-block:10px}
+ main.lesson-page{padding-top:12px}
  .lesson-page .breadcrumb{margin-bottom:8px}
  .lesson-page>.eyebrow{margin:6px 0}
  .lesson-page .lesson-title{margin:6px 0 10px}
  .lesson-page .side summary{padding:6px 0}
- .lesson-page .problem{padding-block:24px}
+ .lesson-page .problem{padding-block:16px}
  .lesson-page .source-note{margin:6px 0}
  .lesson-page .problem .prompt{margin:12px 0 18px}
 }
@@ -107,3 +108,13 @@
 .m8-exercise-formula math{width:max-content;max-width:none;font-size:1.05em;text-align:left}
 .m8-exercise-formula:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .task-graphs .values-table{width:100%;table-layout:fixed}.task-graphs .values-table td{overflow-wrap:anywhere}
+/* Keep the condition and plot together below the shared site header.
+   Preserve the size of text, axes, labels and touch controls. */
+@media (min-width: 601px) and (max-width: 1100px) {
+ body:has(.lesson-page #task-graph) .topbar { padding-block: 8px; gap: 8px; }
+ main.lesson-page:has(#task-graph) { padding-top: 10px; }
+ .lesson-page:has(#task-graph) .lesson-layout { gap: 8px; }
+ .lesson-page:has(#task-graph) .lesson-title { margin-block: 4px 8px; }
+ .lesson-page .problem:has(#task-graph) { padding-top: 14px; }
+ .lesson-page .problem:has(#task-graph) .prompt { margin-block: 8px 12px; line-height: 1.6; }
+}
