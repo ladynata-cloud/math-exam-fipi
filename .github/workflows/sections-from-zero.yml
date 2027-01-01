@@ -354,3 +354,4 @@ jobs:
           if-no-files-found: error
           retention-days: 7
       - run: git diff --check
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

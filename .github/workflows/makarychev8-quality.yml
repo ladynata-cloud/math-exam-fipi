@@ -278,3 +278,4 @@ jobs:
           name: makarychev8-browser
           path: artifacts/makarychev8/
           if-no-files-found: ignore
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

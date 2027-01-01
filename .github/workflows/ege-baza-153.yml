@@ -49,3 +49,4 @@ jobs:
           name: ege-153-evidence
           path: artifacts/
           retention-days: 14
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

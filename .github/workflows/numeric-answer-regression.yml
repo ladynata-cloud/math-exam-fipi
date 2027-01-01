@@ -25,3 +25,4 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/school-final-test" --ignore-scripts --no-audit --no-fund jsdom@26.1.0
           NODE_PATH="$RUNNER_TEMP/school-final-test/node_modules" node tools/school-final-work.browser-dom.test.cjs
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

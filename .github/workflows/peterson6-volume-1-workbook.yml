@@ -60,3 +60,4 @@ jobs:
           python3 tools/peterson6-workshop-oracle.py
       - name: Verify both classrooms with teacher and pupil in Chromium
         run: node tools/peterson6-complete-board.browser.cjs
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

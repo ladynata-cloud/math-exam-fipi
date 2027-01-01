@@ -95,3 +95,4 @@ jobs:
           path: division-browser-results/
           retention-days: 7
           if-no-files-found: ignore
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

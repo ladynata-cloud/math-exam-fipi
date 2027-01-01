@@ -278,3 +278,4 @@ jobs:
             ${{ runner.temp }}/chapter09-review/geometry-course/textbook/
           retention-days: 7
           if-no-files-found: error
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

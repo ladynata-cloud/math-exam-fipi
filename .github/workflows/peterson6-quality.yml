@@ -120,3 +120,4 @@ jobs:
             ${{ runner.temp }}/peterson-equation-shots
             ${{ runner.temp }}/peterson-entry-shots
           if-no-files-found: ignore
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

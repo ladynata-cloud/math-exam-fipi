@@ -59,3 +59,4 @@ jobs:
           path: artifacts/peterson-helper
           if-no-files-found: ignore
           retention-days: 7
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

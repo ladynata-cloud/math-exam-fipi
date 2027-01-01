@@ -74,3 +74,4 @@ jobs:
           path: ${{ runner.temp }}/vpr-screenshots
           if-no-files-found: ignore
           retention-days: 14
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

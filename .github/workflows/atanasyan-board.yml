@@ -74,3 +74,4 @@ jobs:
           path: ${{ runner.temp }}/atanasyan-board-evidence/
           if-no-files-found: warn
           retention-days: 7
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

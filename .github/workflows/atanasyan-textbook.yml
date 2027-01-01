@@ -415,3 +415,4 @@ jobs:
           path: artifacts/textbook/
           retention-days: 7
           if-no-files-found: error
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.

@@ -45,3 +45,4 @@ jobs:
         with:
           name: trainer-gif-previews
           path: ${{ runner.temp }}/gif-artifacts
+# CI audit 2027-01-01: verification-only candidate; all workflow semantics unchanged.
