@@ -105,12 +105,6 @@ body {background:#f8f7f0}
 .workspace {display:flex;flex-direction:column;min-width:0}
 .workspace>#planimetry {order:1}
 .workspace>.base-support,.workspace>.base-teachers,.workspace>footer {order:2}
-.top .top-links {max-width:none}
-.top .top-links a:nth-child(2) {display:inline-flex}
-.exam-actions a {text-wrap:balance}
-@media(max-width:520px){.exam-heading .exam-actions a:not(:first-child) {padding:9px 5px;font-size:14px}}
-
-.base-count {font-variant-numeric:tabular-nums}
 .workspace {container-type:inline-size}
 @container (max-width:255px) {
   #content,.base-support,.base-footer {overflow-wrap:anywhere}
@@ -119,3 +113,9 @@ body {background:#f8f7f0}
   .exam-heading .exam-intro *,.exam-card .btn {min-width:0;max-width:100%;white-space:normal}
   .exam-card,.quick-ideas a {padding-inline:6px}
 }
+.top .top-links {max-width:none}
+.top .top-links a:nth-child(2) {display:inline-flex}
+.exam-actions a {text-wrap:balance}
+@media(max-width:520px){.exam-heading .exam-actions a:not(:first-child) {padding:9px 5px;font-size:14px}}
+
+.base-count {font-variant-numeric:tabular-nums}
