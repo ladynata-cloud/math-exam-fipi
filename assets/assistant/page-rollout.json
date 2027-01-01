@@ -252,10 +252,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "81a69a55b83b2af80b70a6fc799ed0b9703e83bd62818dbad1709da5262f5d9e",
-      "afterSha256": "48ae777dd0a3b00f1e498c7381da28080d320a16555348a954e0a10a3a1bbd50",
+      "beforeSha256": "38a533780253fab3440e6c99c4f2325c189246a990d74e16427e2609d9d005d3",
+      "afterSha256": "b9c8b479ad59bd4621245f89c797e0b31c6a45f1a0b112d0bee20bde40e09a63",
       "placement": "before-head-close",
-      "sourceSha": "b42f313bcb856186f6819e9a29c0f9993eea00ce"
+      "sourceSha": "79781c0c6ac6080574147f27c9263534dda6ad60"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -12466,6 +12466,22 @@
         "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
       },
       "reason": "Basic EGE catalogue, linked lessons and contrast practice. Both shared navigator scripts remain identical.",
+      "bindingScope": "Only the listed page. No change to other sources or the global baseline."
+    },
+    {
+      "previousSourceSha": "b42f313bcb856186f6819e9a29c0f9993eea00ce",
+      "sourceBaseSha": "79781c0c6ac6080574147f27c9263534dda6ad60",
+      "task": "docs/tasks/EGE_BAZA_DISCOVERY.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "81a69a55b83b2af80b70a6fc799ed0b9703e83bd62818dbad1709da5262f5d9e",
+        "afterSha256": "48ae777dd0a3b00f1e498c7381da28080d320a16555348a954e0a10a3a1bbd50",
+        "placement": "before-head-close",
+        "sourceSha": "b42f313bcb856186f6819e9a29c0f9993eea00ce"
+      },
+      "reason": "Direct full diagnostic link and teacher cabinet shortcut in the basic EGE catalogue. Both shared navigator scripts remain identical.",
       "bindingScope": "Only the listed page. No change to other sources or the global baseline."
     },
     {
