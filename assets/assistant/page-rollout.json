@@ -3564,10 +3564,10 @@
       "sourceSha": "0935478d55f08bb8744fa953ef52313eef81d569"
     },
     "stereo-course/guide/index.html": {
-      "beforeSha256": "669bfa7757030751e3b4c4f1ab1d6f36a4ee4c7cefedcd1875a11efa123de87b",
-      "afterSha256": "297e88aa8dae7a09f1b7ef80e5169acbc5879ebabd0e414b44b744edb3cd29cb",
+      "beforeSha256": "4ec6a12ed87a2ae245ac7f193f2c6e195a5768b754dba316b962472aa6263df2",
+      "afterSha256": "2bf61bc6edd5248143eed08056a9e2dcaf6620c057e83b40f84b0293dcb742e1",
       "placement": "before-head-close",
-      "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      "sourceSha": "7fe324b2467ff6db0b5e7ad20e2e32e586404859"
     },
     "trainers/college-stereometry/sphere/index.html": {
       "beforeSha256": "95b5a95df6150188e2c901c87bf91be8ba3231c9916d110e9d98107ed3449cbe",
@@ -9804,6 +9804,22 @@
       },
       "reason": "Refresh the two asset versions for the phone layout and independent practice in the Atanasyan textbook.",
       "bindingScope": "Only this page. Both navigator scripts and the global baseline are unchanged."
+    },
+    {
+      "previousSourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44",
+      "sourceBaseSha": "7fe324b2467ff6db0b5e7ad20e2e32e586404859",
+      "task": "docs/tasks/STEREO_SECTION_SIDES_20270101.md",
+      "changedPaths": [
+        "stereo-course/guide/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "669bfa7757030751e3b4c4f1ab1d6f36a4ee4c7cefedcd1875a11efa123de87b",
+        "afterSha256": "297e88aa8dae7a09f1b7ef80e5169acbc5879ebabd0e414b44b744edb3cd29cb",
+        "placement": "before-head-close",
+        "sourceSha": "2613a7aca299be81dffc2bf1e6ac40d965584a44"
+      },
+      "reason": "Identify sides of the tetrahedron section by their faces. Retain the existing navigator scripts.",
+      "bindingScope": "Only the stereometry guide. Global base and other routes unchanged."
     },
     {
       "previousSourceSha": "20f427594e805b6cce1328ff50869eb9a88fbeef",
