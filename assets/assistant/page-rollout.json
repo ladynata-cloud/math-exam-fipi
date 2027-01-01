@@ -3376,10 +3376,10 @@
       "placement": "before-head-close"
     },
     "trainers/turing-trainer-modular-v3.html": {
-      "beforeSha256": "331c0a97171a2531c32671dee8f73df155ea0656cce653bc36c91cfe60d34421",
-      "afterSha256": "c8965a547f63d574873b9723ba077851f37cd5dfebace703dc7b09e555943df3",
+      "beforeSha256": "435ab5c0a8a8eb9b9598b4c5e4a0706643c1dca9f26cefb595310fccaee62488",
+      "afterSha256": "49c6b528a066614aca29dbbfcc5bc744f7edf5d634e5b7a3b3a2d54d0de7fcfa",
       "placement": "before-head-close",
-      "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
+      "sourceSha": "11ed8fb2c637d3e0f94d421e79dd1edd43c8209c"
     },
     "trainers/turing-trainer-polish.html": {
       "beforeSha256": "c5b466c9fa4e956e6e0c680a296d96994738a58a8bfd73dfbb0a4b81849f1877",
@@ -12550,6 +12550,22 @@
         "placement": "before-head-close"
       },
       "reason": "Reviewed metadata only. Unchanged lesson body, scripts and public navigator.",
+      "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22",
+      "sourceBaseSha": "11ed8fb2c637d3e0f94d421e79dd1edd43c8209c",
+      "task": "docs/tasks/SEO_PUBLIC_DISCOVERY_20270101.md",
+      "changedPaths": [
+        "trainers/turing-trainer-modular-v3.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "331c0a97171a2531c32671dee8f73df155ea0656cce653bc36c91cfe60d34421",
+        "afterSha256": "c8965a547f63d574873b9723ba077851f37cd5dfebace703dc7b09e555943df3",
+        "placement": "before-head-close",
+        "sourceSha": "8e3d106c6ec87b6737cdb1523a00fbed69222c22"
+      },
+      "reason": "Reviewed responsive CSS only. Unchanged lesson body, scripts and public navigator.",
       "bindingScope": "Only this page. Global base, widget and other routes unchanged."
     }
   ],
