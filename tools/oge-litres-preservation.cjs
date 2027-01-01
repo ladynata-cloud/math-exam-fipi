@@ -1,4 +1,5 @@
 'use strict';
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 
 // Invert just the recorded Litres corrections on the exact full UTF-8 page.
 // A different route, partial update, duplicate or one extra byte must pass
@@ -9,6 +10,7 @@ const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function restoreLitresEdits(file, source) {
   if (!Object.hasOwn(pages, file) || typeof source !== 'string') return source;
+  source = restoreSeoDescription(file, source);
   const rule = pages[file], bytes = Buffer.from(source, 'utf8');
   if (sha256(bytes) !== rule.afterSha256 || bytes.toString('utf8') !== source) return source;
 

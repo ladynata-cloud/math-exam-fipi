@@ -7,6 +7,7 @@ Only explicitly reviewed prompt+geometry fixtures may receive a PASS.
 import argparse, datetime, hashlib, json, math, pathlib, re, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
+from oge_seo_preservation import PAGES as SEO_PAGES, restore_seo_description
 from oge_litres_edits import LITRES, restore_litres_edits
 from oge_video_models_book_context import restore_book_school, verified_context
 from oge_worked_steps_book_context import matches_worked_steps_ui
@@ -53,6 +54,18 @@ TRAINER_ENTRY_PREFIXES = {
 # #1401 also mounts the widget in the constructor header. The three OGE
 # routes still use their original placement. Accept only the served version.
 COLLECTION_WIDGET_SHA = '58b65075d5ebd2fb7c9a923b4bfbe8853acffb5ac909af4f6965368fb76e83d4'
+# bf737e44c36 -> 83900fb2a19. Classroom/notebook activation, geometry
+# header spacing and launcher placement. Reverse whole UTF-8 lines in
+# descending byte order only on the exact current production source.
+LIVE_WIDGET_SHA = 'e348b2a87222f27ccf4ce6ed4d969ae4922991bb159ce7c2530ba69951db3666'
+WIDGET_CHANGES = (
+    (66875, 387, b"    const row = geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');\n"),
+    (64809, 605, b''),
+    (8911, 82, b"  script.src = '/learning/classroom.js';\n"),
+    (8776, 84, b"  style.href = '/learning/classroom.css';\n"),
+    (7770, 27, b"  const lesson = params.get('wl') === '1' || params.get('mode') === 'class';\n"),
+    (5398, 279, b"  const explicit = params.get('wl') === '1' || params.get('mode') === 'class';\n"),
+)
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -84,14 +97,30 @@ def percent_entry_receipt(record):
     file = PERCENT_ROUTE[1:]
     raw = (ROOT / file).read_bytes()
     live = digest(raw)
+    prior = restore_seo_description(file, raw)
     page = record.get('resources', {}).get(PERCENT_ROUTE, {})
     navigation = record.get('publicWayfinding') or {}
     return (isinstance(page, dict) and page.get('status') == 200 and
             page.get('sha256') == navigation.get('servedHtmlSha256') == live and
             record.get('sha256') == record.get('finalHtmlSha256') == live and
             navigation.get('originalHtmlSha256') == PERCENT_WITHOUT_NAV_SHA and
-            live == LITRES[file]['afterSha256'] and live != PERCENT_REVIEWED_SHA and
-            digest(restore_litres_edits(file, raw)) == PERCENT_REVIEWED_SHA)
+            live == SEO_PAGES[file]['after'] and live != PERCENT_REVIEWED_SHA and
+            digest(prior) == LITRES[file]['afterSha256'] and
+            digest(restore_litres_edits(file, prior)) == PERCENT_REVIEWED_SHA)
+
+
+def preceding_widget(raw):
+    if digest(raw) != LIVE_WIDGET_SHA:
+        return raw
+    prior = raw
+    for offset, length, original in WIDGET_CHANGES:
+        prior = prior[:offset] + original + prior[offset + length:]
+    return prior if digest(prior) == COLLECTION_WIDGET_SHA else raw
+
+
+def verified_collection_widget(raw, served_sha):
+    return (served_sha == LIVE_WIDGET_SHA == digest(raw) and
+            digest(preceding_widget(raw)) == COLLECTION_WIDGET_SHA)
 
 
 def without_trainer_entry(record, text):
@@ -103,7 +132,7 @@ def without_trainer_entry(record, text):
     if not labels or not isinstance(source, dict) or not re.fullmatch(r'[a-f0-9]{64}', str(source.get('sha256', ''))):
         return text
     collection = COLLECTION_ENTRIES.get((record['id'], route))
-    if collection and source['sha256'] == COLLECTION_WIDGET_SHA:
+    if collection and source['sha256'] == LIVE_WIDGET_SHA:
         label, reviewed_sha = collection
         # Bind to the served HTML and independently recover the exact
         # collection page that was reviewed before the public teaching edits.
@@ -112,8 +141,14 @@ def without_trainer_entry(record, text):
         if record['id'] == '58':
             html_sha = digest(raw)
             historical = restore_book_school(file, raw)
+        elif record['id'] == '59':
+            html_sha = SEO_PAGES[file]['after']
+            prior = restore_seo_description(file, raw)
+            if digest(prior) != LITRES[file]['afterSha256']:
+                raise ValueError('Unreviewed quadrilateral lesson')
+            historical = restore_litres_edits(file, prior)
         else:
-            html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+            html_sha = reviewed_sha
             historical = restore_litres_edits(file, raw)
         page = record['resources'].get(route, {})
         prefix = label + ' ' + labels + ' '
@@ -123,7 +158,8 @@ def without_trainer_entry(record, text):
                 (record.get('publicWayfinding') or {}).get('servedHtmlSha256') != html_sha or
                 digest(raw) != html_sha or
                 digest(historical) != reviewed_sha or
-                digest((ROOT / 'assets/assistant/navigator-widget.js').read_bytes()) != COLLECTION_WIDGET_SHA or
+                not verified_collection_widget((ROOT / 'assets/assistant/navigator-widget.js').read_bytes(),
+                                               source['sha256']) or
                 not text.startswith(prefix) or text.count(label) != 1):
             raise ValueError('Unexpected standalone OGE collection entry')
         return text[len(prefix):]
@@ -434,6 +470,17 @@ def collection_context_selftest():
         except ValueError:
             return False
     widget = '/assets/assistant/navigator-widget.js'
+    live_widget = (ROOT / widget[1:]).read_bytes()
+    previous = preceding_widget(live_widget)
+    assert digest(previous) == COLLECTION_WIDGET_SHA
+    assert verified_collection_widget(live_widget, LIVE_WIDGET_SHA)
+    assert not verified_collection_widget(live_widget, COLLECTION_WIDGET_SHA)
+    assert not verified_collection_widget(previous, LIVE_WIDGET_SHA)
+    assert not verified_collection_widget(previous, COLLECTION_WIDGET_SHA)
+    for offset, length, original in WIDGET_CHANGES:
+        partial = live_widget[:offset] + original + live_widget[offset + length:]
+        assert not verified_collection_widget(partial, LIVE_WIDGET_SHA)
+        assert not verified_collection_widget(partial, digest(partial))
     for (ident, route), (caption, reviewed_sha) in COLLECTION_ENTRIES.items():
         page_sha = digest((ROOT / route[1:]).read_bytes())
         if ident in ('58', '59'):
@@ -442,7 +489,7 @@ def collection_context_selftest():
             assert page_sha == reviewed_sha
         record = {'id': ident, 'route': route, 'finalPath': route, 'width': 320, 'prefix': '',
                   'resources': {route: {'status': 200, 'sha256': page_sha},
-                                widget: {'status': 200, 'sha256': COLLECTION_WIDGET_SHA}},
+                                widget: {'status': 200, 'sha256': LIVE_WIDGET_SHA}},
                   'publicWayfinding': {'servedHtmlSha256': page_sha}}
         labels = TRAINER_ENTRY_PREFIXES[ident, route]
         prompt = 'Вычислите 1 + 2.'
@@ -456,6 +503,10 @@ def collection_context_selftest():
             stale['resources'][route]['sha256'] = reviewed_sha
             assert not accepted(stale, visible)
         stale_widget = copy.deepcopy(record)
+        stale_widget['resources'][widget]['sha256'] = COLLECTION_WIDGET_SHA
+        assert not accepted(stale_widget, visible), 'Reject the previously reviewed widget'
+        stale_widget['resources'][widget]['sha256'] = '6243cf114c85b9e191562937acfcd6075b3159ad03eb9cb53ff2935453e16a5c'
+        assert not accepted(stale_widget, visible), 'Reject the intermediate notebook revision'
         stale_widget['resources'][widget]['sha256'] = '835299938d884e41abd340e6be62727a49f540f9efe05e600ff4526f3311cd26'
         assert not accepted(stale_widget, visible), 'Reject the widget before the teacher constructor'
         stale_widget['resources'][widget]['sha256'] = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'

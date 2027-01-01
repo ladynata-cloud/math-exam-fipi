@@ -1,4 +1,5 @@
 'use strict';
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 const {createHash} = require('node:crypto');
 const {pages, assets} = require('../scripts/oge-book-edition/online-school.json');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -7,6 +8,7 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 // disjoint ranges from the end so earlier offsets cannot move. Never return
 // a partial reconstruction to the independent historical checks.
 function restoreBookSchool(file, source) {
+  source = restoreSeoDescription(file, source);
   const records = file.endsWith('.js') ? assets : pages;
   if (!Object.hasOwn(records, file)) return source;
   const {before, after, changes} = records[file];
