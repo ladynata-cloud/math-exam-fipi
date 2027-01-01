@@ -109,6 +109,37 @@ async function retainedProgress(page, width) {
   console.log('PASS retained result, next/previous reload and single credit at ' + width + 'px');
 }
 
+async function examModeAndSign(page,width) {
+  await initialScreen(page);
+  assert.equal(await page.locator('#examFormat').isVisible(),false);
+  await page.locator('#settings > summary').click();
+  await page.locator('#examFormat').check();
+  await noOverflow(page,width+'px notation setting');
+  await page.locator('#settings > summary').click();
+  assert.ok(await page.locator('#formatHint').isVisible());
+  await page.locator('#ans').fill('31/50');
+  await page.locator('#check').click();
+  assert.match(await page.locator('#mark').innerText(),/по модулю верно.*знак/);
+  assert.equal(await state(page,'currentRecord().wrongAttempts'),1);
+  await page.locator('#ans').fill('-62/100');
+  await page.locator('#check').click();
+  assert.match(await page.locator('#mark').innerText(),/Значение верно.*бланка/);
+  assert.equal(await state(page,'currentRecord().wrongAttempts'),1);
+  assert.equal(await state(page,'answeredCur'),false);
+  assert.equal(await state(page,'streak'),0);
+  await noOverflow(page,width+'px notation feedback');
+  await page.locator('#ans').fill('-0,62');
+  await page.locator('#check').click();
+  assert.equal(await state(page,'currentRecord().status'),'solved-retry');
+  assert.equal(await state(page,'streak'),1);
+  await page.locator('#ans').press('Enter');
+  assert.equal(await state(page,'pos'),1);
+  assert.ok(await page.locator('#formatHint').isVisible());
+  await page.reload();
+  await page.locator('#ans').waitFor();
+  assert.equal(await state(page,'examFormatActive()'),false);
+  assert.equal(await state(page,'streak'),1);
+}
 async function run() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -371,6 +402,22 @@ async function run() {
     await offlineContext.close();
     console.log('PASS standalone HTML with the network disabled');
 
+    for(const width of [320,1280]){
+      const notationContext=await browser.newContext({viewport:{width,height:900}});
+      const notation=await notationContext.newPage();watch(notation);
+      await notation.goto(origin+trainerPath);
+      await examModeAndSign(notation,width);
+      await notation.goto(origin+trainerPath+'?board=1');
+      assert.equal(await notation.locator('#examFormat').count(),0,'Shared board has no personal notation mode');
+      assert.equal(await state(notation,'examFormatActive()'),false);
+      await notationContext.close();
+    }
+    const downloadContext=await browser.newContext({viewport:{width:360,height:800},offline:true});
+    const download=await downloadContext.newPage();watch(download);
+    await download.goto(pathToFileURL(path.join(root,'downloads/trainers/oge-task6-fractions/oge-task6-fractions.html')).href);
+    await examModeAndSign(download,360);
+    await downloadContext.close();
+    console.log('PASS opt-in notation, sign error, reload and downloadable HTML');
     assert.deepEqual(errors, [], 'No browser runtime errors');
     assert.deepEqual(requests, [], 'No external dependencies requested');
     await context.close();
