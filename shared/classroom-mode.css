@@ -1,7 +1,7 @@
 [data-class-share][hidden], .mx-issue [hidden],
 html[data-view-mode="class"] :is([data-class-hide],[data-class-share],[data-class-out],.profile-shell,
   .profile-role,#teacher-kit,#jan-ege-2027,.oge-wayfinding,.download-panel,.site-header,.atlas-header,
-  .study-qr,.study-nav,.az-header,.footer-note,.mx-school-nav,.mx-school-return,[data-oge-reader-path],[data-oge-school],
+  .study-qr,.study-nav,.az-header,.footer-note,.mx-school-nav,.mx-school-return,#mx-site-return,[data-mx-return],[data-oge-reader-path],[data-oge-school],
   #mathexam-home-navigation,#maxexam-public-assistant,[data-mathexam-home-link],.profile-clock,
   a[href="/"],a[href^="/lessons/"],a[href^="/pedagogam/"],a[href*="trainer-board.html"],
   a[href*="mathexam-board-"],a[href^="mailto:"],a[href^="https://t.me/"]),
@@ -144,7 +144,7 @@ html[data-view-mode="class"] :is(.mx-classbar,.mx-projection) button:focus-visib
 }
 @media print {
   html[data-view-mode="class"] body > :is(.mx-classbar,.mx-projection) { display:none!important }
-  html[data-projector="on"] body:has(.mx-qr-screen[open]) > :not(.mx-qr-screen) { display:none!important }
+  html[data-projector="on"] body:has(.mx-qr-screen[open] #mx-qr-label) > :not(.mx-qr-screen) { display:none!important }
   html[data-projector="on"] dialog.mx-qr-screen[open] {
     display:block!important; position:static; box-sizing:border-box; margin:0 auto; padding:12mm;
     width:100%; max-width:100%; height:auto; max-height:none; overflow:visible;

@@ -1,13 +1,14 @@
 (() => {
   'use strict';
   const checkOnly = document.documentElement.dataset.hints === 'off';
+  const screen = document.documentElement.dataset.projector === 'on';
   const key = 'ege_prof_part2_recon_v1' + (checkOnly ? '_check' : '');
   const root = document.getElementById('recon');
   const ids = ['14', '15', '16', '17', '19'];
   const probes = ['p1', 'p2'];
   const check = ['w1', 'w2'];
   const query = new URLSearchParams(location.search);
-  const week = query.get('mode') === 'week-check';
+  const week = query.get('mode') === 'week-check' || query.get('week') === '1';
   const direct = query.get('task');
   const labels = {
     14:'№14а · Призма', 15:'№15 · Логарифмы', 16:'№16 · Кредит',
@@ -66,17 +67,39 @@
   let state = fresh();
   let local = true;
   try {
-    const old = JSON.parse(localStorage.getItem(key));
+    const old = screen ? null : JSON.parse(localStorage.getItem(key));
     if (old && Array.isArray(old.bets) && old.cards && ids.includes(old.current)) state = old;
   } catch { local = false; }
   if (!week && ids.includes(direct)) {
     state.current = direct;
     state.page = 'cards';
   }
+  if (!week && document.documentElement.dataset.viewMode === 'class' && query.get('view') === 'mirror') {
+    state.page = 'mirror';
+  }
+  if (screen) window.MathExamProjection = () => {
+    if (week || state.page === 'mirror') {
+      const group = week ? check : probes;
+      const pair = values => group.map(id=>labels[id]+' · '+values[id]).join('\n');
+      return {
+        title:week?'Проверка через неделю':'Две новые задачи',
+        question:pair(support),
+        answer:pair({...paper,p2:'Например, 2, 6, 14, 18. Сумма равна 40. Каждое число даёт остаток 2 при делении на 4. Поэтому произведение соседей делится на 4.'}),
+        url:location.pathname+(week?'?week=1':'?view=mirror')
+      };
+    }
+    if (state.page !== 'cards') return {};
+    const id = state.current;
+    return {
+      title:'Разведка второй части · '+labels[id],question:support[id],
+      answer:paper[id] || 'Например, 1, 5, 7, 11, 16. Сумма равна 40. Соседние суммы равны 6, 12, 18 и 27. Они делятся на 3.',
+      url:location.pathname+'?task='+id
+    };
+  };
   const card = id => (state.cards[id] ??= {stage:0, time:0, hints:0, errors:0, axis:[]});
   const complete = set => set.every(id => card(id).done);
   const save = () => {
-    if (!local) return;
+    if (screen || !local) return;
     try { localStorage.setItem(key, JSON.stringify(state)); }
     catch { local = false; }
   };
@@ -326,6 +349,7 @@
     tick();
     state.page=action;
     const url = new URL(location.href);
+    url.searchParams.delete('view');
     if (action==='cards') url.searchParams.set('task',state.current);
     else url.searchParams.delete('task');
     history.replaceState(null,'',url);

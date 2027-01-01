@@ -68,7 +68,7 @@ async function render() {
   }
   const task = tasks[id];
   const label = id === 'oge25' ? 'ОГЭ № 25' : id === 'base21' ? 'ЕГЭ · база № 21' : 'ЕГЭ · профиль № ' + id;
-  const title = label + ' · ' + task.topic + (later ? ' · контрольная задача' : '');
+  const title = label.replace(' · ',' ') + ' · ' + task.topic + (later ? ' · контрольная задача' : '');
   document.title = title;
   $('#label').textContent = label;
   $('h1').textContent = task.topic;
