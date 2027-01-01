@@ -251,10 +251,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/index.html": {
-      "beforeSha256": "28f3d2820143a3ddf5fd96339bc4233e9404aaefacad561278662498be14ddeb",
-      "afterSha256": "75c271fc24e7b0f821a21686003499fafc5845efdf52e04f6a0ca34b0c57c513",
+      "beforeSha256": "c94a42dfe82e6f22985e0b543df7f06f1127e25ecb352d4878f8d90dbaa8e5d1",
+      "afterSha256": "687f426df31e98d5e4612cc6942ca3ce6ae982571e5fec52fc7ead1a2115a7e3",
       "placement": "before-head-close",
-      "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
+      "sourceSha": "a776b2742a40e191880f71542927406f241d9418"
     },
     "ege-baza/labs/index.html": {
       "beforeSha256": "736645083dddfef4acae86a6de986faefea95f39b505f8615516ad3b2c5ea2c2",
@@ -262,16 +262,16 @@
       "placement": "before-head-close"
     },
     "ege-baza/path/index.html": {
-      "beforeSha256": "049959fa7e2eef1718ea38355d58f06fef580a3c3ca11500596afefeb8f54116",
-      "afterSha256": "56b82dd09189ed01f16e69e2c20122c94f27b0f1a5eb2c3dd39eccd95362c38f",
-      "sourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+      "beforeSha256": "1310b7378430084b90e84197c8027dc1ab7c8ee5af32c72f8d9ec61690bd8576",
+      "afterSha256": "a2869a38318b17fd6214f4354d3327622f6ff925b2e5ae254e46ee4bacc9edc7",
+      "sourceSha": "a776b2742a40e191880f71542927406f241d9418",
       "placement": "before-head-close"
     },
     "ege-baza/percent/index.html": {
-      "beforeSha256": "2bca8f99180e8c457470cbf2c94d3a65b355ef19e5e988f965a7f8caf1624e1f",
-      "afterSha256": "975fc88a8e529aff8d64ce5d6bcc5f323003c76f9383211b0b32073280328690",
+      "beforeSha256": "8943a3c61ba93917bbea548b3c90147e94135c8754c7220e10223ccd422f3f9f",
+      "afterSha256": "02f71cb0396b477f364d2337844d3194ec87adf45a2cd3687974ede88211ff71",
       "placement": "before-head-close",
-      "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      "sourceSha": "a776b2742a40e191880f71542927406f241d9418"
     },
     "ege-baza/reasoning/index.html": {
       "beforeSha256": "deb9ff1291a57b82b976851885926622898eaea90060bd4e2ecaaf54f4ac9f8f",
@@ -305,10 +305,10 @@
       "placement": "before-head-close"
     },
     "ege-baza/work-rate/index.html": {
-      "beforeSha256": "274f3e19cc74be1046d22f08c3d46219ca9c71a5a7573ba614915f26d3521e09",
-      "afterSha256": "668ef93affa1dc226666c89370416351a7022772b7c3d273d9ff46af8e67fb97",
+      "beforeSha256": "f8ab778db6bd944cee24bb439c08167c62873d734a954eba1190e7b53cc2b751",
+      "afterSha256": "2e950aa1f58fa15729eeb8d5b58cdabd53ab1a6d028383ccb91bf84df9ed273a",
       "placement": "before-head-close",
-      "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      "sourceSha": "a776b2742a40e191880f71542927406f241d9418"
     },
     "ege-profil/atanasyan-10-11/index.html": {
       "beforeSha256": "4c01a58c511e833c98adbf284f3202e5f97a94135d12c91b8e8aead33b244780",
@@ -12343,6 +12343,70 @@
       },
       "reason": "VPR 2027 direct start, offline check, lesson experiments and notebook review. Existing public navigator pair preserved.",
       "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62",
+      "sourceBaseSha": "a776b2742a40e191880f71542927406f241d9418",
+      "task": "docs/tasks/EGE_BAZA_DISCOVERY.md",
+      "changedPaths": [
+        "ege-baza/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "28f3d2820143a3ddf5fd96339bc4233e9404aaefacad561278662498be14ddeb",
+        "afterSha256": "75c271fc24e7b0f821a21686003499fafc5845efdf52e04f6a0ca34b0c57c513",
+        "placement": "before-head-close",
+        "sourceSha": "ea481fac344dba0a2c3fec748a9f9f4b9501bb62"
+      },
+      "reason": "Basic EGE catalogue, linked lessons and contrast practice. Both shared navigator scripts remain identical.",
+      "bindingScope": "Only the listed page. No change to other sources or the global baseline."
+    },
+    {
+      "previousSourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+      "sourceBaseSha": "a776b2742a40e191880f71542927406f241d9418",
+      "task": "docs/tasks/EGE_BAZA_DISCOVERY.md",
+      "changedPaths": [
+        "ege-baza/path/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "049959fa7e2eef1718ea38355d58f06fef580a3c3ca11500596afefeb8f54116",
+        "afterSha256": "56b82dd09189ed01f16e69e2c20122c94f27b0f1a5eb2c3dd39eccd95362c38f",
+        "sourceSha": "1200e788f8ef11fac3140fed33f46502ee3c5975",
+        "placement": "before-head-close"
+      },
+      "reason": "Basic EGE catalogue, linked lessons and contrast practice. Both shared navigator scripts remain identical.",
+      "bindingScope": "Only the listed page. No change to other sources or the global baseline."
+    },
+    {
+      "previousSourceSha": "82d0b366a08c80078ab08e09362941b40565c160",
+      "sourceBaseSha": "a776b2742a40e191880f71542927406f241d9418",
+      "task": "docs/tasks/EGE_BAZA_DISCOVERY.md",
+      "changedPaths": [
+        "ege-baza/percent/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "2bca8f99180e8c457470cbf2c94d3a65b355ef19e5e988f965a7f8caf1624e1f",
+        "afterSha256": "975fc88a8e529aff8d64ce5d6bcc5f323003c76f9383211b0b32073280328690",
+        "placement": "before-head-close",
+        "sourceSha": "82d0b366a08c80078ab08e09362941b40565c160"
+      },
+      "reason": "Basic EGE catalogue, linked lessons and contrast practice. Both shared navigator scripts remain identical.",
+      "bindingScope": "Only the listed page. No change to other sources or the global baseline."
+    },
+    {
+      "previousSourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15",
+      "sourceBaseSha": "a776b2742a40e191880f71542927406f241d9418",
+      "task": "docs/tasks/EGE_BAZA_DISCOVERY.md",
+      "changedPaths": [
+        "ege-baza/work-rate/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "274f3e19cc74be1046d22f08c3d46219ca9c71a5a7573ba614915f26d3521e09",
+        "afterSha256": "668ef93affa1dc226666c89370416351a7022772b7c3d273d9ff46af8e67fb97",
+        "placement": "before-head-close",
+        "sourceSha": "6faf3cf3c16347b299327563a46356d5d8390f15"
+      },
+      "reason": "Basic EGE catalogue, linked lessons and contrast practice. Both shared navigator scripts remain identical.",
+      "bindingScope": "Only the listed page. No change to other sources or the global baseline."
     }
   ],
   "coverageUpdates": [
