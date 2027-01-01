@@ -112,6 +112,7 @@ async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
 async function checkRootSelection(page, origin, javaScriptEnabled) {
   const entry = origin + '/ege-profil/trigonometry/';
   await page.goto(origin + '/pedagogam/');
+  await page.locator('#library-guides > summary').click();
   await page.getByRole('link', {name: 'ЕГЭ №13. Отбор корней на окружности', exact: true}).click();
   assert.equal(page.url(), entry);
   assert.match(await page.title(), /ЕГЭ №13.*отбор корней/);

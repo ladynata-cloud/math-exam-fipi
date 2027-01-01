@@ -63,6 +63,8 @@ const server = http.createServer((req, res) => {
       await teacherEntry.click();
       await page.waitForURL(origin + '/pedagogam/');
       assert(await page.locator('h1').isVisible(), 'teacher hub heading visible');
+      assert(await page.locator('#lesson-catalog').isVisible(), 'teacher catalog on the first screen');
+      await page.locator('#library-tools > summary').click();
       assert(await page.locator('#materialy').isVisible(), 'teacher materials catalog visible');
       console.log('TEACHER_MENU_BROWSER_PASS', width);
       for (const file of sample) {

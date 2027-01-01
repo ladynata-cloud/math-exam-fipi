@@ -143,6 +143,10 @@ for (const item of catalogue) {
     }
     if(inTeacherWorkshop){
       assert.equal(await host.evaluate(element=>element.parentElement?.matches('main.workshop-school .hero header.md-head')),true,'The teacher navigator belongs to the workshop header');
+      for (const group of ['tools','creator']) {
+        const shelf = page.locator('#library-' + group);
+        if (!(await shelf.evaluate(el => el.open))) await shelf.locator(':scope > summary').click();
+      }
       await page.locator('.md-feature a[href="#materialy-webcoding"]').waitFor({state:'visible'});
       await page.locator('#md-hint').waitFor({state:'visible'});
     } else assert.equal(await host.evaluate((element,guide)=>guide

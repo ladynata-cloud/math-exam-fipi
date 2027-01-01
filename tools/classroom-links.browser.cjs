@@ -44,7 +44,7 @@ async function check(browser) {
   await tab.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await tab.goto(teacher + '?utm_source=diary');
   await tab.locator('a[href="#na-urok"]').click();
-  for (const [grade,count] of [['5-6',2],['7-8',3],['9',3],['10-11',1],['',4]]) {
+  for (const [grade,count] of [['5-6',2],['7-8',1],['9',1],['10-11',1],['',4]]) {
     const button = tab.locator('[data-lesson-grade="'+grade+'"]');
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');

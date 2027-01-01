@@ -27,8 +27,9 @@ async function verifyDeepSeekCourse(browser,artifactDir){
   try{
     for(const width of [320,390,1280]){
       await page.setViewportSize({width,height:900});
-      // The workshop prioritizes both learning routes above the ready-material catalog.
+      // Both course routes live on the teaching resources shelf.
       await page.goto(origin+'/pedagogam/',{waitUntil:'domcontentloaded'});
+      await page.locator('#library-creator > summary').click();
       check(await page.locator('#school-title').isVisible(),'Workshop heading '+width);
       for(const fragment of ['start-a','start-b']){
         const entry=page.locator('#teacher-workshop a[href="'+route+'#'+fragment+'"]');
@@ -40,6 +41,7 @@ async function verifyDeepSeekCourse(browser,artifactDir){
         await page.waitForURL(origin+route+'#'+fragment);
         check(await page.locator('#'+fragment).isVisible(),'Correct route target '+fragment);
         await page.goto(origin+'/pedagogam/',{waitUntil:'domcontentloaded'});
+        await page.locator('#library-creator > summary').click();
       }
       const response=await page.goto(origin+route,{waitUntil:'load'});
       check(response&&response.ok(),'Course HTTP status');
@@ -105,6 +107,7 @@ async function verifyDeepSeekCourse(browser,artifactDir){
     for(const entry of ['/pedagogam/','/pedagogam/50-trenazherov/','/pedagogam/kak-skachat-i-adaptirovat-trenazher/']){
       const response=await page.goto(origin+entry,{waitUntil:'domcontentloaded'});
       check(response&&response.ok(),'Entry page '+entry);
+      if(entry==='/pedagogam/')await page.locator('#library-creator > summary').click();
       // Check the course entry in the page, independently of the collapsed site menu.
       const link=page.locator('main a[href="'+route+'"]').first();
       check(await link.isVisible(),'Visible course entry '+entry);

@@ -289,11 +289,12 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await journey('teaching',async()=>{
       await tab.goto(origin+teacher);
       await visible('#mx-school-query');
+      await one('#library-tools > summary').click();
       assert.equal(await one('.work-map a:visible').count(),4);
       await check('teacher');
       await one('.work-map a[href="#lesson-board"]').click();
-      assert.equal(await one('#lesson-board a[href="/trainers/group-board.html"]').count(),1);
-      assert.equal(await one('#lesson-board a[href="/trainers/trainer-board.html"]').count(),1);
+      assert.equal(await one('#shared-board a[href="/trainers/group-board.html"]').count(),1);
+      assert.equal(await one('#shared-board a[href="/trainers/trainer-board.html"]').count(),1);
       await one('#mx-school-query').fill('хочу создать свой тренажёр');
       await one('#mx-school-query').press('Enter');
       const found=one('#mx-school-answer a').first();

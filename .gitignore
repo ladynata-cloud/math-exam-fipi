@@ -1,4 +1,6 @@
 *.pdf
+!/pedagogam/ponimanie/*.pdf
+!/pedagogam/materialy/*/4-varianta/*.pdf
 !/books/ponimanie/teacher.pdf
 !/books/ponimanie/pupils.pdf
 !/books/ponimanie/exam/*-pupils.pdf
