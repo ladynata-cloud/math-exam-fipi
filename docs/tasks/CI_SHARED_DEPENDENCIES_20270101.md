@@ -8,7 +8,7 @@
 
 ## Why
 
-Shared assets affected separate browser gates on the January 1 failure wave without always triggering them when edited in isolation. #1441 fixed four observed gaps and a Vilenkin state synchronization race. A read-only review of all 134 workflow definitions and exact current test entry pages found additional omissions. The point is to run existing relevant gates before release, not increase CI indiscriminately or make red tests green by weakening them.
+Shared assets affected separate browser gates on the January 1 failure wave without always triggering them when edited in isolation. #1441 fixed four observed gaps and a Vilenkin state synchronization race. A read-only review of all 134 workflow definitions and exact current test entry pages found additional omissions. The School journey exact-composition workflow is intentionally left unchanged: its gate is pinned to historical PR #749 and a staging branch, not a general current-main gate. The point is to run existing relevant gates before release, not increase CI indiscriminately or make red tests green by weakening them.
 
 Evidence at the base:
 
@@ -21,7 +21,7 @@ Evidence at the base:
 
 ## Acceptance
 
-1. Exactly 11 existing workflow YAML files and this task specification change; only previously absent positive path entries inside existing path filters are added. No workflow/job/step/permission/concurrency/timeouts or runtime content changes.
+1. Exactly 10 existing workflow YAML files and this task specification change; only previously absent positive path entries inside existing path filters are added. No workflow/job/step/permission/concurrency/timeouts or runtime content changes.
 2. Parse before and after YAML, verify all non-trigger configuration and event sets exactly identical, every original path retained in order, no duplicates, and added paths match the actual assets.
 3. All original applicable GitHub Actions workflows on exact candidate must complete successfully. No forced merge, skipped required check, disabled TLS or test weakening. Record conditional skips honestly.
 4. Confirm exact current main/head and the base-to-merge file set, blobs and tree, then confirm deployment and post-release checks.
