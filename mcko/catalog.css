@@ -6,8 +6,9 @@ nav,.parts,.links,.grade-head {display:flex;align-items:center;flex-wrap:wrap;ga
 header nav {padding:15px 0;gap:22px;font-size:.94rem}
 header a {text-decoration:none}
 header a:hover,header a[aria-current] {text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-header a:first-child {margin-right:auto;font-size:1.22rem;font-weight:800;letter-spacing:-.03em}
-header span {display:inline-grid;place-items:center;width:33px;height:33px;background:#153e34;color:white;border-radius:9px;font-family:Georgia,serif;vertical-align:middle}
+header nav > :first-child {margin-right:auto}
+header a[href="/"] {font-size:1.22rem;font-weight:800;letter-spacing:-.03em}
+header a[href="/"] > span {display:inline-grid;place-items:center;width:33px;height:33px;background:#153e34;color:white;border-radius:9px;font-family:Georgia,serif;vertical-align:middle}
 a {color:#1d624a;text-underline-offset:.2em}
 h1,h2,h3,h4 {line-height:1.18;letter-spacing:-.025em}
 h1 {font-size:clamp(1.65rem,4.4vw,3rem);letter-spacing:-.042em;margin:10px 0}
@@ -99,15 +100,15 @@ footer {padding:22px 0 120px;font-size:.9rem}
 }
 @media(max-width:460px) {
   header nav {font-size:.8rem;gap:8px}
-  header a:first-child {font-size:.98rem}
-  header span {width:24px;height:24px;font-size:.9rem;border-radius:6px}
+  header a[href="/"] {font-size:.98rem}
+  header a[href="/"] > span {width:24px;height:24px;font-size:.9rem;border-radius:6px}
   #catalog p {font-size:.93rem}
   #catalog .meta {font-size:.86rem}
   .tracks .run span {font-size:.8rem}
   .exam .actions a {width:100%;text-align:center}
 }
 @media(max-width:350px) {
-  header span {display:none}
+  header a[href="/"] > span {display:none}
   .intro nav {gap:4px}
   #controls button {padding:8px 5px;font-size:.81rem}
 }

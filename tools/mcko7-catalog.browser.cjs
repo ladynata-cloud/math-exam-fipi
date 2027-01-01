@@ -20,6 +20,14 @@ const origin = process.env.MCKO_ORIGIN || 'http://localhost:8183';
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({width, height: 850});
       await page.click('a[href="#class7"]');
+      // The shared Back button can wrap the brand in a span after page load.
+      const home = await page.locator('header a[href="/"]').boundingBox();
+      const next = await page.locator('header a[href="/trainers/#vpr"]').boundingBox();
+      const nav = await page.locator('header nav[aria-label="Разделы"]').boundingBox();
+      assert.ok(home && home.width >= 70 && home.x + home.width <= next.x,
+        'Logo and section links are separate at ' + width);
+      assert.ok(home.y >= nav.y && home.y + home.height <= nav.y + nav.height,
+        'Logo is contained in the header at ' + width);
       assert.equal(await page.locator('#catalog iframe').count(), 0);
       assert.equal(await page.locator('.exam a:visible').count(), 2);
       if (process.env.MCKO_SHOTS) {
