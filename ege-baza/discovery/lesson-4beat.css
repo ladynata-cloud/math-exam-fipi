@@ -47,7 +47,10 @@ output {font-size:1.7em; font-weight:600; min-height:40px}
 .classroom {display:flex; gap:12px; align-items:center; border-top:1px solid var(--line); padding-top:12px}
 .classroom div {flex:none; width:clamp(110px,30vw,165px)}
 @media (max-width:530px){
-  article {gap:10px; border-radius:18px; padding:14px}
+  article {gap:9px; border-radius:18px; padding:14px}
+  article:has(.pad) {gap:7px}
+  article:has(.pad) h1 {font-size:19px}
+  article:has(.pad) .text {min-height:34px}
   .pair button, .pair a {font-size:.88em}
   .row {font-size:.83em}
 }

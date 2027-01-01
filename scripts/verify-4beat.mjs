@@ -11,8 +11,11 @@ const options = new Set(process.argv.slice(2));
 const require = createRequire(import.meta.url);
 const QR = require('../learning/qr.js');
 const positions = Object.keys(routes).map(Number);
+const course = readFileSync(new URL('../ege-baza/index.html',import.meta.url),'utf8');
 const base = new URL('../ege-baza/discovery/', import.meta.url);
 
+const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;')
+  .replaceAll('>','&gt;').replaceAll('"','&quot;');
 function page(n, l) {
   const url = canonical(n);
   const schema = {'@context':'https://schema.org','@graph':[
@@ -45,10 +48,11 @@ main {max-width:730px;margin:auto} a {color:#116251}
 <main id="lesson-4beat-root" data-lesson="${n}">
   <a href="/ege-baza/">← Базовый ЕГЭ</a>
   <h1>${l.title}</h1>
-  <section><h2>Вопрос</h2><p>${l.question}</p></section>
+  <section><h2>Вопрос</h2><p>${escape(l.question)}</p>
+    <p>${l.bets.map(v=>escape(l.unit ? v+' '+l.unit : v)).join(' · ')}</p></section>
   <section><h2>Опыт</h2><details><summary>Проверить рассуждение</summary>
     <p>${l.idea}</p><p>${l.example}</p></details></section>
-  <section><h2>Задача для самостоятельной проверки</h2><p>${l.tasks[0].question}</p>
+  <section><h2>Задача для самостоятельной проверки</h2><p>${escape(l.tasks[0].question)}</p>
     <details><summary>Сверить ответ</summary><p>${String(l.tasks[0].answer).replace('.',',')}</p></details></section>
   <section><h2>Вызов</h2><p>Предложите другу этот вопрос и сравните объяснения.</p>
     <a href="${legacy(n)}">Продолжить занятие в курсе</a></section>
@@ -59,13 +63,31 @@ main {max-width:730px;margin:auto} a {color:#116251}
 `;
 }
 
+// Independent calculations guard against a wrong answer shared by the UI
+// and the evaluator. In #18 the three digit orders come from three sample points.
+const order = (a,exponents) => Number(exponents.map((p,i)=>[a**p,i+1])
+  .sort(([a],[b])=>a-b).map(([,i])=>i).join(''));
+const expected = {
+  1:[Math.floor(370/34),Math.ceil(127/60),8*Math.ceil(53/8)-53],
+  4:[(-6)**2+6,9*8,(25-37)/3],
+  5:[34/40,68/100,80-28], 7:[-2/5,6/8,4*.75], 9:[6*5/2,28*2/8,9*4],
+  11:[72/9,36/4,Math.sqrt(80/5)],12:[7*3,52/4,24*4/3],
+  13:[5*Math.hypot(5,12),6*(6+10),Math.sqrt((136/8)**2-8**2)],
+  14:[2.7+450/9,360/6,20*.04],15:[34800/.87,3600/.8,1500*1.2*.8],
+  16:[4*7,18/3,52/4],17:[(3+Math.sqrt(9+40))/2,(11+Math.sqrt(121-72))/2,4**2-8],
+  18:[order(-.25,[1,2,3,-1]),order(.8,[3,-1,1,2]),order(-5,[2,-1,3,1])],
+  20:[120/(60/30+60/60),(18*2+12*3)/5,(18-2*5)/2],21:[9+6-1,8+5-1-2,11+3]
+};
 assert.equal(positions.length,15);
 assert.deepEqual(Object.keys(lessons), Object.keys(routes));
 for (const n of positions) {
   const l = lessons[n];
+  assert(course.includes(legacy(n)),'Missing original destination '+n);
+  assert(course.includes('discovery/'+n+'/'),'Missing interactive lesson '+n);
   assert.equal(new Set(l.bets).size,4);
   assert(l.bets.includes(l.answer));
   assert.equal(l.tasks.length,3);
+  assert.deepEqual(l.tasks.map(t=>t.answer),expected[n]);
   assert.equal(new Set(l.tasks.map(t=>t.question)).size,3);
   for (const task of l.tasks) {
     const value = String(task.answer).replace('.',',');

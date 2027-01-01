@@ -8,7 +8,7 @@ export const routes = Object.freeze({
 });
 export const legacy = number => '/ege-baza/path/index.html#lesson=' + routes[number];
 export const canonical = number => 'https://mathexam.space/ege-baza/discovery/' + number + '/';
-export const fmt = n => Number(n.toFixed(7)).toString().replace('.', ',').replace('-', '−');
+export const fmt = n => Number(n.toPrecision(12)).toString().replace('.', ',').replace('-', '−');
 export const norm = s => String(s).replace(',', '.').replace('−', '-');
 export const valid = s => /^-?\d+(\.\d+)?$/.test(norm(s));
 export function grade(task, input) {
