@@ -39,6 +39,8 @@ def head(name, title, description, script, offline, pupil=False):
         else (f'<link rel="canonical" href="{PUBLIC}{name}">')
     )
     nav = NAV if not (pupil or offline) else ""
+    if pupil and not offline:
+        nav = '<script defer src="/learning/site-return.js"></script>\n'
     qr_path = "qr.js" if offline else "/ege-profil/qr.js"
     qr = f'<script defer src="{qr_path}"></script>' if script == "board" else ""
     return f'''<!doctype html>

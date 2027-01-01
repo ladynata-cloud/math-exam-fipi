@@ -55,7 +55,7 @@ textarea::placeholder{color:#53696f;opacity:1}
 :host([data-oge-inline]) .launcher{position:static;width:44px;height:44px;min-height:44px;padding:7px;box-shadow:none}
 :host([data-oge-inline]) .panel{bottom:12px;max-height:calc(100dvh - 24px)}
 :host([data-oge-inline="bar"]){display:block;position:relative;z-index:2147482000;width:100%;height:0;flex:0 0 0}
-:host([data-oge-inline="bar"]) .launcher{position:absolute;top:6px;left:6px;right:auto;bottom:auto}
+:host([data-oge-inline="bar"]) .launcher{position:absolute;top:6px;right:6px;left:auto;bottom:auto}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media print{.launcher,.panel{display:none!important}}
 

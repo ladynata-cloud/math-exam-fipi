@@ -52,7 +52,7 @@ TRAINER_ENTRY_PREFIXES = {
 # collection links and first tasks at 320, 390 and 1280 px.
 # #1401 also mounts the widget in the constructor header. The three OGE
 # routes still use their original placement. Accept only the served version.
-COLLECTION_WIDGET_SHA = 'e8a2c45bd083f27ea71f5858dfc4f70a98fbc593a90199854e7ad46e7c5b1a34'
+COLLECTION_WIDGET_SHA = '58b65075d5ebd2fb7c9a923b4bfbe8853acffb5ac909af4f6965368fb76e83d4'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -464,6 +464,8 @@ def collection_context_selftest():
         assert not accepted(stale_widget, visible), 'Reject the pre-likbez widget on all three routes'
         stale_widget['resources'][widget]['sha256'] = '7f202c09c1bd4ce3f45efb8f3ce68f2ea448ba978014991583d0c17bb46043eb'
         assert not accepted(stale_widget, visible), 'Reject the widget with preloaded dialogue content'
+        stale_widget['resources'][widget]['sha256'] = 'e8a2c45bd083f27ea71f5858dfc4f70a98fbc593a90199854e7ad46e7c5b1a34'
+        assert not accepted(stale_widget, visible), 'Reject the widget before the site navigation update'
         if ident == '67':
             stale = copy.deepcopy(record)
             old_page = '92c28b210123e6151fab96b6845ac8605e23ccee677d585a2a60e3acecb7e4cf'
