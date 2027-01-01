@@ -298,7 +298,15 @@
       const local = document.createElement('style');
       local.textContent = '.launcher{position:static;display:flex;min-height:44px;width:44px;height:44px;padding:6px;justify-content:center;border-radius:50%;box-shadow:none}.launcher-label{display:none}';
       if (courseHeader) {
-        local.textContent += ':host{display:block;flex:none}';
+        // Keep the accessible name at every width. A full label fits beside
+        // the course links on wider screens.
+        local.textContent += `
+          :host{display:block;flex:none}
+          .launcher-label{display:grid}
+          .launcher-label>span{display:none}
+          @media(max-width:939px){.launcher-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+          @media(min-width:940px){.launcher{width:auto;gap:6px;padding:6px 12px;border-radius:24px}}
+        `;
         if (courseSlot.matches('.geometry-home')) {
           local.textContent += ':host{margin-left:auto}@media(min-width:761px){:host{order:1;margin-left:0}}';
         }
@@ -1022,7 +1030,11 @@
     const direct = document.querySelector('[data-oge-book-entry]:not([hidden])') &&
       ['/trainers/oge-task9-equations.html','/trainers/oge-basics/multiplication-division/quotient-estimate.html'].includes(root.location.pathname);
     if (!geometry && !direct && !lesson) return;
-    const row = geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');
+    // Printed geometry links now lead to a lesson with the book at the end.
+    // Keep its navigator at the start, in the row containing the lesson links.
+    const row = geometry
+      ? document.querySelector('.atlas-strip, .app > .head > div:has(> a.back[data-lesson])')
+      : document.querySelector('nav.oge-wayfinding:not([hidden])');
     if (!row) return;
     const narrow = root.matchMedia('(max-width:600px)');
     const styles = element('style', `
@@ -1031,7 +1043,8 @@
       @media(max-width:350px){
         #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding:has(>a:nth-of-type(3)) > a:not([href="/"]){font-size:14px!important;line-height:1.04!important}
       }
-      #oge-book-step+.bk-course .bk-return:has(>#maxexam-public-assistant[data-oge-inline]) a{width:auto}
+      #maxexam-public-assistant[data-oge-inline="geometry"]{display:flex;flex:0 0 44px;align-items:center}
+      .atlas-strip:has(>#maxexam-public-assistant[data-oge-inline="geometry"]){padding-right:4px}
     `);
     const update = () => {
       if (!narrow.matches && !host.hasAttribute('data-oge-inline')) return;

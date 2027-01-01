@@ -90,6 +90,30 @@ for (const item of catalogue) {
         ['trainers/oge-task9-equations.html','trainers/oge-basics/multiplication-division/quotient-estimate.html'].includes(filename))){
       assert.equal(book,bookGeometry?'geometry':'bar',filename+' joins the mobile book row');
     }
+    const courseSlot = {
+      'geometry-course/index.html': 'header.geometry-home',
+      'ege-baza/index.html': 'header.top',
+      'stereo-course/index.html': viewport.width <= 600 ? 'header.topbar .toplinks' : null
+    }[filename];
+    if (courseSlot) {
+      assert.equal(book, filename==='stereo-course/index.html' ? 'stereo' : null);
+      assert.ok(box.width>=44 && box.height>=44 && box.height<=56);
+      if(viewport.width<940) assert.ok(box.width<=56);
+      else assert.ok(await launcher.locator('.launcher-label strong').evaluate(el=>
+        el.getBoundingClientRect().width>60 && getComputedStyle(el.parentElement).clipPath==='none'));
+      assert.ok(await host.evaluate((el,slot)=>{
+        const button=el.shadowRoot.querySelector('.launcher');
+        const b=button.getBoundingClientRect(), row=el.parentElement.getBoundingClientRect();
+        if(!el.parentElement.matches(slot)||getComputedStyle(button).position!=='static'||
+           b.top<row.top-1||b.bottom>row.bottom+1||document.documentElement.scrollWidth>innerWidth+1||
+           document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)!==el)return false;
+        return [...el.closest('header').querySelectorAll('a,button')].every(link=>{
+          const r=link.getBoundingClientRect();
+          return !r.width||!r.height||r.left>=b.right||r.right<=b.left||r.top>=b.bottom||r.bottom<=b.top;
+        });
+      },courseSlot),filename+' header has a separate, unobstructed navigator target');
+      return box;
+    }
     if(book!==null){
       assert.ok(viewport.width<=600);
       assert.equal(book,bookGeometry?'geometry':'bar');
@@ -101,7 +125,10 @@ for (const item of catalogue) {
         const r=row.getBoundingClientRect();
         if(el.dataset.ogeInline==='bar'){
           if(!row.matches('nav.oge-wayfinding')||r.height>58||!document.querySelector('[data-oge-reader-path],[data-oge-book-entry]:not([hidden])'))throw Error('Expected a single OGE navigation row');
-        }else if(!row.matches('#oge-book-step+.bk-course .bk-return')) throw Error('Expected printed geometry controls');
+        }else {
+          if(!document.querySelector('.exam-links > #oge-book-step+.bk-course .bk-return'))throw Error('Missing printed geometry controls after the lesson');
+          if(!row.matches('.atlas-strip, .app > .head > div:has(> a.back[data-lesson])'))throw Error('Expected geometry navigator in the first lesson row');
+        }
         if(b.left<r.left-1||b.right>r.right+1||b.top<r.top-1||b.bottom>r.bottom+1) throw Error('Launcher outside the book row');
         if(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)!==el) throw Error('Book launcher cannot be tapped');
         for(const control of document.querySelectorAll('input,button,select,textarea,a[href],summary')){
