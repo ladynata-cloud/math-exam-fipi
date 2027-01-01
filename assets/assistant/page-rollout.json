@@ -941,10 +941,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/index.html": {
-      "beforeSha256": "6e5bc9d3ba6657d5a7955228ecd71a64e623d2484fee5c09fbec4832e4779956",
-      "afterSha256": "983ff1f2978706cde1e6b895502c93c592a0cd0d6d1e02873b8bfe33757820ff",
+      "beforeSha256": "97942bc62a8dfa44f86924fcbb2bf208fddd31528bc83d546d71ad09cdc20ebb",
+      "afterSha256": "357b63460d30e61b180075450eb2e6e5dae792747a8b7402c9638ed5392bda99",
       "placement": "before-head-close",
-      "sourceSha": "f6e33200169da9dd2acefefff4bfbe925344e85e"
+      "sourceSha": "65e9769719d466e109268be4c7637aed6337d88e"
     },
     "geometry-course/legacy7.html": {
       "beforeSha256": "dbc76b37c3e2163acee2f56342557f7969bf73c9177ca69a2a6d731d145a0065",
