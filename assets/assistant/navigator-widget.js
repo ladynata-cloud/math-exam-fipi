@@ -1005,7 +1005,11 @@
     const direct = document.querySelector('[data-oge-book-entry]:not([hidden])') &&
       ['/trainers/oge-task9-equations.html','/trainers/oge-basics/multiplication-division/quotient-estimate.html'].includes(root.location.pathname);
     if (!geometry && !direct && !lesson) return;
-    const row = geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');
+    // The exam and edition links now follow the exercise. Keep the small
+    // launcher in the lesson controls so it never covers a choice or diagram.
+    const controls = geometry?.closest('.exam-links') &&
+      document.querySelector('.atlas-strip, .app > .head > div:last-child');
+    const row = controls || geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');
     if (!row) return;
     const narrow = root.matchMedia('(max-width:600px)');
     const styles = element('style', `

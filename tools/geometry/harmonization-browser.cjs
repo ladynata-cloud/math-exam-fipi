@@ -123,7 +123,19 @@ async function submit(p,text){await p.locator('#answer').fill(text);await p.loca
   }
   assert.equal(await a.locator('.task-question').innerText(),q);assert((await saved(a,'segments')).repeatedTask);await a.reload();assert((await saved(a,'segments')).repeatedTask);report.state.push('new-topic-repeated-condition');
   await a.locator('[data-stage="1"]').click();await a.locator('.manual-research>summary').click();await a.locator('#geo-board [data-tool="midpoint"]').click();await a.locator('#geo-board .extra-tools>summary').click();for(const id of ['A','B']){await a.locator('#geo-board .point-select').selectOption(id);await a.locator('#geo-board [data-act="select"]').click();}await flush(a);const drawing=(await saved(a,'segments')).drawing;assert.equal(drawing.points.length,3);await a.reload();assert.deepEqual((await saved(a,'segments')).drawing,drawing);report.state.push('manual-drawing-restored');
-  await a.locator('[data-stage="5"]').click();await b.goto(base+'segments.html');await b.locator('[data-stage="5"]').click();await a.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===GeoStore.KEY)throw new DOMException('Quota','QuotaExceededError');return original.call(this,k,v);};});await a.locator('#written').fill('Работа A, оставшаяся при квоте.');await flush(a);await b.locator('#written').fill('Более свежая работа B.');await flush(b);const waiting=a.waitForEvent('download');await a.locator('#export-progress').click();const download=await waiting,json=JSON.parse(fs.readFileSync(await download.path(),'utf8'));assert.equal(json.units.segments.written,'Более свежая работа B.');assert(json.units.segments.recoveries.some(r=>r.written==='Работа A, оставшаяся при квоте.'));assert.equal(await a.locator('#storage-notice').isVisible(),true);report.state.push('quota-export-with-newer-tab');
+  await a.locator('[data-stage="5"]').click();await b.goto(base+'segments.html');await b.locator('[data-stage="5"]').click();await a.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===GeoStore.KEY)throw new DOMException('Quota','QuotaExceededError');return original.call(this,k,v);};});await a.locator('#written').fill('Работа A, оставшаяся при квоте.');await flush(a);await b.locator('#written').fill('Более свежая работа B.');await flush(b);
+  // The compact lesson header keeps the progress action in its menu.
+  const menu=a.getByRole('button',{name:'Меню урока',exact:true});
+  const exportProgress=a.locator('#export-progress');
+  assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  assert(await exportProgress.isHidden());
+  await menu.click();
+  assert.equal(await menu.getAttribute('aria-expanded'),'true');
+  assert(await exportProgress.isVisible());
+  const [download]=await Promise.all([a.waitForEvent('download'),exportProgress.click()]);
+  assert.equal(download.suggestedFilename(),'geometry-progress.json');
+  const json=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+  assert.equal(json.units.segments.written,'Более свежая работа B.');assert(json.units.segments.recoveries.some(r=>r.written==='Работа A, оставшаяся при квоте.'));assert.equal(await a.locator('#storage-notice').isVisible(),true);report.state.push('quota-export-with-newer-tab');
  }catch(e){issue('state scenarios',e);await a.screenshot({path:path.join(OUT,'state-failure.png'),fullPage:true}).catch(()=>{});}finally{await ctx.close();}
  assert.equal(report.consoleErrors.length,0,report.consoleErrors.join('\n'));
  }catch(e){issue('browser runtime',e);}
