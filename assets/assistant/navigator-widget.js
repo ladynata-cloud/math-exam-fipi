@@ -74,6 +74,47 @@
 })();
 // End of online masthead.
 
+// Two existing public exercises share a workspace. The printed editions,
+// embedded boards, other school lessons and self-tests keep their own UI.
+(function () {
+  'use strict';
+  if (!/^https?:$/.test(location.protocol) || window.self !== window.top ||
+      window.MathExamBookEdition || window.MathExamLearning?.managed || window.OgeCourseSharedMode) return;
+  const path = location.pathname.replace(/index\.html$/, '');
+  const school = path === '/school/';
+  if (!school && path !== '/trainers/oge-task15-triangles.html') return;
+  const params = new URLSearchParams(location.search);
+  if (['board','learning','embed','embedded','room','groupLesson','exam','print','offline','preview','selftest','g7-board']
+    .some(key => params.has(key)) || params.get('mode') === 'exam') return;
+
+  const shared = ['projector','class'].includes(params.get('mode')) ||
+    params.get('wl') === '1' || params.get('projector') === '1';
+  if (!school && shared && window.__oge15 && typeof CP !== 'undefined') {
+    // The frozen page exposes its course record adapter before deferred
+    // navigation runs. Detach it before the first classroom interaction.
+    const skip = () => {};
+    Object.assign(CP, {RO:true, readAll:()=>({}), saveRec:skip, solvedOne:skip,
+      finishQuiz:skip, mlog:skip, openTypes:()=>[]});
+    st = loadSt();
+    updStats();
+  }
+  function load() {
+    if (school && location.hash !== '#lesson/v5f-division-column') return;
+    window.removeEventListener('hashchange', load);
+    if (document.querySelector('script[data-mx-workspace]')) return;
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = '/assets/lesson-workspace.css?v=20270102';
+    const script = document.createElement('script');
+    script.dataset.mxWorkspace = school ? 'division' : 'triangle';
+    script.dataset.shared = String(shared);
+    script.src = '/assets/lesson-workspace.js?v=20270102';
+    document.head.append(style, script);
+  }
+  if (school) window.addEventListener('hashchange', load);
+  load();
+})();
+
 /* Frozen course pages share their HTML with printed and offline editions.
    Mount classroom controls only on the public site, outside those editions. */
 (function () {

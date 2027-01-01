@@ -1,3 +1,8 @@
+# 2 января 2027 — общая оболочка двух уроков
+
+- Подтверждена [публикация 3d281342](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/53193250376) с [проверкой десяти маршрутов №1455](https://github.com/ladynata-cloud/math-exam-fipi/pull/1455).
+- [Пилот общей оболочки](tasks/LESSON_SHELL_20270102.md) ограничен онлайн-страницами ОГЭ №15 и деления уголком в пятом классе по Виленкину. Чертёж и тетрадь относятся к заданному примеру. Проверить перенос способа на другие числа предстоит на уроке.
+
 # 2 января 2027 — десять открытий с главной
 
 - На mathexam.space сверены опубликованные [сокращение дробей №1449](https://github.com/ladynata-cloud/math-exam-fipi/pull/1449) и [шесть мастерских №1451](https://github.com/ladynata-cloud/math-exam-fipi/pull/1451). Для мастерских подтверждена [публикация 60c772ac](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/53187810855).

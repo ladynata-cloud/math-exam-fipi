@@ -1,0 +1,259 @@
+/* All rules depend on the mounted lesson. Leaving the route restores the course. */
+body[data-lesson-workspace] {
+  --mx-ink:#183c35; --mx-leaf:#116850; --mx-edge:#d4e1d8; --mx-tint:#e8f3eb;
+  --mx-paper:#fffdf6; --mx-rule:#e5ecda; --mx-muted:#526b62;
+  --mx-page:min(1080px,calc(100% - 36px));
+  --mx-grid:minmax(0,42%) minmax(0,1fr);
+  --mx-title:700 clamp(22px,2.25vw,31px)/1.2 Georgia,serif;
+  --mx-small:600 15px/1.28 system-ui,sans-serif;
+  background:#f4f6f1; color:var(--mx-ink); font:17px/1.5 system-ui,sans-serif;
+}
+body[data-lesson-workspace] :is(.mx-teacher,.mx-tools)[hidden],
+body[data-lesson-workspace] .mx-teacher input[hidden],
+body[data-lesson-workspace] .mx-tools button[hidden],
+body[data-lesson-workspace=triangle].mx-testing #download,
+body[data-lesson-workspace=triangle].mx-testing .mx-more {display:none!important}
+body[data-lesson-workspace] :is(.mx-tools,.mx-teacher) {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+body[data-lesson-workspace] .mx-teacher {border-block:1px solid var(--mx-edge);background:#edf5ee;padding:12px 18px}
+body[data-lesson-workspace] .mx-teacher :is(a,button,input),
+body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools :is(a,button) {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px; min-width:0;
+  max-width:100%; padding:8px 12px; border:1px solid var(--mx-edge)!important;
+  background:#fff!important; color:var(--mx-leaf)!important; border-radius:10px; text-decoration:none;
+  font:var(--mx-small); text-align:center; box-shadow:none; overflow-wrap:anywhere;
+}
+body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools button[aria-expanded=true],
+body[data-lesson-workspace] :is(.mx-tools,.mx-teacher) :is(a,button):hover {background:var(--mx-tint)!important}
+body[data-lesson-workspace] :is(button,input,a,summary,select):focus-visible {outline:3px solid #ac6607;outline-offset:2px}
+body[data-lesson-workspace] :is(.mx-class-note,.mx-copy-status,.mx-independent) {color:var(--mx-muted);font-size:14px}
+body[data-lesson-workspace] .mx-copy-status:empty {display:none}
+body[data-lesson-workspace] :is(.app,.layout) {
+  box-sizing:border-box;max-width:none;width:var(--mx-page);margin:14px auto 26px;
+  padding:0; background:white; border:1px solid var(--mx-edge); border-radius:18px; box-shadow:0 4px 14px #193a3206;
+}
+body[data-lesson-workspace] :is(.head,#main .lesson-head) {
+  display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;
+  padding:14px 22px 10px; margin:0; align-items:center; border:0;
+}
+body[data-lesson-workspace] :is(.head,#main .lesson-head) h1 {
+  color:var(--mx-ink);font:var(--mx-title);letter-spacing:-.018em;margin:0;
+}
+body[data-lesson-workspace] :is(.tabs,#main .mx-modes) {
+  display:flex;flex-wrap:wrap;gap:6px; background:white;
+  padding:0 22px 14px; margin:0; border-bottom:1px solid var(--mx-edge);
+}
+body[data-lesson-workspace] :is(.tabs > .tab,#main .mx-modes .v5q-mode) {
+  flex:0 1 auto; min-width:0; border-radius:9px; border:1px solid transparent!important;
+  font:600 16px/1.25 system-ui,sans-serif; color:#255847!important; background:#eef4ed!important;
+  min-height:44px; padding:8px 17px; margin:0; box-shadow:none;
+}
+body[data-lesson-workspace] :is(.tabs > .active,#main .mx-modes .v5q-mode.is-current),
+body[data-lesson-workspace] :is(#main #check,#main #qCheck,#main #answer-form button,#main [data-cmd=next]) {
+  color:white!important; background:var(--mx-leaf)!important; border-color:var(--mx-leaf)!important;
+}
+body[data-lesson-workspace] :is(.tabs .tab,#main .mx-modes .v5q-mode):hover {border-color:var(--mx-leaf)!important}
+body[data-lesson-workspace] :is(.grid,#main .v5q-workspace) {
+  display:grid; grid-template-columns:var(--mx-grid); gap:clamp(16px,2.2vw,30px);align-items:start;
+}
+body[data-lesson-workspace] :is(.grid,.v5q-workspace)> * {min-width:0;overflow-wrap:anywhere}
+body[data-lesson-workspace] :is(.diagram,.mx-notebook) {
+  box-sizing:border-box; background-color:var(--mx-paper);border:1px solid #dce3d1;
+  border-radius:14px;min-height:245px;display:flex;align-items:center;justify-content:center;
+}
+body[data-lesson-workspace] :is(#main .task,#main #task-panel .question) {
+  margin:0; color:var(--mx-ink);font:500 21px/1.5 system-ui,sans-serif;line-height:1.5!important;
+}
+body[data-lesson-workspace] :is(#main .controls,#main .answer-line) {
+  display:flex;align-items:stretch;flex-wrap:wrap;gap:8px;margin:15px 0 0;
+}
+body[data-lesson-workspace] :is(#main .controls input.ans,#main .answer-line input) {
+  flex:1 1 100px;min-width:80px;width:0;max-width:100%;font:500 21px/1.3 system-ui,sans-serif;
+  border:1.5px solid #8ca99c;border-radius:10px;padding:9px 12px;min-height:48px;
+}
+body[data-lesson-workspace] :is(#main .controls button,#main .answer-line button) {
+  padding:9px 15px;min-height:46px;font:600 16px/1.28 system-ui,sans-serif;
+}
+body[data-lesson-workspace] :is(.mx-more,.mx-experiment) h2 {font:var(--mx-title);margin:0 0 12px}
+body[data-lesson-workspace] :is(.mx-more,.mx-experiment) a {color:var(--mx-leaf)}
+/* The optional maths keypad uses a fixed panel inside a shadow root.
+   While it is open, its Check button must sit above the floating navigator. */
+body[data-lesson-workspace=triangle] #main input[inputmode="none"] + #mx-atlas-keys {
+  position:relative; z-index:2147482002;
+}
+/* Geometry */
+body[data-lesson-workspace=triangle] #main {padding:16px 22px 20px}
+body[data-lesson-workspace=triangle] .app .tabs:has([data-oge-reader-path]) {align-items:center;overflow:visible}
+body[data-lesson-workspace=triangle] .tabs [data-oge-reader-path] {width:425px;max-width:100%;margin:-5px 0 -6px auto}
+body[data-lesson-workspace=triangle].mx-testing .tabs [data-oge-reader-path] {display:none!important}
+body[data-lesson-workspace=triangle] .head .stats {display:flex; gap:12px}
+body[data-lesson-workspace=triangle] .head .stat {display:flex;align-items:baseline;gap:4px;min-width:0;padding:0}
+body[data-lesson-workspace=triangle] .head .stat .n {color:var(--mx-leaf);font-size:16px}
+body[data-lesson-workspace=triangle] .head .stat .l {font:14px/1.3 system-ui;letter-spacing:0;color:var(--mx-muted)}
+body[data-lesson-workspace=triangle] .mx-more {width:var(--mx-page);margin:24px auto 72px}
+body[data-lesson-workspace=triangle] .mx-more h2 {font-size:22px}
+body[data-lesson-workspace=triangle] .mx-more .sub {font-size:14px}
+body[data-lesson-workspace=triangle] .mx-topics {gap:8px 16px;margin-bottom:14px;flex-wrap:wrap;overflow:visible}
+body[data-lesson-workspace=triangle] .mx-topics .trsub {max-width:100%;white-space:normal;overflow-wrap:anywhere;min-height:44px;line-height:1.35}
+body[data-lesson-workspace=triangle] .mx-topics .chip[data-topic],
+body[data-lesson-workspace=triangle] .mx-topics .meta .tag {display:none}
+body[data-lesson-workspace=triangle] .mx-topics .meta {margin:0;color:var(--mx-muted)}
+body[data-lesson-workspace=triangle] .mx-topic {
+  display:block; min-width:0; max-width:100%; width:42%; min-height:44px;padding:7px 12px;
+  color:var(--mx-ink);font:var(--mx-small);background:#f8faf6;border:1px solid #adc6b8;border-radius:10px;
+}
+body[data-lesson-workspace=triangle] .diagram svg {min-width:0;max-width:100%;width:100%;max-height:315px;height:auto}
+body[data-lesson-workspace=triangle] .board-answer-label {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+body[data-lesson-workspace=triangle] .pnote {margin-top:13px}
+body[data-lesson-workspace=triangle] :is(.pnote,.figcap,.smallnote) {color:var(--mx-muted)}
+body[data-lesson-workspace=triangle] .fb {line-height:1.5;font-size:16px}
+body[data-lesson-workspace=triangle] .mx-more .crumbs {display:inline-flex;align-items:center;min-height:44px}
+/* Vilenkin. Keep the original header and keyboard navigation. */
+.top .mx-home {display:none}
+body[data-lesson-workspace=division] .top .mx-home {display:inline-flex;min-height:44px;align-items:center;font:var(--mx-small);color:var(--mx-leaf)}
+body[data-lesson-workspace=division] .layout .workspace {padding:0}
+body[data-lesson-workspace=division] #mx-site-return {display:none!important}
+body[data-lesson-workspace=division] header.top {width:var(--mx-page);padding:6px 12px;min-height:56px;max-width:none;gap:8px!important}
+body[data-lesson-workspace=division] #main {padding:0;margin:0;max-width:100%}
+body[data-lesson-workspace=division] #main .lesson-head {padding-bottom:0}
+body[data-lesson-workspace=division].mx-testing .v5-media {display:none!important}
+body[data-lesson-workspace=division] #main .lesson-head :is(.eyebrow,.lesson-jumps) {display:none}
+body[data-lesson-workspace=division] #main .lesson-head > a {flex:1 1 auto;font:var(--mx-small)}
+body[data-lesson-workspace=division] #main .lesson-head h1 {order:3;flex:1 1 55%}
+body[data-lesson-workspace=division] #main .lesson-head .v5q-source {order:1;margin:0;font-size:14px}
+body[data-lesson-workspace=division] #main .lesson-head .mx-tools {order:4}
+body[data-lesson-workspace=division] #main .lesson-head .mx-modes {order:5;width:100%;padding:0 0 14px}
+body[data-lesson-workspace=division] #main .lesson-head [data-cmd=return] {order:2}
+body[data-lesson-workspace=division] #main .v5q-workspace {margin:0;padding:22px}
+body[data-lesson-workspace=division] #main #task-panel {position:static;padding:0;border:0;background:none}
+body[data-lesson-workspace=division] #main #task-panel .eyebrow {display:none}
+body[data-lesson-workspace=division] #main #task-panel .steps {display:inline-flex;margin:12px 12px 8px 0;vertical-align:middle}
+body[data-lesson-workspace=division] #main #task-panel .steps li {min-width:28px;width:28px;height:28px}
+body[data-lesson-workspace=division] #main #task-panel h2 {display:inline-block;font:var(--mx-small);margin:0;color:var(--mx-muted)}
+body[data-lesson-workspace=division] #main #answer-form .label {margin:8px 0;font-size:18px;line-height:1.35}
+body[data-lesson-workspace=division] #main #format-note {margin:3px 0;color:var(--mx-muted)}
+body[data-lesson-workspace=division] #main #task-panel .section {margin-top:8px}
+body[data-lesson-workspace=division] #main #task-panel .feedback {margin:8px 0;padding:9px 12px;line-height:1.45}
+body[data-lesson-workspace=division] #main .mx-experiment {border-top:1px solid var(--mx-edge);padding:18px 22px}
+body[data-lesson-workspace=division] #main .mx-experiment>h2 {font-size:21px}
+body[data-lesson-workspace=division] :is(#main .mx-experiment button.mx-action,#main>.panel,#main>.v5q-theory,#main>.v5q-notes,#main>p,footer) {margin:14px 22px}
+body[data-lesson-workspace=division] #main .mx-experiment button.mx-action {margin-left:0}
+body[data-lesson-workspace=division] .mx-notebook {
+  --cell:clamp(29px,3vw,40px); padding:calc(.75 * var(--cell)) 0;
+  background-image:linear-gradient(to right,var(--mx-rule) 1px,transparent 1px),linear-gradient(var(--mx-rule) 1px,transparent 1px);
+  background-size:var(--cell) var(--cell);background-position:calc(50% + var(--mx-col,0px)) calc(50% + var(--mx-row,0px));position:relative;
+}
+.mx-notebook.mx-even-columns {--mx-col:calc(var(--cell)/2)}
+.mx-notebook.mx-even-rows {--mx-row:calc(var(--cell)/2)}
+.mx-sum {display:grid;grid-auto-columns:var(--cell);grid-auto-rows:var(--cell);color:#193b56;font:600 calc(.7 * var(--cell))/1 ui-monospace,monospace}
+.mx-sum>span {display:grid;place-items:center}
+.mx-sum .mx-divisor,.mx-sum .mx-slot,.mx-sum .mx-written {border-left:2px solid transparent}
+.mx-sum .mx-divisor,.mx-sum>span:nth-child(1 of .mx-slot,.mx-written) {border-left-color:#183c35}
+.mx-sum .mx-line {border-bottom:2px solid #183c35}
+.mx-sum .mx-minus {border-bottom:2px solid #193b56}
+.mx-sum .mx-active {background:#ffedb7;color:#734208;border-radius:6px}
+.mx-sum .mx-written,.mx-sum .mx-remainder {color:var(--mx-leaf)}
+.mx-sum .mx-slot:before {content:"";width:.23em;height:.23em;border-radius:50%;background:#466e67}
+.mx-proof {font-weight:700}
+body[data-lesson-workspace] #main .mx-mini {
+  border:1px solid var(--mx-edge);padding:0 12px;border-radius:12px;margin-top:10px;
+  background:#f8faf6; font:16px/1.45 system-ui,sans-serif;
+}
+body[data-lesson-workspace] #main .mx-mini summary {font:var(--mx-small);color:var(--mx-leaf);padding:12px 0;min-height:44px;cursor:pointer}
+.mx-mini p {margin:0 0 10px}
+.mx-mini .mx-response {font-weight:600}
+.mx-mini .mx-choices {display:flex;gap:8px}
+body[data-lesson-workspace] #main .mx-mini button {
+  flex:1 1 0; min-height:44px; padding:7px; margin:0 0 8px; white-space:normal;
+  border:1px solid var(--mx-edge);background:white;color:var(--mx-ink);font:var(--mx-small);
+}
+body[data-lesson-workspace] #main .mx-review button {width:100%;text-align:left}
+body[data-lesson-workspace] #main .mx-mini button[aria-pressed=true] {background:var(--mx-leaf);color:white;opacity:1}
+body[data-lesson-workspace] .diagram .mx-leg {pointer-events:stroke;cursor:pointer;stroke:transparent;stroke-width:16}
+body[data-lesson-workspace] .diagram .mx-leg.mx-chosen {stroke:#0f8268;stroke-width:6}
+body[data-lesson-workspace] .diagram .mx-leg.mx-retry {stroke:#aa390e;stroke-width:5;stroke-dasharray:7 4}
+body[data-lesson-workspace].mx-projecting :is(#main .task,#main #task-panel .question,#main #answer-form .label) {font-size:clamp(19px,2vw,30px)}
+body[data-lesson-workspace].mx-projecting .mx-notebook {--cell:clamp(30px,3.6vw,52px)}
+
+@media (max-width:970px) {
+  body[data-lesson-workspace] {--mx-grid:minmax(0,40%) minmax(0,1fr)}
+  body[data-lesson-workspace=triangle] .head .stats {display:none}
+  body[data-lesson-workspace=triangle] .tabs [data-oge-reader-path] {width:calc(100% + 20px);max-width:none;margin:-4px -10px -6px;grid-column:1/-1}
+  body[data-lesson-workspace] :is(.head,#main .lesson-head) {padding-inline:14px}
+  body[data-lesson-workspace] .tabs {padding-inline:14px}
+  body[data-lesson-workspace=division] #main .v5q-workspace,body[data-lesson-workspace=triangle] #main {padding:14px}
+  body[data-lesson-workspace=division] .mx-notebook {--cell:28px}
+  body[data-lesson-workspace=division] #main .lesson-head h1 {flex-basis:100%}
+}
+@media (max-width:730px) {
+  body[data-lesson-workspace] {--mx-grid:minmax(0,1fr);--mx-page:calc(100% - 16px)}
+  body[data-lesson-workspace] :is(.app,.layout) {margin-top:6px;border-radius:14px}
+  body[data-lesson-workspace] :is(.head,#main .lesson-head) {padding:9px 12px 6px;gap:5px 8px}
+  body[data-lesson-workspace=division] #main .lesson-head {padding-bottom:0}
+  body[data-lesson-workspace=division] .top .brand {font-size:17px}
+  body[data-lesson-workspace=division] .top .brand small,body[data-lesson-workspace=division] .top .site-link {display:none}
+  body[data-lesson-workspace=division] header.top {padding:4px;min-height:50px}
+  body[data-lesson-workspace=division] #main .lesson-head > a {font-size:14px}
+  body[data-lesson-workspace=division] #main .lesson-head .v5q-source {font-size:13px}
+  body[data-lesson-workspace=triangle] .head h1 .h1tail {display:inline}
+  body[data-lesson-workspace=triangle] .app:has([data-oge-reader-path]) .head .h1tail {display:none}
+  body[data-lesson-workspace=division] .top .mx-home {font-size:13px}
+  body[data-lesson-workspace] :is(.head,#main .lesson-head) h1 {font-size:20px}
+  body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools :is(a,button) {padding:5px 8px;min-height:40px;font-size:14px}
+  body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools {gap:5px;margin-left:auto}
+  body[data-lesson-workspace] .tabs,body[data-lesson-workspace=division] #main .lesson-head .mx-modes {gap:4px;padding-bottom:9px}
+  body[data-lesson-workspace] .tabs {padding-inline:9px}
+  body[data-lesson-workspace] :is(.tabs > .tab,#main .mx-modes .v5q-mode) {
+    font-size:clamp(13px,3.3vw,15px);flex:1 1 auto;min-height:44px;padding:5px 6px;
+  }
+  body[data-lesson-workspace] :is(.grid,#main .v5q-workspace) {gap:12px}
+  body[data-lesson-workspace=division] #main .v5q-workspace,body[data-lesson-workspace=triangle] #main {padding:10px 12px 14px}
+  body[data-lesson-workspace] :is(#main .task,#main #task-panel .question) {font-size:18px;line-height:1.4!important}
+  body[data-lesson-workspace=triangle] .mx-topic {width:100%;flex:1 0 100%;font-size:14px}
+  body[data-lesson-workspace=triangle] .mx-topics {margin-bottom:9px}
+  body[data-lesson-workspace=triangle] .mx-topics .meta {display:none}
+  body[data-lesson-workspace] :is(.diagram,.mx-notebook) {min-height:0}
+  body[data-lesson-workspace=triangle] .diagram svg {max-height:clamp(168px,25vh,225px)}
+  body[data-lesson-workspace=triangle] .figcap {font-size:14px}
+  body[data-lesson-workspace] :is(#main .controls,#main .answer-line) {margin-top:9px}
+  body[data-lesson-workspace=division] .mx-notebook {--cell:clamp(28px,8vw,34px);padding-block:14px}
+  body[data-lesson-workspace=division] #main #task-panel .steps li {min-width:24px;width:24px;height:24px}
+  body[data-lesson-workspace=division] #main #task-panel .steps {gap:4px;margin-block:5px}
+  body[data-lesson-workspace=division] #main #answer-form .label {font-size:17px;margin:5px 0}
+  body[data-lesson-workspace=division] #main .mx-experiment {padding:12px}
+  body[data-lesson-workspace=division] :is(#main>.panel,#main>.v5q-theory,#main>.v5q-notes,#main>p,footer) {margin-inline:10px}
+  body[data-lesson-workspace] #main #ladBtn {flex-basis:100%}
+  body[data-lesson-workspace] .mx-teacher {padding:10px}
+}
+@media(max-width:410px) {
+  body[data-lesson-workspace=division] .top .mx-home {display:none}
+
+  body[data-lesson-workspace=division] #main .lesson-head .mx-modes {display:grid;grid-template-columns: .9fr 1.05fr 1.05fr}
+  body[data-lesson-workspace=division] #main .mx-modes .v5q-mode {font-size:13px;padding-inline:2px;white-space:normal;overflow-wrap:anywhere}
+}
+@media(max-width:369px) {
+  body[data-lesson-workspace=triangle] .app .tabs {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-lesson-workspace=triangle] .app .head h1 {font-size:17px}
+  body[data-lesson-workspace=triangle] .diagram svg {max-height:128px}
+  body[data-lesson-workspace=triangle] #main .grid {gap:7px}
+  body[data-lesson-workspace=triangle] #main .grid .task {font-size:17px}
+  body[data-lesson-workspace=triangle] #main .grid .diagram {padding:2px}
+  body[data-lesson-workspace=triangle] #main .mx-legs summary {font-size:14px}
+  body[data-lesson-workspace=triangle] #main .mx-legs {margin-top:4px}
+  body[data-lesson-workspace=triangle] .mx-topics {margin-bottom:4px}
+}
+.mx-worksheet {display:none}
+@media print {
+  @page mx-sheet {size:A4;margin:13mm}
+  body[data-lesson-workspace] :is(.mx-tools,.mx-teacher,#download,.mx-more,.mx-experiment) {display:none!important}
+  body[data-lesson-workspace]:has(>.mx-worksheet)>:not(.mx-worksheet) {display:none!important}
+  body[data-lesson-workspace]:has(>.mx-worksheet) {background:white;margin:0;padding:0;color:#121d17}
+  body .mx-worksheet {page:mx-sheet;display:block;font:14pt/1.45 Georgia,serif}
+  .mx-worksheet article {break-inside:avoid;min-height:117mm;border-bottom:1px dashed #718578;padding:3mm 0}
+  .mx-worksheet article:nth-child(3) {break-before:page}
+  .mx-worksheet h2 {font-size:15pt;margin:0 0 4mm}
+  .mx-worksheet .mx-paper-task {display:flex;gap:5mm;align-items:center;margin:3mm 0}
+  .mx-worksheet svg {width:73mm;max-height:60mm;display:block}
+  .mx-worksheet .mx-lines {height:25mm;color:#555;font-size:11pt}
+}
