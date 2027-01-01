@@ -1,7 +1,8 @@
 /* The top line stays in place as the router swaps the catalogue and lessons. */
 body {background:#f8f7f0}
 .shell {display:block;max-width:1210px;margin:auto;padding:0 32px 36px}
-.top {max-width:1210px;margin:auto;padding:18px 32px;gap:20px;align-items:center;justify-content:flex-start;border-bottom:1px solid #dadfd6}
+/* At 200% zoom a 320 px viewport may leave only 140 px for the header. */
+.top {flex-wrap:wrap;max-width:1210px;margin:auto;padding:18px 32px;gap:20px;align-items:center;justify-content:flex-start;border-bottom:1px solid #dadfd6}
 .top .top-links {margin-left:auto;display:flex;gap:24px}
 .top a {display:inline-flex;align-items:center;min-height:42px;text-decoration:none}
 .top a:hover,.quick-ideas a:hover,.base-support a:hover {text-decoration:underline}
