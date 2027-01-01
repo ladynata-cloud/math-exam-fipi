@@ -141,6 +141,7 @@ files={}
 for w in works:
     wid=w['id']
     w['minutes']=f"{w['durationMin']} минут"
+    w['diaryPrompt'] += ' Вопрос к первому заданию. ' + w['slots'][0]['question']
     catalog.append({k:w[k] for k in ('id','title','grade','umk','minutes','diaryPrompt')})
     for mode in ['compact','work','keys']:
         rel=wid+'/'+mode+'.pdf'

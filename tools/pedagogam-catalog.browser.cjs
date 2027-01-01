@@ -59,7 +59,7 @@ async function checkCatalog(){
       await page.evaluate(()=>window.denyClipboard=true);
       await page.locator('#hub-results .hub-actions button').first().click();
       await page.waitForSelector('#hub-diary[open]');
-      assert.match(await page.inputValue('#hub-diary textarea'),/mode=class/);
+      assert.match(await page.inputValue('#hub-diary textarea'),/тетрад.*\?\s+https:\/\/mathexam.space.*mode=class/);
       assert.ok(await page.evaluate(()=>document.querySelector('#hub-diary textarea').selectionEnd>25));
       await page.keyboard.press('Escape');
       await page.click('#hub-reset');
