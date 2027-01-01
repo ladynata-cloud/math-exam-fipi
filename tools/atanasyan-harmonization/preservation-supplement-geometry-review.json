@@ -16,6 +16,10 @@
       "beforeSHA256": "5270ef884eb6e024a62375cff0b3b21d8762792b9bca539bf1646185f6689e6a",
       "afterSHA256": "d0fd951557368cdecb7b4356cf37472c857f97a47385e5ef12a38e294c242763"
     },
+    "geometry-course/textbook/assets/grade7-board-engine.js": {
+      "beforeSHA256": "a3a6d5cb1a39e2b189a648ef7085e174b184f510f7bc66b85181c2fdf675e4dd",
+      "afterSHA256": "1f65f754649d87b67d430268e102033daf348c3034c28152300f781b2fed3023"
+    },
     "geometry-course/textbook/data/circle-lessons.json": {
       "beforeSHA256": "1f219393e7e647d888dbdd419943618c2349168a91a44c3c4e300c6103a008fb",
       "afterSHA256": "52c139a44c9ab20b85e0579f204b1c89064338484fb81a640b48e6e87fa988ef"

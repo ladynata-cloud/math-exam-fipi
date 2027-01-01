@@ -106,6 +106,7 @@ assert.deepEqual(Object.keys(review.files).sort(), [
   ...legacy.map(item => 'geometry-course/' + item.href),
   'geometry-course/textbook/assets/additional-lessons.js',
   'geometry-course/textbook/assets/engine.js',
+  'geometry-course/textbook/assets/grade7-board-engine.js',
   'geometry-course/textbook/assets/grade-routes.js',
   'geometry-course/textbook/data/circle-lessons.json',
   'geometry-course/textbook/data/midpoint-lessons.json',

@@ -28,7 +28,13 @@ h+='</div><div id="reason"></div><p id="proof-feedback" class="feedback" role="s
 if(areaProof&&done.size)h+='<details class="area-proof-history"'+(remaining.length?'':' open')+'><summary>Ход доказательства</summary>'+history+'</details>';
 h+='<details><summary>Свободное поле для чертежа к доказательству</summary><p>Добавляй точки и линии. Имена точек на этом поле задаются автоматически: в записи можно явно указать соответствие своим обозначениям. Чертёж не проверяет логическое доказательство.</p><div id="proof-board"></div></details>';return h;}
 document.body.classList.add('thematic-lesson');
-function render(){clearTimeout(timer);if(lab)lab.destroy();lab=null;pending=null;showHint=false;document.body.classList.toggle('construction-active',state.stage===1);root.dataset.lessonStage=state.stage;nav();let h='<p class="step-label">'+String(sequence.indexOf(state.stage)+1).padStart(2,'0')+' / '+labels.length+'</p>';
+function render(){clearTimeout(timer);if(lab)lab.destroy();lab=null;pending=null;showHint=false;document.body.classList.toggle('construction-active',state.stage===1);root.dataset.lessonStage=state.stage;nav();
+const strip=document.querySelector('.stage-nav'),current=strip?.querySelector('[aria-current="step"]');
+if(current&&strip.scrollWidth>strip.clientWidth){
+ const target=current.getBoundingClientRect(),bounds=strip.getBoundingClientRect();
+ if(target.left<bounds.left||target.right>bounds.right)strip.scrollLeft+=target.left-bounds.left-(bounds.width-target.width)/2;
+}
+let h='<p class="step-label">'+String(sequence.indexOf(state.stage)+1).padStart(2,'0')+' / '+labels.length+'</p>';
 if(state.stage===0&&hasMidlineDiagram){
  h+='<h2>Сначала посмотри на рисунок</h2>'+midlineDiagram()+'<p>Точки M и N — середины сторон CA и CB. Предположи, как длина MN связана с длиной AB.</p><button class="primary" data-action="next">Проверить на модели</button><details><summary>Открыть формулировку</summary><p class="law">'+E(U.idea)+'</p></details>';
 }

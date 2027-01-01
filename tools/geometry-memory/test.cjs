@@ -174,7 +174,9 @@ async function main(){
  let elapsed=0
  for(let interval of [3,7,14,30,30]){
   fixed=progress()[id].due+1000;w.start('s',id)
-  click('reveal');click('practice','yes');let task=catalog.find(x=>x.id===id).tasks[elapsed%2];answerTask(task[1])
+  click('reveal');click('practice','yes');const card=catalog.find(x=>x.id===id)
+  const task=w.repeatProblem(card)?.task||card.tasks[elapsed%2]
+  assert.equal(q('.question h2').textContent,task[0]);answerTask(task[1])
   assert.equal(Math.round((progress()[id].due-fixed)/86400000),interval)
   elapsed++
  }
