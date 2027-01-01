@@ -32,8 +32,25 @@ async function run(){
         await page.goto(url);
         const link = page.getByRole('link',{name:title,exact:true});
         await link.waitFor();
+        // On the three printed geometry URLs the first screen belongs to
+        // the lesson. Its book section starts after the exercise, and the
+        // complete course link must fit beside the edition controls there.
+        if(url.startsWith(origin+'/geometry-course/')){
+          const task=page.locator(url.includes('/trainers/')?'#pool':'#lesson');
+          const section=page.locator('.exam-links');
+          const heading=section.getByRole('heading',{name:'Где это встретится на экзамене',exact:true});
+          const start=await task.boundingBox();
+          assert(start && start.y>=0 && start.y<715,'lesson opens before the book '+url);
+          assert((await heading.boundingBox()).y>=start.y+start.height-1,'book follows the lesson '+url);
+          assert.equal(await section.getByRole('link',{name:title,exact:true}).count(),1);
+          await heading.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+          await section.locator('#oge-book-step summary').press('Tab');
+          assert(await link.evaluate(el=>document.activeElement===el),'direct keyboard access to course '+url);
+          const edition=await section.locator('.bk-return select').boundingBox();
+          assert(edition && edition.y>=0 && edition.y+edition.height<=715,'edition in view '+url);
+        }
         const box = await link.boundingBox();
-        assert(box && box.height >= 44 && box.x >= 0 && box.x+box.width <= width+1 && box.y+box.height <= 715,'first screen '+url+' '+width);
+        assert(box && box.y >= 0 && box.height >= 44 && box.x >= 0 && box.x+box.width <= width+1 && box.y+box.height <= 715,'course link in view '+url+' '+width);
         assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),url);
         if(url.includes('/trainers/') && !url.includes('/geometry-course/')){
           const help = page.locator('[data-oge-book-entry] summary');
