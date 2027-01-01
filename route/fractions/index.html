@@ -66,6 +66,12 @@ input.wide{width:4.7em}
 .feedback.warn{background:#fff4df;border-color:var(--ochre);color:#683b15}
 .feedback .frac{font:600 17px/1.1 Georgia,serif}
 .feedback button{display:block;margin-top:12px;font-size:16px}
+.reduction{font-size:clamp(19px,5vw,28px);flex-wrap:wrap}
+.sameLength{display:grid;gap:8px;margin:12px 0}
+.sameLength .stripRow{grid-template-columns:2.8em 1fr;font-size:17px}
+.sameLength .ribbon{min-height:24px}
+.sameLength .stripRow~.stripRow .filled{background:#64baa4}
+.sameLength p{font-size:15px}
 #restart{font-size:15px;background:none;border:0;color:var(--green);padding:0;text-decoration:underline;text-underline-offset:.22em}
 .bottom{font-size:14px;color:var(--muted);margin:6px 0 18px}
 summary{cursor:pointer;font-weight:650;min-height:44px;line-height:1.4;padding:10px 0}
@@ -150,6 +156,39 @@ const tasks = [
   [3,4,1,6], [1,3,3,8], [1,5,2,3], [1,6,1,9],
   [1,2,1,3], [2,3,1,4], [1,6,1,8], [2,7,1,3]
 ];
+// In these optional checks even the least common denominator gives a reducible sum.
+const checks = [[5,12,1,4],[1,6,1,10],[3,10,1,6]];
+const exercises = tasks.concat(checks);
+const messages = {
+  reduce:'Сумма верна. Сократи дробь',
+  lead:'Запиши ту же долю целого несократимой дробью.',
+  help:'Как найти общий делитель?',
+  factor:({top,bottom,factor})=>'Числа '+top+' и '+bottom+' делятся на '+factor+'. Раздели оба числа на '+factor+' и проверь, можно ли сократить ещё.',
+  same:'Это исходная дробь. Подбери общий делитель числителя и знаменателя больше единицы.',
+  partial:'Значение сохранено. Полученную дробь можно сократить ещё. Раздели оба числа на один и тот же общий делитель.',
+  larger:'Значение сохранено, но знаменатель вырос. При сокращении оба числа уменьшаются.',
+  numerator:'Знаменатель изменился, а числитель остался прежним. Во сколько раз уменьшился знаменатель? Раздели числитель на то же число.',
+  denominator:'Числитель изменился, а знаменатель остался прежним. Во сколько раз уменьшился числитель? Раздели знаменатель на то же число.',
+  changed:'Доля изменилась. Проверь, на одно ли и то же число ты разделил числитель и знаменатель.',
+  caption:'Почему закрашенных частей стало меньше, а длина отрезка осталась той же?',
+  reduced:'Дробь сокращена после напоминания.',
+  assisted:'Дробь сокращена с подсказкой о делителе.',
+  first:'В предыдущем примере потребовалось напоминание о сокращении.',
+  firstHelp:'В предыдущем примере была подсказка о делителе.',
+  follow:'Ещё один пример без шагов',
+  success:'Сумма верна. Ответ записан несократимой дробью без подсказки.',
+  finished:'Сумма верна, дробь сокращена',
+};
+function gcd(x,y) {
+  while (y) [x,y]=[y,x%y];
+  return x;
+}
+function reductionFeedback([top,bottom],x,y) {
+  if (top*y===bottom*x) return x===top?'same':x<top?'partial':'larger';
+  if (x===top && bottom>y && bottom%y===0) return 'numerator';
+  if (y===bottom && x>0 && top>x && top%x===0) return 'denominator';
+  return 'changed';
+}
 const get = id => document.getElementById(id);
 const key = 'mathexam.route.fractions.v1';
 // Keep only the exercise number in this tab. The saved draft owns the numbers.
@@ -164,11 +203,12 @@ function hasComparison() {
   try {return sessionStorage.getItem(comparisonKey)===String(state.i);}
   catch {return false;}
 }
-const phases = ['solve','lcm','times','change','retry','done'];
-const initial = i => ({i,phase:'solve',solo:false,help:false,table:false,row:0,fields:[],accepted:false});
+const phases = ['solve','lcm','times','change','retry','reduce','done'];
+const initial = i => ({i,phase:'solve',solo:false,help:false,table:false,row:0,fields:[],accepted:false,
+  reduction:null,reduceHelp:false,priorReduction:null});
 const fresh = i => (i+1)%tasks.length;
 function problem(i) {
-  const [a,b,c,d] = tasks[i];
+  const [a,b,c,d] = exercises[i];
   let n = b;
   while (n%d) n += b;
   const left = a*(n/b), right = c*(n/d);
@@ -182,10 +222,18 @@ let state = initial(0);
 function read() {
   try {
     const data = JSON.parse(localStorage.getItem(key));
-    if (!data || !Number.isInteger(data.i) || !tasks[data.i] || !phases.includes(data.phase)
+    if (!data || !Number.isInteger(data.i) || !exercises[data.i] || !phases.includes(data.phase)
       || !Number.isInteger(data.row) || data.row<0 || data.row>problem(data.i).facts.length
       || !Array.isArray(data.fields) || !data.fields.every(x=>typeof x==='string' && /^\d{0,6}$/.test(x))) return;
+    const p=problem(data.i), from=data.reduction;
+    if (data.phase==='reduce' || from) {
+      if (!['reduce','done'].includes(data.phase) || !Array.isArray(from) || from.length!==2
+        || !from.every(v=>Number.isInteger(v) && v>0 && v<=999999)
+        || from[0]*p.n!==from[1]*p.sum || gcd(...from)===1) return;
+    }
     state = {i:data.i,phase:data.phase,row:data.row,solo:!!data.solo,
+      reduction:from||null,reduceHelp:!!data.reduceHelp,
+      priorReduction:['factor','reminder'].includes(data.priorReduction)?data.priorReduction:null,
       help:!!data.help,table:!!data.table,fields:data.fields.slice(0,2),accepted:data.accepted===true};
   } catch {}
 }
@@ -214,6 +262,12 @@ function strip(a,b,n=b) {
   for (let i=0;i<n;i++) cells+='<i class="'+(i<a*part?'filled ':'')+(i && i%part===0?'mark':'')+'"></i>';
   return '<div class="stripRow">'+frac(a,b)+'<div class="ribbon" role="img" aria-label="Закрашено '+(a*part)+' из '+n+' равных частей" style="grid-template-columns:repeat('+n+',1fr)">'+cells+'</div></div>';
 }
+function sameLength(x,y) {
+  const [top,bottom]=state.reduction;
+  // A large equivalent input must not create thousands of cells.
+  if (bottom>48) return math(frac(top,bottom)+' = '+frac(x,y));
+  return '<div class="sameLength">'+strip(top,bottom)+strip(x,y)+'<p>'+messages.caption+'</p></div>';
+}
 function rows(p) {
   return [p.b,p.d].map(unit=>{
     const multiples=[unit];
@@ -240,6 +294,9 @@ function guided(phase='lcm') {
   go(phase);
 }
 function transfer() {
+  if (state.reduction) state.priorReduction=state.reduceHelp?'factor':'reminder';
+  state.reduction=null;
+  state.reduceHelp=false;
   state.i=fresh(state.i);
   state.solo=true;
   state.row=0;
@@ -286,12 +343,24 @@ function render(focus=false) {
     lead='У обеих дробей теперь одинаковые доли. Сложи их количество и запиши результат.';
     body=box(original(p)+math(frac(left,n)+' + '+frac(right,n)+' = '+answer()));
     side=action('again','Снова посмотреть на полоски');
+  } else if (phase==='reduce') {
+    title=messages.reduce;
+    lead=messages.lead;
+    body=box(original(p)+'<div class="math reduction">'+frac(...state.reduction)+' = '+answer()+'</div>');
+    side=action('factor',messages.help);
   } else {
-    title='Новый пример решён самостоятельно';
-    lead=state.help?'После разбора получилось решить другой пример без подсказок.':'Оба примера решены без подсказок.';
-    body=box(original(p)+math(frac(left,n)+' + '+frac(right,n)+' = '+frac(p.sum,n)))
+    const g=gcd(p.sum,n);
+    const result=frac(p.sum/g,n/g);
+    title=state.reduction?messages.finished:'Новый пример решён самостоятельно';
+    lead=state.reduction?(state.reduceHelp?messages.assisted:messages.reduced)
+      :state.i>=tasks.length || state.priorReduction?messages.success
+      :state.help?'После разбора получилось решить другой пример без подсказок.':'Оба примера решены без подсказок.';
+    if (state.priorReduction) lead+=' '+(state.priorReduction==='factor'?messages.firstHelp:messages.first);
+    body=box(original(p)+math(frac(left,n)+' + '+frac(right,n)+' = '+frac(p.sum,n))
+      +(state.reduction?sameLength(p.sum/g,n/g):g>1?math(frac(p.sum,n)+' = '+result):''))
       +'<p>Приведи дроби к общему знаменателю, сложи числители и сохрани знаменатель. Затем проверь, можно ли сократить ответ.</p>'
       +(state.table?'<p>Чтобы быстрее находить общие кратные, <a href="/trainers/oge-basics/multiplication-division/multiplication-mixed.html">потренируй умножение и деление</a>.</p>':'');
+    if (state.i<tasks.length || state.reduction) side=action('follow',messages.follow);
     check='Ещё два примера';
     get('more').open=true;
   }
@@ -304,7 +373,7 @@ function render(focus=false) {
     el.value=state.fields[i]||'';
     el.oninput=()=>{
       rememberComparison(false);
-      if (phase==='solve' || phase==='retry') {
+      if (phase==='solve' || phase==='retry' || phase==='reduce') {
         // A typed slash moves the caret before the first denominator digit.
         const pair=el.value.match(/^\s*(\d{1,6})\s*[\/⁄]\s*(\d{0,6})\s*$/);
         if(pair && (i===0 || pair[2])){
@@ -327,6 +396,21 @@ function render(focus=false) {
   });
   const bind=(id,fn)=>{if(get(id))get(id).onclick=fn;};
   bind('guide',()=>guided());
+  bind('follow',()=>{
+    const j=state.i>=tasks.length?state.i-tasks.length+1:state.i;
+    state=initial(tasks.length+j%checks.length);
+    state.solo=true;
+    go('solve');
+  });
+  bind('factor',()=>{
+    let [top,bottom]=state.reduction;
+    const [x,y]=state.fields.map(Number);
+    // After a valid intermediate step, help with the fraction still in the boxes.
+    if (x>0 && x<top && x*bottom===y*top && gcd(x,y)>1) [top,bottom]=[x,y];
+    state.reduceHelp=true;
+    save();
+    tell(messages.factor({top,bottom,factor:gcd(top,bottom)}),0,true);
+  });
   bind('times',()=>guided('times'));
   bind('back',()=>go('lcm'));
   bind('again',()=>go('change'));
@@ -403,11 +487,28 @@ function render(focus=false) {
       return;
     }
     if (y===0) {tell('Знаменатель показывает число равных частей в целом. Он не может быть нулём.',1);return;}
+    if (phase==='reduce' && (x*n!==p.sum*y || gcd(x,y)>1)) {
+      const reason=reductionFeedback(state.reduction,x,y);
+      tell(messages[reason],reason==='denominator'?1:0,x*n===p.sum*y);
+      return;
+    }
     if (x*n===p.sum*y) {
+      if (gcd(x,y)>1) {
+        state.reduction=[x,y];
+        go('reduce');
+        return;
+      }
       if (state.solo) {go('done');return;}
       state.accepted=true;
       save();
-      next('Верно! Теперь попробуй с другими числами.','Решить самостоятельно',transfer);
+      const message=state.reduction?(state.reduceHelp?messages.assisted:messages.reduced):'Верно! Теперь попробуй с другими числами.';
+      next(message,'Решить самостоятельно',transfer);
+      if (state.reduction) {
+        get('task').textContent=messages.finished;
+        document.querySelector('.lead').textContent='';
+        get('next').insertAdjacentHTML('beforebegin',sameLength(x,y));
+        get('next').scrollIntoView({block:'nearest'});
+      }
       return;
     }
     if (phase==='retry') {
@@ -470,7 +571,7 @@ function render(focus=false) {
       && +state.fields[0]===a+c && +state.fields[1]===b+d) {
     showMistake(a+c,b+d,true);
   }
-  if (state.accepted && (phase==='solve'||phase==='retry') && !state.solo
+  if (state.accepted && (phase==='solve'||phase==='retry'||phase==='reduce') && !state.solo
       && +state.fields[1]>0 && +state.fields[0]*n===p.sum*Number(state.fields[1])) {
     get('check').click();
   }
