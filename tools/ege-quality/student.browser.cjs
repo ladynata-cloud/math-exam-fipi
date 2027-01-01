@@ -44,7 +44,12 @@ assert.equal(separateAfter.independent,separateBefore.independent);
 assert.equal(await p.locator('#stepAnswer').inputValue(),'1/0');
 assert.equal(await p.evaluate(()=>localStorage.getItem('mathexam.ege-baza.path.v1')),courseBeforeSeparate);
 // Sign mistake: same magnitude, opposite sign gets sign practice, not harder equations.
-await p.goto(base+'/ege-baza/path/index.html#lesson=equations');await openSteps(p);before=await p.evaluate(()=>PathCourse.state().lessons.equations);let t=D.task('equations',before.seed);await p.fill('#stepAnswer',String(-t.steps[0].a));await p.click('#stepAnswerForm button[type=submit]');assert.match(await p.locator('#ege-remediation a').innerText(),/разными знаками/);
+await p.goto(base+'/ege-baza/path/index.html#lesson=equations');await openSteps(p);before=await p.evaluate(()=>PathCourse.state().lessons.equations);let t=D.task('equations',before.seed);await p.fill('#stepAnswer',String(-t.steps[0].a));await p.click('#stepAnswerForm button[type=submit]');
+// The arithmetic practice link loads asynchronously alongside the original trainer.
+const signPractice=p.locator('#ege-remediation a.btn');
+assert.match(await signPractice.innerText(),/разными знаками/);
+assert.equal(new URL(await signPractice.getAttribute('href')).pathname,'/trainers/oge-basics/negative-add-subtract.html');
+assert.match(await p.locator('#ege-remediation a[data-arithmetic="minus-minus"]').innerText(),/Счёт со знаками/);
 // Wrong percentage base: targeted percentage change practice.
 await p.goto(base+'/ege-baza/path/index.html#lesson=percent');await openSteps(p);await p.fill('#stepAnswer','1');await p.click('#stepAnswerForm button[type=submit]');assert.match(await p.locator('#ege-remediation a').innerText(),/новая база/);
 // Every return control must work without writing unrelated student keys.
