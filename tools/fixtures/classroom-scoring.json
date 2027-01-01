@@ -1,0 +1,89 @@
+{
+  "trainers/equations-builder.html": {
+    "before": "fce15e0fdd722e6ca78e10e39b4a7fdd3bf149dfa4fa5afca142866fa0cf5f12",
+    "after": "ee520048ab58ab005e779a7aafac1b675fa257519b10dfd84f0e934c0ef4deb2",
+    "reverse": [
+      [
+        9,
+        26,
+        "function cexpr(t){let b=f(t.b),a=fp(t.a);return t.type==='add'?`x = ${b} − ${a}`:t.type==='sub'?`x = ${b} + ${a}`:t.type==='mul'?`x = ${b} : ${a}`:`x = ${b} · ${a}`}function opts(t){let b=f(t.b),a=fp(t.a),bp=fp(t.b),c=cexpr(t),w=[];if(t.type==='add')w=[`x = ${b} + ${a}`,`x = ${a} − ${bp}`,`x = ${b} · ${a}`];if(t.type==='sub')w=[`x = ${b} − ${a}`,`x = ${a} + ${bp}`,`x = ${b} · ${a}`];if(t.type==='mul')w=[`x = ${b} · ${a}`,`x = ${a} : ${bp}`,`x = ${b} − ${a}`];if(t.type==='div')w=[`x = ${b} : ${a}`,`x = ${b} − ${a}`,`x = ${b} + ${a}`];return sh([c,...w.filter(z=>z!==c).slice(0,3)]).map(label=>({label,ok:label===c}))}\n"
+      ],
+      [
+        37,
+        5,
+        "function render(){let app=$('app');if(!S.mode){app.innerHTML=menu();bar(false);return}if(S.mode==='results'){app.innerHTML=results();bar(false);return}app.innerHTML=task();bar(true);$('ans')?.addEventListener('keydown',e=>{if(e.key==='Enter')checkAns()})}function bar(on){let b=$('sbar');if(!on){b.className='sbar';return}let s=load();b.className='sbar on';b.innerHTML=`<span>Задача <b>${S.idx+1}/${S.tasks.length}</b></span><span>Верно <b>${S.ok}/${S.total}</b></span>${s.streak>1?`<span>Серия <b style=\"color:#fbbf24\">${s.streak}</b></span>`:''}`}\n"
+      ],
+      [
+        43,
+        1,
+        "function task(){let t=cur(),pct=S.mode==='practice'?`<div style=\"display:flex;justify-content:space-between;color:#94a3b8;font-weight:800;font-size:.8rem\"><span>Тренировка</span><span>${S.idx+1}/${S.tasks.length}</span></div><div class=\"prog\"><b style=\"width:${S.idx/S.tasks.length*100}%\"></b></div>`:'';return pct+`<div class=\"card eq\"><div class=\"eqbig\">${eqh(t)}</div></div>${builder(t)}${S.step===0?step0(t):S.step===1?step1(t):S.step===2?step2(t):done(t)}${S.step<3?`<div class=\"tools\"><button class=\"plain\" onclick=\"S.hint=!S.hint;render()\">💡 Подсказка</button><button class=\"plain\" onclick=\"showSol()\">👁 Показать решение</button></div>`:''}`}\n"
+      ],
+      [
+        47,
+        2,
+        "function step1(t){return`<div class=\"step\"><div class=\"badge\"><i>2</i>Шаг 2 из 3</div><p class=\"q\">Что на что? Выбери правильную строку:</p><div class=\"exprgrid\" id=\"exprs\">${opts(t).map(o=>`<button class=\"exprbtn\" onclick=\"pickExpr(this,${o.ok})\">${o.label}</button>`).join('')}</div>${fb()}</div>`}\nfunction step2(t){return`<div class=\"step\"><div class=\"badge\"><i>3</i>Шаг 3 из 3</div><p class=\"q\">Чему равен x? Вычисли и введи ответ:</p><div class=\"ans\"><label>${S.expr} → x =</label><input id=\"ans\" type=\"number\" placeholder=\"?\"><button class=\"go\" onclick=\"checkAns()\">Проверить</button></div>${fb()}</div>`}\n"
+      ],
+      [
+        50,
+        18,
+        "function pickOp(o){let t=cur(),buttons=[...document.querySelectorAll('#ops button')];if(o===inv(t)){buttons.forEach(b=>b.textContent===lname(o)?b.classList.add('ok'):b.classList.add('dim'));S.fb=null;S.hint=false;S.step=1;setTimeout(render,350)}else{buttons.forEach(b=>{if(b.textContent===lname(o))b.classList.add('bad')});S.clean=false;S.fb=wrongOp(t,o);S.hint=S.mode==='learn';setTimeout(render,650)}}function wrongOp(t,o){if(t.type==='add'&&o==='add')return'К x прибавили число. Чтобы найти x, нужно вычесть это число из правой части.';if(t.type==='sub'&&o==='sub')return'Из x вычли число. Чтобы найти x, нужно прибавить это число к правой части.';if(t.type==='mul'&&o==='mul')return'x умножили на число. Чтобы найти x, нужно разделить правую часть на это число.';if(t.type==='div'&&o==='div')return'x разделили на число. Чтобы найти x, нужно умножить правую часть на это число.';return'Чтобы найти x, нужно отменить действие, которое сделали с x.'}\nfunction pickExpr(btn,isOk){if(isOk){[...document.querySelectorAll('#exprs button')].forEach(b=>b===btn?b.classList.add('ok'):b.classList.add('dim'));S.expr=btn.textContent.trim();S.fb=null;S.hint=false;S.step=2;setTimeout(render,350)}else{btn.classList.add('bad');S.clean=false;S.fb='Смотри на правую часть уравнения. Действие выполняем с правой частью, чтобы получить x.';setTimeout(render,700)}}\nfunction checkAns(){let inp=$('ans'),raw=(inp.value||'').trim(),u=parseInt(raw),x=xval(cur());if(!raw||isNaN(u)){inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),500);return}if(u===x){rec(S.clean);if(S.clean)S.ok++;S.total++;S.step=3;render()}else{S.clean=false;S.fb=Math.abs(u)===Math.abs(x)?`Число по модулю верное, но знак неверный. Ответ ${x<0?'отрицательный':'положительный'}.`:`Неверно. Вычисли ещё раз: ${cexpr(cur()).replace('x = ','')} = ${f(x)}.`;render()}}\nfunction showSol(){S.expr=cexpr(cur());S.clean=false;rec(false);S.total++;S.step=3;render()}function start(m){S.mode=m;S.tasks=m==='learn'?[...LEARN]:gen();S.idx=0;S.ok=0;S.total=0;resetT();render()}function resetT(){S.step=0;S.clean=true;S.expr=null;S.hint=false;S.fb=null}function next(){S.idx++;resetT();render()}function finish(){S.mode='results';render()}\nfunction results(){let s=load(),pct=S.total?Math.round(100*S.ok/S.total):0,tot=s.solved?Math.round(100*s.correct/s.solved):0;return`<div class=\"card\"><div class=\"ttl\">Результат: ${S.ok}/${S.total}</div><p class=\"sub\">${pct>=80?'Хорошо! Можно закрепить ещё раз.':'Нужно ещё потренироваться спокойно.'}</p><div class=\"stats\">Всего решено: <b>${s.solved}</b> · точность: <b>${tot}%</b> · серия: <b>${s.streak}</b></div><div class=\"tools\"><button class=\"go\" onclick=\"start('practice')\">Ещё тренировка</button><button class=\"plain\" onclick=\"S.mode=null;render()\">В меню</button></div></div>`}\n"
+      ]
+    ]
+  },
+  "trainers/oge-1-5-trainers/practice-1-5-plan-reading.html": {
+    "before": "f989300c1eb355136f50aea63668884bcf459c5328b610a4b3442a0eeebf28de",
+    "after": "31980c384820201f1c17725be4d522c4a172f73455d2c7a6a80ba01df0528e1f",
+    "reverse": [
+      [
+        41,
+        1,
+        ""
+      ],
+      [
+        59,
+        2,
+        "    const t=state.tasks[state.index]; state.checked=shared?boardChecks[state.index]:false;boardFeedback='none';\n"
+      ],
+      [
+        73,
+        2,
+        "    else if(shared&&state.checked) restoreChecked(t);\n    if(shared&&state.mode==='train'&&!state.checked)$('hint').hidden=true;\n"
+      ],
+      [
+        109,
+        4,
+        "  function normalizedNumber(v){return Number(String(v??'').trim().replace(',','.').replace(/\\s/g,''));}\n"
+      ],
+      [
+        126,
+        1,
+        "    if(state.checked)return;\n"
+      ],
+      [
+        131,
+        2,
+        "    if(ok){state.score++;state.skillStats[t.skill].right++;}\n    markOptions(t,ok); showFeedback(ok,t.explain); $('check').hidden=true; $('hint').hidden=true; $('reset-answer').hidden=true; $('next').hidden=false;\n"
+      ],
+      [
+        141,
+        1,
+        "  $('hint').addEventListener('click',()=>{if(shared&&state.mode==='train'&&!state.checked)return;const t=state.tasks[state.index];boardHelp[state.index]=true;boardFeedback='hint';showFeedback(false,`Подсказка: ${t.hint}`);});\n"
+      ],
+      [
+        146,
+        1,
+        "    if(shared){boardHelp[state.index]=true;boardFeedback='teacher';}\n"
+      ],
+      [
+        150,
+        1,
+        "    if(shared){if(draft===undefined)delete state.answers[state.index];else state.answers[state.index]=draft;}\n"
+      ],
+      [
+        161,
+        4,
+        ""
+      ]
+    ]
+  }
+}

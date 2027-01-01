@@ -45,7 +45,7 @@ async function answer(p,value) {
     await p.context().setOffline(true);
     await click(p,'Скопировать ссылку для класса');
     const url=await p.evaluate(()=>navigator.clipboard.readText());
-    assert.equal(url,base+'?c=1q00abc#two-shops');
+    assert.equal(url,base+'?mode=class&c=1q00abc#two-shops');
     await click(p,'Скопировать текст для дневника');
     assert((await p.evaluate(()=>navigator.clipboard.readText())).includes(url));
     await p.keyboard.press('Alt+p');
@@ -64,7 +64,7 @@ async function answer(p,value) {
     await p.emulateMedia({media:'screen'});
     await p.locator('[value="d"][type=checkbox]').check();
     await p.locator('[value="e"][type=checkbox]').check();
-    assert.equal(await p.locator('aside a[target]').getAttribute('href'),base+'?c=1q00abcde');
+    assert.equal(await p.locator('aside a[target]').getAttribute('href'),base+'?mode=class&c=1q00abcde');
     await p.locator('[value="f"][type=checkbox]').check();
     assert(await p.locator('#board').isDisabled());
     assert.equal(await p.locator('aside a[target]').isVisible(),false);

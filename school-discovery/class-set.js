@@ -117,7 +117,7 @@
       ready=ids.length>=3 && ids.length<=5;
       const tag=+grade.el.value;
       const code='1'+(+mode.el.value?'s':'q')+variant.el.value+tag.toString(36)+ids;
-      share=url+'?c='+code+(ids==='abc'?'#two-shops':'');
+      share=url+'?mode=class&c='+code+(ids==='abc'?'#two-shops':'');
       counter.textContent='Выбрано задач · '+ids.length;
       info.textContent=ready?name(ids)+(+mode.el.value?' · без подсказок':' · с подсказками'):'Отметьте от 3 до 5 задач.';
       result.replaceChildren();
@@ -172,7 +172,8 @@
     const ids=code.slice(4), variant=+code[2], quiet=code[1]==='s',grade=parseInt(code[3],36);
     const title=name(ids)+(grade?' · '+classes[grade]:'')+' · '+(variant?'Б':'А');
     const list=[...ids].map(id=>bank(variant)[id]);
-    const store='mx:class:'+code;
+    const store='mx:class:'+code+(window.MathExamClassroom?.projector?':projector':'');
+    document.addEventListener('mx-class-reset',()=>{try{sessionStorage.removeItem(store)}catch{}});
     let state={index:0,rows:list.map(()=>({tries:0,hint:false,worked:false,solved:false})),ms:0};
     try {
       const prev=JSON.parse(sessionStorage.getItem(store));
@@ -195,7 +196,7 @@
     document.body.classList.add('working');
     $('teachers').hidden=$('note').hidden=true;
     heading.textContent=title;
-    share=url+'?c='+code+(ids==='abc'?'#two-shops':'');
+    share=url+'?mode=class&c='+code+(ids==='abc'?'#two-shops':'');
     function render() {
       const idx=state.index;
       content.replaceChildren();
@@ -203,6 +204,9 @@
       $('eyebrow').textContent='Задача '+(idx+1)+' из '+ids.length+(quiet?' · проверка в конце':' · с подсказками');
       const current=state.rows[idx];
       const [text,key,hint,worked,...errors]=list[idx];
+      if (window.MathExamClassroom?.projector) {
+        window.MathExamProjection=()=>({title,question:oral[ids[idx]],answer:worked,url:location.pathname+'?c='+code});
+      }
       const steps=make('div',null,'steps');
       list.forEach((_,i)=>steps.append(make('span',null,i===idx?'current':i<idx?'done':'')));
       const form=make('form',null,'answer-card');
@@ -337,7 +341,9 @@
     render();
   }
   const code=params.get('c');
-  if (!params.has('c')) compose();
+  if (!params.has('c') && window.MathExamClassroom?.active) {
+    solve('1q00'+(byTopic[params.get('topic')] || 'abc'));
+  } else if (!params.has('c')) compose();
   else if (params.getAll('c').length===1 && parse(code)) solve(code);
   else {
     board.hidden=true;

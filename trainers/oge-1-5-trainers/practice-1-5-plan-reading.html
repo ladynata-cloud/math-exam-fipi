@@ -217,6 +217,7 @@
   let boardChecks=Array(10).fill(false), boardHelp=Array(10).fill(false), boardFeedback='none';
 
   function setMode(mode){
+    if(mode==='teacher'&&document.documentElement?.dataset.viewMode==='class')return;
     state.mode=mode;
     document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
     $('teacher-panel').hidden = mode!=='teacher';
@@ -234,7 +235,8 @@
   $('start').addEventListener('click',start);
 
   function render(){
-    const t=state.tasks[state.index]; state.checked=shared?boardChecks[state.index]:false;boardFeedback='none';
+    const t=state.tasks[state.index]; state.checked=boardChecks[state.index];boardFeedback='none';
+    window.MathExamProjection=()=>({question:t.hint,answer:t.explain});
     $('progress-label').textContent=`Задание ${state.index+1} из ${state.tasks.length}`;
     $('score-label').textContent=`Верно: ${state.score}`; $('side-score').textContent=state.score;
     $('bar-fill').style.width=`${state.index/state.tasks.length*100}%`;
@@ -247,8 +249,8 @@
     $('next').hidden=true; $('check').hidden=state.mode==='teacher'; $('hint').hidden=state.mode==='teacher'; $('reset-answer').hidden=state.mode==='teacher';
     renderAnswer(t);
     if(state.mode==='teacher') showTeacher(t);
-    else if(shared&&state.checked) restoreChecked(t);
-    if(shared&&state.mode==='train'&&!state.checked)$('hint').hidden=true;
+    else if(state.checked) restoreChecked(t);
+    if(state.mode==='train'&&!state.checked)$('hint').hidden=true;
   }
 
   function renderAnswer(t){
@@ -283,7 +285,10 @@
     b.addEventListener('click',()=>{if(state.checked||state.mode==='teacher')return;let a=state.answers[state.index]||[];if(inAnswer)a=a.filter(x=>x!==text);else a=[...a,text];state.answers[state.index]=a;renderAnswer(t);});return b;
   }
 
-  function normalizedNumber(v){return Number(String(v??'').trim().replace(',','.').replace(/\s/g,''));}
+  function normalizedNumber(v){
+    const value=String(v??'').trim().replace(',','.');
+    return /^\d+(?:\.\d+)?$/.test(value)?Number(value):NaN;
+  }
   function isCorrect(t,a){
     if(t.type==='single')return Number(a)===t.answer;
     if(t.type==='multi'){const x=[...(a||[])].sort((m,n)=>m-n),y=[...t.answer].sort((m,n)=>m-n);return JSON.stringify(x)===JSON.stringify(y);}
@@ -297,13 +302,13 @@
     return String(a??'').trim()!=='';
   }
   function check(){
-    if(state.checked)return;
+    if(state.checked||state.mode==='teacher')return;
     const t=state.tasks[state.index],a=state.answers[state.index];
     if(!hasAnswer(t,a)){boardFeedback='missing';showFeedback(false,'Сначала выберите или введите ответ.');return;}
     const ok=isCorrect(t,a); state.checked=true;boardChecks[state.index]=true;boardFeedback='checked';
     const field=$('number-answer');if(field)field.disabled=true; state.skillStats[t.skill].total++;
-    if(ok){state.score++;state.skillStats[t.skill].right++;}
-    markOptions(t,ok); showFeedback(ok,t.explain); $('check').hidden=true; $('hint').hidden=true; $('reset-answer').hidden=true; $('next').hidden=false;
+    if(ok&&(shared||!boardHelp[state.index])){state.score++;state.skillStats[t.skill].right++;}
+    markOptions(t,ok); showFeedback(ok,(!shared&&ok&&boardHelp[state.index]?'С помощью. ':'')+t.explain); $('check').hidden=true; $('hint').hidden=true; $('reset-answer').hidden=true; $('next').hidden=false;
     $('score-label').textContent=`Верно: ${state.score}`;$('side-score').textContent=state.score;
   }
   $('check').addEventListener('click',check);
@@ -312,16 +317,16 @@
     if(t.type==='multi')document.querySelectorAll('.option').forEach((b,i)=>{if(t.answer.includes(i))b.classList.add('correct');else if(b.classList.contains('selected'))b.classList.add('wrong');});
   }
   function showFeedback(ok,text){const f=$('feedback');f.hidden=false;f.className='feedback '+(ok?'ok':'bad');f.innerHTML=`<strong>${ok?'Верно':'Проверьте ещё раз'}</strong>${text}`;}
-  $('hint').addEventListener('click',()=>{if(shared&&state.mode==='train'&&!state.checked)return;const t=state.tasks[state.index];boardHelp[state.index]=true;boardFeedback='hint';showFeedback(false,`Подсказка: ${t.hint}`);});
+  $('hint').addEventListener('click',()=>{if(state.mode==='train'&&!state.checked)return;const t=state.tasks[state.index];boardHelp[state.index]=true;boardFeedback='hint';showFeedback(false,`Подсказка: ${t.hint}`);});
   $('reset-answer').addEventListener('click',()=>{if(state.checked)return;boardFeedback='none';delete state.answers[state.index];renderAnswer(state.tasks[state.index]);$('feedback').hidden=true;});
   $('next').addEventListener('click',()=>{if(state.index<state.tasks.length-1){state.index++;render();window.scrollTo({top:0,behavior:'smooth'});}else finish();});
 
   function showTeacher(t){
-    if(shared){boardHelp[state.index]=true;boardFeedback='teacher';}
+    boardHelp[state.index]=true;boardFeedback='teacher';
     const draft=state.answers[state.index];
     state.answers[state.index]=t.type==='single'?t.answer:t.type==='multi'?[...t.answer]:t.type==='number'?String(t.answer):[...t.answer];
     renderAnswer(t); markOptions(t,true); showFeedback(true,`Правильный ответ. ${t.explain}`); $('next').hidden=false;
-    if(shared){if(draft===undefined)delete state.answers[state.index];else state.answers[state.index]=draft;}
+    if(draft===undefined)delete state.answers[state.index];else state.answers[state.index]=draft;
   }
 
   function finish(){
@@ -332,6 +337,10 @@
     else if(state.score>=8){title='Хорошая основа';text='Навык уже устойчивый. Перед вычислениями продолжайте делать короткую остановку: «что ищу и в каких единицах?»';}
     else if(state.score>=5){title='Нужна ещё одна короткая тренировка';text='Основная логика понятна, но отдельные детали пока ускользают. Повторите комплект в режиме обучения.';}
     else{title='Начинаем с алгоритма';text='Это нормальный старт. Проходите задания медленно: вопрос → объекты → масштаб → данные → единицы.';}
+    if(!shared&&boardHelp.some(Boolean)){
+      title='Самостоятельно верно — '+state.score+' из 10';
+      text='Шаги с подсказкой или открытым ответом не входят в самостоятельный результат.';
+    }
     $('result-title').textContent=title;$('result-text').textContent=text;
     const list=$('skill-list');list.innerHTML='';
     skills.forEach(s=>{const st=state.skillStats[s],pct=st.total?Math.round(st.right/st.total*100):0;const row=document.createElement('div');row.className='skill-row';row.innerHTML=`<span>${s}</span><span class="skill-bar"><i style="width:${pct}%"></i></span><strong>${st.right}/${st.total}</strong>`;list.appendChild(row);});

@@ -7,6 +7,7 @@ function read(file) {return fs.readFileSync(path.join(root,file),'utf8');}
 const license=read('learning/vendor/qrcode-generator.LICENSE.txt');
 const out=path.join(root,'downloads/class-set.html');
 const html=read('school-discovery/class-set.html')
+  .replace('<link rel="stylesheet" href="/shared/classroom-mode.css">\n<script src="/shared/classroom-mode.js"></script>\n','')
   .replace('<link rel="stylesheet" href="class-set.css">',()=>'<style>'+read('school-discovery/class-set.css')+'</style>')
   .replace(/<script defer src="[^"]+"><\/script>\n/g,'')
   .replace('</body>',()=>['learning/qr.js','assets/atlas-aids.js','assets/atlas-keys.js','school-discovery/class-set.js'].map(file=>

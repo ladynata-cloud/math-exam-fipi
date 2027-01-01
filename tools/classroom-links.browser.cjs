@@ -23,7 +23,7 @@ async function classroom(page, assignedTopic) {
   for (const link of links) {
     const url = new URL(link);
     assert.equal(url.origin, origin);
-    assert.equal(url.searchParams.get('wl'), '1', link);
+    assert.ok(url.searchParams.get('wl') === '1' || ['projector','class'].includes(url.searchParams.get('mode')), link);
     // This lesson links to its own practice section within the OGE catalogue.
     if (assignedTopic === '/oge/geometry/task-15-external-angle.html') {
       assert.equal(url.href, origin + assignedTopic + '?wl=1#practiceSection');
@@ -44,7 +44,7 @@ async function check(browser) {
   await tab.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:undefined}));
   await tab.goto(teacher + '?utm_source=diary');
   await tab.locator('a[href="#na-urok"]').click();
-  for (const [grade,count] of [['5-6',2],['7-8',3],['9',3],['10-11',1],['',4]]) {
+  for (const [grade,count] of [['5',1],['6',2],['7',2],['8',3],['9',3],['10-11',1],['',4]]) {
     const button = tab.locator('[data-lesson-grade="'+grade+'"]');
     await button.click();
     assert.equal(await button.getAttribute('aria-pressed'), 'true');
@@ -62,11 +62,11 @@ async function check(browser) {
     const noHints = dest === signs || dest === recon;
     assert.equal(await options.isVisible(), noHints);
     if (noHints) await options.check();
-    const url = origin + dest + '?wl=1' + (noHints ? '&hints=0' : '');
+    const url = origin + dest + '?mode=class' + (noHints ? '&hints=0' : '');
     assert.equal(await dialog.locator('.mx-send a').getAttribute('href'), url);
     assert.equal(await dialog.locator('input[readonly]').inputValue(), url);
     const screen = await dialog.locator('.mx-project').getAttribute('href');
-    assert.equal(screen, url + '&projector=1');
+    assert.equal(screen, url.replace('mode=class','mode=projector'));
     await dialog.locator('.mx-send button').click();
     assert.ok(await dialog.locator('input[readonly]').evaluate(el =>
       document.activeElement===el && el.selectionStart===0 && el.selectionEnd===el.value.length));
@@ -82,10 +82,14 @@ async function check(browser) {
     await pupil.goto(dest===counting ? screen : url);
     await classroom(pupil);
     if (dest===counting) {
-      await pupil.locator('.mx-projection summary').click();
-      await pupil.locator('.mx-projection svg').waitFor();
-      assert.equal(await pupil.locator('.mx-projection [data-link]').getAttribute('data-link'), url);
-      await pupil.locator('.mx-projection summary').click();
+      await pupil.locator('[data-mx=qr]').click();
+      const dialog = pupil.locator('dialog.mx-qr-screen[open]');
+      const qr = dialog.locator('.mx-code svg');
+      await qr.waitFor();
+      assert.ok((await qr.boundingBox()).width>=320);
+      assert.equal(await dialog.locator('[data-link]').getAttribute('data-link'),url);
+      await pupil.keyboard.press('Escape');
+      await dialog.waitFor({state:'detached'});
       await pupil.locator('#begin').click();
       await pupil.locator('#pad').waitFor();
     } else if (dest===signs) {
@@ -98,7 +102,7 @@ async function check(browser) {
       await pupil.locator('.pv-check').first().waitFor();
       await classroom(pupil);
       await pupil.locator('a[href*="practice-1-5-map.html"]:visible').first().click();
-      await pupil.waitForURL(u => u.pathname===map && u.searchParams.get('wl')==='1');
+      await pupil.waitForURL(u => u.pathname===map && u.searchParams.get('mode')==='class');
       await classroom(pupil);
     } else {
       for (const id of [14,17,19]) await pupil.locator('[data-bet="'+id+'"]').click();
@@ -150,7 +154,7 @@ async function check(browser) {
     assert(await sheet.evaluate(dialog=>dialog.scrollWidth <= dialog.clientWidth+1));
     await sheet.locator('[data-class-share]').click();
     const link = tab.locator('.mx-issue .mx-send a');
-    assert.equal(await link.getAttribute('href'),origin + '/trainers/oge-basics/percentages/percent-of-number-and-whole.html?wl=1');
+    assert.equal(await link.getAttribute('href'),origin + '/trainers/oge-basics/percentages/percent-of-number-and-whole.html?mode=class');
     await tab.locator('.mx-download:visible').waitFor();
     assert.match(await tab.locator('.mx-download').getAttribute('href'),/^data:image\/svg\+xml/);
     await tab.keyboard.press('Escape');
@@ -163,7 +167,7 @@ async function check(browser) {
   const plain = await browser.newPage({javaScriptEnabled:false, viewport:{width:320,height:640}});
   await plain.route('**/*', r => new URL(r.request().url()).origin===origin ? r.continue() : r.abort());
   await plain.goto(teacher+'#na-urok');
-  assert.equal(await plain.locator('#na-urok h3 a:visible').count(),4);
+  assert.equal(await plain.locator('#na-urok h3 a:visible').count(),5);
   assert.equal(await plain.locator('#na-urok button:visible').count(),0);
   await fit(plain);
   console.log('CLASSROOM_LINKS_OK');

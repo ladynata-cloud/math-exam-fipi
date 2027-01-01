@@ -16,7 +16,14 @@
     button.dataset.classTitle = link.textContent;
     button.textContent = 'Выдать классу · QR';
     button.setAttribute('aria-label', 'Выдать классу · ' + link.textContent);
-    row.querySelector('.links').prepend(button);
+    const project = document.createElement('a');
+    const screen = new URL(link.href);
+    screen.searchParams.set('mode','projector');
+    project.href = screen.href;
+    project.className = 'practice-project';
+    project.textContent = 'На проектор';
+    project.setAttribute('aria-label','На проектор · ' + link.textContent);
+    row.querySelector('.links').prepend(project,button);
     return {row, text:normalize(link.textContent + ' ' + group.querySelector('summary').textContent)};
   });
   const openBeforeSearch = new Set();

@@ -19,12 +19,13 @@
           <label for="class-link">Ссылка для класса</label>
           <input id="class-link" type="text" readonly>
           <button type="button" data-issue="copy" class="md-primary">Скопировать ссылку</button>
+          <a data-issue="projector" target="_blank" rel="noopener noreferrer">На проектор</a>
           <a data-issue="open" target="_blank" rel="noopener noreferrer">Глазами ученика</a>
         </div>
       </div>
       <p role="status" data-issue="notice"></p>
       <p class="md-small">По ссылке откроются только две задачи. Ваши изменения в редакторе в неё не входят. Попросите показать результат на экране.</p>
-      <a href="/downloads/pedagogam/MathExam-QR.pdf" download>Скачать памятку · 10 QR-кодов на листе А4 (PDF)</a>
+      <a href="/downloads/pedagogam/MathExam-QR.pdf" download>Настольная памятка учителя · 10 кликабельных кодов. Не для сканирования с парты (PDF)</a>
     `;
     panel.querySelector('h3').after(block);
     const dialog=document.createElement('dialog');
@@ -44,10 +45,14 @@
       current=topic;
       const hints=block.querySelector('input:checked').value;
       const url=new URL('/pedagogam/class.html',location.origin);
+      url.searchParams.set('mode','class');
       url.searchParams.set('set',topic.key);
       url.searchParams.set('hints',hints);
       link.value=url.href;
       item('open').href=url.href;
+      const projector=new URL(url);
+      projector.searchParams.set('mode','projector');
+      item('projector').href=projector.href;
       item('mode').textContent=hints==='1'?
         'Подсказки и проверка после каждой задачи.':
         'Оба ответа сверяются в конце. Подсказок по ходу решения нет.';

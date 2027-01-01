@@ -73,15 +73,20 @@
   const map = pathname === plots + 'practice-1-5-map.html';
   const signs = pathname === '/trainers/oge-basics/negative-add-subtract.html';
   const params = new URLSearchParams(search);
-  const explicit = params.get('wl') === '1' || params.get('mode') === 'class';
+  const classroom = q => ['class','projector'].includes(q.get('mode')) ||
+    ['wl','class','student','clean','embed','projector'].some(k => q.get(k) === '1');
+  const explicit = classroom(params);
   // Extra practice from the teacher's collection, only for a direct class link.
   const workshop = explicit && (
     /^\/trainers\/oge-basics\/(?:(?:multiplication-division|percentages)\/)?[a-z0-9-]+\.html$/.test(pathname) ||
     /^\/trainers\/(?:grade6-no[dk]|desyatichnye-drobi-level-1|motion-grade6\/river-lab|like-terms-trainer|equations-builder|linear-inequalities-stepwise|inequalities-number-line-reader|quadratic-inequalities-visual|grade8-(?:square-roots|roots-pythagoras)|geometry-area-repair|formuly-sokrashchennogo-umnozheniya-trainer)\.html$/.test(pathname) ||
     pathname === '/oge/geometry/task-15-external-angle.html' ||
+    /^\/(?:topics\/procenty\/|equations\/)(?:index\.html)?$/.test(pathname) ||
+    ['/foundations/fraction-studio.html','/trainers/long-division-stepwise.html',
+     '/geometry-course/trainers/ch2-p1-t2-overlay-sas.html'].includes(pathname) ||
     /^\/ege-baza\/(?:work-rate|topics\/upakovki-okruglenie)\/(?:index\.html)?$/.test(pathname)
   );
-  if (document.querySelector('script[src*="/classroom.js"]')) return;
+  if (document.querySelector('script[src*="/classroom.js"],script[src*="/classroom-mode.js"]')) return;
   if (!signs && !workshop && !/^\/ege-profil\/(?:start|part-two|azbuka-metodov)\/(?:index\.html)?$/.test(pathname) &&
       !/^\/trainers\/(?:delenie-ugolkom|umnozhenie-stolbikom|obyknovennye-drobi|otricatelnye-chisla|tablica-umnozheniya)-trainer\.html$/.test(pathname) &&
       !/^\/trainers\/oge-1-5-trainers\/(?:practice-1-5-[a-z0-9-]+|percent-table-trainer)\.html$/.test(pathname)) return;
@@ -91,20 +96,22 @@
     const first = window.performance?.getEntriesByType?.('navigation')?.[0]?.name;
     const url = first && new URL(first);
     if (url && url.origin === location.origin && url.pathname === pathname &&
-        (url.searchParams.get('wl') === '1' || url.searchParams.get('mode') === 'class')) {
-      params.set('wl','1');
-      if (url.searchParams.get('projector') === '1') params.set('projector','1');
+        classroom(url.searchParams)) {
+      for (const key of ['mode','wl','class','student','clean','embed','projector','hints']) {
+        if (url.searchParams.has(key)) params.set(key,url.searchParams.get(key));
+      }
       history.replaceState(history.state, '', pathname + '?' + params + location.hash);
     }
   }
-  if (['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))) return;
-  const lesson = params.get('wl') === '1' || params.get('mode') === 'class';
+  const lesson = classroom(params);
+  if (['board','learning','embedded','groupLesson','room'].some(k => params.has(k)) ||
+      (!lesson && ['embed','exam','teacher'].some(k => params.has(k)))) return;
   if (!lesson && !map && !signs) return;
   if (lesson) {
     document.documentElement.dataset.viewMode = 'class';
     // Hide outgoing links until both the class styles and link filter are ready.
     const curtain = document.createElement('style');
-    curtain.textContent = 'html[data-view-mode="class"] a[href]:not([href^="#"]),html[data-view-mode="class"] :is(.site-header,.download-panel,#maxexam-public-assistant,#mathexam-home-navigation){visibility:hidden!important}';
+    curtain.textContent = 'html[data-view-mode="class"] a[href]:not([href^="#"]),html[data-view-mode="class"] :is([data-mode="teacher"],[data-role="teacher-only"],.site-header,.download-panel,#maxexam-public-assistant,#mathexam-home-navigation){visibility:hidden!important}';
     curtain.id = 'mx-class-pending';
     document.head.append(curtain);
   }
@@ -119,9 +126,9 @@
   }
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = '/learning/classroom.css';
+  style.href = '/shared/classroom-mode.css';
   const script = document.createElement('script');
-  script.src = '/learning/classroom.js';
+  script.src = '/shared/classroom-mode.js';
   style.onload = () => {
     if (document.querySelector('.mx-classbar')) document.getElementById('mx-class-pending')?.remove();
   };

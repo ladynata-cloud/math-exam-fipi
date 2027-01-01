@@ -97,7 +97,7 @@ async function run() {
         for (const hints of [1,0]){
           await teacher.bringToFront();
           await teacher.locator('[name=class-hints][value="'+hints+'"]').check();
-          const url=base+'class.html?set='+key+'&hints='+hints;
+          const url=base+'class.html?mode=class&set='+key+'&hints='+hints;
           assert.equal(await teacher.locator('#class-link').inputValue(),url);
           assert.equal(await issue('open').getAttribute('href'),url);
           await issue('copy').click();
@@ -136,7 +136,7 @@ async function run() {
         assert.match(await page.locator('#class-exercise').textContent(),/Ссылка/);
         assert.equal(await page.locator('button,a').count(),0);
       }
-      assert.deepEqual([...new Set(seen)].sort(),['/pedagogam/class-issue.css','/pedagogam/class.html','/pedagogam/lesson-desk.js']);
+      assert.deepEqual([...new Set(seen)].sort(),['/pedagogam/class-issue.css','/pedagogam/class.html','/pedagogam/lesson-desk.js','/shared/classroom-mode.css','/shared/classroom-mode.js']);
       assert.deepEqual(errors,[]);
       console.log('CLASS_ISSUE_OK',width,topics.length*2,'links, clipboard, QR, two attempts each');
       await context.close();

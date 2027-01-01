@@ -1,6 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{execFileSync}=require('node:child_process'),{JSDOM}=require('jsdom');
 const {createHash}=require('node:crypto');
+const previousEngine=require('./classroom-scoring-preservation.cjs');
 const {restoreBookSchool}=require('./oge-school-preservation.cjs');
 const {pages:schoolPages}=require('../scripts/oge-book-edition/online-school.json');
 const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
@@ -167,7 +168,7 @@ for(const p of routes.pages){
     assert.deepEqual(engines.map(script=>createHash('sha256').update(script).digest('hex')),
       independentLessons[p].scripts.map(script=>script.afterSha256),p+' reviewed lesson engines in order');
   }
-  const actualScripts=engines.map(script=>restoreReviewedDrawing(p,script));
+  const actualScripts=engines.map(script=>restoreReviewedDrawing(p,previousEngine(p,script)));
   if(p==='trainers/oge-basics/multiplication-division/division-append-zeros.html'){
     // Main 3d9c4724 changed only the quotient display. Pin the same implementation
     // as decimal-division-natural in division-lab.test.cjs. Restore only that

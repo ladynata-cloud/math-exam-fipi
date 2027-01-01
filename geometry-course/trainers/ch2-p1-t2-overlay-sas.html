@@ -174,7 +174,8 @@ const W=640,H=460;
 const dpr=Math.min(window.devicePixelRatio||1,2);
 cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio=W+'/'+H;ctx.scale(dpr,dpr);
 
-let ti=0;
+const entryTask=Number(new URLSearchParams(location.search).get('task'));
+let ti=Number.isInteger(entryTask)&&entryTask>=1&&entryTask<=TASKS.length?entryTask-1:0;
 let mov={x:0,y:0,a:0,k:1};   // позиция вершины A, угол, фактор переворота
 let kTarget=1;
 let solvedThis=false,mistakes=0,hintsUsed=0,aSnapped=false;
@@ -316,7 +317,14 @@ function doFlip(){
 }
 function sayNotEqual(){
   if(solvedThis)return;
-  if(!T().equal)succeed(true);
+  if(!T().equal){
+    const [a,b,c]=vMatch();
+    if(flipAnim||!a||!b||c){
+      setMsg('Сначала наложите AB на A₁B₁ так, чтобы совпали обе пары концов. Затем сравните положения C и C₁.','info');
+      return;
+    }
+    succeed(true);
+  }
   else{mistakes++;log('neq_wrong');
     setMsg('Не спешите: эти треугольники <b>можно</b> совместить. '+diagnose(),'err')}
 }
@@ -329,7 +337,7 @@ function tryFinish(){
 }
 function succeed(byNeq){
   solvedThis=true;
-  results.push(mistakes===0&&hintsUsed===0?'g':(mistakes<=1&&hintsUsed<=1?'y':'r'));
+  results[ti]=mistakes===0&&hintsUsed===0?'g':(mistakes<=1&&hintsUsed<=1?'y':'r');
   log('solved',{mistakes,hints:hintsUsed,neq:byNeq});
   const sb=document.getElementById('successBar');
   sb.textContent=byNeq?'✓ Верно! Эти треугольники совместить нельзя.':'✓ Готово! Треугольники совместились целиком.';
@@ -345,6 +353,12 @@ function nextTask(){if(ti<TASKS.length-1){ti++;initTask()}else finish()}
 function resetTask(){log('reset');initTask(true)}
 function initTask(keepStats){
   const t=T();
+  window.MathExamProjection=()=>({
+    title:'Наложение треугольников · задача '+(ti+1),
+    question:'В какой вершине сходятся две отмеченные стороны? Там ли отмечен угол?',
+    answer:t.done.replace(/<\/?b>/g,''),
+    url:location.pathname+'?task='+(ti+1)
+  });
   if(!keepStats){mistakes=0;hintsUsed=0}
   solvedThis=false;flipAnim=null;aSnapped=false;
   mov={x:t.start.x,y:t.start.y,a:t.start.a,k:1};kTarget=1;
@@ -364,12 +378,12 @@ function initTask(keepStats){
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;if(g>(s.best||0))s.best=g;sS(s);
+  if(results.filter(Boolean).length===TASKS.length){const s=lS();s.runs=(s.runs||0)+1;s.passed=true;if(g>(s.best||0))s.best=g;sS(s)}
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';
   document.getElementById('fin').style.display='block';
-  document.getElementById('finScore').textContent=g+' / '+TASKS.length;
+  document.getElementById('finScore').textContent=g+' / '+results.filter(Boolean).length;
   document.getElementById('finLbl').textContent=
     g===TASKS.length?'Идеально — вы готовы к первому признаку!':g>=3?'Отлично! Главные ловушки разобраны.':'Стоит пройти ещё раз — особенно задачи-ловушки.';
   document.getElementById('finDots').innerHTML=results.map(r=>'<div class="dot '+r+'"></div>').join('');

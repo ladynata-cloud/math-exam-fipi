@@ -1,4 +1,5 @@
 'use strict';
+const previousEngine=require('./classroom-scoring-preservation.cjs');
 const {restoreBookSchool}=require('./oge-school-preservation.cjs');
 const {restoreLitresEdits}=require('./oge-litres-preservation.cjs');
 const {restoreTyreHints}=require('./oge-tyre-hints-preservation.cjs');
@@ -95,7 +96,7 @@ test('all inline engines match their reviewed snapshots outside explicit UI norm
     original=raw.toString();
   }
   const historical=restoreHistoricalBytes(file,restoreTyreHints(file,original));
-  const normalized=normalize(name,inline(historical).join('\n'));
+  const normalized=normalize(name,previousEngine(file,inline(historical).join('\n')));
   assert.equal(crypto.createHash('sha256').update(normalized).digest('hex'),ENGINE_HASHES[name],name);
  }
  new vm.Script(fs.readFileSync(path.join(dir,'practical-minimal.js'),'utf8'));

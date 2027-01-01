@@ -100,6 +100,9 @@
       button('Решить ещё раз',()=>{state=initial();save();render();get('condition').focus();});return;
     }
     const c=cases[state.index];get('figure').removeAttribute('hidden');
+    if(window.MathExamClassroom?.projector)window.MathExamProjection=()=>({
+      question:'Относятся ли отметки на чертеже к одной и той же паре сторон или к диагоналям?',answer:c.result
+    });
     get('case').textContent=(state.index===3?'Самостоятельно · ':'')+'Чертёж '+(state.index+1)+' из 4';
     get('condition').textContent=c.given;
     diagram(c);
