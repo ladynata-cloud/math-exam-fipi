@@ -861,7 +861,9 @@ async function run(browser, origin, backend, failures) {
   phase = 'circle, disk and radius in the second printed volume';
   await teacherFrame.locator('a[href="#course/vilenkin5"]').first().click();
   await teacherFrame.locator('a[href="#lesson/v5f-printed-5-1"]').click();
-  await studentFrame.locator('#task-panel svg').waitFor();
+  // The previous pentagon also has an SVG. Wait for the circle before taking the teacher snapshot.
+  await Promise.all([teacherFrame, studentFrame].map(frame =>
+    frame.locator('#task-panel svg[aria-label^="Точки у окружности, дуги и радиуса"]').waitFor()));
   await same(teacherFrame,studentFrame,'new geometric figure opens on both boards');
   await teacherFrame.locator('#answer').fill('ABDELMO');await teacherFrame.locator('#answer-form button').click();
   assert.match((await same(teacherFrame,studentFrame,'circle versus disk')).scene.message,/изнутри/);
