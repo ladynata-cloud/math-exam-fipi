@@ -58,6 +58,7 @@ const save=process.env.ENTRY_SHOTS;
   for (const option of ['mode=class','clean=1']) {
     await go('?'+option);await el('[data-exam-position="1"]').waitFor();
     assert.equal(await el('.resume-course').count(),0);
+    assert.equal(await el('#mx-site-return:visible').count(),0);
     const link=el('[data-more-pos="1"] a').first();
     assert.match(await link.getAttribute('href'),/mode=class/);
     await el('[data-diagnose]').click();assert.match(await el('dialog a').first().getAttribute('href'),/mode=class/);

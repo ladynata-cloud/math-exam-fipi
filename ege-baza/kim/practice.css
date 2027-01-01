@@ -102,3 +102,7 @@ footer svg{max-width:220px;display:block}
   .actions button{font-size:.82rem;padding-inline:2px}
   .actions button.primary{flex:1.13}
 }
+/* Fit both return links above the graph on common phone widths. */
+@media(min-width:370px) and (max-width:759px){
+  header .mx-return-brand-group{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+}
