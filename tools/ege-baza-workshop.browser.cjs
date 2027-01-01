@@ -144,6 +144,10 @@ const server = http.createServer((req,res)=>{
     await page.goto(base);
     await snap('desktop');
     await page.setViewportSize({width:320,height:700});
+    await page.goto(base+'path/index.html#lesson=box');
+    const reference=await page.locator('.bw-links [data-workshop=sheet]').boundingBox();
+    const submit=await page.locator('#answerForm button[type=submit]').boundingBox();
+    assert(reference.y>=submit.y+submit.height,'reference must follow the main answer even on a narrow screen');
     await page.goto(base+'path/index.html#lesson=round');
     await page.locator('#answer').fill('123');
     await page.locator('.bw-links [data-workshop=budget]').click();
