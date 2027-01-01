@@ -15,6 +15,9 @@ on:
       - 'tools/merzlyak-board-picker.test.cjs'
       - 'tools/merzlyak-10-base/sections-harmonization.test.cjs'
       - 'tools/trainer-registry-client-cutover-smoke.cjs'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
       - '.github/workflows/sections-from-zero.yml'
   push:
     # Keep the approved task branch testable while a newer main needs a
@@ -35,6 +38,9 @@ on:
       - 'tools/merzlyak-board-picker.test.cjs'
       - 'tools/merzlyak-10-base/sections-harmonization.test.cjs'
       - 'tools/trainer-registry-client-cutover-smoke.cjs'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
       - '.github/workflows/sections-from-zero.yml'
 permissions:
   contents: read
