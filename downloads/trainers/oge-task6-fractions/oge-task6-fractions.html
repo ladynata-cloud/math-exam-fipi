@@ -928,7 +928,7 @@ function setupTask6Lesson(){
   root.dataset.hints=params.get('hints')==='0'?'off':'on';
   const style=document.createElement('style');
   style.textContent=`
-    #maxexam-public-assistant,#mathexam-home-navigation,#mx-school-return,nav.oge-wayfinding,
+    #maxexam-public-assistant,#mathexam-home-navigation,#mx-school-return,body[data-oge-foundation="6"] > nav,
     [data-oge-reader-path],[data-oge-collection],[data-oge-school],[data-trainer-entry-links],
     [data-trainer-entry-examples],#download,#settings aside.help,main a[href]:not([href^="#"]),
     [data-hints="off"] :is(#hintToggle,#hintPanel,#reveal){display:none!important}

@@ -45,4 +45,6 @@
 
 С Playwright и Chromium запустить `node tools/school-discovery.browser.cjs`, `node tools/discovery-six-entry.browser.cjs`, `node tools/discovery-six-learning.browser.cjs`, `node tools/workshop-independence.browser.cjs` и `node tools/task6-minimal.browser.cjs`. Проверка десяти закладок входит в первую команду. Для общей доски запустить `GROUP_BOARD_SECTION=negative node tools/group-board.browser.cjs` с установленными зависимостями сервера. Для скачиваемых копий выполнить `node scripts/build-trainer-downloads.mjs --only=negative-numbers-line --check-inline` и ту же проверку с `--only=oge-task6-fractions`.
 
+Для сверки с книгой отдельно запустить `BOOK_EXAM_MATCH=oge-task6-fractions node tools/oge-book-exam.browser.cjs`. При первой проверке ссылка на класс навигации в стилях урока помешала подтвердить историческую разметку. Стиль теперь привязан к самой странице задания. На ширине 320, 390 и 1280 проверка прежней разметки и прохождение упражнения повторены успешно.
+
 На следующем уроке предложить после весов уравнение 4x + 3 = 19 без рисунка. Попросить объяснить, почему ученик вычитает 3 из обеих частей. Отдельно отметить, понадобилась ли помощь. Браузерная проверка подтверждает доступность самостоятельной пробы. Вывод о понимании требует наблюдения за учеником.
