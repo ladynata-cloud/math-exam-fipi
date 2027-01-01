@@ -2395,7 +2395,7 @@ nav.oge-wayfinding[hidden]{display:none!important}
     const a = p.actions[s.step];
     const completed = s.step + Number(s.accepted);
     const preparing = (p.actions[completed]?.visibleBaseStep ?? p.baseActions.length) < p.normalizationEnd;
-    const show = preparing && !!window.DecimalShift;
+    const show = preparing && a.kind === 'shift-count' && !!window.DecimalShift;
     $('decimal-shift').hidden = !show;
     $('normalization-record').hidden = !p.normalizationEnd;
     const recordKey = s.id + ':' + String(show);
@@ -2586,13 +2586,21 @@ nav.oge-wayfinding[hidden]{display:none!important}
       const c = p.cycles[a.cycle];
       return 'Вычитаем ' + c.product + ' из ' + c.partial + '. Проверь свой результат: если прибавить к нему ' + c.product + ', должно получиться ' + c.partial + '.';
     }
+    if (a.kind === 'answer') {
+      const clean = raw.trim().replace('.', ',');
+      const expected = String(a.answer).replace('.', ',');
+      // A genuine omitted interior zero, not merely any mismatching quotient.
+      const candidates = Array.from(expected, (digit,i)=>digit==='0'&&i>0&&i<expected.length-1&&/\d/.test(expected[i-1])&&/\d/.test(expected[i+1]) ? expected.slice(0,i)+expected.slice(i+1) : null);
+      if (candidates.includes(clean)) return 'Проверь разряды частного справа под чертой. Не пропущена ли цифра в середине числа? Сравни запись с уголком.';
+      return 'Сравни свой ответ с частным справа под чертой, цифра за цифрой. При необходимости нажми «Нужна помощь?».';
+    }
     if (a.kind === 'final-remainder') return 'Остаток — самое нижнее число после вычитания. Посмотри на него в уголке. Число справа под чертой — это частное.';
     if (a.kind === 'bring') return a.appended ? 'Дописываем именно ноль после запятой. Затем сносим эту одну цифру к остатку.' : 'Сносим только одну выделенную цифру из верхней строки. Остаток к ней пока не приписывай: это следующий шаг.';
     if (a.kind === 'partial') return 'Прочитай нижнее выделенное число целиком: остаток и снесённую цифру справа. Если в начале получился ноль, его не пишем.';
     if (a.kind === 'product') return 'Сейчас нужно произведение: ' + p.normalizedDivisor + ' × ' + p.cycles[a.cycle].qd + '. Найденная цифра ответа уже записана справа под чертой.';
     if (a.kind === 'count') return 'Считай места от последней цифры выбранного числа до конца целой части делимого. Каждое место даст одну цифру ответа.';
     if (a.kind === 'digit') return 'Для одного места в ответе нужна одна цифра: от 0 до 9.';
-    return 'Пока не совпало. Попробуй ещё раз или нажми «Помочь с этим шагом».';
+    return 'Пока не совпало. Попробуй ещё раз или нажми «Нужна помощь?».';
   }
   function digitHint(plan, action, digit) {
     const {partial} = plan.cycles[action.cycle], divisor = plan.normalizedDivisor;

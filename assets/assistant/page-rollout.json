@@ -2760,10 +2760,10 @@
       "placement": "before-head-close"
     },
     "trainers/ege-profile-vectors-trainer.html": {
-      "beforeSha256": "dd79e0eb9742cd18ce02fe87507c4ccf00727afddd0ab5e30457e11d6007109b",
-      "afterSha256": "8f3ba6ec7c9d240e1b23fc7fafe26081cbf5c503dd234b91eae2f20ae98a278f",
+      "beforeSha256": "582680c5c9fd1994b99774e6c1500ed0bddde2cbd24e2bd9b4257701cfece806",
+      "afterSha256": "70a580f00b1c4966b1719b7d0540952177aa7d491c34eab9d03a742a41b0e0c2",
       "placement": "before-head-close",
-      "sourceSha": "9c54df93b52f15f1f2611530f25eca29ba35ed7d"
+      "sourceSha": "4fc12127437250fd3ed5b7d7d885ea479eaa80a2"
     },
     "trainers/ege-profile/inequalities/index.html": {
       "beforeSha256": "417b53beac6f01998b0a262c2a127df8c97588f130be71c24ec1e2d8d99c592a",
@@ -17360,6 +17360,22 @@
       "changedPaths": [
         "trainers/ege-profile-vectors-trainer.html"
       ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "sourceBaseSha": "4fc12127437250fd3ed5b7d7d885ea479eaa80a2",
+      "task": "docs/tasks/GEMINI_CONFIRMED_20270101.md",
+      "changedPaths": [
+        "trainers/ege-profile-vectors-trainer.html"
+      ],
+      "previousBindings": {
+        "trainers/ege-profile-vectors-trainer.html": {
+          "beforeSha256": "dd79e0eb9742cd18ce02fe87507c4ccf00727afddd0ab5e30457e11d6007109b",
+          "afterSha256": "8f3ba6ec7c9d240e1b23fc7fafe26081cbf5c503dd234b91eae2f20ae98a278f",
+          "placement": "before-head-close",
+          "sourceSha": "9c54df93b52f15f1f2611530f25eca29ba35ed7d"
+        }
+      },
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
