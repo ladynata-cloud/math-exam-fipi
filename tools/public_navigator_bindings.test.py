@@ -36,11 +36,15 @@ class ExplicitSourceBindings(unittest.TestCase):
     def test_explicit_reviewed_source_can_already_include_navigator(self):
         source = dict(self.source, **{A: added(page('2 + 3'))})
         current = dict(self.current, **{A: source[A]})
+        # Per-page references take precedence over the manifest's global base.
+        self.manifest['addedPages'][A]['sourceSha'] = OLD
+        self.manifest['addedPages'][B]['sourceSha'] = OLD
         before = copy.deepcopy(self.manifest)
         result = self.run_refresh(source=source, current=current, paths=[A])
         self.assertEqual(self.manifest, before, 'input/old provenance stays intact')
         self.assertEqual(result['originBaseSha'], OLD)
         self.assertEqual(result['baseSha'], NEW)
+        self.assertEqual(result['addedPages'][A]['sourceSha'], NEW)
         self.assertEqual(result['addedPages'][B], before['addedPages'][B])
         self.assertNotEqual(result['addedPages'][A]['beforeSha256'], before['addedPages'][A]['beforeSha256'],
                             'an old independent math receipt would still reject the changed source')

@@ -52,7 +52,9 @@ TRAINER_ENTRY_PREFIXES = {
 # collection links and first tasks at 320, 390 and 1280 px.
 # #1401 also mounts the widget in the constructor header. The three OGE
 # routes still use their original placement. Accept only the served version.
-COLLECTION_WIDGET_SHA = '58b65075d5ebd2fb7c9a923b4bfbe8853acffb5ac909af4f6965368fb76e83d4'
+# #1437 and #1432 changed classroom and geometry navigation. Rechecked
+# collection captions, trainer links and exercises 58, 59, 67 at all three widths.
+COLLECTION_WIDGET_SHA = 'e348b2a87222f27ccf4ce6ed4d969ae4922991bb159ce7c2530ba69951db3666'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -456,6 +458,10 @@ def collection_context_selftest():
             stale['resources'][route]['sha256'] = reviewed_sha
             assert not accepted(stale, visible)
         stale_widget = copy.deepcopy(record)
+        stale_widget['resources'][widget]['sha256'] = '6243cf114c85b9e191562937acfcd6075b3159ad03eb9cb53ff2935453e16a5c'
+        assert not accepted(stale_widget, visible), 'Reject the widget before the geometry navigation update'
+        stale_widget['resources'][widget]['sha256'] = '58b65075d5ebd2fb7c9a923b4bfbe8853acffb5ac909af4f6965368fb76e83d4'
+        assert not accepted(stale_widget, visible), 'Reject the widget before the classroom update'
         stale_widget['resources'][widget]['sha256'] = '835299938d884e41abd340e6be62727a49f540f9efe05e600ff4526f3311cd26'
         assert not accepted(stale_widget, visible), 'Reject the widget before the teacher constructor'
         stale_widget['resources'][widget]['sha256'] = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'
