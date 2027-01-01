@@ -105,12 +105,16 @@
   const revised = new WeakSet();
   function showReview() {
     const t = project.tasks[current];
-    const review = revised.has(t) && (t.wrong || t.feedback || t.explanation);
+    const review = revised.has(t);
+    byId('reviewAnswer').textContent = t.answer.trim() || 'ответ пока не указан';
+    byId('verified').disabled = Boolean(errorFor(t));
     byId('notice').hidden = !review;
     if (review) byId('support').open = true;
   }
   byId('verified').onclick = () => {
+    if (errorFor(project.tasks[current])) return;
     revised.delete(project.tasks[current]);
+    save();
     showReview();
   };
   byId('clear').onclick = () => {
@@ -124,7 +128,9 @@
   };
   function save() {
     try {
-      localStorage.setItem(key, JSON.stringify(project));
+      // Review state belongs only to this local draft. Never include it in a pupil file.
+      const review = project.tasks.map(t=>revised.has(t));
+      localStorage.setItem(key, JSON.stringify({...project,review}));
       byId('saved').textContent = 'Черновик сохранён в этом браузере на этом устройстве.';
     } catch {
       byId('saved').textContent = 'Браузер не сохраняет черновик. Скачайте HTML перед выходом.';
@@ -189,6 +195,13 @@
   }
   function trainer() {
     if (!requireComplete()) return null;
+    const pending = project.tasks.findIndex(t=>revised.has(t));
+    if (pending !== -1) {
+      render(pending);
+      byId('verified').focus();
+      byId('exported').textContent = 'Задание № '+(pending+1)+'. Сверьте условие, ответ и подсказку перед выдачей.';
+      return null;
+    }
     return {title:project.title.trim(), filename:'trenazher.html', html:player.html(project)};
   }
   byId('mode').onclick = () => {
@@ -201,8 +214,8 @@
     else project.tasks[current][id] = byId(id).value;
     if (id === 'question' || id === 'answer') {
       revised.add(project.tasks[current]);
-      showReview();
     }
+    showReview();
     save();
     whole = false;
     clearTimeout(previewTimer);
@@ -222,7 +235,9 @@
   };
   function insert(duplicate) {
     const tasks = project.tasks.slice();
-    tasks.splice(current + 1, 0, duplicate ? {...tasks[current]} : task());
+    const copy = duplicate ? {...tasks[current]} : task();
+    if (duplicate && revised.has(tasks[current])) revised.add(copy);
+    tasks.splice(current + 1, 0, copy);
     replace({...project,tasks},current+1,'добавление');
     byId('question').focus();
     byId('question').select();
@@ -303,7 +318,9 @@
   try {
     const raw = localStorage.getItem(key);
     if (raw) {
-      project = readProject(JSON.parse(raw));
+      const draft = JSON.parse(raw);
+      project = readProject(draft);
+      project.tasks.forEach((t,i)=>{ if (draft.review?.[i] === true) revised.add(t); });
       byId('saved').textContent = 'Открыт последний черновик из этого браузера.';
     } else byId('saved').textContent = 'Попробуйте изменить первую задачу. До 30 заданий в наборе.';
   } catch {

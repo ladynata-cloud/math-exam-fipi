@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fbfaf4">
+  <title>Первый самостоятельный ход · Задачи ОГЭ и ЕГЭ · MathExam</title>
+  <meta name="description" content="Задачи ОГЭ, базового и профильного ЕГЭ для самостоятельной попытки. Отдельные карточки преподавателя и задания для проверки через несколько дней.">
+  <link rel="canonical" href="https://mathexam.space/exam-lab/first-step/">
+  <link rel="stylesheet" href="/shared/classroom-mode.css">
+  <script src="/shared/classroom-mode.js"></script>
+  <link rel="stylesheet" href="./sheet.css">
+  <script type="module" src="./sheet.js"></script>
+</head>
+<body>
+  <main>
+    <p id="notice" role="status">Чтобы открыть задание, включите JavaScript.</p>
+    <article hidden>
+      <div class="heading">
+        <div>
+          <p id="label"></p>
+          <h1></h1>
+        </div>
+        <p id="edition"></p>
+      </div>
+      <p id="statement" class="statement"></p>
+    </article>
+  </main>
+  <template id="attempt">
+    <section>
+      <h2>Мой первый ход</h2>
+      <p>Запиши в тетради первое действие или сделай чертёж. Объясни, почему выбрал этот шаг.</p>
+      <div data-projector-hide>
+        <label for="draft">Здесь можно оставить короткую запись до закрытия или обновления страницы.</label>
+        <textarea id="draft" rows="3" maxlength="1500" autocomplete="off"></textarea>
+        <button id="save" disabled>Зафиксировать ход</button>
+        <p id="status" role="status"></p>
+      </div>
+    </section>
+  </template>
+  <template id="teacher">
+    <div data-role="teacher-only">
+      <div class="guide">
+        <section class="ask">
+          <h2>Спросите после первого хода</h2>
+          <p id="question"></p>
+        </section>
+        <section>
+          <h2>Типичные ловушки</h2>
+          <p id="trap"></p>
+        </section>
+      </div>
+      <section>
+        <h2>Полное решение</h2>
+        <div id="proof"></div>
+        <p id="answer"></p>
+      </section>
+      <section class="follow">
+        <h2 id="next"></h2>
+        <a id="follow" target="_blank" rel="noopener"></a>
+        <a id="companion"></a>
+      </section>
+      <nav aria-label="Выдать текущее задание">
+        <a class="primary" id="student" target="_blank" rel="noopener">Глазами ученика</a>
+        <button data-class-share>Ссылка и QR</button>
+        <a id="project" target="_blank" rel="noopener">На проектор</a>
+        <button id="print">Печать карточки · А4</button>
+      </nav>
+      <a id="hub" href="/pedagogam/#tutor">← Все занятия первого хода</a>
+    </div>
+  </template>
+</body>
+</html>
