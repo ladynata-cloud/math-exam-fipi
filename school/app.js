@@ -42,7 +42,7 @@
  function startWorkshop(S){
  main.dataset.workshopBoot='ready';
  var C=window.WorkshopCurriculum,M=window.WorkshopMath,ids=C.lessons.map(function(l){return l.id;}),V5Q=window.Vilenkin5Quality;
- var boardFrame=['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k))||document.body.hasAttribute('data-vilenkin5-board')||window.self!==window.top&&(/^(?:#lesson\/(?:m9|v[56]f-)|#(?:m9-check|m9-unit|v[56]-unit)\/|#course\/(?:makarychev9|vilenkin[56])$)/.test(location.hash)||['makarychev9','vilenkin5','vilenkin6'].includes(new URLSearchParams(location.search).get('course')));
+ var boardFrame=!!V5Q?.sharedDivision||['board','room','embed','embedded','groupLesson'].some(k=>new URLSearchParams(location.search).has(k))||document.body.hasAttribute('data-vilenkin5-board')||window.self!==window.top&&(/^(?:#lesson\/(?:m9|v[56]f-)|#(?:m9-check|m9-unit|v[56]-unit)\/|#course\/(?:makarychev9|vilenkin[56])$)/.test(location.hash)||['makarychev9','vilenkin5','vilenkin6'].includes(new URLSearchParams(location.search).get('course')));
  // Some browsers reject the storage getter itself before load can catch it.
  var personalStore;
  if(!boardFrame){try{personalStore=localStorage;}catch(e){personalStore=null;}}

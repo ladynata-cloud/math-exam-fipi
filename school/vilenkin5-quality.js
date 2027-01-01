@@ -81,7 +81,11 @@
   if(!C||!M||!Models)return;
   const core=createCore({curriculum:C,math:M,models:Models});
   const maxSavedScenes=Object.values(C.byId).filter(lesson=>lesson.v5Course).length*MODES.length;
-  const memoryOnly=root.self!==root.top||root.document.body.hasAttribute('data-vilenkin5-board');
+  // Decide before restoring a draft. A class link starts with a blank notebook.
+  const view=new URLSearchParams(root.location.search);
+  const sharedDivision=(view.get('course')==='vilenkin5'||root.location.hash==='#lesson/v5f-division-column')&&(
+    ['class','projector'].includes(view.get('mode'))||view.get('wl')==='1'||view.get('projector')==='1');
+  const memoryOnly=sharedDivision||root.self!==root.top||root.document.body.hasAttribute('data-vilenkin5-board');
   let connection=null,readOnly=false,applying=false,storageOK=true,storeLoaded=false,lastRaw=null,cleanupModel=null;
   let records={},last='',listeners=new Set(),active=null,pendingWarning='';
   const warn=message=>{pendingWarning=message;const host=root.document.getElementById('notice');if(host&&core.validRoute(root.location.hash))host.textContent=message;};
@@ -351,7 +355,7 @@
   const block=event=>{if(!readOnly||!event.target.closest?.('#main[data-v5-quality]'))return;if(event.type==='keydown'&&['Tab','Escape','PageUp','PageDown'].includes(event.key))return;event.preventDefault();event.stopImmediatePropagation();};
   ['click','input','beforeinput','change','submit','keydown'].forEach(type=>root.document.addEventListener(type,block,true));
   root.Vilenkin5Quality={
-    version:1,key:KEY,memoryOnly,createCore,safeDraft,isLegacy,...core,getState,applyState,checkpoint,restore,mountModel,decorate,courseView,routeRendered,inputIssue,recordAttempt,markHelp,updateMedia,
+    version:1,key:KEY,memoryOnly,sharedDivision,createCore,safeDraft,isLegacy,...core,getState,applyState,checkpoint,restore,mountModel,decorate,courseView,routeRendered,inputIssue,recordAttempt,markHelp,updateMedia,
     connect(value){connection=value;},
     subscribe(fn){if(typeof fn!=='function')throw new TypeError('Observer must be a function');listeners.add(fn);return()=>listeners.delete(fn);},
     setReadOnly(value){readOnly=!!value;enforceReadOnly();},
