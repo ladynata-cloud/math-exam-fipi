@@ -49,7 +49,7 @@ for (const name of ['app.js', 'state.js', 'style.css']) {
     .replace("href: 'https://mathexam.space/geometry-course/textbook/#'", "href: '../textbook/index.html#'");
   assert.equal(read('_shared/learning/atanasyan-first-steps/' + name), expected, 'only the two exact exported navigation links may change');
 }
-const core = ['index.html', 'geometry-course.html', 'teacher-atlas.html', 'textbook/index.html', 'first-steps/index.html', 'grade7/index.html', 'legacy7.html', ...course.units.map(unit => 'atlas/' + unit.id + '.html'), ...files.filter(file => /^trainers\/[^/]+\.html$/.test(file))];
+const core = ['index.html', 'geometry-course.html', 'teacher-atlas.html', 'teacher.html', 'textbook/index.html', 'first-steps/index.html', 'grade7/index.html', 'legacy7.html', ...course.units.map(unit => 'atlas/' + unit.id + '.html'), ...files.filter(file => /^trainers\/[^/]+\.html$/.test(file))];
 let resources = 0;
 for (const name of core) {
   const resourceHTML = read(name).replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/gi, '$1</script>');
@@ -74,6 +74,16 @@ for (const name of core) {
 const legacy = require(root + '/geometry-course/data/legacy.json');
 assert.equal(legacy.length, 70);
 assert.equal(files.filter(file => /^trainers\/[^/]+\.html$/.test(file)).length, 70);
+for (const asset of ['assets/legacy-session.js', 'assets/legacy-session.css', 'board/learning-support.js']) {
+  assert.equal(read(asset), source('geometry-course/' + asset).toString('utf8'), asset + ': current trainer support');
+}
+for (const {href} of legacy) {
+  const html = read(href);
+  const lesson = html.match(/<a [^>]*data-lesson="([^"]+)"[^>]*href="\.\.\/atlas\/\1\.html"/);
+  assert(lesson, href + ': link to its local Atlas lesson');
+  assert(read('atlas/' + lesson[1] + '.html').includes('href="../' + href + '"'), href + ': reciprocal lesson link');
+}
+assert(read('teacher-atlas.html').includes(source('geometry-course/assets/teacher.js').toString('utf8')), 'current teacher importer is bundled');
 const manifest = require(root + '/downloads/trainers-manifest.json');
 const entry = manifest.trainers.find(item => item.slug === 'geometry-course');
 assert.match(entry.title, /7–9/);

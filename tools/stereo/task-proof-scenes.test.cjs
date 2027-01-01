@@ -13,7 +13,7 @@ function area(ps){let v=[0,0,0];for(let i=0;i<ps.length;i++)v=add(v,cross(ps[i],
 function angle(a,b){return Math.acos(Math.max(-1,Math.min(1,dot(a,b)/norm(a)/norm(b))));}
 function onLine(p,a,b){close(norm(cross(sub(p,a),sub(b,a))),0);}
 function coplanar(ps){let n=null;for(let i=1;i<ps.length-1&&!n;i++){const v=cross(sub(ps[i],ps[0]),sub(ps[i+1],ps[0]));if(norm(v)>1e-8)n=v;}assert(n,'degenerate plane polygon');for(const p of ps)close(dot(sub(p,ps[0]),n)/norm(n),0,'coplanar');}
-const exactKeys=['incidence','parallel','skew','plane-parallel','section','perpendicular','projection','dihedral','box-diagonal','pyramid','frustum','cylinder-area','cone-area','sphere-cut','pyramid-volume','sphere-volume','basis','dot','scale'];
+const exactKeys=['incidence','parallel','skew','plane-parallel','section','perpendicular','projection','dihedral','box-diagonal','pyramid','frustum','cylinder-area','cone-area','sphere-cut','pyramid-volume','sphere-volume','basis','dot','scale','polyhedra','solid-angle','euler','prism','symmetry','cone-frustum','inscribed-sphere','conic-sections','box-volume','prism-volume','slices','vectors','vector-operations','coordinates','sphere-equation','plane-equation','circle-bridge','triangle-bridge','ceva-menelaus','conics-plane'];
 assert.deepEqual(API.keys,exactKeys);assert.deepEqual(Object.keys(Proofs),exactKeys);
 for(const key of exactKeys){
  const proof=Proofs[key],before=structuredClone(proof),s=API.buildProof(key,proof),m=s.model,p=m.points,f=s.facts;
@@ -31,6 +31,26 @@ for(const key of exactKeys){
   const initialText=[m.views.neutral.label,...m.labelNames.map(n=>m.labels[n]),s.note].join('\n');for(const step of proof.steps){assert(!initialText.includes(step.text),'initial statement leak');assert(!initialText.includes(step.reason),'initial reason leak');}
   assert.deepEqual(proof,before,'proof mutated');assert.throws(()=>API.buildProof(key,{...proof,given:proof.given+' Изменено.'}),/requires review/);assert.throws(()=>API.buildProof(key,{...proof,goal:'Иная цель.'}),/requires review/);
   switch(key){
+   case'polyhedra':assert.equal(m.faces.length,4);assert.equal(m.edges.length,6);assert.equal(m.labels.S,'D');break;
+   case'solid-angle':for(const point of [p.A,p.B]){close(norm(point),1);close(dot(point,p.C),.5);close(dot(sub(point,p.H),p.C),0);}assert(dist(p.A,p.B)<Math.sqrt(3));break;
+   case'euler':assert.equal(Object.keys(p).length,8);assert.equal(m.edges.length,13);assert.equal(m.faces.length,7);break;
+   case'prism':close(dot(sub(p.A,p.H),sub(p['A₁'],p.H)),0);assert(dist(p.A,p['A₁'])>dist(p.H,p['A₁']));break;
+   case'symmetry':for(const n of ['A','B','C','D','A₁','B₁','C₁','D₁'])vec(p['T'+n],[-p[n][1],p[n][0],p[n][2]]);break;
+   case'cone-frustum':close(dot(sub(p.A,p.H),sub(p.B,p.H)),0);close(dist(p.A,p.H),dist(p.A,p.O)-dist(p.H,p.O));break;
+   case'inscribed-sphere':{const r=dist(p.O,p.A),h=dist(p.S,p.O);close(dist(p.I,p.O),r*h/(r+dist(p.S,p.A)));break;}
+   case'conic-sections':close(dist(p.O,p.S),dist(p.O,p.P));close(dot(sub(p.S,p.O),sub(p.P,p.O)),0);break;
+   case'box-volume':close(dist(p.A,p.B)*dist(p.A,p.D)*dist(p.A,p['A₁']),12);break;
+   case'prism-volume':close(area([p.PA,p.PB,p.PC,p.PD]),9);close(dist(p.O,p.H),3);break;
+   case'slices':close(area([p.a0,p.a1,p.a2,p.a3]),area([p.b0,p.b1,p.b2,p.b3]));close(p.a0[2],p.b0[2]);break;
+   case'vectors':vec(sub(p.U,p.O),sub(p.B,p.A));vec(sub(p.A,p.O),sub(p.B,p.U));break;
+   case'vector-operations':vec(sub(p.R,p.U),sub(p.V,p.O));vec(sub(p.R,p.V),sub(p.U,p.O));break;
+   case'coordinates':vec(p.M,mul(add(p.A,p.B),.5));break;
+   case'sphere-equation':close(dist(p.O,p.P),3);break;
+   case'plane-equation':{const n=sub(p.N,p.Q);close(dot(n,sub(p.H,p.Q)),0);close(dist(p.P,p.H),Math.abs(dot(n,sub(p.P,p.Q)))/norm(n));break;}
+   case'circle-bridge':close(dist(p.P,p.A)*dist(p.P,p.B),dist(p.P,p.C)*dist(p.P,p.D));break;
+   case'triangle-bridge':close(area([p.A,p.B,p.M]),area([p.A,p.C,p.M]));break;
+   case'ceva-menelaus':onLine(p.P,p.A,p.D);onLine(p.P,p.B,p.E);onLine(p.P,p.C,p.F);break;
+   case'conics-plane':close(dist(p.P,p.H),dist(p.P,p.F));close(p.P[0]**2,4*p.P[1]);break;
    case'incidence':onLine(p.O,p['a₋'],p['a₊']);onLine(p.O,p['b₋'],p['b₊']);onLine(p.A,p['a₋'],p['a₊']);onLine(p.B,p['b₋'],p['b₊']);assert(norm(cross(sub(p.A,p.O),sub(p.B,p.O)))>0);assert(!m.labelNames.includes('A'));assert(!m.labelNames.includes('B'));assert.equal(m.faces.length,0,'plane should appear at proof step');break;
    case'parallel':close(norm(cross(sub(p['B₁'],p['A₁']),sub(p.B,p.A))),0);assert(p['A₁'][2]!==p.A[2]);assert.notEqual(dist(p.A,p.B),dist(p.A,p.D),'proof is rectangular box, not accidental numeric cube reuse');break;
    case'skew':for(const edge of m.edges)close(dist(p[edge[0]],p[edge[1]]),3);assert(Math.abs(dot(sub(p.C,p.A),cross(sub(p.B,p.A),sub(p['C₁'],p.C))))>0);break;

@@ -75,6 +75,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -85,7 +87,8 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Совместите соответственные вершины</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-signs" href="../atlas/triangle-signs.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -111,10 +114,7 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
       </div>
       <div id="msg" class="msg info"></div>
       <div id="proof" class="proof"></div>
-      <div class="card">
-        <h2>Обозначения</h2>
-        <p class="small">Отмечены <b>все три стороны</b> разным числом засечек: <b>| AB = A₁B₁</b>, <b>‖ BC = B₁C₁</b>, <b>⫴ CA = C₁A₁</b>. Углы не отмечены — в этом признаке они <b>не нужны</b>. Тащить голубой треугольник можно за любое место; совмещать нужно <b>соответственные</b> вершины: A с A₁, B с B₁, C с C₁.</p>
-      </div>
+      <details class="card extra"><summary>Обозначения</summary><p class="small">Отмечены <b>все три стороны</b> разным числом засечек: <b>| AB = A₁B₁</b>, <b>‖ BC = B₁C₁</b>, <b>⫴ CA = C₁A₁</b>. Углы не отмечены — в этом признаке они <b>не нужны</b>. Тащить голубой треугольник можно за любое место; совмещать нужно <b>соответственные</b> вершины: A с A₁, B с B₁, C с C₁.</p></details>
     </aside>
   </div>
 
@@ -144,7 +144,7 @@ canvas{width:100%;height:auto;display:block;border:1px solid #d6d3ca;border-radi
 /* ───────── ПРОГРЕСС И ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-p4-t1-overlay-sss';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ГЕОМЕТРИЯ ПО ТРЁМ СТОРОНАМ ─────────
@@ -294,7 +294,7 @@ function draw(){
   ctx.fillStyle='#fffdf7';ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#e7e1d2';
   for(let x=20;x<W;x+=25)for(let y=20;y<H;y+=25){ctx.beginPath();ctx.arc(x,y,1.15,0,7);ctx.fill();}
-  const vf=vMatch();
+  const vf=dragMode?[false,false,false]:vMatch();
   const t=T();
   // засечки целевого — оранжевым, чтобы «равные» читались как пара; у simil третья сторона видна без метки
   drawTriangle(tgtPts(),{fill:'rgba(26,26,46,.05)',stroke:'#1a1a2e',dash:true,
@@ -312,7 +312,7 @@ function draw(){
   }
   const names=['vA','vB','vC'];
   vf.forEach((ok,i)=>{const el=document.getElementById(names[i]);
-    if(el){el.textContent=ok?'✓ да':'нет';el.className='value'+(ok?' v-ok':'');}});
+    if(el){el.textContent=dragMode?'…':ok?'✓ да':'нет';el.className='value'+(!dragMode&&ok?' v-ok':'');}});
   // легенда засечек на холсте
   if(!solvedThis){
     ctx.font='800 12px system-ui';ctx.textAlign='left';ctx.fillStyle='#854f0b';
@@ -473,7 +473,7 @@ function finish(){
   document.getElementById('finLbl').textContent='задач решено без ошибок и подсказок';
   const dots=document.getElementById('finDots');dots.innerHTML='';
   results.forEach(r=>{const d=document.createElement('div');d.className='dot '+(r||'r');dots.appendChild(d);});
-  const st=lS();st.runs=(st.runs||0)+1;st.passed=true;st.best=Math.max(st.best||0,greens);sS(st);
+  const st=lS();st.runs=(st.runs||0)+1;LegacySession.complete(st,results);st.best=Math.max(st.best||0,greens);sS(st);
   log('finish',{score:greens});
 }
 function restart(){

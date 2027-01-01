@@ -4,49 +4,164 @@ const reserved=new Set(['__proto__','prototype','constructor']);
 const idOK=x=>typeof x==='string'&&/^[a-z][a-z0-9-]*$/.test(x)&&!reserved.has(x);
 const textOK=x=>typeof x==='string'&&x.trim().length>0;
 const stable=x=>JSON.stringify(x&&typeof x==='object'?Array.isArray(x)?x.map(v=>JSON.parse(stable(v))):Object.fromEntries(Object.keys(x).sort().map(k=>[k,JSON.parse(stable(x[k]))])):x);
-const normalized=x=>String(x).trim().replace(/\s+/g,' ').replace(/−/g,'-');
 // Begin quantity self-check.
-const quantityExercises=new Set([41,51,52,53,55,62,78,95,114,117,228,255,261,264,276,279,286,344,357,371,391,463,545,546,547,553,555,556,557,558,559,564,565,566,567,578,585,597,598,599,600,629,651,672,673,674,751,752]);
-const lengthInMillimetres={мм:1n,см:10n,дм:100n,м:1000n,км:1000000n};
-
-function readQuantity(text,defaultUnit){
- // Compare exact rational numbers. A rounded decimal is not an exact fraction.
- const match=/^([+]?[0-9]{1,24})(?:[.,]([0-9]{1,24})|\s*\/\s*([0-9]{1,24}))?\s*((?:мм|см|дм|км|м)(?:\s*\^?\s*[2²])?|°)?$/u.exec(text.trim());
- if(!match)return null;
- const unit=(match[4]||defaultUnit||'').replace(/\s/g,'').replace(/\^?[2²]$/u,'²');
- if(!unit)return null;
- const denominator=match[2]?10n**BigInt(match[2].length):BigInt(match[3]||'1');
- if(denominator===0n)return null;
- const area=unit.endsWith('²'),dimension=unit==='°'?'angle':area?'area':'length';
- let factor=dimension==='angle'?1n:lengthInMillimetres[unit.replace('²','')];
- if(area)factor*=factor;
- return {unit,dimension,numerator:BigInt(match[1]+(match[2]||''))*factor,denominator};
+// Reviewed structural answer matching.
+// Whitespace around notation is insignificant. Keep spaces between digits:
+// "1 2" must never turn into 12. No JavaScript or expression evaluator.
+function normalized(text){
+ return String(text).trim().replace(/\s+/gu,' ').replace(/−/g,'-')
+  .replace(/[’']/gu,'′').replace(/\bdeg\b|(?<=\d)deg\b/giu,'°')
+  .replace(/[×·]/gu,'*').replace(/\s*([;:*/+()=°′-])\s*/gu,'$1')
+  .replace(/sqrt\((\d+)\)(?!\d)/giu,'√$1').replace(/(\d)\*(?=√\d)/gu,'$1');
 }
-
+const mm={мм:1n,см:10n,дм:100n,м:1000n,км:1000000n};
+function readQuantity(text,defaultUnit=''){
+ if(typeof text!=='string'||text.length>150)return null;
+ const value=normalized(text);
+ const minutes=/^(\d{1,3})(?:°(\d\d?)′|:(\d\d?)| (\d\d?))$/u.exec(value);
+ if(minutes&&(value.includes('°')||defaultUnit==='°')){
+  const m=Number(minutes[2]||minutes[3]||minutes[4]);
+  if(m>=60)return null;
+  return {unit:'°',dimension:'angle',num:BigInt(60*Number(minutes[1])+m),den:60n,rad:1n};
+ }
+ const match=/^([+-]?)(?:(\d{1,24})(?:[.,](\d{1,24}))?)?\s*(?:√(\d{1,24}))?(?:\/(\d{1,24}))?\s*((?:мм|см|дм|км|м)(?:\s*\^?\s*[2²])?|°)?$/u.exec(value);
+ if(!match||(!match[2]&&!match[4]))return null;
+ const [,sign,whole,dec='',root='1',divisor='1',suffix]=match;
+ if(!BigInt(divisor))return null;
+ const unit=(suffix||defaultUnit).replace(/\s/g,'').replace(/\^?[2²]$/u,'²');
+ const dimension=!unit?'number':unit==='°'?'angle':unit.endsWith('²')?'area':'length';
+ const scale=mm[unit.replace('²','')]||1n;
+ const factor=dimension==='area'?scale*scale:scale;
+ return {unit,dimension,num:(sign==='-'?-1n:1n)*BigInt((whole||'1')+dec)*factor,den:BigInt(divisor)*10n**BigInt(dec.length),rad:BigInt(root)};
+}
+function sameQuantity(a,b){
+ if(!a||!b||a.dimension!==b.dimension)return false;
+ // Squared rational values represent even irrational lengths exactly.
+ const x=a.num*b.den,y=b.num*a.den;
+ return (x<0n)===(y<0n)&&x*x*a.rad===y*y*b.rad;
+}
+function accepts(input,accepted,unit=''){
+ if(typeof input!=='string'||input.length>1024)return false;
+ const actual=normalized(input),keys=accepted.map(normalized);
+ if(keys.includes(actual))return true; // Authored symbolic forms and named points.
+ const parts=text=>text.replace(/^\(([^()]*)\)$/u,'$1').split(';');
+ const values=parts(actual);
+ return keys.some(key=>{
+  const expected=parts(key);
+  if(expected.length!==values.length)return false;
+  return expected.every((value,i)=>{
+   const target=readQuantity(value,unit);
+   return target&&sameQuantity(target,readQuantity(values[i],target.unit));
+  });
+ });
+}
 function quantityTarget(lesson){
- if(lesson.answer?.mode!=='manual'||lesson.source.collection!=='main'||!quantityExercises.has(Number(lesson.source.exercise)))return null;
- const result=lesson.help.find(item=>item.id==='compare-result');
- return result?readQuantity(result.text.replace(/\.$/,'')):null;
+ if(lesson.answer?.mode!=='manual'||!['main','sr','kr'].includes(lesson.source.collection))return null;
+ // Accept only single, unambiguous results. Do not grade the given size in
+ // a construction, a claim to prove, or one case of a multi-answer problem.
+ const number=Number(lesson.source.exercise);
+ if(lesson.source.collection==='main'&&(number>925||[46,47,324].includes(number)))return null;
+ const statement=lesson.statement.text;
+ if(/докаж|доказать|построить|построй|отложить|начерт|обоснуйте, что/iu.test(statement)&&
+    !/най(?:ти|ди)|вычисл|сколько|чему рав/iu.test(statement))return null;
+ const item=lesson.help?.find(h=>h.id==='compare-result');
+ if(!item)return null;
+ // Explicit forms for a ratio or a value stated twice in different units.
+ const special={392:'1,9 см',468:'90°',606:'270000 м²',643:'32/3',653:'87,5 км²',686:'6,936 м',712:'7/8'};
+ if(lesson.source.collection==='main'&&Object.hasOwn(special,number)&&
+   (number!==606||lesson.id.endsWith('part-1'))&&(number!==643||lesson.id.endsWith('part-2')))return readQuantity(special[number]);
+ const response=item.text.trim().replace(/\.$/u,'')
+  .replace(/^(?:Основание |Средняя часть |Около |Меньшая дуга равна |Острый угол равен |Периметр равен |Угол между отрезками касательных равен |Площадь квадратного участка больше на |Увеличится в )/u,'')
+  .replace(/ (?:прямых|точек пересечения|углов|сторон|раза|дощечек без запаса|плиток без запаса|общих касательных|в выбранной единице длины)$/u,'')
+  .replace(/^(?:(?:∠?[A-Za-z₀-₉()_/]+|∠\d+)\s*=\s*)+/u,'');
+ return readQuantity(response);
 }
-
-function mountQuantityCheck(lesson,form,input,el){
+const copy={
+ short:'Численный ответ',reason:'Моё решение и обоснование',submit:'Проверить численный ответ',
+ units:unit=>'Если пропустить единицу, считаем, что ответ дан в '+unit+'.',
+ format:'Запиши одно число, дробь или корень. Например, 1,5 или √2.',
+ dimension:unit=>'Проверь размерность. В этой задаче ответ нужен в '+(unit||'числах без единиц')+'.',
+ wrong:'Получилось другое число. Проверь вычисление и единицы измерения.',
+ convert:unit=>'Величина та же. Вырази её в единицах, указанных в задании ('+unit+').',
+ ok:'Численный ответ верен. Объясни в записи, как ты его получил.'
+};
+function mountQuantityCheck(lesson,parent,el,draft='',update=()=>{}){
  const expected=quantityTarget(lesson);
  if(!expected)return;
- const unit=expected.unit,button=el('button','Проверить численный ответ',{type:'button','data-quantity-check':''});
- const instruction=el('p','На последней строке запиши число или дробь. Для числа без единицы используется '+unit+'.',{id:'quantity-instruction'});
+ const unit=expected.unit,box=el('form',undefined,{'data-numeric-form':''});
+ const input=el('input',undefined,{id:'short-answer',autocomplete:'off',maxlength:'150','data-quantity-answer':''});
+ input.value=draft;
+ const label=el('label',copy.short,{for:'short-answer'});
+ const button=el('button',copy.submit,{type:'submit','data-quantity-check':''});
  const feedback=el('p',undefined,{role:'status','data-quantity-feedback':''});
- input.setAttribute('aria-describedby','quantity-instruction');
- form.append(instruction,button,feedback);
- button.addEventListener('click',()=>{
-  const line=input.value.trim().split(/\r?\n/).pop().replace(/^\s*ответ\s*:\s*/iu,'').replace(/\.$/,'');
-  const actual=readQuantity(line,unit);
-  if(!actual){feedback.textContent='На последней строке оставь число или обыкновенную дробь. Единицу можно указать рядом.';return;}
-  if(actual.dimension!==expected.dimension){feedback.textContent='Проверь единицу измерения. Здесь нужна единица «'+unit+'».';return;}
-  if(actual.numerator*expected.denominator!==expected.numerator*actual.denominator){feedback.textContent='Получилось другое число. Проверь вычисление и единицы измерения.';return;}
-  if(lesson.source.exercise==='547'&&actual.unit!==unit){feedback.textContent='Величина та же. Вырази её в единицах, указанных в задании ('+unit+').';return;}
-  feedback.textContent='Численный ответ верен. Объясни в записи, как ты его получил.';
+ box.append(label,input,button);
+ if(unit){
+  input.setAttribute('aria-describedby','quantity-instruction');
+  box.append(el('small',copy.units(unit),{id:'quantity-instruction'}));
+ }
+ box.append(feedback);
+ parent.append(box);
+ box.addEventListener('submit',event=>{
+  event.preventDefault();
+  const raw=input.value.trim().replace(/^ответ\s*:\s*/iu,'').replace(/\.$/,'');
+  const response=lesson.source.exercise==='712'?raw.replace(':','/'):lesson.source.exercise==='606'?raw.replace(/(\d) (?=\d{3}(?:\D|$))/u,'$1'):raw;
+  const actual=readQuantity(response,unit);
+  if(!actual){feedback.textContent=copy.format;return;}
+  if(actual.dimension!==expected.dimension){feedback.textContent=copy.dimension(unit);return;}
+  if(!sameQuantity(actual,expected)){feedback.textContent=copy.wrong;return;}
+  if(['547','606'].includes(lesson.source.exercise)&&actual.unit!==unit){feedback.textContent=copy.convert(unit);return;}
+  feedback.textContent=copy.ok;
  });
- input.addEventListener('input',()=>{feedback.textContent='';});
+ input.addEventListener('input',()=>{feedback.textContent='';update(input.value);});
+}
+// Presentation amendments keep original source receipts and saved keys intact.
+function readable(text){
+ return String(text).replace(/Найти смежный к ABC(\d+)°\./gu,'Дан ∠ABC = $1°. Найди величину смежного с ним угла.')
+  .replace('UOV80°','∠UOV = 80°').replace('—4 треугольника','— 4 треугольника')
+  .replace(/При r < OH она не имела/gu,'При r < OH она не имеет')
+  .replace('При r > OH она пересекала','При r > OH она пересекает')
+  .replace('При r = OH она касалась','При r = OH она касается')
+  .replace(/При внутренним касании/gu,'При внутреннем касании')
+  .replace(/([А-Яа-яЁё])(?=\d)/gu,'$1 ')
+  .replace(/ *([=·]) */gu,' $1 ').replace(/(\d)(?=(?:мм|см|дм|км|м)(?![а-яё]))/gu,'$1 ');
+}
+function lessonModel(lesson){
+ const m=lesson.visualization.model;
+ if(lesson.id!=='atanasyan-7-9-main-108-part-1')return m;
+ // Each subsequent view still uses its own full-size triangle. On the
+ // first drawing translate both complete triangles without changing angles.
+ const points={...m.points};
+ for(const key of ['A','B','C','M','N','P']){
+  const [x,y,z]=points[key];points[key+'0']=[10+0.8*x,0.8*y+('ABC'.includes(key)?16:-4),z];
+ }
+ const all=['A','B','C','M','N','P'];
+ const neutral={...m.views.neutral,points:all.map(k=>k+'0'),segments:['AB','BC','CA','MN','NP','PM'].map(pair=>[...pair].map(k=>k+'0'))};
+ return {...m,points,labels:{...m.labels,...Object.fromEntries(all.map(k=>[k+'0',k]))},views:{...m.views,neutral}};
+}
+const trigTables={
+ 1138:'arccos(13/14) ≈ 21,7868° и arccos(−1/7) ≈ 98,2132°',
+ 1144:'arccos(4/5) ≈ 36,8699°',1158:'arccos(4/5) ≈ 36,8699°',1202:'π ≈ 3,141593'
+};
+function reference(lesson,condition,el){
+ const table=lesson.source.collection==='main'&&trigTables[lesson.source.exercise];
+ if(!table)return;
+ const details=el('details',undefined,{'data-trig-table':''});
+ details.append(el('summary','Справка для перевода в минуты'),el('p',table+'. Дробную часть градуса умножь на 60 и округли до целой минуты.'));
+ condition.append(details);
+}
+function answerFields(lesson,main,label,form,el,state,save){
+ if(lesson.answer.mode==='manual'){
+  if(quantityTarget(lesson)){
+   label.textContent=copy.reason;
+   mountQuantityCheck(lesson,main,el,state.extra,value=>{state.extra=value;save();});
+  }
+ }else{
+  if(lesson.source.exercise==='1380')label.textContent='Запиши длину AB в сантиметрах. Единицу можно не указывать.';
+  const notes=el('textarea',undefined,{id:'reasoning',rows:'3'});
+  notes.value=state.extra||'';
+  notes.addEventListener('input',()=>{state.extra=notes.value;save();});
+  form.append(el('label',copy.reason,{for:'reasoning'}),notes);
+ }
 }
 // End quantity self-check.
 const localChapter=source=>['main','theory'].includes(source.collection)?null:source.chapter||null;
@@ -168,7 +283,7 @@ function createApp(root,options){
  let current=null,state=null,key='',expected=null,viewer=null,dialogViewer=null,dialog=null,dialogView='neutral',locked=false,destroyed=false;
  const theoryTrail=[];
  const cache=new Map();
- function el(tag,text,attrs={}){const node=doc.createElement(tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)math.appendText(node,String(text));return node;}
+ function el(tag,text,attrs={}){const node=doc.createElement(tag);for(const [k,v] of Object.entries(attrs))node.setAttribute(k,v);if(text!==undefined)math.appendText(node,tag==='p'||tag==='li'?readable(text):String(text));return node;}
  function setDisplayText(node,text){node.replaceChildren();math.appendText(node,String(text));}
  const alerts=el('div',undefined,{class:'course-alerts','aria-live':'polite'}),view=el('main');root.replaceChildren(alerts,view);
  // Engineering preview is an explicit call option; never enabled by the shipped entry point or URL.
@@ -177,11 +292,11 @@ function createApp(root,options){
  if(!storage)status('Сохранение в браузере недоступно. Записи остаются только в открытой странице. Скопируй их перед закрытием.');
  function safeRead(k){try{return storage?.getItem(k)||null;}catch{status('Сохранение в браузере недоступно. Оставь страницу открытой, чтобы сохранить текущие записи.');return null;}}
  function initial(){return {draft:'',stepDrafts:{},revealed:0,assisted:false,checked:false,camera:null};}
- function readState(raw){try{const saved=JSON.parse(raw);if(!saved||typeof saved!=='object')return initial();return {draft:typeof saved.draft==='string'?saved.draft:'',stepDrafts:saved.stepDrafts&&typeof saved.stepDrafts==='object'?saved.stepDrafts:{},revealed:Number.isInteger(saved.revealed)?Math.max(0,Math.min(saved.revealed,current.steps.length)):0,assisted:saved.assisted===true,checked:saved.checked===true,camera:saved.camera&&Number.isFinite(saved.camera.yaw)&&Number.isFinite(saved.camera.pitch)?saved.camera:null};}catch{return initial();}}
+ function readState(raw){try{const saved=JSON.parse(raw);if(!saved||typeof saved!=='object')return initial();return {draft:typeof saved.draft==='string'?saved.draft:'',stepDrafts:saved.stepDrafts&&typeof saved.stepDrafts==='object'?saved.stepDrafts:{},revealed:Number.isInteger(saved.revealed)?Math.max(0,Math.min(saved.revealed,current.steps.length)):0,assisted:saved.assisted===true,checked:saved.checked===true,camera:saved.camera&&Number.isFinite(saved.camera.yaw)&&Number.isFinite(saved.camera.pitch)?saved.camera:null,...(typeof saved.extra==='string'?{extra:saved.extra}:{})};}catch{return initial();}}
  function freeze(){
   if(locked)return;locked=true;
   const note=el('section',undefined,{class:'course-conflict'});note.append(el('strong','В другом окне уже сохранена новая работа. Твои записи ниже можно скопировать.'),el('p',current.statement.text));
-  const backup=el('textarea',undefined,{readonly:'',rows:'6','aria-label':'Записи прежнего окна'});backup.value=[state.draft,...Object.entries(state.stepDrafts).map(([id,value])=>id+': '+value)].join('\n');note.append(backup);
+  const backup=el('textarea',undefined,{readonly:'',rows:'6','aria-label':'Записи прежнего окна'});backup.value=[state.draft,state.extra||'',...Object.entries(state.stepDrafts).map(([id,value])=>id+': '+value)].join('\n');note.append(backup);
   const recover=el('button','Открыть сохранённую работу');recover.addEventListener('click',()=>{cache.delete(key);locked=false;open(current.id);recover.remove();});note.append(recover);alerts.append(note);
   view.querySelectorAll('input,textarea').forEach(node=>node.readOnly=true);view.querySelectorAll('button').forEach(node=>node.disabled=true);
  }
@@ -256,6 +371,7 @@ function createApp(root,options){
   // instructions move below the figure; no authored task requirement is hidden.
   const goal=el('p',lesson.statement.goal,{class:'textbook-goal'}),genericGoal=['Сначала предложи своё решение. Подсказки и разбор можно открыть рядом.','Рассмотри чертёж, ответь на вопрос каждого шага и проверь своё объяснение.'].includes(lesson.statement.goal);
   if(!genericGoal)condition.append(goal);
+  reference(lesson,condition,el);
   const source=sourceNode(lesson);source.classList.add('textbook-source');source.append(el('p','К учебнику Атанасяна и соавторов · Геометрия 7–9'),el('p',sourceLocation(lesson.source,sourceInventory),{class:'source-context'}),share);
   main.append(condition,model);if(genericGoal)main.append(goal);main.append(el('p',lesson.visualization.caption),source);
   if(lesson.answer){
@@ -266,21 +382,22 @@ function createApp(root,options){
     if(side.querySelector('details[open]'))state.assisted=true;
     if(!save())return;
     if(lesson.answer.mode==='manual'){setDisplayText(feedback,lastSavePersisted?'Рассуждение сохранено. Его обоснованность нужно обсудить с учителем.':'Рассуждение остаётся только в открытой странице: скопируй его перед закрытием. Его обоснованность нужно обсудить с учителем.');return;}
-    const correct=lesson.answer.accepted.some(value=>normalized(value)===normalized(input.value));
+    const correct=accepts(input.value,lesson.answer.accepted,lesson.source.exercise==='1380'?'см':'');
     setDisplayText(feedback,correct?(state.checked?'Этот ответ уже проверен.':state.assisted?'Ответ совпал с проверенным после обращения к помощи.':'Ответ совпал с проверенным. Решено самостоятельно.'):(lesson.answer.feedback||'Проверь ответ. Можно раскрыть помощь рядом с условием.'));if(correct)state.checked=true;else state.assisted=true;save();
-   });form.append(label,input,check,feedback);main.append(form);
-   mountQuantityCheck(lesson,form,input,el);
+   });form.append(label,input,check,feedback);
+   answerFields(lesson,main,label,form,el,state,save);
+   main.append(form);
   }
   const help=el('details',undefined,{'data-main-help':''}),summary=el('summary','Хочешь подсказку?'),helpBody=el('div');summary.addEventListener('click',event=>{if(!help.open&&!assisted())event.preventDefault();});help.addEventListener('toggle',()=>{if(help.isConnected&&help.open)assisted();});help.append(summary,helpBody);mountHelp(lesson.help,helpBody);
   const steps=el('section',undefined,{'data-steps':''}),next=el('button','Разобрать по шагам',{type:'button'});helpBody.append(steps,next);
   function addStep(index){const step=lesson.steps[index],section=el('section',undefined,{class:'textbook-step','data-step':step.id});section.append(el('h3',step.title),el('p',step.prompt));const explain=el('details');explain.append(el('summary','Показать объяснение'),el('p',step.explanation));justifications(step,explain);section.append(explain);
-   if(step.input){const form=el('form'),fieldId='step-'+step.id,input=el('input',undefined,{id:fieldId,autocomplete:'off'}),feedback=el('p',undefined,{role:'status'});input.value=state.stepDrafts[step.id]||'';input.addEventListener('input',()=>{state.stepDrafts[step.id]=input.value;save();});form.append(el('label',step.input.prompt,{for:fieldId}),input,el('button','Проверить этот шаг',{type:'submit'}),feedback);form.addEventListener('submit',event=>{event.preventDefault();if(!assisted())return;setDisplayText(feedback,step.input.accepted.some(value=>normalized(value)===normalized(input.value))?'Ответ на этот шаг совпал.':step.input.feedback);});section.append(form);}
+   if(step.input){const form=el('form'),fieldId='step-'+step.id,input=el('input',undefined,{id:fieldId,autocomplete:'off'}),feedback=el('p',undefined,{role:'status'});input.value=state.stepDrafts[step.id]||'';input.addEventListener('input',()=>{state.stepDrafts[step.id]=input.value;save();});form.append(el('label',step.input.prompt,{for:fieldId}),input,el('button','Проверить этот шаг',{type:'submit'}),feedback);form.addEventListener('submit',event=>{event.preventDefault();if(!assisted())return;setDisplayText(feedback,accepts(input.value,step.input.accepted)?'Ответ на этот шаг совпал.':step.input.feedback);});section.append(form);}
    const onModel=el('button','Показать на рисунке',{type:'button'});onModel.addEventListener('click',()=>{if(assisted())viewer?.setView(step.view||'neutral');});section.append(onModel);steps.append(section);
   }
   for(let i=0;i<state.revealed;i++)addStep(i);if(state.revealed>0){help.open=true;state.assisted=true;}
   function nextLabel(){next.hidden=state.revealed>=lesson.steps.length;next.textContent=state.revealed?'Следующий шаг':'Разобрать по шагам';}nextLabel();
   next.addEventListener('click',()=>{if(!assisted()||state.revealed>=lesson.steps.length)return;const index=state.revealed;state.revealed++;if(!save())return;addStep(index);viewer?.setView(lesson.steps[index].view||'neutral');nextLabel();});
-  side.append(help);layout.append(main,side);view.append(layout);viewer=sceneViewer.mount(model,lesson.visualization.model,{savedCamera:state.camera,maxStep:state.revealed,onChange:camera=>{state.camera=camera;save();}});if(!state.camera?.viewId&&state.revealed)viewer?.setView(lesson.steps[state.revealed-1].view||'neutral');if(cached&&cached.base!==expected)freeze();
+  side.append(help);layout.append(main,side);view.append(layout);viewer=sceneViewer.mount(model,lessonModel(lesson),{savedCamera:state.camera,maxStep:state.revealed,onChange:camera=>{state.camera=camera;save();}});if(!state.camera?.viewId&&state.revealed)viewer?.setView(lesson.steps[state.revealed-1].view||'neutral');if(cached&&cached.base!==expected)freeze();
   return true;
  }
  function home(){if(destroyed||locked)return;destroyScene();current=null;state=null;view.replaceChildren();win.history?.replaceState(null,'',win.location.pathname+win.location.search);view.append(el('h1','Курс к учебнику Атанасяна и соавторов · Геометрия 7–9'),el('p','Базовый уровень · '+catalog.book.edition));
@@ -342,5 +459,5 @@ function createApp(root,options){
  win.addEventListener('hashchange',onHash);win.addEventListener('storage',onStorage);const start=win.location.hash.slice(1);if(start&&available.has(start))open(start);else home();
  return {open,home,coverage,issues,destroy(){destroyed=true;destroyScene();win.removeEventListener('storage',onStorage);win.removeEventListener('hashchange',onHash);root.replaceChildren();}};
 }
-const api={validateLesson,inspectBundle,createApp,lessonTitle,sourceIdentity,sourceLocation};global.GeometryTextbook=api;if(typeof module!=='undefined')module.exports=api;
+const api={accepts,quantityTarget,mountQuantityCheck,readable,lessonModel,validateLesson,inspectBundle,createApp,lessonTitle,sourceIdentity,sourceLocation};global.GeometryTextbook=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

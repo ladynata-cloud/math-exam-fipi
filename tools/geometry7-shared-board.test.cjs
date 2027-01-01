@@ -19,9 +19,14 @@ function fixture(scope = ''){
   }
  }
  const app=w.AtanasyanGrade7Board.boot(bundle,w.document.getElementById('textbook-app'));
- return {dom,w,app,get config(){return config;},close(){app.app.destroy();app.session.destroy();w.close();}};
+ return {dom,w,app,get config(){return config;},async close(){
+  app.app.destroy();app.session.destroy();
+  // Flush the personal link observer before jsdom drops window.location.
+  await new Promise(resolve=>setImmediate(resolve));
+  w.close();
+ }};
 }
-test('grade 7 textbook: 619 previous plus 136 chapter V cards, private isolation, catalog and reasoning round trip',()=>{
+test('grade 7 textbook: 619 previous plus 136 chapter V cards, private isolation, catalog and reasoning round trip',async()=>{
  const f=fixture();try{
  assert.equal(f.app.app.coverage.available,755);assert.equal(f.app.app.issues.length,0);
  const raw=JSON.parse(readFileSync(resolve(ROOT,'geometry-course/textbook/data/course.json'),'utf8'));
@@ -36,7 +41,7 @@ test('grade 7 textbook: 619 previous plus 136 chapter V cards, private isolation
  assert(f.app.app.open(id),id);const input=f.w.document.getElementById('final-answer');input.value='Синтетическое рассуждение: равные стороны.';input.dispatchEvent(new f.w.Event('input',{bubbles:true}));
  s=f.config.getState();assert(f.w.__atanasyanGrade7Board.validateState(s),JSON.stringify(s));f.config.applyState(s);assert.deepEqual(JSON.parse(JSON.stringify(f.config.getState())),JSON.parse(JSON.stringify(s)));
  }
- }finally{f.close();}
+ }finally{await f.close();}
 });
 test('personal textbook opens the current exercise on the board', async () => {
  const dom = new JSDOM(readFileSync(resolve(ROOT,'geometry-course/textbook/index.html'),'utf8'), {
@@ -55,7 +60,7 @@ test('personal textbook opens the current exercise on the board', async () => {
  } finally { dom.window.close(); }
 });
 
-test('whole textbook mirrors grade 8 drafts and filtered catalog pages into another window', () => {
+test('whole textbook mirrors grade 8 drafts and filtered catalog pages into another window', async () => {
  const teacher = fixture('?scope=book');
  const pupil = fixture('?scope=book');
  try {
@@ -86,10 +91,30 @@ test('whole textbook mirrors grade 8 drafts and filtered catalog pages into anot
    assert.equal(pupil.w.document.getElementById('final-answer').value, draft.value);
    assert.equal(pupil.config.getState().lessonId,id);
   }
+  assert(teacher.app.app.open('atanasyan-7-9-main-62-part-1'));
+  mirror();
+  assert.match(pupil.w.document.querySelector('.textbook-condition').textContent, /∠ABC = 111°/u);
+  assert.equal(doc.querySelector('[data-numeric-form]'), null, 'Individual numerical feedback stays out of the shared room');
+  assert(teacher.app.app.open('atanasyan-7-9-main-108-part-1'));
+  mirror();
+  assert.deepEqual([...pupil.w.document.querySelectorAll('.planar-label')].map(n=>n.textContent).sort(), [...'ABCMNP']);
+  assert(teacher.app.app.open('atanasyan-7-9-main-885-part-1'));
+  doc.querySelector('[data-main-help]>summary').click();
+  for(let i=0;i<2;i++) doc.querySelector('[data-steps] + button').click();
+  const field = doc.querySelector('[data-step] form input');
+  for(const [answer,result] of [['8 / 3','wrong'],['8 / 2','correct']]){
+   field.value=answer;
+   field.dispatchEvent(new teacher.w.Event('input',{bubbles:true}));
+   field.form.querySelector('button').click();
+   mirror();
+   const output=pupil.w.document.querySelector('[data-step] form [role="status"]');
+   assert.equal(output.dataset.boardFeedback,result);
+   assert.equal(output.textContent,doc.querySelector('[data-step] form [role="status"]').textContent);
+  }
   const invalid = pupil.w.JSON.parse(JSON.stringify(teacher.config.getState()));
   invalid.lessonId = 'unpublished-card';
   assert.equal(pupil.w.__atanasyanGrade7Board.validateState(invalid), false);
- } finally { teacher.close(); pupil.close(); }
+ } finally { await Promise.all([teacher.close(),pupil.close()]); }
 });
 
 test('all native entries and board metadata are complete',()=>{

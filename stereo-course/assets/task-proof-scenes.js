@@ -1,4 +1,4 @@
-/* Condition-bound symbolic scenes for the 19 existing authored proof chains.
+/* Condition-bound symbolic scenes for the 39 authored proof chains.
    Numeric task scenes are deliberately not reused: equal keys can have different givens. */
 (function(root){'use strict';
 const Scenes=root.StereoTaskScenes||(typeof require==='function'?require('./task-scenes.js'):null);
@@ -80,6 +80,86 @@ const CONDITIONS={
   "scale": {
     "given": "При подобии коэффициент длин равен k>0.",
     "goal": "Объясни изменение объёма прямоугольного параллелепипеда."
+  },
+  "polyhedra": {
+    "given": "Дан тетраэдр ABCD.",
+    "goal": "Докажи, что у него шесть рёбер."
+  },
+  "solid-angle": {
+    "given": "Лучи OA, OB, OC не лежат в одной плоскости. Углы AOC и BOC равны 60°. Обозначим угол AOB через γ.",
+    "goal": "Докажи, что γ меньше 120°."
+  },
+  "euler": {
+    "given": "Грань куба разделили диагональю на два треугольника. Обозначим числа вершин, рёбер и граней через V, E и F.",
+    "goal": "Докажи, что V−E+F осталось равным 2."
+  },
+  "prism": {
+    "given": "В наклонной призме A₁H — перпендикуляр к плоскости нижнего основания, AA₁ — боковое ребро.",
+    "goal": "Докажи, что AA₁ длиннее высоты призмы."
+  },
+  "symmetry": {
+    "given": "Ось проходит через центры двух противоположных граней куба.",
+    "goal": "Докажи, что поворот на 90° вокруг этой оси переводит куб в себя."
+  },
+  "cone-frustum": {
+    "given": "У прямого усечённого конуса радиусы R и r, R больше r. В осевом сечении AB — образующая, B лежит на меньшем основании. BH — высота h к большему основанию.",
+    "goal": "Докажи, что AB²=h²+(R−r)²."
+  },
+  "inscribed-sphere": {
+    "given": "В прямой конус радиуса r, высоты h и образующей l вписана сфера с центром I на оси. Её радиус ρ.",
+    "goal": "Выведи формулу для ρ через площадь осевого сечения."
+  },
+  "conic-sections": {
+    "given": "Образующая полной прямой круговой конической поверхности составляет с осью угол 45°. Плоскость перпендикулярна оси на расстоянии h больше нуля от вершины S.",
+    "goal": "Докажи, что сечение — окружность радиуса h."
+  },
+  "box-volume": {
+    "given": "Длины рёбер прямоугольного параллелепипеда равны целым положительным числам a, b и h.",
+    "goal": "Выведи формулу объёма, разбив тело на единичные кубы."
+  },
+  "prism-volume": {
+    "given": "У прямого цилиндра и наклонной призмы одинаковая высота h и одинаковая площадь основания B. Тела стоят по одну сторону от общей плоскости нижних оснований.",
+    "goal": "Докажи, что объём цилиндра равен Bh, используя известную формулу объёма призмы."
+  },
+  "slices": {
+    "given": "У прямой и наклонной призм равные основания. Перпендикулярная высота каждой равна h. Обозначим площадь основания через B.",
+    "goal": "Докажи интегрированием, что наклон не влияет на объём."
+  },
+  "vectors": {
+    "given": "Один и тот же перенос переводит O в A, а U в B. Точки O и U различны.",
+    "goal": "Докажи равенство векторов OU и AB."
+  },
+  "vector-operations": {
+    "given": "Из O отложены неколлинеарные векторы OU=u и OV=v. Построен параллелограмм OURV.",
+    "goal": "Докажи, что u+v=v+u."
+  },
+  "coordinates": {
+    "given": "В пространстве заданы различные точки A и B. Точка M — середина AB.",
+    "goal": "Докажи, что каждая координата M равна среднему соответствующих координат A и B."
+  },
+  "sphere-equation": {
+    "given": "Сфера радиуса R с центром O(a,b,c) задана в прямоугольной системе координат. P(x,y,z) — произвольная точка.",
+    "goal": "Выведи уравнение сферы и проверь обратный переход."
+  },
+  "plane-equation": {
+    "given": "Дана плоскость ax+by+cz+d=0 с ненулевой нормалью n=(a,b,c). Точка P(x₀,y₀,z₀) вне плоскости, Q — точка плоскости.",
+    "goal": "Выведи формулу расстояния от P до плоскости."
+  },
+  "circle-bridge": {
+    "given": "Хорды AB и CD пересекаются внутри окружности в точке P.",
+    "goal": "Докажи PA·PB=PC·PD."
+  },
+  "triangle-bridge": {
+    "given": "AM — медиана треугольника ABC.",
+    "goal": "Докажи, что площади треугольников ABM и ACM равны."
+  },
+  "ceva-menelaus": {
+    "given": "Чевианы AD, BE и CF треугольника ABC пересекаются в точке P внутри него. D, E, F лежат на BC, CA, AB. Через [XYZ] обозначим площадь треугольника XYZ.",
+    "goal": "Докажи (BD/DC)·(CE/EA)·(AF/FB)=1."
+  },
+  "conics-plane": {
+    "given": "Фокус F(0,1), директриса y=−1. Точка P(x,y) равноудалена от F и директрисы. H — основание перпендикуляра из P к директрисе.",
+    "goal": "Выведи уравнение параболы."
   }
 };
 const keys=Object.keys(CONDITIONS);
@@ -87,6 +167,85 @@ function hidden(m,name,p,label=name){add(m,name,p,'');m.labels[name]=label;retur
 function midpoint(m,a,b){return S.lerp(m.points[a],m.points[b],.5);}
 function sphere(m,r){const start=m.edges.length;for(const [i,ax] of [[[1,0,0],[0,1,0]],[[1,0,0],[0,0,1]],[[0,1,0],[0,0,1]]].entries())ring(m,[0,0,0],r,ax,'_sphere'+i+'_',48);m.spheres=[...(m.spheres||[]),{center:[0,0,0],radius:r,surfaceEdges:m.edges.slice(start).map(e=>e.slice())}];add(m,'O',[0,0,0]);}
 function polygons(m,faces){m.faces.push(...faces);const seen=new Set(m.edges.map(e=>e.slice().sort().join('|')));for(const face of faces)for(let i=0;i<face.length;i++){const e=[face[i],face[(i+1)%face.length]],k=e.slice().sort().join('|');if(!seen.has(k)){line(m,...e);seen.add(k);}}}
+// Fixed examples from the investigation engine, independent of the learner's
+// sliders. Only the geometry is reused, never its summary or solution.
+const examples={
+ polyhedra:{},'solid-angle':{a:80},euler:{mode:1},prism:{t:1},symmetry:{a:90},
+ 'cone-frustum':{},'inscribed-sphere':{},'conic-sections':{a:90,t:1},
+ 'box-volume':{},'prism-volume':{t:2},slices:{a:2,t:.4},vectors:{},
+ 'vector-operations':{mode:0},coordinates:{},'sphere-equation':{t:3},
+ 'plane-equation':{a:1,t:-.7},'circle-bridge':{mode:0,a:65},'triangle-bridge':{mode:0},
+ 'ceva-menelaus':{mode:0,t:1.5,a:1},'conics-plane':{mode:2,t:1}
+};
+function example(key,m,step){
+ const engine=root.StereoInvestigationModels||(typeof require==='function'?require('./investigation-models.js'):null);
+ Object.assign(m,engine.build(key,examples[key]).model);
+ const p=m.points;
+ view(m,'neutral','Найди на рисунке объекты из условия.');
+ switch(key){
+ case 'polyhedra':
+  // A tetrahedron without the investigation's optional cutting plane.
+  Object.assign(m,model());mergeMesh(m,S.solid('tetrahedron',4,4,4));m.labels.S='D';
+  step(0,'Проследи границу одной грани.',[],['A','B','S']);step(2,'Сравни две грани с общим ребром.',[['A','B']]);break;
+ case 'solid-angle':
+  for(const a of ['A','B','C'])p[a]=S.unit(p[a]);
+  hidden(m,'H',S.mul(p.C,.5));m.rightAngles=[['A','H','O'],['B','H','O']];
+  step(0,'Сравни проекции OA и OB на один луч.',[['A','H'],['B','H']]);
+  step(1,'Сравни путь через H с отрезком AB.',[['A','H'],['B','H'],['A','B']]);
+  step(2,'Рассмотри треугольник AOB.',[],['A','O','B']);break;
+ case 'euler':
+  step(0,'Найди на кубе исходные рёбра и грани.',[],['A','B','C','D']);
+  step(1,'Проследи концы диагонали.',[['A','C']]);break;
+ case 'prism':
+  line(m,'A','H');m.rightAngles=[['A','H','A₁']];
+  step(0,'Найди перпендикуляр к основанию.',[['A₁','H']]);
+  step(1,'Сравни стороны треугольника.',[],['A','A₁','H']);step(2,'Сравни высоту с ребром.',[['A','A₁'],['H','A₁']]);break;
+ case 'symmetry':
+  add(m,'O',[0,0,0]);add(m,'M',[0,0,3]);line(m,'O','M');
+  step(0,'Найди ось поворота.',[['O','M']]);
+  step(1,'Проследи поворот одной вершины.',[['A','TA'],['A₁','TA₁']]);break;
+ case 'cone-frustum':
+  add(m,'O',[0,0,0]);line(m,'O','A');m.rightAngles=[['A','H','B']];
+  step(0,'Найди проекцию B.',[['B','H'],['O','H']]);step(1,'Сравни части радиуса.',[['H','A']]);step(2,'Найди гипотенузу.',[],['A','H','B']);break;
+ case 'inscribed-sphere':
+  m.rightAngles=[['S','O','A']];step(0,'Найди осевое сечение.',[],['A','S','B']);
+  step(1,'Соедини центр с вершинами сечения.',[['I','A'],['I','B'],['I','S']]);break;
+ case 'conic-sections':
+  add(m,'O',[0,0,1]);add(m,'P',[1,0,1]);line(m,'O','P');line(m,'S','O');line(m,'S','P');m.rightAngles=[['S','O','P']];
+  step(0,'Сопоставь ось и сечение.',[['O','S'],['O','P']]);step(1,'Сравни катеты треугольника.',[],['O','S','P']);break;
+ case 'box-volume':
+  mark(m,'A','B','a');mark(m,'A','D','b');mark(m,'A','A₁','h');step(0,'Найди основание одного слоя.',[],['A','B','C','D']);step(1,'Проследи высоту тела.',[['A','A₁']]);break;
+ case 'prism-volume':
+  add(m,'O',[-4,0,0]);add(m,'H',[-4,0,3]);line(m,'O','H');mark(m,'O','H','h');
+  step(0,'Проследи круг на промежуточной высоте.',[],ring(m,[3,0,1.5],3/Math.sqrt(Math.PI)));
+  step(1,'Найди параллельное сечение призмы.',[],['PA','PB','PC','PD'].map(n=>hidden(m,'_'+n,midpoint(m,n,n+'₁'),'')));break;
+ case 'slices':
+  add(m,'O',[-3,0,0]);add(m,'H',[-3,0,4]);line(m,'O','H');mark(m,'O','H','h');
+  step(0,'Сравни боковые рёбра.',[['BA','BA₁'],['BB','BB₁']]);step(1,'Сопоставь две площадки на одной высоте.',[['a0','a1'],['b0','b1']]);break;
+ case 'vectors':
+  step(0,'Проследи перемещение концов.',[['O','A'],['U','B']]);step(1,'Пройди маршрут от A до B.',[['A','O'],['O','U'],['U','B']]);step(2,'Сравни начало и конец каждого вектора.',[['O','U'],['A','B']]);break;
+ case 'vector-operations':
+  add(m,'V',S.sub(p.R,p.U));line(m,'O','V');line(m,'V','R');m.arrows.push(['O','V'],['V','R']);
+  step(0,'Сопоставь противоположные стороны.',[['O','V'],['U','R']]);step(1,'Пройди через U.',[['O','U'],['U','R']]);step(2,'Пройди через V.',[['O','V'],['V','R']]);break;
+ case 'coordinates':
+  m.labelNames=m.labelNames.filter(n=>n!=='O');step(0,'Сравни участки отрезка.',[['A','M'],['M','B']]);step(1,'Проследи проекцию на ось x.',[['A','x']]);break;
+ case 'sphere-equation':
+  step(0,'Сравни расстояние OP с радиусом.',[['O','P']]);break;
+ case 'plane-equation':{
+  m.labels.N='n';const n=S.sub(p.N,p.Q),h=S.sub(p.P,S.mul(n,S.dot(S.sub(p.P,p.Q),n)/S.dot(n,n)));
+  hidden(m,'H',h);line(m,'Q','P');m.rightAngles=[['P','H','Q']];
+  step(0,'Сравни направление нормали и перпендикуляр.',[['P','H'],['H','Q'],['Q','N']]);step(1,'Сопоставь нормаль с QP.',[['Q','P'],['Q','N']]);step(2,'Найди расстояние до плоскости.',[['P','H'],['H','Q']]);break;
+ }
+ case 'circle-bridge':
+  line(m,'A','C');line(m,'B','D');step(0,'Найди углы у P и на окружности.',[['A','C'],['D','B']]);step(1,'Сопоставь вершины двух треугольников.',[['P','D'],['P','B']],['P','A','C']);break;
+ case 'triangle-bridge':
+  m.labelNames=m.labelNames.filter(n=>!['D','H'].includes(n));step(0,'Сравни части основания.',[['B','M'],['M','C']]);step(1,'Проследи высоту к прямой BC.',[['A','H']]);m.rightAngles=[['A','H','C']];break;
+ case 'ceva-menelaus':
+  add(m,'P',S.lerp(p.A,p.D,5/8));step(0,'Сопоставь основания на одной прямой.',[['B','D'],['D','C']]);step(1,'Найди треугольники у вершины A.',[],['A','B','P']);step(2,'Поменяй роль вершин.',[['B','E'],['C','F']]);break;
+ case 'conics-plane':
+  m.rightAngles=[['P','H','D₁']];step(0,'Найди перпендикуляр к директрисе.',[['P','H']]);step(1,'Сравни два расстояния.',[['P','F'],['P','H']]);break;
+ }
+}
 function buildProof(key,proof){
  if(!proof||typeof proof.given!=='string'||typeof proof.goal!=='string'||!Array.isArray(proof.steps))throw TypeError('Supply the existing proof condition, goal and steps.');
  const expected=CONDITIONS[key],m=model(),scene={kind:'proof:'+key,title:proof.title||'Доказательство',model:m,given:[proof.given],find:proof.goal,goalLabel:'Требуется',status:'representative',note:'Буквы обозначают величины из условия. Для рисунка выбраны допустимые положительные размеры; это один пример, а не дополнительные условия. Вращение не заменяет доказательство.',facts:{},stepViews:[]};
@@ -95,7 +254,8 @@ function buildProof(key,proof){
  const f=scene.facts,P=m.points,step=(i,label,segments=[],polygon=[],points=[])=>view(m,'step'+i,label,segments,polygon,points);
  view(m,'neutral','Найди на модели объекты, названные в условии.');
  let ids,base,cut;
- switch(key){
+ if(Object.hasOwn(examples,key))example(key,m,step);
+ else switch(key){
  case'incidence':{
   add(m,'O',[0,0,0]);add(m,'a₋',[-3,0,0],'');add(m,'a₊',[3,0,0],'a');add(m,'b₋',[-1.4,-2.4,0],'');add(m,'b₊',[1.4,2.4,0],'b');line(m,'a₋','a₊');line(m,'b₋','b₊');hidden(m,'A',[2,0,0]);hidden(m,'B',[.7,1.2,0]);
   const patch=[[-3,-3,0],[3,-3,0],[3,3,0],[-3,3,0]].map((p,i)=>hidden(m,'_plane'+i,p,''));

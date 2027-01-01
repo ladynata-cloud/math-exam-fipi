@@ -1,6 +1,6 @@
 // Progress stays in the browser. The media files live alongside the course.
 const $=id=>document.getElementById(id)
-const {cards,books,groups,media,offlineMB,moves}=JSON.parse($('content').textContent)
+const {cards,books,atlasReview,groups,media,offlineMB,moves}=JSON.parse($('content').textContent)
 const inlineClips=JSON.parse($('clips').textContent)
 const dict=new Map(cards.map(c=>[c.id,c]))
 const groupOf=id=>groups.find(g=>g.id===id)
@@ -61,32 +61,48 @@ function readLocal(){
   return clean({records:Object.fromEntries(Object.entries(old).map(([id,v])=>['core-'+String(Number(id)+1).padStart(2,'0'),v]))})
  }catch{canSave=false;return clean()}
 }
+// The atlas only suggests cards. A suggestion is not a correct attempt.
+function completedLessons(){
+ const ids=new Set()
+ try{
+  const units=JSON.parse(localStorage.getItem('mathExamGeometry.v1')||'{}')?.units
+  for(const [id,linked] of Object.entries(atlasReview))if(units?.[id]?.complete===true)for(const card of linked)ids.add(card)
+ }catch{}
+ return ids
+}
+let atlasQueue=completedLessons()
 db=readLocal()
 // Refresh shared progress without resetting an unfinished answer.
 function refreshProgress(){
  if(!canSave)return
+ atlasQueue=completedLessons()
  db=readLocal()
  if(page==='progress'||page==='topics')render()
  else if($('star')&&lesson?.id)$('star').innerHTML=star(dict.get(lesson.id))
 }
-window.addEventListener('storage',e=>{if(e.key===key||e.key===null)refreshProgress()})
+window.addEventListener('storage',e=>{if(e.key===key||e.key==='mathExamGeometry.v1'||e.key===null)refreshProgress()})
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshProgress()})
 function save(){
  try{localStorage.setItem(key,JSON.stringify(db))}catch{canSave=false}
  if(!canSave)$('storage').textContent='Браузер не сохраняет прогресс. Скачай его в файл.'
 }
 function record(c){return db.records[c.id]}
-const due=c=>!!record(c)&&record(c).due<=today()
-const dueList=()=>cards.filter(due).sort((a,b)=>record(a).due-record(b).due)
-const status=c=>!record(c)?'Новая тема':due(c)?'Пора повторить':record(c).level===0?'Ещё раз · '+day(record(c).due):'Повтор · '+day(record(c).due)
+const due=c=>record(c)?record(c).due<=today():atlasQueue.has(c.id)
+const dueList=()=>cards.filter(due).sort((a,b)=>(record(a)?.due??0)-(record(b)?.due??0))
+const status=c=>!record(c)?(atlasQueue.has(c.id)?'Из Атласа':'Новая тема'):due(c)?'Пора повторить':record(c).level===0?'Ещё раз · '+day(record(c).due):'Повтор · '+day(record(c).due)
 function assess(c,variant,pass,exam=false){
  const r=record(c),at=today()
- if(exam&&pass)return
+ // Count the attempt for variant selection without advancing a scheduled review.
+ if(exam&&pass&&r){
+  db.records[c.id]={...r,last:at,variant,tries:r.tries+1}
+  save()
+  return
+ }
  const early=r&&!due(c)
  const level=pass?early?r.level:Math.min(5,(r?.level||0)+1):0
  const date=new Date(at)
  date.setDate(date.getDate()+intervals[level])
- const scheduled=exam?at:pass&&early?r.due:+date
+ const scheduled=exam&&!pass?at:pass&&early?r.due:+date
  db.records[c.id]={last:at,tries:(r?.tries||0)+1,variant,level,due:scheduled,errors:(r?.errors||0)+(pass?0:1)}
  save()
 }
@@ -103,10 +119,10 @@ const first=['core-18','core-17','core-19','core-20','core-21','core-22','core-2
 function plan(track,n){
  let universe=pool(track)
  if(track==='s')universe=[...first.map(id=>dict.get(id)),...universe.filter(c=>!first.includes(c.id))]
- const ready=universe.filter(due).sort((a,b)=>record(a).due-record(b).due)
- const fresh=universe.filter(c=>!record(c))
+ const ready=universe.filter(due).sort((a,b)=>(record(a)?.due??0)-(record(b)?.due??0))
+ const fresh=universe.filter(c=>!record(c)&&!due(c))
  const queue=ready.concat(fresh)
- if(!queue.length&&track!=='r')return universe.sort((a,b)=>record(a).due-record(b).due).slice(0,n)
+ if(!queue.length&&track!=='r')return universe.sort((a,b)=>(record(a)?.due??0)-(record(b)?.due??0)).slice(0,n)
  return queue.slice(0,n)
 }
 function start(track=db.track,specific=null){
@@ -120,6 +136,7 @@ function advance(){
  l.id=l.queue.shift()
  if(l.id){
   l.stage='prompt';l.draft='';l.reply='';l.number='';l.recalled=false;l.correct=false;l.help=false;l.extra=false
+  l.repeat=repeatProblem(dict.get(l.id))
   l.variant=1-(record(dict.get(l.id))?.variant??1)
   l.layer=0
  }
@@ -129,7 +146,7 @@ function finishCard(reply){
  const l=lesson
  if(l.stage!=='task'||!l.id)return
  const c=dict.get(l.id)
- const correct=c.tasks[l.variant][1]===reply
+ const correct=(l.repeat?.task||c.tasks[l.variant])[1]===reply
  const pass=correct&&l.recalled&&!l.help
  l.reply=reply;l.correct=correct;l.stage='result';l.layer=c.steps.length-1
  l.history.push({id:l.id,pass,correct})
@@ -151,7 +168,7 @@ function voice(){
  if(activeSpeech){stopSpeech();return}
  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){notice('Чтение текста недоступно. Видеоуроки записаны со звуком.');return}
  const l=lesson,c=dict.get(l.id)
- const line=l.stage==='prompt'?c.q:l.stage==='answer'?c.a:c.tasks[l.variant][0]
+ const line=l.stage==='prompt'?c.q:l.stage==='answer'?c.a:(l.repeat?.task||c.tasks[l.variant])[0]
  let s=line.replaceAll('²',' в квадрате ').replaceAll('³',' в кубе ').replaceAll('π',' пи ').replaceAll('·',' умножить на ').replaceAll('√',' корень из ').replaceAll('⊥',' перпендикулярно ').replaceAll('≠',' не равно ').replaceAll('cos',' косинус ').replaceAll('sin',' синус ').replaceAll('/',' делить на ').replaceAll('°',' градусов ')
  try{
   const utterance=new SpeechSynthesisUtterance(s);utterance.lang='ru-RU';utterance.rate=db.rate
@@ -182,6 +199,14 @@ function render(){
  stopSpeech()
  $('nav').innerHTML=Object.entries(navs).map(([key,title])=>btn('nav',icon(key,18)+title,page===key?'active':'',key,page===key?'aria-current="page"':'')).join('')
  $('main').innerHTML=page==='topics'?topicsView():page==='progress'?progressView():page==='test'?testView():studyView()
+ const sketch=$('main').querySelector('.memory-sketch')
+ if(sketch){
+  const card=dict.get(lesson.id)
+  sketch.ontoggle=()=>{
+   if(sketch.open)sketch.querySelector('small').insertAdjacentHTML('beforebegin',figure(card,0))
+   else sketch.querySelector('svg')?.remove()
+  }
+ }
  if(page==='topics'){showTopics();bookView()}
  const back=$('backCourse')
  if(back){
@@ -235,7 +260,7 @@ function inputArea(t,exam=false){
 function studyView(){
  const l=lesson, h=studyHead(l)
  if(!l.id)return h+summaryView(l)
- const c=dict.get(l.id),t=c.tasks[l.variant],level=l.stage
+ const c=dict.get(l.id),t=l.repeat?.task||c.tasks[l.variant],level=l.stage
  const top=flow(l.history.length+(l.stage==='result'?0:1),l.total,'Карточка',btn('nav',icon('topics',17)+'Выбрать тему','plain','topics'))
  const tag=t=>`<span class="eyebrow">${esc(t)}</span>`
  let content
@@ -248,7 +273,7 @@ function studyView(){
  <details><summary>Почему это работает</summary><p>${esc(c.why)}</p></details>
  ${l.help?(l.retry.includes(l.id)?'Завтра вернёмся к этой теме.':'Тема вернётся в конце занятия.'):`<b>Вспомнил все условия и вывод?</b>`}
  <div class="controls">${l.help?btn('practice','Перейти к задаче','prime','no'):btn('practice','Да, вспомнил','prime','yes')+btn('practice','Нужно повторить','','no')}</div>`
- if(level==='task')content=`<div class="row between">${tag('Примени в задаче')}<div id="star">${star(c)}</div></div><h2>${esc(t[0])}</h2>${inputArea(t)}<div class="controls">${btn('nudge','Подсказка','weak')}${btn('hint','Открыть теорию','link')}</div>`
+ if(level==='task')content=`<div class="row between">${tag('Примени в задаче')}<div id="star">${star(c)}</div></div><h2>${esc(t[0])}</h2><details class="memory-sketch"><summary>Схема к теме</summary><small>Схема из теории. Числа возьми из условия.</small></details>${inputArea(t)}<div class="controls">${btn('nudge','Подсказка','weak')}${btn('hint','Открыть теорию','link')}</div>`
  if(level==='result')content=`${tag('Разбор')}<h2>${esc(c.title)}</h2>
  <div class="banner ${l.correct?'good':'bad'}"><b>${l.correct?'Верно!':l.reply===null?'Задача пропущена.':'Твой ответ — '+esc(format(l.reply))+'.'} Ответ — ${esc(format(t[1]))}.</b></div>
  <p>${esc(t[2])}</p><details><summary>Условие и теория</summary><p>${esc(t[0])}</p><p>${esc(c.a)}</p></details>
@@ -330,7 +355,7 @@ function progressView(){
  const list=cards.filter(c=>record(c)), history=[...db.tests].reverse()
  const ready=dueList(), count=list.filter(c=>record(c).level>=3).length
  let dateMap=new Map()
- list.filter(c=>!due(c)).sort((a,b)=>record(a).due-record(b).due).forEach(c=>{
+ list.filter(c=>!due(c)).sort((a,b)=>(record(a)?.due??0)-(record(b)?.due??0)).forEach(c=>{
   const d=day(record(c).due)
   if(!dateMap.has(d))dateMap.set(d,[])
   dateMap.get(d).push(c)
@@ -365,14 +390,14 @@ function testView(){
   return title+`<div class="box testBox"><span class="eyebrow">Результат</span><h2>Верно ${n-wrong.length} из ${n}</h2>
   <p>${wrong.length?'Темы с ошибками и пропусками добавлены в повторение.':'Все задачи решены верно.'}</p>
   <div class="controls">${wrong.length?btn('studyMistakes','Разобрать ошибки','prime'):''}${btn('newTest','Новый зачёт')}</div>
-  <div class="line">${test.results.map(({id,v,reply,ok,method},i)=>{
-   let c=dict.get(id),t=c.tasks[v]
+  <div class="line">${test.results.map(({id,v,reply,ok,method,repeat},i)=>{
+   let c=dict.get(id),t=repeat?.task||c.tasks[v]
    return `<details ${ok?'':'open'}><summary>${i+1}. ${esc(c.title)} · ${ok?'верно':'повторить'}</summary>
    <p>${esc(t[0])}</p>${method?.trim()?`<div class="mine"><b>Твоя идея</b><br>${esc(method)}</div>`:''}<div class="banner ${ok?'good':'bad'}">Твой ответ — ${esc(format(reply))}. Правильный ответ — ${esc(format(t[1]))}.</div>
    <p>${esc(t[2])}</p>${btn('detail','Открыть конспект','weak',c.id)}</details>`
   }).join('')}</div></div>`
  }
- const {id,v}=test.queue[j],t=dict.get(id).tasks[v]
+ const {id,v}=test.queue[j],t=test.queue[j].repeat?.task||dict.get(id).tasks[v]
  return title+`<section class="box testBox">${flow(j+1,n,'Задача',btn('cancelTest','Выйти','plain'))}<h2>${esc(t[0])}</h2>
  <label class="muted" for="method">Какой факт поможет? Запиши для себя.</label><textarea id="method" maxlength="600" rows="2" placeholder="Например, название теоремы…">${esc(test.method)}</textarea>
  ${inputArea(t,true)}<div class="policy">Автоматически проверяется только ответ к задаче.</div></section>`
@@ -380,14 +405,14 @@ function testView(){
 function launchTest(){
  const options=shuffle(pool($('testScope').value)),items=options.slice(0,+$('testSize').value)
  if(!items.length){$('invalid').textContent='В этой подборке пока нет тем. Выбери другой раздел.';return}
- test={queue:items.map(c=>({id:c.id,v:db.examVariants[c.id]!=null?1-db.examVariants[c.id]:record(c)?1-record(c).variant:Math.floor(Math.random()*2)})),results:[],method:'',number:''}
+ test={queue:items.map(c=>({id:c.id,repeat:repeatProblem(c),v:db.examVariants[c.id]!=null?1-db.examVariants[c.id]:record(c)?1-record(c).variant:Math.floor(Math.random()*2)})),results:[],method:'',number:''}
  go('test')
 }
 function submit(reply){
  if(page!=='test'){finishCard(reply);return}
  const row=test?.queue[test.results.length]
  if(!row)return
- const c=dict.get(row.id),ok=c.tasks[row.v][1]===reply
+ const c=dict.get(row.id),ok=(row.repeat?.task||c.tasks[row.v])[1]===reply
  test.results.push({...row,ok,reply,method:test.method});test.method='';test.number=''
  if(test.queue.length===test.results.length){
   for(const item of test.results){db.examVariants[item.id]=item.v;assess(dict.get(item.id),item.v,item.ok,true)}
@@ -632,8 +657,8 @@ function action(act,v,b){
  case 'nudge':{
   l.help=true
   const c=dict.get(l.id)
-  const tip=Array.isArray(c.hint)?c.hint[l.variant]:c.hint
-  popup('С чего начать',`<p class="muted">${esc(c.tasks[l.variant][0])}</p><p class="banner" id="nudge">${esc(tip)}</p><p class="muted">${l.retry.includes(l.id)?'Эта тема вернётся на повторение завтра.':'После подсказки ты получишь ещё одну задачу на эту тему.'}</p><div class="controls">${btn('close','Продолжить решение','prime')}${btn('hint','Открыть теорию','link')}</div>`)
+  const tip=l.repeat?.tip||(Array.isArray(c.hint)?c.hint[l.variant]:c.hint)
+  popup('С чего начать',`<p class="muted">${esc((l.repeat?.task||c.tasks[l.variant])[0])}</p><p class="banner" id="nudge">${esc(tip)}</p><p class="muted">${l.retry.includes(l.id)?'Эта тема вернётся на повторение завтра.':'После подсказки ты получишь ещё одну задачу на эту тему.'}</p><div class="controls">${btn('close','Продолжить решение','prime')}${btn('hint','Открыть теорию','link')}</div>`)
   break}
  case 'hint':l.help=true;detail(l.id);break
  case 'next':advance();break
@@ -691,7 +716,7 @@ const entryScope=entry.get('track')
 if(offline)document.querySelector('.logo').href='https://mathexam.space/'
 if(validId(entry.get('topic')))start(dict.get(entry.get('topic')).subject,entry.get('topic'))
 else if(groupOf(entry.get('group')))start(entry.get('group'))
-else start(['p','s'].includes(entryScope)?entryScope:db.track)
+else start(['p','s','r'].includes(entryScope)?entryScope:db.track)
 if(entry.get('view')==='topics')setTopics(['p','s'].includes(entryScope)?entryScope:'all')
 if(entry.get('view')==='test')go('test')
 

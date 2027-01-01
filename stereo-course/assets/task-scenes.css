@@ -102,3 +102,17 @@
 .task-scene .am-expand {flex-basis:100%;font-weight:600;}
 
 .atanasyan-model .am-label-leader { stroke:#718780; stroke-width:1; fill:none; stroke-linecap:round; pointer-events:none; }
+
+/* The map link must not shrink or clip its last line on phones. */
+.workspace .stage-footer { align-items: flex-start; padding-bottom: env(safe-area-inset-bottom); }
+.workspace .stage-footer button { min-height: 44px; height: auto; line-height: 1.4; white-space: normal; }
+.workspace .stage-footer [data-action="home"] { flex: 0 0 auto; white-space: nowrap; }
+.proof-problem .proof-options button { white-space: normal; overflow-wrap: anywhere; }
+.proof-problem .proof-options, .proof-problem .proof-list { min-width: 0; }
+.proof-problem h3, .proof-problem .reason-panel { scroll-margin-block-start: 92px; }
+@media (max-width:600px) {
+  .workspace .stage-footer { flex-direction: column; }
+  .workspace .stage-footer button { max-width: 100%; flex: 0 0 auto; }
+  .topbar .toplinks { gap: 6px; }
+  .topbar .brand { padding-inline: 6px; }
+}

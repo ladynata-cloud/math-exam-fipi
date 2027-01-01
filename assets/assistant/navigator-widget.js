@@ -984,6 +984,17 @@
     }
     if (path.endsWith('/textbook/')) {
       add(document.querySelector('nav.course-nav'), '');
+      // The extra return row must leave room for the full figure on a phone.
+      if (track === 's') {
+        document.head.append(element('style', `
+          @media (max-width:430px) {
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-lesson-header { margin-block:2px }
+          }
+          @media (max-width:360px) {
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-condition { line-height:1.28; margin-bottom:5px }
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-goal { line-height:1.28; margin-block:5px }
+          }`));
+      }
     } else if (track === 'p') {
       add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
     } else {
@@ -1008,7 +1019,11 @@
     const direct = document.querySelector('[data-oge-book-entry]:not([hidden])') &&
       ['/trainers/oge-task9-equations.html','/trainers/oge-basics/multiplication-division/quotient-estimate.html'].includes(root.location.pathname);
     if (!geometry && !direct && !lesson) return;
-    const row = geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');
+    // The exam and edition links now follow the exercise. Keep the small
+    // launcher in the lesson controls so it never covers a choice or diagram.
+    const controls = geometry?.closest('.exam-links') &&
+      document.querySelector('.atlas-strip, .app > .head > div:last-child');
+    const row = controls || geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');
     if (!row) return;
     const narrow = root.matchMedia('(max-width:600px)');
     const styles = element('style', `

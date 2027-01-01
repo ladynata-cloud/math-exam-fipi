@@ -330,6 +330,7 @@
   }
   function matchMediaSafe(){return !root.matchMedia||root.matchMedia('(prefers-reduced-motion: reduce)').matches;}
   function proofFigure(step){
+    if(COURSE_CONFIG.topicProof?.id==='heron-general')return GeoProofDiagrams.figure('heron-general',step);
     if(i<0)return AreaChapterLesson.proofFigure?.(step)||
       GeoProofDiagrams.figure((COURSE_CONFIG.topicProof||COURSE_CONFIG.proof).id,step);
     const v=data.start;

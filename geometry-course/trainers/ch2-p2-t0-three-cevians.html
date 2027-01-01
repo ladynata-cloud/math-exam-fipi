@@ -84,6 +84,8 @@ button:disabled{opacity:.45;cursor:default}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -94,7 +96,8 @@ button:disabled{opacity:.45;cursor:default}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Строим руками</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="cevians" href="../atlas/cevians.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -129,10 +132,7 @@ button:disabled{opacity:.45;cursor:default}
       </div>
       <div id="msg" class="msg info"></div>
       <div id="proofBox" class="proof"></div>
-      <div class="card why">
-        <h2>Зачем это</h2>
-        <p class="small">Три слова — <b>медиана</b>, <b>биссектриса</b>, <b>высота</b> — учебник вводит списком. Здесь вы строите их сами из одной вершины и видите: это три <b>разные</b> линии, попадающие в три разные точки. Запомнив их врозь, вы оцените чудо равнобедренного треугольника, где они вдруг сливаются.</p>
-      </div>
+      <details class="card why extra"><summary>Зачем это</summary><p class="small">Три слова — <b>медиана</b>, <b>биссектриса</b>, <b>высота</b> — учебник вводит списком. Здесь вы строите их сами из одной вершины и видите: это три <b>разные</b> линии, попадающие в три разные точки. Запомнив их врозь, вы оцените чудо равнобедренного треугольника, где они вдруг сливаются.</p></details>
     </aside>
   </div>
 
@@ -155,7 +155,7 @@ button:disabled{opacity:.45;cursor:default}
 /* ───────── ПРОГРЕСС И ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch2-p2-t0-three-cevians';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),task:ti+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ХОЛСТ ───────── */
@@ -610,7 +610,7 @@ function finish(){
     '<div class="ln"><span class="sw" style="background:'+COL.bis+'"></span><div><b>Биссектриса</b> делит <b>угол</b> при вершине на две равные части.</div></div>'+
     '<div class="ln"><span class="sw" style="background:'+COL.alt+'"></span><div><b>Высота</b> — перпендикуляр из вершины к <b>прямой</b>, содержащей противоположную сторону. Потому и «к прямой»: в тупоугольном треугольнике основание высоты ложится на <b>продолжение</b> стороны, вне треугольника. <span class="star">✦</span></div></div>'+
     '<div class="bridge">В обычном треугольнике это три <b>разные</b> линии. Но есть треугольник, где биссектриса, медиана и высота сливаются в одну, — равнобедренный. Это вы увидите руками в следующем тренажёре.</div>';
-  const s=lS();s.runs=(s.runs||0)+1;s.passed=true;s.best=Math.max(s.best||0,g);sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;LegacySession.complete(s,results);s.best=Math.max(s.best||0,g);sS(s);
   log('finish',{score:g});
 }
 function restart(){

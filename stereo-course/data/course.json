@@ -14,6 +14,7 @@
   "units": [
     {
       "id": "space",
+      "proof": "incidence",
       "points": [
         1,
         2,
@@ -53,6 +54,7 @@
     },
     {
       "id": "parallel",
+      "proof": "parallel",
       "points": [
         4,
         5,
@@ -92,6 +94,7 @@
     },
     {
       "id": "skew",
+      "proof": "skew",
       "points": [
         7,
         8,
@@ -131,6 +134,7 @@
     },
     {
       "id": "parallel-planes",
+      "proof": "plane-parallel",
       "points": [
         10,
         11
@@ -162,6 +166,7 @@
     },
     {
       "id": "polyhedra",
+      "proof": "polyhedra",
       "points": [
         12,
         13
@@ -193,6 +198,7 @@
     },
     {
       "id": "sections",
+      "proof": "section",
       "points": [
         14
       ],
@@ -216,6 +222,7 @@
     },
     {
       "id": "perpendicular",
+      "proof": "perpendicular",
       "points": [
         15,
         16,
@@ -263,6 +270,7 @@
     },
     {
       "id": "projection",
+      "proof": "projection",
       "points": [
         19,
         20,
@@ -302,6 +310,7 @@
     },
     {
       "id": "dihedral",
+      "proof": "dihedral",
       "points": [
         22,
         23
@@ -333,6 +342,7 @@
     },
     {
       "id": "box",
+      "proof": "box-diagonal",
       "points": [
         24
       ],
@@ -356,6 +366,7 @@
     },
     {
       "id": "solid-angle",
+      "proof": "solid-angle",
       "points": [
         25,
         26
@@ -387,6 +398,7 @@
     },
     {
       "id": "euler",
+      "proof": "euler",
       "points": [
         27,
         28,
@@ -426,6 +438,7 @@
     },
     {
       "id": "prism",
+      "proof": "prism",
       "points": [
         30,
         31
@@ -457,6 +470,7 @@
     },
     {
       "id": "pyramid",
+      "proof": "pyramid",
       "points": [
         32,
         33
@@ -488,6 +502,7 @@
     },
     {
       "id": "pyramid-frustum",
+      "proof": "frustum",
       "points": [
         34
       ],
@@ -511,6 +526,7 @@
     },
     {
       "id": "symmetry",
+      "proof": "symmetry",
       "points": [
         35,
         36,
@@ -550,6 +566,7 @@
     },
     {
       "id": "cylinder",
+      "proof": "cylinder-area",
       "points": [
         38,
         39
@@ -581,6 +598,7 @@
     },
     {
       "id": "cone",
+      "proof": "cone-area",
       "points": [
         40,
         41
@@ -612,6 +630,7 @@
     },
     {
       "id": "cone-frustum",
+      "proof": "cone-frustum",
       "points": [
         42
       ],
@@ -635,6 +654,7 @@
     },
     {
       "id": "sphere",
+      "proof": "sphere-cut",
       "points": [
         43,
         44,
@@ -690,6 +710,7 @@
     },
     {
       "id": "inscribed-sphere",
+      "proof": "inscribed-sphere",
       "points": [
         48,
         49
@@ -721,6 +742,7 @@
     },
     {
       "id": "conic-sections",
+      "proof": "conic-sections",
       "points": [
         50,
         51
@@ -752,6 +774,7 @@
     },
     {
       "id": "box-volume",
+      "proof": "box-volume",
       "points": [
         52,
         53
@@ -783,6 +806,7 @@
     },
     {
       "id": "prism-volume",
+      "proof": "prism-volume",
       "points": [
         54,
         55
@@ -814,6 +838,7 @@
     },
     {
       "id": "slices",
+      "proof": "slices",
       "points": [
         56,
         57
@@ -845,6 +870,7 @@
     },
     {
       "id": "pyramid-volume",
+      "proof": "pyramid-volume",
       "points": [
         58,
         59
@@ -876,6 +902,7 @@
     },
     {
       "id": "sphere-volume",
+      "proof": "sphere-volume",
       "points": [
         60,
         61,
@@ -915,6 +942,7 @@
     },
     {
       "id": "vectors",
+      "proof": "vectors",
       "points": [
         63,
         64
@@ -946,6 +974,7 @@
     },
     {
       "id": "vector-operations",
+      "proof": "vector-operations",
       "points": [
         65,
         66,
@@ -985,6 +1014,7 @@
     },
     {
       "id": "basis",
+      "proof": "basis",
       "points": [
         68,
         69,
@@ -1024,6 +1054,7 @@
     },
     {
       "id": "coordinates",
+      "proof": "coordinates",
       "points": [
         71,
         72,
@@ -1071,6 +1102,7 @@
     },
     {
       "id": "sphere-equation",
+      "proof": "sphere-equation",
       "points": [
         75
       ],
@@ -1094,6 +1126,7 @@
     },
     {
       "id": "dot",
+      "proof": "dot",
       "points": [
         76,
         77,
@@ -1133,6 +1166,7 @@
     },
     {
       "id": "plane-equation",
+      "proof": "plane-equation",
       "points": [
         79
       ],
@@ -1156,6 +1190,7 @@
     },
     {
       "id": "transformations",
+      "proof": "scale",
       "points": [
         80,
         81,
@@ -1211,6 +1246,7 @@
     },
     {
       "id": "circle-bridge",
+      "proof": "circle-bridge",
       "points": [
         85,
         86,
@@ -1266,6 +1302,7 @@
     },
     {
       "id": "triangle-bridge",
+      "proof": "triangle-bridge",
       "points": [
         90,
         91,
@@ -1321,6 +1358,7 @@
     },
     {
       "id": "ceva-menelaus",
+      "proof": "ceva-menelaus",
       "points": [
         95,
         96
@@ -1352,6 +1390,7 @@
     },
     {
       "id": "conics-plane",
+      "proof": "conics-plane",
       "points": [
         97,
         98,

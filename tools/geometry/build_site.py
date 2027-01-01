@@ -1,5 +1,5 @@
 """Reproducible lessons with embedded learning code and the existing public navigator."""
-import argparse,json,html,csv,io,sys
+import argparse,json,html,csv,io,sys,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]; D=ROOT/'geometry-course'; A=D/'assets'
 sys.path.insert(0,str(ROOT/'tools'))
@@ -35,6 +35,7 @@ catalog=[{k:u[k] for k in ['id','title','grade','chapter','points','requires']} 
 # Preserve established links and all earlier trainers.
 if not target and not (D/'legacy7.html').exists():(D/'legacy7.html').write_text((D/'index.html').read_text())
 legacy=[]
+by_lesson={}
 retained_labels={row['href']:row['title'] for row in json.loads((D/'data/legacy.json').read_text())}
 from html.parser import HTMLParser
 class Title(HTMLParser):
@@ -45,9 +46,11 @@ class Title(HTMLParser):
   if t=='title':self.active=False
  def handle_data(self,d):
   if self.active:self.title+=d
-for p in sorted((D/'trainers').glob('*.html')) if not target else []:
+for p in sorted((D/'trainers').glob('*.html')):
  s=p.read_text();s=s.replace(',user-scalable=no','').replace(', user-scalable=no','').replace('user-scalable=no,','').replace('user-scalable=no','').replace(',maximum-scale=1','').replace(', maximum-scale=1','') # Retained trainers are read-only inputs to this builder.
  parser=Title();parser.feed(s);legacy.append(dict(title=retained_labels.get('trainers/'+p.name,parser.title or p.stem),href='trainers/'+p.name))
+ dest=re.search(r'data-lesson="([a-z-]+)"',s)
+ if dest:by_lesson.setdefault(dest[1],[]).append(legacy[-1])
 if not target:(D/'data/legacy.json').write_text(json.dumps(legacy,ensure_ascii=False,indent=2)+'\n')
 (D/'atlas').mkdir(exist_ok=True)
 helptext='<details><summary>Нужна помощь с вычислениями?</summary><p><strong>Знаки.</strong> Разность a−(−b)=a+b. Квадрат отрицательного числа положителен: (−3)²=9.</p><p><strong>Дроби.</strong> 2/3+1/4=8/12+3/12=11/12. При делении умножай на обратную дробь: (2/3):(4/5)=5/6.</p><p><strong>Пропорция.</strong> Из a/b=c/d при ненулевых b,d следует ad=bc. Сначала сопоставь одинаковые роли сторон.</p><p><strong>Корни.</strong> √(a²)=модуль a. Длина положительна. √(a+b) обычно не равен √a+√b.</p><p><strong>Формулы.</strong> (a±b)²=a²±2ab+b², a²−b²=(a−b)(a+b).</p><p><strong>Единицы.</strong> 1 м=100 см, но 1 м²=10000 см². Сначала переведи к одним единицам.</p></details>'
@@ -79,7 +82,7 @@ def similarity_cards():
 
 def similarity_lesson(lesson):
  hooks=[
-  ('store=GeoStore.open(', 'store=SimStudy.openStore('),
+  ('store=demo&&!C.areaCards&&!C.simCards?presentation():GeoStore.open(', 'store=SimStudy.openStore('),
   ('window.GeoProofDiagrams?.figure(P.id,step)', 'SimStudy.proof(P.id,step)'),
   # Keep the independent task in the atlas. After its first opening the
   # earlier guided problem has its own cursor, never a second score.
@@ -102,7 +105,6 @@ def similarity_lesson(lesson):
   ("state.errors++;feedback.className='feedback error';feedback.textContent='Проверь смысл шага: '+t.steps[state.taskStep].reason+(state.errors",
    "w.errors++;SimStudy.flush(w);feedback.className='feedback error';feedback.textContent='Проверь смысл шага. '+t.steps[w.taskStep].reason+(w.errors"),
   ("state.hints++;state.assisted=true;const s=task().steps[state.taskStep];", "state.hints++;const w=SimStudy.guided(state);if(w===state)state.assisted=true;const s=task(w).steps[w.taskStep];"),
-  ("state.proofDone=[];save();render();", "state.proofDone=[];state.proof=false;save();render();"),
   ("save('proof_step');render();", "save('proof_step');render();SimStudy.focusStep(root);"),
   ("save('solved');render();","save('solved');render();SimStudy.focusStep(root);"),
   ("save('solved');}", "save('solved');SimStudy.scored(root,state);}"),
@@ -118,7 +120,7 @@ def similarity_lesson(lesson):
    'Верно. Этот ответ уже проверен. Для новой самостоятельной попытки возьми другую задачу.'),
   ("f.querySelector('[data-close]').focus();", "f.querySelector('#sm-result').focus({preventScroll:true});"),
   ("document.body.appendChild(f);","SimStudy.finish(f);document.body.appendChild(f);"),
-  ("U.bridge+(state.errors", "SimStudy.feedback(t,result.value,U.bridge)+(state.errors"),
+  ("||U.bridge)+(state.errors", "||SimStudy.feedback(t,result.value,U.bridge))+(state.errors"),
  ]
  for old,new in hooks:
   if lesson.count(old)!=1:raise ValueError('Similarity lesson hook changed: '+old)
@@ -168,7 +170,7 @@ def area_lesson(lesson):
  # Use the same state machine and proof dependencies. Only these six
  # standalone documents need the additional displays and a demo-only store.
  hooks=[
-  ('store=GeoStore.open(', 'store=AreaStudio.openStore('),
+  ('store=demo&&!C.areaCards&&!C.simCards?presentation():GeoStore.open(', 'store=AreaStudio.openStore('),
   ('GeoInvestigations.mount(', 'AreaStudio.mount('),
   ('window.GeoProofDiagrams?.figure(P.id,step)', 'AreaStudio.proofFigure(step)'),
   ('window.GeoTaskDiagrams?.figure(U,t,', 'AreaStudio.taskFigure(U,t,'),
@@ -191,6 +193,9 @@ for u in units:
  note=lesson_note(entry) if entry else ''
  sidebar='<aside class="panel sidebar">'+note+'<p class="eyebrow">Путь к пониманию</p><h3>Если есть пробел</h3>'+prereq+'<p>Открой нужную тему, затем вернись кнопкой браузера: текущий шаг сохраняется.</p>'+(helptext if u['id']!='angles' else '')+'<details><summary>Связь с учебником</summary><p>'+E(source)+'</p><p>Разборы и числовые варианты авторские. Это не сборник решений всех упражнений.</p></details><a href="../legacy7.html">Ранее созданные тренажёры 7 класса</a></aside>'
  body='<div class="lesson-head"><p class="eyebrow">'+str(u['grade'])+' класс · глава '+str(u['chapter'])+'</p><h1>'+E(lesson_heading(u))+'</h1><span class="pill">Двигаем → строим → объясняем</span></div><nav class="stage-nav" aria-label="Этапы урока"></nav><div class="layout"><section class="panel" id="lesson"></section>'+sidebar+'</div>'
+ if u['id'] in by_lesson:
+  links=''.join('<a href="../'+item['href']+'">'+E(item['title'])+'</a>' for item in by_lesson[u['id']])
+  body=body.replace('</aside>','<details><summary>Тренажёры по теме</summary>'+links+'</details></aside>')
  investigation=goals[u['goal']]
  if u['id']=='angles':
   investigation='У угла ACB вершина C. Потяни A вдоль луча CA, затем поверни луч. В каком случае изменился угол? Запиши, почему ∠ACB можно назвать ∠BCA.'
@@ -209,12 +214,7 @@ for u in units:
   fragment=(Path(__file__).parent/'templates/tangent-book-practice.html').read_text()
   continuation=' '.join(line.strip() for line in fragment.splitlines()).replace('\\','\\\\').replace("'", "\\'")
  lesson=js('lesson.js').replace('<!--written-continuation-->',continuation)
- practice_marker='(/* independent-practice-feedback */ U.bridge)'
- if u['calc'] in ('inscribed','tangent'):
-  lesson_assets.append('independent-practice-feedback.js')
-  lesson=lesson.replace(practice_marker,'independentPracticeFeedback(U.calc,t,result.value)')
- else:
-  lesson=lesson.replace(practice_marker,'U.bridge')
+ lesson_assets.append('independent-practice-feedback.js')
  if u['id']=='chords-tangent':
   lesson_assets.append('proof-sketch.js')
   proof_mount="GeoLab.mount(el,{figure:'triangle',goal:'explore'},()=>{});"
@@ -275,10 +275,14 @@ for u in units:
   page=page.replace('Двигаем → строим → объясняем','Находим вершину и стороны')
  if u['id']=='area-parallelogram':
   page=page.replace('</body>','<script src="../../ege-baza/return-to-course.js"></script></body>',1)
+ strip=('<div class="atlas-strip"><a href="../index.html#course">← Темы</a>'
+        '<button type="button" aria-expanded="false" aria-label="Меню урока">'+E(u['title'])+' ▾</button>'
+        '<a class="show-class" href="'+u['id']+'.html?demo=1" target="_blank" rel="noopener">Показ классу</a></div>')
+ page=page.replace('<body>','<body>'+strip,1).replace('</style>',(A/'mobile.css').read_text()+'</style>',1)
  publish(f"atlas/{u['id']}.html",page)
 if target: raise SystemExit(0)
-art='''<svg viewBox="0 0 500 340" aria-hidden="true"><defs><pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff25"/></pattern></defs><rect width="500" height="340" fill="url(#dots)"/><path d="M85 270 L420 270 L240 55 Z" fill="#77bd9f25" stroke="#e8f1db" stroke-width="2.5"/><path d="M240 55L252 270M169 162L330 162" stroke="#f4bc70" stroke-width="2.5" stroke-dasharray="7 7"/><circle cx="240" cy="55" r="11" fill="#f3ba70"/><circle cx="85" cy="270" r="8" fill="#91cdbb"/><circle cx="420" cy="270" r="8" fill="#91cdbb"/><circle cx="169" cy="162" r="7" fill="#91cdbb"/><circle cx="330" cy="162" r="7" fill="#91cdbb"/><g fill="#fff9ea" font-family="system-ui" font-size="20"><text x="62" y="298">A</text><text x="426" y="298">B</text><text x="250" y="42">C</text><text x="139" y="158">M</text><text x="341" y="158">N</text></g><text x="245" y="322" text-anchor="middle" fill="#b8d5d1" font-size="14" font-family="system-ui">Не просто увидеть. Понять почему.</text></svg>'''
-body='<section class="hero"><div><p class="eyebrow">Атанасян · геометрия 7–9</p><h1>Геометрия,<br>которую можно<br>исследовать.</h1><p class="lead">Двигай точки, создавай построения, проверяй догадки. Учись объяснять каждый шаг — и постепенно обходиться без подсказок.</p><div class="row"><a class="button primary" href="atlas/segments.html">Начать с основ →</a><a class="button" href="#course">Выбрать тему</a><a class="button" href="textbook/">Задачи по номерам учебника →</a><a class="button" href="../stereo-course/index.html">Атанасян 10–11 →</a><a class="button" href="/downloads/trainers/geometry-course/geometry-course-package.zip">Скачать курс (ZIP)</a><a class="button" href="first-steps/">7 класс: от начала до построений →</a><a class="button" href="ichenskaya-7-works/">7 класс: самостоятельные и контрольные →</a></div><div class="stats"><div class="stat"><strong>63</strong><span>темы курса</span></div><div class="stat"><strong>137</strong><span>пунктов в карте</span></div><div class="stat"><strong id="independent-count">0</strong><span>тем решено самостоятельно</span></div></div></div><div class="hero-art">'+art+'</div></section><section class="panel"><div class="row"><span class="pill">01 Исследование</span><span class="pill">02 Понимание</span><span class="pill">03 Обоснование</span><span class="pill">04 Своя задача</span></div><p>Карта охватывает все главы издания 2023 года. В каждой теме — свой опыт: прогноз, изменение модели и вывод; затем объяснение, обоснование и самостоятельная практика. Ещё 70 ранее созданных тренажёров доступны отдельно. Полнота карты не означает, что здесь разобрано каждое упражнение учебника.</p></section><div class="filters" id="course"><button class="on" data-grade="all">Все классы</button><button data-grade="7">7 класс</button><button data-grade="8">8 класс</button><button data-grade="9">9 класс</button><input id="search" type="search" aria-label="Найти тему" placeholder="Тема или пункт, например 27"><div class="row" style="flex-basis:100%"><span id="matches" role="status"></span><button id="reset-search" hidden>Сбросить фильтры</button></div></div>'
+art='''<svg viewBox="0 0 500 340" aria-hidden="true"><defs><pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff25"/></pattern></defs><rect width="500" height="340" fill="url(#dots)"/><path d="M85 270 L420 270 L240 55 Z" fill="#77bd9f25" stroke="#e8f1db" stroke-width="2.5"/><path d="M167.5 162.5L330 162.5" stroke="#f4bc70" stroke-width="2.5" stroke-dasharray="7 7"/><circle cx="240" cy="55" r="11" fill="#f3ba70"/><circle cx="85" cy="270" r="8" fill="#91cdbb"/><circle cx="420" cy="270" r="8" fill="#91cdbb"/><circle cx="167.5" cy="162.5" r="7" fill="#91cdbb"/><circle cx="330" cy="162.5" r="7" fill="#91cdbb"/><g fill="#fff9ea" font-family="system-ui" font-size="20"><text x="62" y="298">A</text><text x="426" y="298">B</text><text x="250" y="42">C</text><text x="139" y="158">M</text><text x="341" y="158">N</text></g><text x="245" y="322" text-anchor="middle" fill="#b8d5d1" font-size="14" font-family="system-ui">Как связаны MN и AB?</text></svg>'''
+body=(Path(__file__).parent/'templates/catalog.html').read_text().replace('{{drawing}}',art)
 for chapter,title in enumerate(c['chapters'],1):
  body+='<section class="chapter"><div class="chapter-head"><span class="chapter-number">ГЛАВА '+str(chapter).zfill(2)+'</span><h2>'+E(title)+'</h2></div><div class="cards">'
  for u in [u for u in units if u['chapter']==chapter]:
@@ -289,14 +293,20 @@ for chapter,title in enumerate(c['chapters'],1):
     description=u['title']+'. '+description
   pts=', '.join(map(str,u['points']));body+='<article class="card course-card" data-id="'+u['id']+'"><span class="eyebrow">'+str(u['grade'])+' класс · п. '+pts+'</span><h3><a href="atlas/'+u['id']+'.html">'+E(lesson_heading(u))+'</a></h3><p>' +E(description)+'</p><div class="card-bottom"><span class="status">Можно начать</span><a href="atlas/'+u['id']+'.html" aria-label="Открыть '+E(lesson_heading(u))+'">Открыть →</a></div></article>'
  body+='</div></section>'
-body+='<section class="panel"><h2>Перенести свою работу</h2><p>Скачай прогресс в верхнем меню. На другом устройстве выбери этот файл. В нём также сохраняются наблюдения и письменные доказательства.</p><label>Загрузить файл прогресса<input id="import-progress" type="file" accept=".json,application/json"></label><p id="import-result" role="status"></p><details><summary>Ещё 70 тренажёров: наложения, перегибы, построения</summary><div class="legacy-list">'+''.join('<a href="'+x['href']+'">'+E(x['title'])+'</a>' for x in legacy)+'</div></details><details><summary>Как повторять и работать с группой</summary><p>Первый проход: догадка → построение → разбор. Через день: новая задача без подсказки. Через неделю: объяснение без карточек и изменение чертежа. Учитель собирает файлы прогресса и читает письменные работы в отдельной панели.</p><a href="teacher-atlas.html">Открыть панель учителя</a></details></section>'
+body+='<details><summary>Все 70 тренажёров по темам</summary>'
+for unit in units:
+ if unit['id'] in by_lesson:
+  body+='<h3>'+E(unit['title'])+'</h3><div class="legacy-list">'+''.join('<a href="'+x['href']+'">'+E(x['title'])+'</a>' for x in by_lesson[unit['id']])+'</div>'
+body+='</details>'
 # Keep the existing public entry's reviewed SEO metadata in its generated source.
 CATALOG_HEAD = '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Геометрия 7–9 классов по Атанасяну: интерактивный курс | MathExam</title>\n<meta name="description" content="Геометрия по темам Атанасяна для 7–9 классов: двигайте точки, выполняйте построения, разбирайте доказательства и решайте задачи с подсказками.">\n<link rel="canonical" href="https://mathexam.space/geometry-course/">\n<meta property="og:type" content="website">\n<meta property="og:title" content="Геометрия 7–9 классов по Атанасяну: интерактивный курс | MathExam">\n<meta property="og:description" content="Геометрия по темам Атанасяна для 7–9 классов: двигайте точки, выполняйте построения, разбирайте доказательства и решайте задачи с подсказками.">\n<meta property="og:url" content="https://mathexam.space/geometry-course/">\n<meta property="og:site_name" content="MathExam">\n<meta property="og:locale" content="ru_RU">\n<meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="Геометрия 7–9 классов по Атанасяну: интерактивный курс | MathExam">\n<meta name="twitter:description" content="Геометрия по темам Атанасяна для 7–9 классов: двигайте точки, выполняйте построения, разбирайте доказательства и решайте задачи с подсказками."><style>'
 catalog_html = shell('Геометрия, которую можно исследовать',body,data('CATALOG',catalog)+js('store.js')+js('catalog.js'))
-catalog_html = catalog_html.replace('<a href="index.html">Все темы</a>', '<a href="#course" id="all-topics">Все темы</a>')
+catalog_html = catalog_html.split('<body>',1)[0]+'<body>'+catalog_html[catalog_html.index('<header class="topbar geometry-home">'):]
+catalog_html = catalog_html.replace('</style>',(A/'catalog.css').read_text()+'</style>',1)
 publish('index.html',CATALOG_HEAD + catalog_html.split('<style>', 1)[1])
-teacher='<div class="lesson-head"><p class="eyebrow">Для занятий с группой</p><h1>Смотреть на рассуждение,<br>а не только на ответ.</h1><p>Открой файлы учеников и сравни самостоятельные попытки, наблюдения и доказательства. Данные читаются здесь, в браузере; страница их никуда не отправляет.</p></div><section class="panel"><label>Файлы работ<input id="report-files" type="file" accept=".json,application/json" multiple></label><div class="row" style="margin-top:20px"><button id="local-report">Показать работу этого браузера</button><button id="clear-reports">Очистить просмотр</button></div><p id="report-error" role="alert"></p><details open><summary>Как читать результат</summary><p>«Разбор решён» означает работу с опорой. «Первая попытка» засчитывается только без открытой помощи в этом варианте. Письменное доказательство требует проверки учителем: текст не оценивается автоматически. Журнал предназначен для обучения, не для защищённого экзамена.</p><p>Для одного занятия выберите один узел. Начните с контрпримера, дайте время на собственный чертёж, обсудите назначение дополнительной линии и только затем откройте карточки. На следующем занятии предложите восстановить рассуждение без них.</p></details></section><div id="reports"></div>'
-(D/'teacher-atlas.html').write_text(shell('Работы учеников',teacher,data('CATALOG',catalog)+js('store.js')+js('teacher.js')+'<script>document.getElementById("export-progress").hidden=true;</script>',direct_home=True))
+teacher_order=json.loads((D/'legacy7.html').read_text().split('var TRAINERS=',1)[1].split('];',1)[0]+']')
+teacher='<div class="lesson-head"><p class="eyebrow">Для занятий с группой</p><h1>Работы по геометрии, 7–9 классы</h1><p>Открой файлы учеников и сравни самостоятельные попытки, наблюдения и доказательства. Данные читаются здесь, в браузере; страница их никуда не отправляет.</p></div><section class="panel"><label>Файлы работ<input id="report-files" type="file" accept=".json,application/json" multiple></label><div class="row" style="margin-top:20px"><button id="local-report">Показать работу этого браузера</button><button id="clear-reports">Очистить просмотр</button></div><p id="report-error" role="alert"></p><details open><summary>Как читать результат</summary><p>«Разбор решён» означает работу с опорой. «Первая попытка» засчитывается только без открытой помощи в этом варианте. Письменное доказательство требует проверки учителем: текст не оценивается автоматически. Журнал предназначен для обучения, не для защищённого экзамена.</p><p>Для одного занятия выберите один узел. Начните с контрпримера, дайте время на собственный чертёж, обсудите назначение дополнительной линии и только затем откройте карточки. На следующем занятии предложите восстановить рассуждение без них.</p></details></section><div id="reports"></div>'
+(D/'teacher-atlas.html').write_text(shell('Работы учеников',teacher,data('CATALOG',catalog)+data('LEGACY_TRAINERS',teacher_order)+js('store.js')+js('teacher.js')+'<script>document.getElementById("export-progress").hidden=true;</script>',direct_home=True))
 # All source points have a visible route, but assessment scope is explicitly narrower.
 f=io.StringIO();w=csv.writer(f,lineterminator='\n');w.writerow(['point','chapter','printed_page','source_title','unit','lesson','practice_type','proof_argument'])
 for u in units:

@@ -50,7 +50,10 @@ for line in RAW.strip().splitlines():
  id,points,title,kind,task,prose=line.split('|',5)
  idea,investigate,pitfall=prose.rsplit('|',2)
  a=points.split('-');ns=list(range(int(a[0]),int(a[-1])+1));src=[t for t in book['topics'] if t['point'] in ns]
- units.append(dict(id=id,points=ns,title=title,kind=kind,task=task,idea=idea,investigate=investigate,pitfall=pitfall,source=src,chapter=src[0]['chapter'],advanced=all(s['advanced'] for s in src)))
+ # The original 19 chains use task keys. Other chains have their own
+ # unit keys, including topics that used to share another unit's proof.
+ proof=id if id in {'polyhedra','solid-angle','euler','prism','symmetry','cone-frustum','inscribed-sphere','conic-sections','box-volume','prism-volume','slices','vectors','vector-operations','coordinates','sphere-equation','plane-equation','circle-bridge','triangle-bridge','ceva-menelaus','conics-plane'} else task
+ units.append(dict(id=id,proof=proof,points=ns,title=title,kind=kind,task=task,idea=idea,investigate=investigate,pitfall=pitfall,source=src,chapter=src[0]['chapter'],advanced=all(s['advanced'] for s in src)))
 assert sorted(p for u in units for p in u['points'])==list(range(1,100))
 (D/'data/course.json').write_text(json.dumps(dict(edition=book['edition'],chapters=['Введение','Параллельность','Перпендикулярность','Многогранники','Цилиндр, конус и шар','Объёмы тел','Векторы','Координаты и движения','Планиметрия: углубление'],units=units),ensure_ascii=False,indent=2)+'\n')
 print(len(units),'units')

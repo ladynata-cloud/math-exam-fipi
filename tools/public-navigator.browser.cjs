@@ -101,7 +101,15 @@ for (const item of catalogue) {
         const r=row.getBoundingClientRect();
         if(el.dataset.ogeInline==='bar'){
           if(!row.matches('nav.oge-wayfinding')||r.height>58||!document.querySelector('[data-oge-reader-path],[data-oge-book-entry]:not([hidden])'))throw Error('Expected a single OGE navigation row');
-        }else if(!row.matches('#oge-book-step+.bk-course .bk-return')) throw Error('Expected printed geometry controls');
+        }else{
+          const exam=document.querySelector('.exam-links');
+          const exercise=document.querySelector('#lesson, .app > .head + *');
+          if(!exam?.querySelector('#oge-book-step+.bk-course .bk-return select') ||
+             !exercise || !(exercise.compareDocumentPosition(exam)&Node.DOCUMENT_POSITION_FOLLOWING))
+            throw Error('Expected the printed geometry controls after the exercise');
+          if(!row.matches('.atlas-strip, .app > .head > div:last-child'))
+            throw Error('Expected the navigator in the lesson header');
+        }
         if(b.left<r.left-1||b.right>r.right+1||b.top<r.top-1||b.bottom>r.bottom+1) throw Error('Launcher outside the book row');
         if(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)!==el) throw Error('Book launcher cannot be tapped');
         for(const control of document.querySelectorAll('input,button,select,textarea,a[href],summary')){

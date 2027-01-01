@@ -83,6 +83,8 @@ for index,u in enumerate(units):
  u['source']=[topics[p-1] for p in u['points']]
  u['tid']='atlas-'+u['id']
 topic_proofs={'segments': 'line-uniqueness', 'angles': 'angle-name', 'equality': 'rigid-equality', 'circle-position': 'circles-intersection', 'vector-basis': 'basis-unique', 'solve-triangle': 'triangle-solvability', 'polygon-similarity': 'polygon-scale'}
+from proof_choices import TOPICS
+topic_proofs.update(TOPICS)
 for u in units:
  if u['id'] in topic_proofs:u['topicProof']=topic_proofs[u['id']]
 result=dict(edition='Атанасян и др., 7–9 классы, базовый уровень, 14-е переработанное издание, 2023',chapters=chapters,topics=topics,units=units)

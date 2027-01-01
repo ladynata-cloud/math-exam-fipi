@@ -6,7 +6,7 @@ const root=path.resolve(__dirname,'../..'),manifest=require('./mobile-layout-mig
 const {restorePublicNavigator}=require('../public-navigator-preservation.cjs');
 const {beforeHarmonization}=require('./harmonization-input-migration.cjs');
 const {beforeEarlyRoute}=require('./early-route-migration.cjs');
-const {beforeCompactPreview}=require('./harmonization-preview-migration.cjs');
+const {beforeCurrentPreview}=require('./harmonization-preview-migration.cjs');
 const {beforeRightAngles}=require('./right-angle-renderer-migration.cjs');
 const {beforeProfileComposition}=require('./visibility-profile-runtime-migration.cjs');
 const {SCHEMA_PATH, beforeRightAngleSchema} = require('./sphere-schema-migration.cjs');
@@ -39,7 +39,7 @@ function historicalRead(file,read=name=>fs.readFileSync(path.join(root,name))){
   return old;
  }
  if (file === SCHEMA_PATH) return beforeRightAngleSchema(read(file));
- if(!Object.hasOwn(originals,file))return beforeProfileComposition(file,beforeRightAngles(file,beforeCompactPreview(file,read(file))));
+ if(!Object.hasOwn(originals,file))return beforeProfileComposition(file,beforeRightAngles(file,beforeCurrentPreview(file,read(file))));
  assert.equal(manifest.base,'0d96ad84f0dd9dcadf123b3845db75c5476be93a');
  assert.deepEqual(Object.keys(manifest.files).sort(),Object.keys(originals).sort());
  const row=manifest.files[file];assert.equal(row.beforeSHA256,originals[file]);

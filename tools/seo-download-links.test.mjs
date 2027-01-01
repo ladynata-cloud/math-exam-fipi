@@ -32,3 +32,11 @@ test('Same href resolves against each teaching page, independent of the export d
   assert.equal(geometryCatalog(catalog, '/geometry-course/index.html'),
     '<a href="https://mathexam.space/geometry-course/atlas/pythagoras.html">Теорема Пифагора</a><a href="#course">');
 });
+
+test('Both geometry catalogues explain how to open the separately downloaded archive', () => {
+  for (const text of ['Скачать курс (ZIP)', 'Скачать весь комплект (ZIP)']) {
+    const link = '<a href="/downloads/trainers/geometry-course/geometry-course-package.zip">';
+    assert.equal(geometryCatalog(link + text + '</a>', '/geometry-course/index.html'),
+      link + 'Скачать ZIP для работы без интернета · распакуйте и откройте index.html</a>');
+  }
+});

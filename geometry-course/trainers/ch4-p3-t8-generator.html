@@ -78,6 +78,8 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -88,7 +90,8 @@ button.tool:hover{background:#f3f4f6}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Считаем без транспортира</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="right-triangle" href="../atlas/right-triangle.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -116,10 +119,7 @@ button.tool:hover{background:#f3f4f6}
         <h2>Счёт</h2>
         <div class="gauge" id="gauge"></div>
       </div>
-      <div class="card why">
-        <h2>Приём §3</h2>
-        <p>В прямоугольном треугольнике прямой угол «бесплатный». Сначала пойми, что ищешь — <b>угол</b> или <b>длину</b>: углы дополняют друг друга до 90°, а особые длины (катет против 30°, медиана к гипотенузе) связаны с гипотенузой через «половину» или «удвоение».</p>
-      </div>
+      <details class="card why extra"><summary>Приём §3</summary><p>В прямоугольном треугольнике прямой угол «бесплатный». Сначала пойми, что ищешь — <b>угол</b> или <b>длину</b>: углы дополняют друг друга до 90°, а особые длины (катет против 30°, медиана к гипотенузе) связаны с гипотенузой через «половину» или «удвоение».</p></details>
     </aside>
   </div>
 
@@ -151,7 +151,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p3-t8-generator';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),e:ev,idx,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=a=>a[Math.floor(Math.random()*a.length)];
@@ -425,7 +425,7 @@ function nextProblem(){ if(idx<TOTAL-1){ idx++; showProblem(); } else finish(); 
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS(); s.runs=(s.runs||0)+1; if(g>(s.best||0))s.best=g; s.passed=true; sS(s);
+  const s=lS(); s.runs=(s.runs||0)+1; if(g>(s.best||0))s.best=g; LegacySession.complete(s,results); sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

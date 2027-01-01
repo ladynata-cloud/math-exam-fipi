@@ -1216,7 +1216,8 @@
           "title": "Примеры задач на построение"
         }
       ],
-      "tid": "atlas-compass"
+      "tid": "atlas-compass",
+      "topicProof": "compass-bisector"
     },
     {
       "id": "parallels",
@@ -1307,7 +1308,8 @@
           "title": "Углы с соответственно параллельными или перпендикулярными сторонами"
         }
       ],
-      "tid": "atlas-parallel-angles"
+      "tid": "atlas-parallel-angles",
+      "topicProof": "alternate-interior"
     },
     {
       "id": "triangle-angles",
@@ -1392,7 +1394,8 @@
           "title": "Признаки равенства прямоугольных треугольников"
         }
       ],
-      "tid": "atlas-right-triangle"
+      "tid": "atlas-right-triangle",
+      "topicProof": "median-length"
     },
     {
       "id": "distance",
@@ -1964,7 +1967,8 @@
           "title": "Формула Герона"
         }
       ],
-      "tid": "atlas-heron"
+      "tid": "atlas-heron",
+      "topicProof": "heron-general"
     },
     {
       "id": "similarity",
@@ -2969,7 +2973,8 @@
           "title": "Наложения и движения"
         }
       ],
-      "tid": "atlas-movement"
+      "tid": "atlas-movement",
+      "topicProof": "isometry"
     },
     {
       "id": "translation-rotation",
@@ -3171,7 +3176,8 @@
           "title": "Применение подобия к решению задач"
         }
       ],
-      "tid": "atlas-similarity-method"
+      "tid": "atlas-similarity-method",
+      "topicProof": "half-scale"
     }
   ]
 }

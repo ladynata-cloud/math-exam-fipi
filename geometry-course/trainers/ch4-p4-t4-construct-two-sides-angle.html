@@ -62,6 +62,8 @@ button.tool.hidden{display:none}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -72,7 +74,8 @@ button.tool.hidden{display:none}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Анализ</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="distance" href="../atlas/distance.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -108,7 +111,7 @@ button.tool.hidden{display:none}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p4-t4-construct-two-sides-angle';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,events:[]}}catch{return{runs:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function logE(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),e:ev,phase,step,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 
@@ -177,9 +180,9 @@ function addLine(n1,n2,name,kind){L.push({a:n1,b:n2,name,kind:kind||'segment'});
 /* ───────── СОСТОЯНИЕ ───────── */
 let phase='analyze', step=0, proofStep=0, opening=null, tool='transfer';
 let comp=null, armed=null, spanBuf=null, mistakes=0, hints=0, lastReject=null, undoStack=[], initSnap=null;
-function takeSnap(){ return JSON.stringify({P,L,C,opening,step,pid}); }
+function takeSnap(){ return JSON.stringify({P,L,C,opening,step,pid,tool}); }
 function loadSnap(s){ const o=JSON.parse(s); P.length=0;o.P.forEach(p=>P.push(p)); L.length=0;o.L.forEach(l=>L.push(l)); C.length=0;o.C.forEach(c=>C.push(c));
-  opening=o.opening; step=o.step; pid=o.pid; armed=null; comp=null; spanBuf=null; lastReject=null; }
+  opening=o.opening; step=o.step; tool=o.tool; pid=o.pid; armed=null; comp=null; spanBuf=null; lastReject=null; }
 function pushUndo(){ undoStack.push(takeSnap()); }
 
 /* ───────── ПРИВЯЗКА ───────── */
@@ -196,8 +199,8 @@ function tryArc(centerPt, rGiven, isDrag){
     if(!centerPt||centerPt.name!=='A'){ reject('Сторону AB откладываем от вершины A — поставь ножку в A.'); return; }
     if(Math.abs(r-L1)>4){ reject('Раствор не равен стороне AB. Сними длину с образца P₁Q₁.'); return; }
     const Bp={x:A0.x+DIRa.x*L1,y:A0.y+DIRa.y*L1}; pushUndo(); addArc('A',L1,0,0.34,'arcAB'); addPtXY(Bp.x,Bp.y,'inter','B');
-    step=2; tool='compass'; opening=null; lastReject=null; setMsg('Сторона AB отложена до точки B. Теперь дугой произвольного раствора из вершины O засеки стороны угла (нажми на O и тяни).','ok'); logE('draw_arc',{c:'A',k:'AB'}); updateUI();
-  } else if(step===2){                                   // дуга из O (свободный раствор) → D,E
+    nextSide(); logE('draw_arc',{c:'A',k:'AB'}); updateUI();
+  } else if(step===2||(step===0&&!ptByName('G'))){                         // дуга из O (свободный раствор) → D,E
     if(!isDrag){ reject('Дугу из O проведи свободным раствором: нажми на O и потяни.'); return; }
     if(!centerPt||centerPt.name!=='O'){ reject('Поставь ножку циркуля в вершину O угла.'); return; }
     if(r<48||r>SIDELEN-12){ reject('Возьми радиус так, чтобы дуга пересекла обе стороны угла.'); return; }
@@ -224,27 +227,36 @@ function tryArc(centerPt, rGiven, isDrag){
     if(Math.abs(r-L2)>4){ reject('Раствор не равен стороне AC. Сними длину с образца P₂Q₂.'); return; }
     const Gp=ptByName('G'), Ap=ptByName('A'), dir=nrm(sub(Gp,Ap)); const Cp={x:Ap.x+dir.x*L2,y:Ap.y+dir.y*L2};
     pushUndo(); addArc('A',L2,Math.atan2(Cp.y-Ap.y,Cp.x-Ap.x),0.34,'arcAC'); addPtXY(Cp.x,Cp.y,'inter','C');
-    step=9; tool='line'; opening=null; lastReject=null; setMsg('Сторона AC отложена до точки C. Линейкой соедини B и C — последняя сторона.','ok'); logE('draw_arc',{c:'A',k:'AC'}); updateUI();
+    nextSide(); logE('draw_arc',{c:'A',k:'AC'}); updateUI();
   } else { reject('Сейчас дуга не нужна — смотри подсказку к шагу.'); }
+}
+function nextSide(){
+  if(!ptByName('G'))step=2;
+  else if(!ptByName('B'))step=0;
+  else if(!ptByName('C'))step=7;
+  else step=9;
+  tool=step===9?'line':step===2?'compass':'transfer';
+  opening=null; lastReject=null;
+  setMsg('Отрезок отложен. '+instruction().replace(/<[^>]+>/g,''),'ok');
 }
 function takeSpan(n1,n2){
   if(phase!=='build') return; const s=new Set([n1,n2]);
-  if(step===0){
+  if((step===0||step===7)&&!ptByName('B')&&s.has('P1')){
     if(!(s.has('P1')&&s.has('Q1'))){ reject('Сними длину стороны AB с образца — коснись P₁ и Q₁.'); return; }
     pushUndo(); opening=dist(ptByName('P1'),ptByName('Q1')); step=1; tool='compass'; lastReject=null; setMsg('Раствор = AB взят. Поставь ножку циркуля в вершину A.','ok'); logE('span_take',{k:'AB'}); updateUI();
   } else if(step===4){
     if(!(s.has('D')&&s.has('E'))){ reject('Перенеси хорду DE — коснись D и E.'); return; }
     pushUndo(); opening=dist(ptByName('D'),ptByName('E')); step=5; tool='compass'; lastReject=null; setMsg('Хорда DE взята. Поставь ножку циркуля в точку F.','ok'); logE('span_take',{k:'DE'}); updateUI();
-  } else if(step===7){
+  } else if(step===7 && !ptByName('C')){
     if(!(s.has('P2')&&s.has('Q2'))){ reject('Сними длину стороны AC с образца — коснись P₂ и Q₂.'); return; }
     pushUndo(); opening=dist(ptByName('P2'),ptByName('Q2')); step=8; tool='compass'; lastReject=null; setMsg('Раствор = AC взят. Поставь ножку циркуля в вершину A.','ok'); logE('span_take',{k:'AC'}); updateUI();
-  } else { reject('Сейчас брать раствор не нужно — смотри подсказку.'); }
+  } else { reject(instruction().replace(/<[^>]+>/g,'')); }
 }
 function tryLine(n1,n2){
   if(phase!=='build') return; const s=new Set([n1,n2]);
   if(step===6){
     if(!(s.has('A')&&s.has('G'))){ reject(s.has('F')?'Луч веди из вершины A через точку G, не через F.':'Проведи луч из вершины A через точку G.'); return; }
-    pushUndo(); addLine('A','G','rayAG','ray'); step=7; tool='transfer'; lastReject=null; setMsg('Второй луч угла построен. Теперь отложи на нём сторону AC — сними длину с образца P₂Q₂.','ok'); logE('draw_line',{a:'A',b:'G'}); updateUI();
+    pushUndo(); addLine('A','G','rayAG','ray'); step=7; tool='transfer'; lastReject=null; setMsg(instruction().replace(/<[^>]+>/g,''),'ok'); logE('draw_line',{a:'A',b:'G'}); updateUI();
   } else if(step===9){
     if(!(s.has('B')&&s.has('C'))){ reject('Соедини вершины B и C.'); return; }
     pushUndo(); addLine('B','C','sideBC','segment'); phase='proof'; proofStep=0; tool=null; lastReject=null; setMsg('Треугольник ABC построен! Разберёмся, почему он искомый.','info'); logE('draw_line',{a:'B',b:'C'}); updateUI();
@@ -263,8 +275,8 @@ function triangleOK(){
 const ANALYZE={ q:'Пусть треугольник ABC построен: ∠A равен данному углу hk, а стороны AB и AC — данным отрезкам. Что нужно сделать с углом hk?',
   opts:[
     {t:'Построить такой же угол при вершине A (скопировать его)', ok:true, d:''},
-    {t:'Измерить транспортиром и отложить его величину', ok:false, d:'Транспортир в построениях циркулем и линейкой не используют. Угол строят циркулем — копируют равный данному.'},
-    {t:'Приложить данный угол к A на глаз', ok:false, d:'«На глаз» в построении нельзя. Равный угол строят точно — циркулем, как угол, равный данному.'}
+    {t:'Измерить транспортиром и отложить его величину', ok:false, d:'Транспортир в построениях циркулем и линейкой не используют. Какие инструменты есть на панели?'},
+    {t:'Приложить данный угол к A на глаз', ok:false, d:'«На глаз» в построении нельзя. Как связаны углы hk и A?'}
   ]};
 const INVEST={ q:'Сколько разных треугольников можно так построить?',
   opts:[
@@ -274,7 +286,6 @@ const INVEST={ q:'Сколько разных треугольников мож�
   ]};
 
 function clearOpts(){ document.getElementById('opts').innerHTML=''; }
-function revealChoice(box,arr){ const i=arr.findIndex(o=>o.ok); if(box.children[i])box.children[i].classList.add('good'); }
 function showChoice(obj,onOk){
   document.getElementById('taskText').innerHTML=obj.q;
   document.getElementById('stepText').innerHTML='';
@@ -283,11 +294,11 @@ function showChoice(obj,onOk){
   arr.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=o.t;
     b.addEventListener('click',()=>{ if(b.disabled)return;
       if(o.ok){ [...box.children].forEach(x=>x.disabled=true); b.classList.add('good'); setMsg('Верно.','ok'); onOk(); }
-      else { mistakes++; b.classList.add('bad'); setMsg(o.d,'err'); revealChoice(box,arr); } });
+      else { mistakes++; b.classList.add('bad'); setMsg(o.d,'err'); b.disabled=true; } });
     box.appendChild(b); });
 }
-function analyzeOk(){ phase='build'; step=0; tool='transfer'; armed=null; spanBuf=null; opening=null; clearOpts(); setMsg('Дано: угол hk, прямая a с точкой A и образцы сторон. Начни с откладывания AB — сними длину с образца P₁Q₁.','info'); logE('phase',{to:'build'}); updateUI(); }
-function investOk(){ phase='done'; clearOpts(); const s=lS(); s.runs=(s.runs||0)+1; s.passed=true; sS(s); logE('finish',{mistakes,hints}); updateUI(); }
+function analyzeOk(){ phase='build'; step=0; tool='transfer'; armed=null; spanBuf=null; opening=null; clearOpts(); setMsg('Дано: угол hk, прямая a с точкой A и образцы сторон. Начни с переноса стороны AB или с построения угла.','info'); logE('phase',{to:'build'}); updateUI(); }
+function investOk(){ phase='done'; clearOpts(); const s=lS(); s.runs=(s.runs||0)+1; LegacySession.construction(s,12,mistakes,hints); sS(s); logE('finish',{mistakes,hints}); updateUI(); }
 function proofNext(){ if(phase==='proof'){ phase='invest'; showChoice(INVEST, investOk); updateUI(); logE('phase',{to:'invest'}); } }
 
 /* ───────── UNDO / RESET / HINT ───────── */
@@ -305,8 +316,12 @@ const STEP_INSTR=[
   'Этим раствором коснись вершины <b>A</b> — отложится сторона AC до точки C на луче AG.',
   '<b>Линейка:</b> соедини вершины <b>B</b> и <b>C</b> — последняя сторона.'
 ];
-const LOGMAP=[1,1,2,3,4,4,5,6,6,7];
-function showHint(){ if(phase!=='build') return; hints++; logE('hint'); setMsg('💡 '+STEP_INSTR[step].replace(/<\/?b>/g,''),'info'); }
+function instruction(){
+  if(step===0&&!ptByName('G'))return 'Начни с AB по образцу P₁Q₁ или выбери циркуль и проведи дугу из O для переноса угла.';
+  if(step===7&&!ptByName('B'))return 'На лучах угла можно сначала отложить AB по образцу P₁Q₁ или AC по образцу P₂Q₂.';
+  return STEP_INSTR[step];
+}
+function showHint(){ if(phase!=='build') return; hints++; logE('hint'); setMsg('💡 '+instruction().replace(/<\/?b>/g,''),'info'); }
 
 /* ───────── ИНСТРУМЕНТЫ / УКАЗАТЕЛЬ ───────── */
 function selectTool(t){ if(phase!=='build') return; tool=t; armed=null; spanBuf=null; comp=null;
@@ -330,7 +345,7 @@ function draw(){
   const built=(phase==='proof'||phase==='done'||phase==='invest');
   const arcAlpha=(phase==='build')?0.8:0.32;
   // образцы сторон
-  seg(P1a,Q1a,COL.DARK,3); dotF(P1a.x,P1a.y,3.4,COL.B); dotF(Q1a.x,Q1a.y,3.4,COL.B); lab(Q1a.x+46,Q1a.y,'P₁Q₁ = AB',COL.B,12);
+  seg(P1a,Q1a,COL.DARK,3); dotF(P1a.x,P1a.y,3.4,COL.B); dotF(Q1a.x,Q1a.y,3.4,COL.B); lab(Q1a.x+36,Q1a.y,'P₁Q₁ = AB',COL.B,12);
   seg(P2a,Q2a,COL.DARK,3); dotF(P2a.x,P2a.y,3.4,COL.C); dotF(Q2a.x,Q2a.y,3.4,COL.C); lab(Q2a.x+46,Q2a.y,'P₂Q₂ = AC',COL.C,12);
   // данный угол hk
   seg(O_0,H_END,COL.DARK,3); seg(O_0,K_END,COL.DARK,3); drawAngleMark(O_0,H_END,K_END,COL.A,22); lab((H_END.x+K_END.x)/2+6,(H_END.y+K_END.y)/2+6,'hk',COL.A,13);
@@ -340,7 +355,7 @@ function draw(){
   // дуги
   C.forEach(c=>{ const o=ptByName(c.center); arcDraw(o.x,o.y,c.r,c.fa-c.half,c.fa+c.half,COL.ARC,1.9,arcAlpha); });
   // предпросмотр циркуля
-  if(comp&&comp.active){ const rr=comp.r; if(step===2) arcDraw(O_0.x,O_0.y,rr,(ANG_H+ANG_K)/2-0.9,(ANG_H+ANG_K)/2+0.9,COL.ARC,1.5,0.45);
+  if(comp&&comp.active){ const rr=comp.r; if(step===2||(step===0&&!ptByName('G'))) arcDraw(O_0.x,O_0.y,rr,(ANG_H+ANG_K)/2-0.9,(ANG_H+ANG_K)/2+0.9,COL.ARC,1.5,0.45);
     else arcDraw(comp.center.x,comp.center.y,rr,-PI,PI,COL.ARC,1.3,0.4); seg(comp.center,{x:comp.center.x+rr,y:comp.center.y},COL.ARC,1); }
   // луч AG
   if(G){ const gext=ext2(Aa,G,70); seg(Aa,gext,built?COL.G:COL.LINE,built?2.4:2); }
@@ -366,7 +381,7 @@ function draw(){
   if(spanBuf){ ring(spanBuf.x,spanBuf.y,12,COL.PUL); }
   if(phase==='build'){
     if(step===1||step===3||step===8){ ring(Aa.x,Aa.y,13*PULSE(),COL.PUL); }
-    else if(step===2){ ring(O_0.x,O_0.y,14*PULSE(),COL.PUL); }
+    else if(step===2||(step===0&&!ptByName('G'))){ ring(O_0.x,O_0.y,14*PULSE(),COL.PUL); }
     else if(step===5&&F){ ring(F.x,F.y,12*PULSE(),COL.PUL); }
   }
 }
@@ -384,7 +399,7 @@ function updateUI(){
   else if(phase==='build'){
     bd.textContent='Построение'; opts.style.display='none'; document.getElementById('taskTtl').textContent='Построение';
     document.getElementById('taskText').innerHTML='Построй треугольник ABC по двум сторонам и углу между ними — <b>циркулем и линейкой</b>. Угол при A равен данному hk; стороны AB и AC — образцам P₁Q₁ и P₂Q₂.';
-    document.getElementById('stepText').innerHTML='Шаг '+LOGMAP[step]+' из 7 · '+STEP_INSTR[step];
+    document.getElementById('stepText').innerHTML='Шаг '+(undoStack.length+1)+' из 10 · '+instruction();
   } else if(phase==='proof'){
     bd.textContent='Доказательство'; opts.style.display='none'; sc.style.display='none'; why.style.display='block'; pb.style.display='inline-block';
     why.innerHTML='<b>Почему ABC — искомый?</b><br>По построению AB = P₁Q₁ и AC = P₂Q₂ (отложены с образцов). А угол при A построен равным hk: дуги одного раствора дали OD = OE = AF = AG, а хорда перенесена DE = FG, поэтому △ODE = △AFG по трём сторонам и ∠FAG = ∠hOk. Все три данных элемента совпали.';
@@ -392,7 +407,7 @@ function updateUI(){
   } else if(phase==='invest'){ bd.textContent='Исследование'; opts.style.display=''; document.getElementById('taskTtl').textContent='Исследование'; }
   else { bd.textContent='Готово'; opts.style.display='none'; sc.style.display='none'; law.style.display='block'; succ.style.display='block';
     succ.textContent='Готово — треугольник по двум сторонам и углу построен.';
-    law.innerHTML='<b>Закон.</b> Чтобы построить треугольник по двум сторонам и углу между ними: отложи одну сторону; при её конце построй угол, равный данному (скопируй его дугами); на втором луче отложи вторую сторону; соедини концы.'+
+    law.innerHTML='<b>Закон.</b> Чтобы построить треугольник по двум сторонам и углу между ними: скопируй угол дугами, отложи на его лучах данные стороны в любом порядке и соедини концы.'+
       '<div class="nb">Решение всегда есть и единственно: любые два таких треугольника равны по <b>первому признаку</b> (две стороны и угол между ними).</div>'+
       '<div class="bridge">Этим §4 и Глава IV закрыты. Задачу «по стороне и двум прилежащим углам» учебник оставляет на самостоятельную — попробуй её тем же набором инструментов.</div>';
   }

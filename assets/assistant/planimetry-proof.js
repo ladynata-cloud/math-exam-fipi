@@ -236,6 +236,21 @@
     const pane = document.createElement('section');
     pane.className='practice ym-hide-content ym-disable-clickmap';
     pane.setAttribute('aria-labelledby','question-'+index);
+    // Keep supplementary work separate from the independent score in the atlas.
+    function recordAttempt(critique,correct){
+      try {
+        const key='mathExamGeometryProofs.v1',id=task.hash.slice(1);
+        const rows=JSON.parse(localStorage.getItem(key)||'{}');
+        if(!rows||typeof rows!=='object'||Array.isArray(rows))return;
+        const row=rows[id]||{};
+        const counter=critique?'checks':'attempts';
+        row[counter]=(Number(row[counter])||0)+1;
+        if(critique){if(correct)row.critique=true;}
+        else if(correct&&!row.solved)Object.assign(row,{solved:true,assisted,corrected});
+        rows[id]={...row,updated:Date.now()};
+        localStorage.setItem(key,JSON.stringify(rows));
+      }catch{ /* The activity also works in browsers without storage. */ }
+    }
     const next=series[step+1];
     const measure=task.degrees?'угол':'длину';
     pane.innerHTML =
@@ -336,6 +351,7 @@
         return;
       }
       reveal(find('[data-tools]'));
+      recordAttempt(false,value.equals(task.answer));
       if (value.equals(task.answer)) {
         const repeat=!!achieved;
         if (!achieved) achieved=assisted?'после помощи':corrected?'после исправления':'с первой попытки без подсказки';
@@ -362,6 +378,7 @@
         btn.setAttribute('aria-pressed','false');
         btn.onclick=()=>{
           pane.querySelectorAll('[data-lines] button').forEach(el=>el.setAttribute('aria-pressed',String(el===btn)));
+          recordAttempt(true,i===task.fault);
           find('.critique p').textContent=(i===task.fault?'Да, первый неверный шаг здесь. ':'')+task.why[i];
         };
         find('[data-lines]').append(btn);

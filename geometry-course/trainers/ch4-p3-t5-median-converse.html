@@ -78,6 +78,8 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -88,7 +90,8 @@ button.tool:hover{background:#f3f4f6}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Сделай медиану половиной</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="right-triangle" href="../atlas/right-triangle.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -142,7 +145,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p3-t5-median-converse';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),phase:ph,kind:NM[ph],e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -409,7 +412,6 @@ function renderOpts(list){
 function clearOpts(){document.getElementById('opts').innerHTML=''}
 function markPick(btn,ok){if(btn&&btn.classList)btn.classList.add(ok?'ok-pick':'bad-pick')}
 function shakeBtn(btn){if(btn&&btn.classList){btn.classList.add('shake');setTimeout(()=>btn.classList.remove('shake'),450);}}
-function revealCorrect(label){[...document.getElementById('opts').children].forEach(b=>{if(b.textContent.trim()===label)b.classList.add('correct-reveal')})}
 function lockOpts(){[...document.getElementById('opts').children].forEach(b=>b.disabled=true)}
 function setMsg(t,cls){const el=document.getElementById('msg');el.innerHTML=t;el.className='msg '+cls}
 function pushResult(){results.push(mistakes===0&&hints===0?'g':(mistakes<=1&&hints<=1?'y':'r'))}
@@ -456,8 +458,8 @@ function proofPick(label,btn){
     if(proofStep<PROOF.length-1){ setMsg(s.okMsg||'Верно.','ok'); proofStep++; renderStep(PROOF,proofStep,proofPick); }
     else { horText='медиана = ½ стороны ⟹ прямой угол ∎'; horCol=COL.G; setMsg('Верно.','ok');
       succeedPhase('Цепочка целиком: CM = MA = MB → △AMC и △BMC равнобедренные → ∠MCA = ∠A и ∠MCB = ∠B → ∠C = ∠MCA + ∠MCB = ∠A + ∠B. По теореме о сумме углов ∠A + ∠B + ∠C = 180°; заменяем ∠A + ∠B на равный ему ∠C и получаем 2·∠C = 180°, отсюда <b>∠C = 90°</b>. Треугольник прямоугольный.'); }
-  } else { mistakes++; log('distractor',{q:'proof',step:proofStep,pick:label}); markPick(btn,false); revealCorrect(s.ok);
-    setMsg((s.diag[label]||'Не так.')+' Нажми верный ответ.','err'); }
+  } else { mistakes++; log('distractor',{q:'proof',step:proofStep,pick:label}); markPick(btn,false); btn.disabled=true;
+    setMsg((s.diag[label]||'Не так.')+' Попробуй ещё раз.','err'); }
 }
 
 /* ───────── ФАЗА contrast ───────── */
@@ -474,8 +476,8 @@ function contrastPick(label,btn){
     if(contrastStep<CONTRAST.length-1){ setMsg(s.okMsg||'Верно.','ok'); contrastStep++; renderStep(CONTRAST,contrastStep,contrastPick); }
     else { horText='прямой угол ⟺ медиана к противолежащей стороне = ½'; horCol=COL.G; setMsg('Верно.','ok');
       succeedPhase('Прямая теорема (свойство 4°): прямой угол ⟹ медиана к гипотенузе равна половине. Обратная (признак 2°): медиана равна половине своей стороны ⟹ прямой угол. Вместе — равносильность.'); }
-  } else { mistakes++; log('distractor',{q:'contrast',step:contrastStep,pick:label}); markPick(btn,false); revealCorrect(s.ok);
-    setMsg((s.diag[label]||'Не так.')+' Нажми верный ответ.','err'); }
+  } else { mistakes++; log('distractor',{q:'contrast',step:contrastStep,pick:label}); markPick(btn,false); btn.disabled=true;
+    setMsg((s.diag[label]||'Не так.')+' Попробуй ещё раз.','err'); }
 }
 
 /* ───────── ФАЗА apply ───────── */
@@ -497,7 +499,7 @@ function showApplyRound(){
 function applyPick(value,btn){
   if(applyResolved)return;
   const r=APPLY[applyIdx];
-  if(value!==r.ans){ mistakes++; log('distractor',{q:'apply',round:applyIdx,pick:value}); shakeBtn(btn); markPick(btn,false); revealCorrect(r.ans);
+  if(value!==r.ans){ mistakes++; log('distractor',{q:'apply',round:applyIdx,pick:value}); shakeBtn(btn); markPick(btn,false); btn.disabled=true;
     setMsg(diagApply(value),'err'); return; }
   applyResolved=true; markPick(btn,true); lockOpts(); log('step',{q:'apply',round:applyIdx});
   setMsg('Верно.','ok');
@@ -506,9 +508,9 @@ function applyPick(value,btn){
 }
 function diagApply(value){
   const r=APPLY[applyIdx];
-  if(r.kind==='angle'){ if(value==='60°') return '60° — не отсюда. Медиана 5 = половина стороны 10, значит против этой стороны прямой угол, 90°. Нажми верный ответ.'; return '45° бывает у равнобедренного прямоугольного, но здесь это не следует. Медиана = половине стороны ⟹ угол 90°. Нажми верный ответ.'; }
-  if(r.kind==='type'){ if(value==='Равнобедренный') return 'Равнобедренность не следует. Медиана = половине своей стороны ⟹ прямоугольный (признак 2°). Нажми верный ответ.'; return 'Равносторонний — нет. По признаку 2° треугольник прямоугольный. Нажми верный ответ.'; }
-  return 'Половина стороны 12 — это 6 см, а медиана 5 см. 5 ≠ 6, значит признак не срабатывает, прямой угол не гарантирован. Нажми верный ответ.';
+  if(r.kind==='angle'){ if(value==='60°') return '60° — не отсюда. Медиана 5 = половина стороны 10, значит против этой стороны прямой угол, 90°. Попробуй ещё раз.'; return '45° бывает у равнобедренного прямоугольного, но здесь это не следует. Медиана = половине стороны ⟹ угол 90°. Попробуй ещё раз.'; }
+  if(r.kind==='type'){ if(value==='Равнобедренный') return 'Равнобедренность не следует. Медиана = половине своей стороны ⟹ прямоугольный (признак 2°). Попробуй ещё раз.'; return 'Равносторонний — нет. По признаку 2° треугольник прямоугольный. Попробуй ещё раз.'; }
+  return 'Половина стороны 12 — это 6 см, а медиана 5 см. 5 ≠ 6, значит признак не срабатывает, прямой угол не гарантирован. Попробуй ещё раз.';
 }
 
 /* ───────── ЖИЗНЕННЫЙ ЦИКЛ ───────── */
@@ -544,7 +546,7 @@ function resetTask(){ log('reset'); initPhase(ph); }
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;s.passed=true;sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;LegacySession.complete(s,results);sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

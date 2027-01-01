@@ -1,4 +1,4 @@
-"""Check the 180 downloadable source/target pairs from 2026-12-21, before JS.
+"""Check the original download routes and updated geometry catalogue before JS.
 Run from a checkout with Python 3.10+. An optional argument selects a second
 build root that contains its own downloads/ tree (the site stays unchanged).
 """
@@ -75,10 +75,11 @@ course = json.loads((ROOT / 'geometry-course/data/course.json').read_bytes())
 atlas = ['atlas/' + unit['id'] + '.html' for unit in course['units']]
 legacy = [item['href'] for item in json.loads((ROOT / 'geometry-course/data/legacy.json').read_bytes())]
 assert len(set(atlas)) == 63 and len(set(legacy)) == 70
-other = ['index.html', 'teacher-atlas.html', 'first-steps/index.html', 'textbook/index.html']
+# The catalogue now links to both grade 7 entrypoints instead of itself.
+other = ['grade7/index.html', 'legacy7.html', 'teacher-atlas.html', 'first-steps/index.html', 'textbook/index.html']
 check_download('geometry-course', ['/geometry-course/' + h for h in atlas + legacy + other])
 assert len(CASES) == 33 and sum(map(len, CASES.values())) == 49
 assert sum(len({h.split('#')[0] for h in paths}) for paths in CASES.values()) == 43
 for name, paths in CASES.items():
     check_download(name, paths)
-print('DOWNLOAD_LINKS_OK: 137 + 43 source/target pairs, 34 HTML files and 34 ZIPs')
+print('DOWNLOAD_LINKS_OK: 138 + 43 source/target pairs, 34 HTML files and 34 ZIPs')

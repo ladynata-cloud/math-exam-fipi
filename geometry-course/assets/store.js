@@ -7,7 +7,27 @@ function research(x){if(!plain(x))return null;const values={};for(const [k,v] of
 function retained(x){if(!plain(x))return null;return {id:str(x.id,80),done:Array.isArray(x.done)?x.done.filter(a=>typeof a==='string'&&/^s\d+$/.test(a)).slice(0,20):[],written:str(x.written,20000)};}
 function recovery(x){if(!plain(x))return null;return {at:num(x.at,9e15),reason:str(x.reason,200),stage:num(x.stage,5),seed:num(x.seed,1e8),written:str(x.written,20000),observation:str(x.observation,5000),draft:str(x.draft,300),drawing:drawing(x.drawing),research:research(x.research)};}
 function clean(x){if(!plain(x))return null;return {updated:num(x.updated,9e15),stage:num(x.stage,5),uiVersion:2,practiceVersion:x.practiceVersion===1?1:0,proofId:str(x.proofId,80),retainedProof:retained(x.retainedProof),research:research(x.research),recoveries:Array.isArray(x.recoveries)?x.recoveries.slice(-5).map(recovery).filter(Boolean):[],errors:num(x.errors,1000),seed:num(x.seed,1e8),taskStep:num(x.taskStep,20),seenTasks:Array.isArray(x.seenTasks)?[...new Set(x.seenTasks.filter(k=>typeof k==='string'&&k.length>0&&k.length<=1000))].slice(-2048):[],currentTaskKey:str(x.currentTaskKey,1000),repeatedTask:!!x.repeatedTask,draft:str(x.draft,300),written:str(x.written,20000),observation:str(x.observation,5000),proofDone:Array.isArray(x.proofDone)?x.proofDone.filter(s=>typeof s==='string'&&/^s\d+$/.test(s)).slice(0,20):[],moved:!!x.moved,construction:!!x.construction,guided:!!x.guided,proof:!!x.proof,complete:!!x.complete,independent:num(x.independent,1e6),attempts:num(x.attempts,1e6),hints:num(x.hints,1e6),assisted:!!x.assisted,checked:!!x.checked,drawing:drawing(x.drawing),events:Array.isArray(x.events)?x.events.slice(-300).filter(e=>plain(e)&&typeof e.type==='string').map(e=>({type:str(e.type,40),time:num(e.time,9e15)})):[]};}
-function validate(x,allowed){if(!plain(x)||x.version!==1||!plain(x.units))throw Error('Это не файл прогресса курса геометрии.');const units={};for(const [id,v] of Object.entries(x.units)){if(allowed.includes(id)){const c=clean(v);if(!c)throw Error('Повреждена запись урока '+id);units[id]=c;}}return {version:1,units};}
+// Portable copies contain only known progress fields, never the whole storage area.
+const PROOFS='mathExamGeometryProofs.v1';
+function related(raw,proofs=false){
+ const rows={};
+ for(const [id,v] of Object.entries(plain(raw)?raw:{})){
+  if(!plain(v))continue;
+  if(proofs){
+   if(!/^(?:ravenstvo(?:-sam|-pary)?|podobie(?:-sam|-krug)?)$/.test(id))continue;
+   rows[id]={updated:num(v.updated,9e15),solved:v.solved===true,critique:v.critique===true,
+    assisted:v.assisted===true,corrected:v.corrected===true,attempts:num(v.attempts,1e6),checks:num(v.checks,1e6)};
+  }else{
+   if(!/^ch[1-4]-[a-z0-9-]{1,80}$/.test(id))continue;
+   const w=plain(v.written)?v.written:{};
+   rows[id]={updated:num(v.updated,9e15),runs:num(v.runs,1e6),best:num(v.best,100),
+    passed:v.passed===true,completed:v.completed===true,green:num(v.green,1e6),total:num(v.total,1e6),
+    written:{givens:str(w.givens,20000),reasons:str(w.reasons,20000),conclusion:str(w.conclusion,20000)}};
+  }
+ }
+ return rows;
+}
+function validate(x,allowed){if(!plain(x)||x.version!==1||!plain(x.units))throw Error('Это не файл прогресса курса геометрии.');const units={};for(const [id,v] of Object.entries(x.units)){if(allowed.includes(id)){const c=clean(v);if(!c)throw Error('Повреждена запись урока '+id);units[id]=c;}}return {version:1,units,...(x.legacy?{legacy:related(x.legacy)}:{}),...(x.planimetry?{planimetry:related(x.planimetry,true)}:{})};}
 const stable=x=>JSON.stringify(x),copy=x=>JSON.parse(JSON.stringify(x));
 // New work starts with research. Persisted stage numbers keep their historical meaning.
 const fresh=()=>clean({seed:1,stage:1,practiceVersion:1,uiVersion:2});
@@ -76,6 +96,22 @@ function open(allowed,onError,currentUnit){
   hydrating=false;
   return memory=next;
  }
+ function mergeSupplement(key,incoming){
+  if(!incoming||!Object.keys(incoming).length)return;
+  try{
+   const old=JSON.parse(localStorage.getItem(key)||'{}');
+   if(!plain(old))throw Error();
+   for(const [id,row] of Object.entries(incoming)){
+    if(old[id] && !(row.updated>num(old[id].updated,9e15)))continue;
+    const merged={...old[id],...row};
+    if(row.written)for(const k of Object.keys(row.written)){
+     if(!row.written[k]&&old[id]?.written?.[k])merged.written[k]=old[id].written[k];
+    }
+    old[id]=merged;
+   }
+   localStorage.setItem(key,JSON.stringify(old));
+  }catch{warn('Не удалось перенести дополнительные записи. Сохрани исходный файл.');}
+ }
  function pending(id){if(!Object.hasOwn(pendingBases,id))pendingBases[id]=copy(disk.units[id]||fresh());}
  function persist(){try{localStorage.setItem(KEY,JSON.stringify(memory));disk=copy(memory);pendingBases={};writeWarning=false;return true;}catch(e){if(!writeWarning)warn('В браузере не удалось сохранить изменения. Скачайте файл прогресса.');writeWarning=true;return false;}}
  memory=read();baselines=copy(memory.units);if(offline)entryBase=clean(memory.units[currentUnit])||fresh();
@@ -112,8 +148,17 @@ function open(allowed,onError,currentUnit){
    try{const raw=localStorage.getItem(LEGACY),old=raw?JSON.parse(raw):{};if(plain(old)){const k='atlas-'+id,p=plain(old[k])?old[k]:{};old[k]={...p,runs:Math.max(num(p.runs,1e6),c.attempts),best:Math.max(num(p.best,100),c.independent?100:0),passed:!!c.independent,events:c.events};localStorage.setItem(LEGACY,JSON.stringify(old));}}catch(e){warn('Новая запись доступна в курсе; общий старый журнал обновить не удалось.');}
    const response=copy(c);Object.defineProperty(response,'_conflict',{value:result.conflict});return response;
   },
-  import(data){const d=validate(data,allowed),all=read();for(const [id,v] of Object.entries(d.units))if(!all.units[id]||v.updated>all.units[id].updated){pending(id);all.units[id]=v;}memory=all;persist();if(offline&&memory.units[currentUnit])checkpoint(currentUnit,memory.units[currentUnit]);return Object.keys(d.units).length;},
-  export(){return memory=read();}
+  import(data){const d=validate(data,allowed),all=read();for(const [id,v] of Object.entries(d.units))if(!all.units[id]||v.updated>all.units[id].updated){pending(id);all.units[id]=v;}memory=all;persist();mergeSupplement(LEGACY,d.legacy);mergeSupplement(PROOFS,d.planimetry);if(offline&&memory.units[currentUnit])checkpoint(currentUnit,memory.units[currentUnit]);return Object.keys(d.units).length;},
+  export(){
+   const out=copy(read());
+   for(const [key,name] of [[LEGACY,'legacy'],[PROOFS,'planimetry']]){
+    try{
+     const rows=related(JSON.parse(localStorage.getItem(key)||'{}'),key===PROOFS);
+     if(Object.keys(rows).length)out[name]=rows;
+    }catch{warn('Не удалось прочитать дополнительные записи для экспорта.');}
+   }
+   return out;
+  }
  };
 }
 function download(data,name){const b=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}

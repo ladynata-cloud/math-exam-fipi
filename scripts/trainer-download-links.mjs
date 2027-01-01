@@ -28,7 +28,7 @@ export function geometryCatalog(html, sourceHtml) {
   // The separately served HTML has no sibling lessons. The original catalogue
   // and all local paths are kept as-is in the full offline archive.
   return standaloneLinks(html, sourceHtml).replace(
-    'Скачать весь комплект (ZIP)',
+    /Скачать (?:курс|весь комплект) \(ZIP\)/,
     'Скачать ZIP для работы без интернета · распакуйте и откройте index.html'
   );
 }

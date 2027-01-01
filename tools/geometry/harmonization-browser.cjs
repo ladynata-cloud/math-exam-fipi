@@ -92,6 +92,9 @@ async function submit(p,text){await p.locator('#answer').fill(text);await p.loca
  try{
   await fp.goto('file://'+ROOT+'/geometry-course/atlas/segments.html#checkpoint');await fp.evaluate(()=>history.replaceState({...history.state,foreignFixture:{route:'kept',values:[1,2,3]}},''));
   const start=await fp.evaluate(()=>({url:location.href,length:history.length}));await fp.locator('[data-stage="4"]').click();
+  // The first independent variant now uses buttons. Check the next typed response.
+  assert.equal(await fp.locator('.binary-answer button').count(),2);
+  await fp.locator('[data-action="new-task"]').click();
   await fp.locator('#answer').fill('Мой самостоятельный черновик');
   await fp.reload();
   assert.equal(await fp.locator('#answer').inputValue(),'Мой самостоятельный черновик');assert.equal((await saved(fp,'segments')).draft,'Мой самостоятельный черновик');assert.equal((await saved(fp,'segments')).assisted,false);assert.equal((await saved(fp,'segments')).independent,0);
@@ -114,9 +117,25 @@ async function submit(p,text){await p.locator('#answer').fill(text);await p.loca
   for(const value of ['', 'sqrt(', '(1/0)^0','sqrt(-4)^0','1/(1/0)']){await submit(a,value);const s=await saved(a,'pythagoras');assert.equal(s.attempts,0);assert.equal(s.checked,false);assert.equal(s.assisted,false);assert.equal(await a.locator('#hint-box').innerText(),'');}
   await a.locator('#answer').fill('Мой черновик');await a.locator('[data-stage="1"]').click();await research(a);await a.locator('[data-stage="4"]').click();assert.equal((await saved(a,'pythagoras')).seed,3);assert.equal(await a.locator('#answer').inputValue(),'Мой черновик');assert.equal((await saved(a,'pythagoras')).assisted,false);await a.reload();assert.equal(await a.locator('#answer').inputValue(),'Мой черновик');
   await b.goto(base+'pythagoras.html');await b.locator('[data-action="show-solution"]').click();const correct=await a.evaluate(()=>GeoTasks.format(GeoPractice.task('pythagoras',JSON.parse(localStorage.getItem(GeoStore.KEY)).units.pythagoras.seed).answer));await submit(a,correct);await a.waitForTimeout(40);const merged=await saved(a,'pythagoras');assert.equal(merged.assisted,true);assert.equal(merged.independent,0);assert.equal(merged.checked,false);assert.equal(merged.recoveries.at(-1).draft,correct);report.state.push('format-domain-no-penalty','research-resumes-attempt','stale-success-after-help');
-  await a.goto(base+'segments.html');await a.locator('[data-stage="4"]').click();const q=await a.locator('.task-question').innerText();for(let i=0;i<3;i++)await a.locator('[data-action="new-task"]').click();assert.equal(await a.locator('.task-question').innerText(),q);assert((await saved(a,'segments')).repeatedTask);await a.reload();assert((await saved(a,'segments')).repeatedTask);report.state.push('new-topic-repeated-condition');
+  await a.goto(base+'segments.html');await a.locator('[data-stage="4"]').click();const q=await a.locator('.task-question').innerText();for(let i=0;i<6;i++){
+   await a.locator('[data-action="new-task"]').click();
+   if(i===2)assert.notEqual(await a.locator('.task-question').innerText(),q,'second triad includes the converse case');
+  }
+  assert.equal(await a.locator('.task-question').innerText(),q);assert((await saved(a,'segments')).repeatedTask);await a.reload();assert((await saved(a,'segments')).repeatedTask);report.state.push('new-topic-repeated-condition');
   await a.locator('[data-stage="1"]').click();await a.locator('.manual-research>summary').click();await a.locator('#geo-board [data-tool="midpoint"]').click();await a.locator('#geo-board .extra-tools>summary').click();for(const id of ['A','B']){await a.locator('#geo-board .point-select').selectOption(id);await a.locator('#geo-board [data-act="select"]').click();}await flush(a);const drawing=(await saved(a,'segments')).drawing;assert.equal(drawing.points.length,3);await a.reload();assert.deepEqual((await saved(a,'segments')).drawing,drawing);report.state.push('manual-drawing-restored');
-  await a.locator('[data-stage="5"]').click();await b.goto(base+'segments.html');await b.locator('[data-stage="5"]').click();await a.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===GeoStore.KEY)throw new DOMException('Quota','QuotaExceededError');return original.call(this,k,v);};});await a.locator('#written').fill('Работа A, оставшаяся при квоте.');await flush(a);await b.locator('#written').fill('Более свежая работа B.');await flush(b);const waiting=a.waitForEvent('download');await a.locator('#export-progress').click();const download=await waiting,json=JSON.parse(fs.readFileSync(await download.path(),'utf8'));assert.equal(json.units.segments.written,'Более свежая работа B.');assert(json.units.segments.recoveries.some(r=>r.written==='Работа A, оставшаяся при квоте.'));assert.equal(await a.locator('#storage-notice').isVisible(),true);report.state.push('quota-export-with-newer-tab');
+  await a.locator('[data-stage="5"]').click();await b.goto(base+'segments.html');await b.locator('[data-stage="5"]').click();await a.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===GeoStore.KEY)throw new DOMException('Quota','QuotaExceededError');return original.call(this,k,v);};});await a.locator('#written').fill('Работа A, оставшаяся при квоте.');await flush(a);await b.locator('#written').fill('Более свежая работа B.');await flush(b);
+  // The compact lesson header keeps the progress action in its menu.
+  const menu=a.getByRole('button',{name:'Меню урока',exact:true});
+  const exportProgress=a.locator('#export-progress');
+  assert.equal(await menu.getAttribute('aria-expanded'),'false');
+  assert(await exportProgress.isHidden());
+  await menu.click();
+  assert.equal(await menu.getAttribute('aria-expanded'),'true');
+  assert(await exportProgress.isVisible());
+  const [download]=await Promise.all([a.waitForEvent('download'),exportProgress.click()]);
+  assert.equal(download.suggestedFilename(),'geometry-progress.json');
+  const json=JSON.parse(fs.readFileSync(await download.path(),'utf8'));
+  assert.equal(json.units.segments.written,'Более свежая работа B.');assert(json.units.segments.recoveries.some(r=>r.written==='Работа A, оставшаяся при квоте.'));assert.equal(await a.locator('#storage-notice').isVisible(),true);report.state.push('quota-export-with-newer-tab');
  }catch(e){issue('state scenarios',e);await a.screenshot({path:path.join(OUT,'state-failure.png'),fullPage:true}).catch(()=>{});}finally{await ctx.close();}
  assert.equal(report.consoleErrors.length,0,report.consoleErrors.join('\n'));
  }catch(e){issue('browser runtime',e);}

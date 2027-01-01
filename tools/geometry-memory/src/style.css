@@ -407,3 +407,5 @@ body:has(dialog[open]){overflow:hidden}
  nav button{padding-inline:7px}
  .top nav svg{display:none}
 }
+
+.memory-sketch .diagram{display:block;max-height:175px;width:100%;margin:0 auto}

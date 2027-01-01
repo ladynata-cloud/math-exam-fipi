@@ -56,7 +56,21 @@ async function check(browser,width){
     await panel.waitFor();
     assert.equal(page.url(),url);
     assert.match(await panel.locator('summary').innerText(),new RegExp('№'+number+'.*'+p));
-    assert((await panel.boundingBox()).y<350);
+    // The printed QR and the regular lesson share a URL. The book follows
+    // the lesson on all three routes and remains usable with a keyboard.
+    const exam=page.locator(number===24?'.app > .main ~ .exam-links':'.layout ~ .exam-links');
+    const heading=exam.getByRole('heading',{level:2,name:'Где это встретится на экзамене',exact:true});
+    await heading.waitFor();
+    assert.equal(await exam.locator(':scope > #oge-book-step + .bk-course').count(),1);
+    assert.equal(await panel.evaluate(el=>el.open),false);
+    const work=await page.locator(number===24?'#pool':'#lesson').boundingBox();
+    assert((await heading.boundingBox()).y>=work.y+work.height-1,'Exam block must follow the lesson');
+    await noOverflow();
+    await picture('lesson-'+number);
+    await heading.evaluate(el=>el.scrollIntoView({block:'start'}));
+    const summary=await panel.locator('summary').boundingBox();
+    assert(summary.y>=-1&&summary.y+summary.height<=page.viewportSize().height+1);
+    assert(summary.x>=-1&&summary.x+summary.width<=width+1);
     await noOverflow();
     await picture('initial-'+number);
     await panel.locator('summary').press('Enter');

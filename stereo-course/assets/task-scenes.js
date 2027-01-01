@@ -6,7 +6,7 @@ const number=s=>Number(String(s).replace('−','-').replace(',','.'));
 const nums=q=>(q.match(/[−-]?\d+(?:[.,]\d+)?/g)||[]).map(number);
 const take=(q,re)=>{const m=q.match(re);if(!m)throw Error('Condition does not match supported scene: '+q);return m.slice(1).map(number);};
 const mid=(a,b)=>S.lerp(a,b,.5),point=(a,b,t)=>S.lerp(a,b,t),rad=a=>a*PI/180;
-function model(){return {points:{},edges:[],faces:[],arrows:[],labelNames:[],labels:{},views:{neutral:{label:'Посмотри на данные условия. Найди на модели величину, которую нужно определить.',segments:[],polygon:[],points:[]}}};}
+function model(){return {points:{},edges:[],faces:[],arrows:[],labelNames:[],labels:{},explicitLabelsOnly:true,views:{neutral:{label:'Посмотри на данные условия. Найди на модели величину, которую нужно определить.',segments:[],polygon:[],points:[]}}};}
 function add(m,name,p,label=name){m.points[name]=p.slice();if(label){m.labels[name]=label;if(!m.labelNames.includes(name))m.labelNames.push(name);}return name;}
 function line(m,a,b){m.edges.push([a,b]);}
 function mark(m,a,b,text){const id='_d'+Object.keys(m.labels).length;add(m,id,mid(m.points[a],m.points[b]),text);return id;}
@@ -37,7 +37,7 @@ function build(kind,t){
  case'parallel':cube();given('ABCDA₁B₁C₁D₁ — куб');view(m,'neutral','Дана прямая A₁B₁ и плоскость ABC.',[['A₁','B₁']],['A','B','C','D']);view(m,'step0','Сравни верхнее ребро с нижней гранью.',[['A₁','B₁'],['A','B']],['A','B','C','D']);sample();break;
  case'skew':cube();given('ABCDA₁B₁C₁D₁ — куб');view(m,'neutral','Найди угол между AB и CC₁.',[['A','B'],['C','C₁']]);view(m,'step0','Сравни направления CC₁ и BB₁.',[['A','B'],['C','C₁'],['B','B₁']]);sample();break;
  case'plane-parallel':{const lo=planePatch(m,0,2,'_lo'),hi=planePatch(m,2,2,'_hi');add(m,'A',[-2,0,0]);add(m,'B',[2,0,0]);add(m,'C',[-2,0,2]);add(m,'D',[2,0,2]);m.faces.push(['A','B','D','C']);line(m,'A','B');line(m,'C','D');given('Две разные параллельные плоскости; третья пересекает обе');view(m,'neutral','Рассмотри две линии пересечения.',[['A','B'],['C','D']]);sample();break;}
- case'euler':{[a,b]=take(q,/имеет (\d+) вершин и (\d+) рёбер/);const n=a-1;for(let i=0;i<n;i++)add(m,'V'+(i+1),[Math.cos(2*PI*i/n),Math.sin(2*PI*i/n),0],'');add(m,'S',[0,0,1.6]);const base=Array.from({length:n},(_,i)=>'V'+(i+1));m.faces.push(base);for(let i=0;i<n;i++){line(m,base[i],base[(i+1)%n]);line(m,base[i],'S');m.faces.push([base[i],base[(i+1)%n],'S']);}F.vertices=a;F.edges=b;given('Вершин: '+a);given('Рёбер: '+b);sample();break;}
+ case'euler':{[a,b]=take(q,/имеет (\d+) вершин(?:ы)? и (\d+) рёбер/);const n=a-1;for(let i=0;i<n;i++)add(m,'V'+(i+1),[Math.cos(2*PI*i/n),Math.sin(2*PI*i/n),0],'');add(m,'S',[0,0,1.6]);const base=Array.from({length:n},(_,i)=>'V'+(i+1));m.faces.push(base);for(let i=0;i<n;i++){line(m,base[i],base[(i+1)%n]);line(m,base[i],'S');m.faces.push([base[i],base[(i+1)%n],'S']);}F.vertices=a;F.edges=b;given('Вершин: '+a);given('Рёбер: '+b);sample();break;}
  case'section':{[a]=take(q,/стороной (\d+)/);cube(a);add(m,'M',mid(m.points.A,m.points.B));add(m,'N',mid(m.points.A,m.points.D));add(m,'P',mid(m.points.A,m.points['A₁']));given('Ребро куба: '+a);given('M, N, P — середины рёбер из A');dims([['A','B',String(a)],['M','N','MN² = ?']]);view(m,'neutral','Сечение проходит через три заданные середины.',[],['M','N','P']);view(m,'step0','Найди половину ребра.',[['A','M'],['A','N']],['M','N','P']);view(m,'step1','Рассмотри прямоугольный треугольник AMN.',[['A','M'],['A','N'],['M','N']],['M','N','P']);F.edge=a;F.section=['M','N','P'];F.plane=S.plane(m.points.M,m.points.N,m.points.P);break;}
  case'perpendicular':planePatch(m);add(m,'O',[0,0,0]);add(m,'A',[2,0,0]);add(m,'B',[0,2,0]);add(m,'P',[0,0,3]);line(m,'O','A');line(m,'O','B');line(m,'O','P');m.rightAngles=[['P','O','A'],['P','O','B']];given('OP ⟂ OA; OP ⟂ OB; OA и OB пересекаются в плоскости');sample();break;
  case'projection':{[a,b]=take(q,/длину (\d+), её проекция (\d+)/);h=Math.sqrt(a*a-b*b);planePatch(m,0,b*.7);add(m,'O',[0,0,0]);add(m,'A',[0,0,h]);add(m,'B',[b,0,0]);line(m,'A','B');line(m,'O','B');line(m,'A','O');dims([['A','B','AB = '+a],['O','B','OB = '+b],['A','O','AO = ?']]);m.rightAngles=[['A','O','B']];given('Наклонная AB = '+a);given('Проекция OB = '+b);view(m,'step0','AO — расстояние до плоскости. Рассмотри AOB.',[['A','O'],['O','B'],['A','B']]);F.slant=a;F.projection=b;break;}
@@ -94,7 +94,8 @@ function buildConic(scene,q){const m=scene.model,F=scene.facts,given=text=>scene
  view(m,'neutral','Рассмотри, как плоскость пересекает полную двойную поверхность.',segments,ps);F.plane={n:[-tilt,0,1],d:offset};F.section=all;F.sectionSegments=segments;F.planeAngle=beta;
 }
 function mountScene(el,scene,options={}){const doc=el.ownerDocument;el.replaceChildren();const shell=doc.createElement('section');shell.className='task-scene';shell.setAttribute('aria-label','Модель и данные задачи');const givens=doc.createElement('div');givens.className='task-scene-givens';const title=doc.createElement('strong');title.textContent='Дано';givens.append(title);for(const text of scene.given){const chip=doc.createElement('span');chip.textContent=text;givens.append(chip);}const canvas=doc.createElement('div');
- shell.append(givens,canvas);
+ if(options.showGiven!==false)shell.append(givens);
+ shell.append(canvas);
  if(options.showGoal!==false){
   const find=doc.createElement('p');find.className='task-scene-find';
   const label=doc.createElement('strong');label.textContent=(scene.goalLabel||'Найти')+': ';

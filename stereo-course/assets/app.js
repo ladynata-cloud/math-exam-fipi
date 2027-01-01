@@ -4,6 +4,20 @@ const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','
 const root=document.getElementById('app'), notice=document.getElementById('storage-notice');
 const store=StereoStore.open(C.units.map(u=>u.id),message=>{notice.hidden=false;if(notice.querySelector('[data-recovery-drafts]')){const p=document.createElement('p');p.textContent=message;notice.append(p);}else notice.textContent=message;});
 let unit=null, record=null, viewer=null, taskViewer=null, proofViewer=null, investigationViewer=null, stage=4, timer=null, pending=null, conflict=false;
+// Keep the public launcher on the map. In a lesson on a phone, give that
+// same control room in the header so it cannot cover a prediction or proof.
+function syncNavigator(){
+ document.getElementById('maxexam-public-assistant')?.toggleAttribute('data-stereo-lesson',!!unit);
+}
+window.addEventListener('load',()=>{
+ const navigator=document.getElementById('maxexam-public-assistant'),nav=document.querySelector('.topbar .toplinks');
+ if(!navigator?.shadowRoot||!nav)return;
+ const style=document.createElement('style');
+ style.textContent='@media screen and (max-width:600px){:host([data-stereo-lesson]) .launcher{position:static;width:44px;height:44px;min-height:44px;padding:7px;box-shadow:none}:host([data-stereo-lesson]) .panel{bottom:12px;max-height:calc(100dvh - 24px)}}';
+ navigator.shadowRoot.append(style);
+ nav.prepend(navigator);
+ syncNavigator();
+},{once:true});
 const helpFields={'task-help':'helpOpen','task-theory':'theoryOpen','task-guide':'guideOpen','task-source':'sourceOpen','answer-format':'formatOpen'};
 function snapshotCamera(){if(record&&investigationViewer)record.investigation=investigationViewer.getState();if(record?.taskFirst&&taskViewer)record.taskFirst.camera=taskViewer.getState();if(record?.taskFirst&&proofViewer)record.taskFirst.proofCamera=proofViewer.getState();}
 function save(event){
@@ -36,10 +50,32 @@ window.addEventListener('storage',event=>{if(event.key===StereoStore.KEY&&unit&&
 function later(){clearTimeout(timer);timer=setTimeout(()=>save(),180);}
 function destroyViewers(){snapshotCamera();viewer?.destroy();taskViewer?.destroy();proofViewer?.destroy();investigationViewer?.destroy();viewer=null;taskViewer=null;proofViewer=null;investigationViewer=null;}
 window.addEventListener('pagehide',()=>save());
-function setHash(value){history.replaceState(null,'','#'+value);}
+function setHash(value){history.replaceState(null,'','#'+value);syncNavigator();}
 function sitePath(path){return location.protocol==='file:'?'https://mathexam.space'+path:path;}
 function home(){if(!save())return;destroyViewers();unit=null;record=null;setHash('');const all=store.all().units;root.innerHTML='<section class="stereo-hero"><div><p class="eyebrow">Атанасян · 10–11 классы · 2024</p><h1>Увидеть пространство.<br>Построить доказательство.</h1><p class="lead">Вращай тела, двигай точки на рёбрах, создавай секущие плоскости. Разбирайся, откуда берутся углы, расстояния и объёмы.</p><div class="row"><button class="primary" data-unit="sections">Попробовать сечения →</button><button data-unit="space">Начать с основ</button></div><a class="section-course-link" href="'+sitePath('/stereo-course/sections/')+'">Курс «Сечения с нуля»</a><div class="stats"><div class="stat"><strong>39</strong><span>учебных узлов</span></div><div class="stat"><strong>99</strong><span>пунктов в карте</span></div><div class="stat"><strong>3D</strong><span>зависимые построения</span></div></div></div><div class="hero-art"><svg viewBox="0 0 400 330" aria-hidden="true"><path data-hero-fill="section" d="M65 160L235 220L345 130L180 95Z" fill="#eeb66d55" stroke="none"/><path data-hero-lines="body-hidden" d="M65 240L180 165L345 210M180 165L180 20" fill="none" stroke="#95cbbb" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="section-hidden" d="M65 160L180 95L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5" stroke-dasharray="6 5"/><path data-hero-lines="body-visible" d="M65 240L235 290L345 210M65 240L65 85L180 20L345 70L345 210M65 85L235 135L345 70M235 135L235 290" fill="none" stroke="#95cbbb" stroke-width="2.5"/><path data-hero-lines="section-visible" d="M65 160L235 220L345 130" fill="none" stroke="#f0bd76" stroke-width="2.5"/><g fill="#ffdf97"><circle cx="65" cy="160" r="7"/><circle cx="235" cy="220" r="7"/><circle cx="345" cy="130" r="7"/></g></svg></div></section><section class="panel"><p>В основе — реальная пространственная геометрия. Ракурс можно менять, но длины, углы и условия задачи от этого не меняются. Карта включает введение, семь глав стереометрии и углублённую планиметрию по учебнику Атанасяна 10–11.</p><p class="muted">В каждом узле — исследование, объяснение, основной тип задачи и место для собственного рассуждения. Это не решебник всех упражнений. Звёздочкой отмечены узлы, полностью относящиеся к углублённому материалу; в остальных могут встречаться отдельные дополнительные пункты.</p></section><div class="filters"><input id="course-search" type="search" placeholder="Пункт или тема, например 61 или шар" aria-label="Найти тему"><button data-action="reports">Работы учеников</button><label>Восстановить прогресс<input id="import" type="file" accept=".json,application/json"></label></div><p id="search-result" role="status" hidden></p>'+C.chapters.map((title,i)=>'<section class="chapter"><div class="chapter-head"><span class="chapter-number">'+(i?'ГЛАВА '+i:'ВВЕДЕНИЕ')+'</span><h2>'+E(title)+'</h2></div><div class="cards">'+C.units.filter(u=>u.chapter===i).map(u=>'<article class="card"><p class="eyebrow">Пункты '+u.points.join(', ')+(u.advanced?' · ★ Углубление':'')+'</p><h3>'+E(u.title)+'</h3><p>'+E(u.investigate)+'</p><details><summary>Пункты учебника</summary><ul>'+u.source.map(item=>'<li>'+item.point+'. '+E(item.title)+'</li>').join('')+'</ul></details><div class="card-bottom"><span class="status">'+(all[u.id]?.independent?'Самостоятельных: '+all[u.id].independent:all[u.id]?.investigation?.completed?'Исследование выполнено':all[u.id]?'В работе':'Можно начать')+'</span><button data-unit="'+u.id+'">Открыть →</button></div></article>').join('')+'</div></section>').join('');}
+// Five older links shared a different unit's proof. Keep the former work
+// with its own condition instead of awarding those steps in a new chain.
+const previousChains={polyhedra:'section',coordinates:'box-diagonal','sphere-equation':'sphere-cut','plane-equation':'dot',slices:'pyramid-volume'};
+function migrateProof(){
+ const current=proof(),old=record.proofId||previousChains[unit.id];
+ if(!current||old===current.id)return;
+ if(current.replacesInvestigation
+    &&(record.proofDone.length||record.proof||record.written)){
+  record.previousProof={id:old||'',done:record.proofDone,complete:record.proof,written:record.written};
+  record.proofDone=[];record.proof=false;record.written='';
+  if(record.taskFirst)record.taskFirst.proofCamera=null;
+ }
+ record.proofId=current.id;
+}
+function previousWork(r){
+ const old=r.previousProof;if(!old)return '';
+ const p=Object.hasOwn(PROOFS,old.id)?PROOFS[old.id]:null;
+ return '<details class="previous-proof"><summary>Моя работа по прежнему условию</summary><p>'+E(p?p.given+' '+p.goal:'Обоснование исследования')+'</p>'+
+  (p?'<p>Собрано шагов: '+old.done.length+' из '+p.steps.length+'.</p>':'')+
+  '<p class="report-note">'+E(old.written)+'</p></details>';
+}
 function migrateUI(fresh=false){
+ migrateProof();
  if(record.taskFirst){if(fresh&&window.StereoInvestigations){record.stage=6;record.journeyVersion=1;record.practiceVersion=2;}else if(!record.journeyVersion&&record.stage===0)record.taskFirst.stageZeroTask=true;return;}
  const legacy=record.stage, draft=record.draft;
  record.taskFirst={version:1,mainDraft:legacy===4?draft:'',stepDraft:legacy===3?draft:'',legacyDraft:![3,4].includes(legacy)?draft:'',helpOpen:legacy===3,guideOpen:legacy===3,theoryOpen:false,sourceOpen:false,formatOpen:false,camera:null,proofCamera:null};
@@ -50,7 +86,10 @@ function migrateUI(fresh=false){
 function open(id){
  if(!save())return;destroyViewers();unit=C.units.find(u=>u.id===id)||C.units[0];const fresh=!Object.hasOwn(store.all().units,unit.id);record=store.get(unit.id);migrateUI(fresh);stage=record.stage;setHash(unit.id);if(!save('start'))return;render();window.scrollTo(0,0);
 }
-function task(){return StereoTasks.make(unit.task,record.seed,record.practiceVersion,unit.id);}
+function task(){
+ const item=StereoTasks.make(unit.task,record.seed,record.practiceVersion,unit.id);
+ return record.practiceVersion===1&&unit.task==='euler'?StereoTasks.readableTask(item):item;
+}
 function proof(){return PROOFS[unit.proof||unit.task]||null;}
 function rememberTask(){
  const t=task(),key=JSON.stringify([t.q,t.a]);if(record.currentTaskKey===key)return;
@@ -203,6 +242,11 @@ function topicNav(){
  const contour=unit.id==='sections'&&stage!==1?'<button data-action="trace-section">Построить контур на модели</button>':'';
  return '<nav class="lesson-actions" aria-label="Разделы темы">'+contour+'<button data-stage="4"'+([0,3,4].includes(stage)?' aria-current="page"':'')+'>К задаче</button><details class="more-sections"><summary>Ещё по теме</summary><div class="section-links"><button data-stage="0">Вспомнить теорию</button><button data-stage="1">Свободная 3D-лаборатория</button><button data-stage="2">Отдельная задача на доказательство</button><button data-stage="3">Разобрать текущую задачу</button><button data-stage="5">'+(proof()?'Записать доказательство':'Обосновать исследование')+'</button></div></details></nav>';
 }
+function answerNote(){
+ if(['cylinder-area','cone-area','sphere-cut','cylinder-volume','sphere-volume'].includes(unit.task))
+  return 'Для π введи pi или π. Например, 7*pi или 7*pi/3. Можно округлить результат до тысячных.';
+ return 'Впиши ответ на задачу. Для промежуточных вычислений открой подсказку.';
+}
 function answerFormat(){
  return '<details id="answer-format"'+(record.taskFirst.formatOpen?' open':'')+'><summary>Как записать ответ?</summary><p>Дробь вводи через <code>/</code>, например <code>1/3</code>; корень — <code>√2</code> или <code>sqrt(2)</code>. Для π подойдут <code>pi</code> и <code>π</code>. Координаты разделяй <code>;</code>, для умножения используй <code>*</code> или <code>·</code>. В вопросе «да или нет» введи одно из этих слов.</p></details>';
 }
@@ -225,16 +269,33 @@ function guidedBody(t){
 }
 function taskPanel(){
  rememberTask();const t=task(),ui=record.taskFirst;
- return '<div class="task-layout"><section class="panel task-main" aria-labelledby="task-title"><h2 id="task-title">Задача</h2><p class="task-question">'+E(t.q)+'</p><button data-action="help" aria-controls="task-help" aria-expanded="'+ui.helpOpen+'">'+(ui.helpOpen?'Убрать подсказку':'Хочешь подсказку?')+'</button><div id="task-model" aria-label="Рисунок к условию"></div><form id="answer-form" data-mode="independent"><label for="answer">'+E(taskQuestion(t))+'</label><div class="answer-row"><input id="answer" autocomplete="off" aria-describedby="final-answer-note" value="'+E(ui.mainDraft)+'"><button type="submit" class="primary">Проверить ответ</button></div><p id="final-answer-note" class="muted">Впиши ответ на задачу. Для промежуточных вычислений открой подсказку.</p></form><p id="feedback" class="feedback" role="status"></p>'+answerFormat()+(record.repeatedTask?'<p class="callout">Это условие уже открывалось. Повторить его можно; новый самостоятельный зачёт за повтор не начисляется.</p>':'')+'<div class="row"><button data-action="new">Другой вариант</button></div><p class="stage-status">Первые самостоятельные решения новых условий: '+record.independent+'.</p></section><aside class="help-column"><details id="task-help"'+(ui.helpOpen?' open':'')+'><summary>'+(ui.helpOpen?'Убрать подсказку':'Хочешь подсказку?')+'</summary><p>Условие, рисунок и твой ответ остаются на месте. Выбери, что нужно разобрать.</p>'+(ui.legacyDraft?'<p class="callout"><strong>Ранее записано:</strong> '+E(ui.legacyDraft)+'</p>':'')+'<details id="task-guide"'+(ui.guideOpen?' open':'')+'><summary>Помочь решить по шагам?</summary><div id="task-guide-body">'+guidedBody(t)+'</div></details><details id="task-theory"'+(ui.theoryOpen?' open':'')+'><summary>Какое правило здесь пригодится?</summary><p class="law">'+E(unit.idea)+'</p><details><summary>На что обратить внимание?</summary><p>'+E(unit.pitfall)+'</p></details></details><details id="task-source"'+(ui.sourceOpen?' open':'')+'><summary>Для ценителей строгости и точности</summary>'+reference()+'</details><p><button data-action="close-help">Вернуться к задаче</button></p></details></aside></div>';
+ return '<div class="task-layout"><section class="panel task-main" aria-labelledby="task-title"><h2 id="task-title">Задача</h2><p class="task-question">'+E(t.q)+'</p><button data-action="help" aria-controls="task-help" aria-expanded="'+ui.helpOpen+'">'+(ui.helpOpen?'Убрать подсказку':'Хочешь подсказку?')+'</button><div id="task-model" aria-label="Рисунок к условию"></div><form id="answer-form" data-mode="independent"><label for="answer">'+E(taskQuestion(t))+'</label><div class="answer-row"><input id="answer" autocomplete="off" aria-describedby="final-answer-note" value="'+E(ui.mainDraft)+'"><button type="submit" class="primary">Проверить ответ</button></div><p id="final-answer-note" class="muted">'+answerNote()+'</p></form><p id="feedback" class="feedback" role="status"></p>'+answerFormat()+(record.repeatedTask?'<p class="callout">Это условие уже открывалось. Повторить его можно; новый самостоятельный зачёт за повтор не начисляется.</p>':'')+'<div class="row"><button data-action="new">Другой вариант</button></div><p class="stage-status">Первые самостоятельные решения новых условий: '+record.independent+'.</p></section><aside class="help-column"><details id="task-help"'+(ui.helpOpen?' open':'')+'><summary>'+(ui.helpOpen?'Убрать подсказку':'Хочешь подсказку?')+'</summary><p>Условие, рисунок и твой ответ остаются на месте. Выбери, что нужно разобрать.</p>'+(ui.legacyDraft?'<p class="callout"><strong>Ранее записано:</strong> '+E(ui.legacyDraft)+'</p>':'')+'<details id="task-guide"'+(ui.guideOpen?' open':'')+'><summary>Помочь решить по шагам?</summary><div id="task-guide-body">'+guidedBody(t)+'</div></details><details id="task-theory"'+(ui.theoryOpen?' open':'')+'><summary>Какое правило здесь пригодится?</summary><p class="law">'+E(unit.idea)+'</p><details><summary>На что обратить внимание?</summary><p>'+E(unit.pitfall)+'</p></details></details><details id="task-source"'+(ui.sourceOpen?' open':'')+'><summary>Для ценителей строгости и точности</summary>'+reference()+'</details><p><button data-action="close-help">Вернуться к задаче</button></p></details></aside></div>';
+}
+// Each order depends only on stable identifiers and the attempt. Redrawing
+// or translating labels must not rearrange an unfinished choice.
+function proofOrder(items,kind,index){
+ const token=[unit.proof,record.seed,record.proofRun||0,kind,index].join('/');
+ let seed=2166136261;
+ for(const ch of token)seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+ const result=items.slice();
+ for(let n=result.length-1;n>0;n--){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const j=Math.floor((seed/4294967296)*(n+1));
+  [result[n],result[j]]=[result[j],result[n]];
+ }
+ return result;
 }
 function proofPanel(){
  const p=proof();
  if(!p)return '<section class="panel"><h2>Обоснуй своё исследование</h2><p>'+E(unit.investigate)+'</p><p>Назови точки и плоскости. Запиши, что дано, что нужно доказать и какие определения или теоремы обосновывают каждый переход.</p><p>'+E(unit.pitfall)+'</p><p>Для этого узла готовая цепочка пока не включена. Сохрани рассуждение в своей работе и обсуди с учителем.</p><button data-stage="5">Записать рассуждение</button></section>';
  const count=record.proofDone.length;
- let h='<section class="panel proof-problem"><p class="eyebrow">Отдельная задача на доказательство</p><h2>'+E(p.title)+'</h2><p><strong>Дано:</strong> '+E(p.given)+'</p><p><strong>Доказать:</strong> '+E(p.goal)+'</p><div id="proof-model" aria-label="Рисунок к задаче на доказательство"></div><p class="muted">Собери рассуждение: выбирай очередной шаг и обосновывай его определением, условием или теоремой.</p><ol class="proof-list">'+p.steps.slice(0,count).map(s=>'<li><strong>'+E(s.text)+'</strong><small>Основание: '+E(s.reason)+'</small></li>').join('')+'</ol>';
+ let h='<section class="panel proof-problem">'+previousWork(record)+'<p class="eyebrow">Отдельная задача на доказательство</p><h2>'+E(p.title)+'</h2><p><strong>Дано:</strong> '+E(p.given)+'</p><p><strong>Доказать:</strong> '+E(p.goal)+'</p><div id="proof-model" aria-label="Рисунок к задаче на доказательство"></div><p class="muted">Собери рассуждение: выбирай очередной шаг и обосновывай его определением, условием или теоремой.</p><ol class="proof-list">'+p.steps.slice(0,count).map(s=>'<li><strong>'+E(s.text)+'</strong><small>Основание: '+E(s.reason)+'</small></li>').join('')+'</ol>';
  if(count<p.steps.length){
-  const choices=p.steps.map((s,i)=>({s,i})).slice(count,count+3).reverse();
-  h+='<h3>Какой шаг можно сделать сейчас?</h3><p>Выбери утверждение, затем укажи, почему оно верно.</p><div class="proof-options">'+choices.map(x=>'<button data-proof="'+x.i+'">'+E(x.s.text)+'</button>').join('')+'<button data-action="visual-trap">Это следует из того, как выглядит рисунок.</button></div><div id="reason"></div><p id="proof-feedback" class="feedback" role="status"></p>';
+  const step=p.steps[count];
+  const options=p.steps.slice(count,count+2).map((item,n)=>({id:count+n,text:item.text}));
+  step.wrongSteps.forEach((text,n)=>options.push({id:-1-n,text}));
+  const choices=proofOrder(options,'step',count);
+  h+='<h3 tabindex="-1" id="proof-question">Шаг '+(count+1)+' из '+p.steps.length+'. '+E(step.question)+'</h3><div class="proof-options">'+choices.map(x=>'<button data-proof="'+x.id+'">'+E(x.text)+'</button>').join('')+'</div><div id="reason"></div><p id="proof-feedback" class="feedback" role="status"></p>';
  }else h+='<p class="callout">Цепочка обоснований собрана. Теперь восстанови доказательство своими словами.</p><button data-stage="5" class="primary">Написать доказательство</button><button data-action="reset-proof">Повторить цепочку</button>';
  return h+'<details><summary>Для ценителей строгости и точности</summary>'+reference()+'</details></section>';
 }
@@ -248,13 +309,13 @@ function formatProofChoices(container){
  });
 }
 function writtenPanel(){
- const p=proof();return '<section class="panel"><p class="eyebrow">'+(p?'Отдельная задача на доказательство':'Обоснование исследования')+'</p><h2>Объяснение своими словами</h2><p>'+E(p?p.given+' '+p.goal:unit.investigate)+'</p>'+(p?'<div id="proof-model" aria-label="Рисунок к задаче на доказательство"></div>':'')+'<label for="written">Запиши рассуждение: условие, необходимые построения, основания переходов и вывод.</label><textarea id="written" rows="9">'+E(record.written)+'</textarea><div class="rubric"><label><input type="checkbox"> Названы объекты и условия.</label><label><input type="checkbox"> Объяснено назначение каждой дополнительной линии или плоскости.</label><label><input type="checkbox"> У каждого перехода есть основание: условие, определение или теорема.</label><label><input type="checkbox"> Проверены особые случаи.</label></div><p class="muted">Это самопроверка. Рассуждение сохраняется для учителя и не получает автоматическую отметку за верность.</p><button class="primary" data-action="finish">Сохранить итог занятия</button><div id="finish-result" role="status"></div></section>';
+ const p=proof();return '<section class="panel">'+previousWork(record)+'<p class="eyebrow">'+(p?'Отдельная задача на доказательство':'Обоснование исследования')+'</p><h2>Объяснение своими словами</h2><p>'+E(p?p.given+' '+p.goal:unit.investigate)+'</p>'+(p?'<div id="proof-model" aria-label="Рисунок к задаче на доказательство"></div>':'')+'<label for="written">Запиши рассуждение: условие, необходимые построения, основания переходов и вывод.</label><textarea id="written" rows="9">'+E(record.written)+'</textarea><div class="rubric"><label><input type="checkbox"> Названы объекты и условия.</label><label><input type="checkbox"> Объяснено назначение каждой дополнительной линии или плоскости.</label><label><input type="checkbox"> У каждого перехода есть основание: условие, определение или теорема.</label><label><input type="checkbox"> Проверены особые случаи.</label></div><p class="muted">Это самопроверка. Рассуждение сохраняется для учителя и не получает автоматическую отметку за верность.</p><button class="primary" data-action="finish">Сохранить итог занятия</button><div id="finish-result" role="status"></div></section>';
 }
 function render(){
  if(conflict)return;if([2,5].includes(stage)&&(record.currentTaskKey||!window.StereoInvestigations))markAssisted();if(conflict)return;destroyViewers();pending=null;
  let h='<div class="workspace"><div class="back-row"><button data-action="home">← Карта курса</button><span class="pill">Пункты '+unit.points.join(', ')+'</span></div><p class="eyebrow">'+E(C.chapters[unit.chapter])+'</p><h1>'+E(unit.title)+'</h1>'+nav();
  if([3,4].includes(stage)||stage===0&&(!window.StereoInvestigations||record.taskFirst.stageZeroTask))h+=taskPanel();
- if(stage===0&&window.StereoInvestigations&&!record.taskFirst.stageZeroTask)h+='<section class="panel topic-explanation"><h2>Понять наблюдение</h2><p class="law">'+E(unit.idea)+'</p><p>'+E(StereoInvestigations.specs[unit.id].reason)+'</p><details><summary>Когда нельзя применять вывод?</summary><p>'+E(unit.pitfall)+'</p><p>'+E(StereoInvestigations.specs[unit.id].boundary)+'</p></details><details><summary>Где это в учебнике?</summary>'+reference()+'</details><button data-stage="2" class="primary">Построить обоснование →</button><button data-stage="4">К задаче</button></section>';
+ if(stage===0&&window.StereoInvestigations&&!record.taskFirst.stageZeroTask)h+='<section class="panel topic-explanation"><h2>Понять наблюдение</h2><p class="law">'+E(unit.idea)+'</p><p>'+E(StereoInvestigations.specs[unit.id].reason)+'</p><details><summary>Когда нельзя применять вывод?</summary><p>'+E(unit.pitfall)+'</p><p>'+E(StereoInvestigations.specs[unit.id].boundary)+'</p></details><details><summary>Где это в учебнике?</summary>'+reference()+'</details><button data-stage="2" class="primary">Построить обоснование →</button></section>';
  if(stage===6&&window.StereoInvestigations)h+='<div id="topic-investigation"></div>'+topicNav();
  if(stage===1&&unit.id==='sections')h+='<section class="panel section-sketch"><h2 id="sketch-title" tabindex="-1">Замкни контур сечения</h2>'+
    '<p>На рёбрах параллелепипеда отмечены точки X. Нажми на две точки одной грани, чтобы провести сторону. Продолжай от последней точки, пока не вернёшься к первой.</p>'+
@@ -263,13 +324,13 @@ function render(){
  if(stage===2)h+=proofPanel();
  if(stage===5)h+=writtenPanel();
  if(unit.id==='sections')h+=sectionExamples();
- h+='<div class="stage-footer"><button data-action="home">← Карта курса</button>'+(stage===4?'<button data-stage="5">'+(proof()?'Записать доказательство отдельной задачи':'Обосновать исследование')+'</button>':'<button data-stage="4" class="primary">К задаче</button>')+'</div></div>';if(conflict)return;root.innerHTML=h;root.dataset.condition=task().q;root.dataset.proofCondition=proof()?proof().given+' '+proof().goal:unit.investigate;StereoMath.formatFractions(root);formatProofChoices(root);
+ h+='<div class="stage-footer"><button data-action="home">← Карта курса</button>'+(stage===4?'<button data-stage="5">'+(proof()?'Записать доказательство отдельной задачи':'Обосновать исследование')+'</button>':'')+'</div></div>';if(conflict)return;root.innerHTML=h;root.dataset.condition=task().q;root.dataset.proofCondition=proof()?proof().given+' '+proof().goal:unit.investigate;StereoMath.formatFractions(root);formatProofChoices(root);
  if([3,4].includes(stage)||stage===0&&(!window.StereoInvestigations||record.taskFirst.stageZeroTask)){
   // The answer field immediately below the figure already labels the goal.
   taskViewer=StereoTaskScenes.mount(document.getElementById('task-model'),{kind:unit.task,task:task(),showGoal:false,savedCamera:record.taskFirst.camera,step:activeStep(),onChange:camera=>{record.taskFirst.camera=camera;later();}});
   StereoMath.formatFractions(document.getElementById('task-model'));bindHelp();
  }
- if((stage===2||stage===5)&&proof())proofViewer=StereoTaskScenes.mountProof(document.getElementById('proof-model'),{key:unit.proof||unit.task,proof:proof(),savedCamera:record.taskFirst.proofCamera,step:stage===2?record.proofDone.length-1:-1,onChange:camera=>{record.taskFirst.proofCamera=camera;later();}});
+ if((stage===2||stage===5)&&proof())proofViewer=StereoTaskScenes.mountProof(document.getElementById('proof-model'),{key:unit.proof||unit.task,proof:proof(),showGoal:false,showGiven:false,savedCamera:record.taskFirst.proofCamera,step:stage===2?record.proofDone.length-1:-1,onChange:camera=>{record.taskFirst.proofCamera=camera;later();}});
  if(stage===6&&window.StereoInvestigations)investigationViewer=StereoInvestigations.mount(document.getElementById('topic-investigation'),{id:unit.id,saved:record.investigation,onChange:state=>{record.investigation=state;save('investigation');},canEdit:ensureCurrent,onExplain:()=>changeStage(0),onPractice:()=>changeStage(4)});
  if(stage===1)viewer=SpaceViewer.mount(document.getElementById('viewer'),{kind:unit.kind,mode:unit.id==='sections'?'section':'explore',saved:record.model},ev=>{record.model=ev.state;record.moved=true;if(ev.type==='solved-construction')record.construction=true;if(ev.type==='hint')record.hints++;later();});
  if(stage===1&&unit.id==='sections')mountSectionSketch(document.getElementById('viewer'),viewer);
@@ -355,12 +416,29 @@ root.addEventListener('click',event=>{
   heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});return;
  }
  if(b.dataset.proof!==undefined){
-  const i=+b.dataset.proof,f=document.getElementById('proof-feedback');if(i!==record.proofDone.length){f.textContent='Сначала нужно установить предыдущий факт. Найди недостающее основание.';f.className='feedback error';return;}
-  pending=i;proofViewer?.setStep(i);document.getElementById('reason').innerHTML='<div class="reason-panel"><strong>Почему выбранный шаг верен?</strong><div class="proof-options"><button data-action="bad-reason">Используем вывод, который сейчас доказываем.</button><button data-action="good-reason">'+E(proof().steps[i].reason)+'</button><button data-action="bad-reason">Совпали измерения на рисунке.</button></div></div>';formatProofChoices(document.getElementById('reason'));
+  const i=Number(b.dataset.proof),count=record.proofDone.length,step=proof().steps[count];
+  const feedback=document.getElementById('proof-feedback'),panel=document.getElementById('reason');
+  pending=null;panel.replaceChildren();
+  if(i!==count){
+   proofViewer?.setStep(count-1);
+   feedback.textContent=(i<0?'Проверь это утверждение по условию. ':'К этому выводу вернёмся позже. ')+step.question;
+   feedback.className='feedback error';save('proof-error');return;
+  }
+  pending=i;proofViewer?.setStep(i);feedback.textContent='';
+  const reasons=proofOrder([step.reason,...step.wrongReasons].map((text,id)=>({text,id})),'reason',i);
+  panel.innerHTML='<div class="reason-panel"><strong tabindex="-1">Почему выбранный шаг верен?</strong><div class="proof-options">'+reasons.map(r=>'<button data-action="'+(r.id?'bad-reason':'good-reason')+'">'+E(r.text)+'</button>').join('')+'</div></div>';
+  formatProofChoices(panel);panel.querySelector('strong').focus();
  }
- if(a==='visual-trap'||a==='bad-reason'){document.getElementById('proof-feedback').textContent='Нужен факт из условия, определение, аксиома или уже установленная теорема. Измерения и вид рисунка не заменяют доказательство.';save('proof-error');}
- if(a==='good-reason'&&pending!==null){record.proofDone.push('s'+pending);record.proof=record.proofDone.length===proof().steps.length;if(save('proof-step'))render();}
- if(a==='reset-proof'){record.proofDone=[];record.proof=false;if(save())render();}
+ if(a==='bad-reason'&&pending!==null){
+  const f=document.getElementById('proof-feedback');
+  f.textContent='Проверь, объясняет ли это основание выбранный переход. '+proof().steps[pending].question;
+  f.className='feedback error';save('proof-error');
+ }
+ if(a==='good-reason'&&pending!==null&&pending===record.proofDone.length){
+  record.proofDone.push('s'+pending);record.proof=record.proofDone.length===proof().steps.length;
+  if(save('proof-step')){render();document.querySelector('#proof-question,.proof-problem [data-stage="5"]')?.focus();}
+ }
+ if(a==='reset-proof'){record.proofRun=(record.proofRun||0)+1;record.proofDone=[];record.proof=false;if(save())render();}
  if(a==='independent'||a==='new'){if(nextTask())render();}
  if(a==='help'){const el=document.getElementById('task-help');el.open=!el.open;syncHelp('task-help',el.open);if(el.open&&window.innerWidth<861)el.scrollIntoView({block:'nearest'});}
  if(a==='close-help'){const el=document.getElementById('task-help');el.open=false;syncHelp('task-help',false);document.getElementById('answer').focus();}
@@ -378,7 +456,7 @@ root.addEventListener('change',async event=>{
  for(const f of event.target.files){try{if(f.size>8e6)throw Error('Слишком большой файл');const raw=JSON.parse(await f.text());if(report)renderReport(StereoStore.validate(raw,C.units.map(u=>u.id)),f.name);else{store.import(raw);home();}}catch(err){notice.hidden=false;notice.textContent='Не удалось прочитать файл: '+err.message;}}
 });
 function reports(){if(!save())return;destroyViewers();root.innerHTML='<div class="workspace"><button data-action="home">← Карта</button><h1>Работы учеников</h1><section class="panel"><p>Выберите файлы прогресса. Тексты и результаты читаются локально, без отправки на сервер.</p><label>Файлы работ<input id="reports-files" type="file" accept=".json,application/json" multiple></label><p>Разбор с опорой и самостоятельная первая попытка учитываются отдельно. Письменные доказательства проверьте по условиям, построениям, основаниям и полноте вывода.</p></section><div id="reports-output"></div></div>';renderReport(store.export(),'Этот браузер');}
-function renderReport(d,name){const el=document.createElement('section');el.className='panel';el.style.marginTop='20px';el.innerHTML='<h2>'+E(name)+'</h2>'+Object.entries(d.units).map(([id,r])=>'<details><summary>'+E(C.units.find(u=>u.id===id).title)+' · самостоятельно '+r.independent+' / попыток '+r.attempts+'</summary><p>Разбор: '+(r.guided?'пройден':'не закончен')+'. Цепочка: '+(r.proof?'собрана':'не закончена или отсутствует в узле')+'.</p>'+(r.investigation?'<h3>Предметное исследование</h3><p>Вывод: '+(r.investigation.completed?'проверен':'ещё не проверен')+'. Попыток: '+r.investigation.attempts+'. Помощь: '+(r.investigation.helped?'открывалась':'не открывалась')+'.</p><p class="report-note">'+E(r.investigation.observation||'Нет записи')+'</p>':'')+'<h3>Наблюдение свободной лаборатории</h3><p class="report-note">'+E(r.observation||'Нет записи')+'</p><h3>Рассуждение</h3><p class="report-note">'+E(r.written||'Нет записи')+'</p></details>').join('');document.getElementById('reports-output').appendChild(el);}
+function renderReport(d,name){const el=document.createElement('section');el.className='panel';el.style.marginTop='20px';el.innerHTML='<h2>'+E(name)+'</h2>'+Object.entries(d.units).map(([id,r])=>'<details><summary>'+E(C.units.find(u=>u.id===id).title)+' · самостоятельно '+r.independent+' / попыток '+r.attempts+'</summary><p>Разбор: '+(r.guided?'пройден':'не закончен')+'. Цепочка: '+(r.proof?'собрана':'не закончена')+'.</p>'+(r.investigation?'<h3>Предметное исследование</h3><p>Вывод: '+(r.investigation.completed?'проверен':'ещё не проверен')+'. Попыток: '+r.investigation.attempts+'. Помощь: '+(r.investigation.helped?'открывалась':'не открывалась')+'.</p><p class="report-note">'+E(r.investigation.observation||'Нет записи')+'</p>':'')+'<h3>Наблюдение свободной лаборатории</h3><p class="report-note">'+E(r.observation||'Нет записи')+'</p>'+previousWork(r)+'<h3>Рассуждение</h3><p class="report-note">'+E(r.written||'Нет записи')+'</p></details>').join('');document.getElementById('reports-output').appendChild(el);}
 
 const returnRoutes={ege15:['../ege-profil/atanasyan-10-11/index.html#route','← К маршруту задания №14'],ege3:['../ege-profil/start/index.html#exam/3','← К заданию №3 ЕГЭ']};
 const routeName=new URLSearchParams(location.search).get('route');

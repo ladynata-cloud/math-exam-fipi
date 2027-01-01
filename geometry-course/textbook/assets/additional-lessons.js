@@ -38,6 +38,15 @@
   ];
 
   async function forCourse(base) {
+    try {
+      const chapter = await root.GeometryGradeRoutes?.loadNinth(base);
+      if (chapter) return chapter;
+    } catch {
+      const note = root.document.createElement('p');
+      note.setAttribute('role', 'alert');
+      note.textContent = 'Глава 9 класса не загрузилась. Проверь соединение и обнови страницу. Остальные главы можно открыть ниже.';
+      root.document.getElementById('textbook-app').before(note);
+    }
     const results = await Promise.allSettled(units.map(([url]) => fetchUnit(url, root.fetch.bind(root))));
     let combined = base;
     for (const [i, result] of results.entries()) {

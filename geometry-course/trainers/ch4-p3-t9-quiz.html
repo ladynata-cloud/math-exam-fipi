@@ -59,7 +59,7 @@ button.tool:hover{background:#f3f4f6}
 .fin .lbl{font-size:16px;color:#475569;margin:6px 0 16px}
 .dots{display:flex;gap:6px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
 .dot{width:15px;height:15px;border-radius:50%}
-.dot.g{background:#16a34a}.dot.r{background:#dc2626}
+.dot.y{background:#eab308}.dot.g{background:#16a34a}.dot.r{background:#dc2626}
 .review{max-width:640px;margin:0 auto 14px;font-size:15px;color:#334155;background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px}
 .review b{color:#b45309}
 .done{max-width:640px;margin:0 auto 18px;font-size:15px;line-height:1.55;color:#14532d;background:#ecfdf5;border:1.5px solid #bbf7d0;border-radius:12px;padding:14px}
@@ -74,6 +74,8 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -84,7 +86,8 @@ button.tool:hover{background:#f3f4f6}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Одна попытка · без подсказок</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="right-triangle" href="../atlas/right-triangle.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
 
@@ -133,7 +136,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p3-t9-quiz';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),e:ev,idx,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const rand=a=>a[Math.floor(Math.random()*a.length)];
 
@@ -365,9 +368,10 @@ function draw(){ bg(); if(quiz.length) drawQuestion(); }
 function setVerdict(t,cls){ const el=document.getElementById('msg'); el.innerHTML=t; el.className='msg show '+cls; }
 function showSolve(Q){ const el=document.getElementById('solve'); el.innerHTML='<b>Решение.</b><ol>'+Q.sol.map(s=>'<li>'+s+'</li>').join('')+'</ol>'; el.style.display='block'; }
 function showNext(){ const nb=document.getElementById('nextBtn'); nb.textContent=(idx<TOTAL-1)?'Следующий →':'Итог →'; nb.style.display='inline-block'; }
+function shuffle(items){for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}return items;}
 function renderOpts(list){
   const o=document.getElementById('opts'); o.innerHTML=''; o.style.display='flex';
-  list.forEach(t=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=t; b.onclick=()=>gradePick(t); o.appendChild(b); });
+  list.forEach(t=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=t; b.onclick=()=>gradePick(t,b); o.appendChild(b); });
 }
 function rightCount(){ return results.filter(r=>r==='g').length; }
 function showQuestion(){
@@ -387,23 +391,27 @@ function showQuestion(){
   } else {
     document.getElementById('answerRow').style.display='none';
     document.getElementById('unitHint').textContent='выбери один вариант';
-    renderOpts(Q.opts);
+    renderOpts(shuffle(Q.opts.slice()));
   }
   log('q_start',{kind:Q.kind});
 }
-function doAnswer(){ const v=parseFloat(String(document.getElementById('ans').value).replace(',','.')); if(Number.isNaN(v)){ setVerdict('Введи число.','info'); return; } gradeNum(v); }
+function doAnswer(){ const v=Number(document.getElementById('ans').value.trim().replace(',','.')||NaN); if(Number.isNaN(v)){ setVerdict('Введи число.','info'); return; } gradeNum(v); }
 function gradeNum(v){
-  const Q=quiz[idx]; if(Q.reveal) return; Q.reveal=true; Q.userVal=v;
-  const right=Math.abs(v-Q.answer)<1e-9; Q.right=right; results.push(right?'g':'r'); log('answer',{kind:Q.kind,right,v});
+  const Q=quiz[idx]; if(Q.reveal) return; Q.userVal=v;
+  const right=Math.abs(v-Q.answer)<1e-9; log('answer',{kind:Q.kind,right,v});
+  if(LegacySession.retry(Q,right,LegacySession.ru.right[Q.kind],null,setVerdict))return;
+  Q.reveal=true; Q.right=right&&!Q.retried; results.push(!right?'r':Q.retried?'y':'g');
   document.getElementById('ans').disabled=true; document.getElementById('goBtn').disabled=true;
   if(right) setVerdict('Верно! '+(Q.answer+(Q.unit||''))+'.','ok');
   else { const note=Q.diag?Q.diag(v):null; setVerdict('Неверно. Правильный ответ: '+(Q.answer+(Q.unit||''))+'.'+(note?' Ты, похоже, '+note+'.':''),'err'); }
   showSolve(Q); showNext();
   document.getElementById('pnum').textContent='Вопрос '+(idx+1)+' из '+TOTAL+' · верно: '+rightCount();
 }
-function gradePick(label){
-  const Q=quiz[idx]; if(Q.reveal) return; Q.reveal=true; Q.userPick=label;
-  const right=label===Q.correct; Q.right=right; results.push(right?'g':'r'); log('answer',{kind:Q.kind,right,label});
+function gradePick(label,button){
+  const Q=quiz[idx]; if(Q.reveal) return; Q.userPick=label;
+  const right=label===Q.correct; log('answer',{kind:Q.kind,right,label});
+  if(LegacySession.retry(Q,right,LegacySession.ru.right[Q.kind],button,setVerdict))return;
+  Q.reveal=true; Q.right=right&&!Q.retried; results.push(!right?'r':Q.retried?'y':'g');
   [...document.getElementById('opts').children].forEach(b=>{ b.disabled=true; if(b.textContent===Q.correct) b.classList.add('correct'); else if(b.textContent===label) b.classList.add('wrong'); });
   if(right) setVerdict('Верно!','ok');
   else { const note=Q.diagPick?Q.diagPick(label):null; setVerdict('Неверно. Правильный ответ отмечен зелёным.'+(note?' Ты, похоже, '+note+'.':''),'err'); }
@@ -414,12 +422,12 @@ function nextQ(){ if(idx<TOTAL-1){ idx++; showQuestion(); } else finish(); }
 
 function finish(){
   const g=rightCount(); log('finish',{score:g});
-  const s=lS(); s.runs=(s.runs||0)+1; if(g>(s.best||0))s.best=g; s.passed=true; sS(s);
+  const s=lS(); s.runs=(s.runs||0)+1; if(g>(s.best||0))s.best=g; LegacySession.complete(s,results); sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('fin').style.display='block';
   document.getElementById('finScore').textContent=g+' / '+TOTAL;
-  document.getElementById('finLbl').textContent = g===TOTAL?'Отлично — весь §3 без ошибок!':(g>=6?'Хороший результат.':'Есть что повторить — посмотри маршрут ниже.');
+  document.getElementById('finLbl').textContent = g===TOTAL?'Отлично — весь §3 без ошибок!':(s.passed?'Зачёт.':'Есть что повторить — посмотри маршрут ниже.');
   document.getElementById('finDots').innerHTML=results.map(r=>'<div class="dot '+r+'"></div>').join('');
   const failed=[...new Set(quiz.filter(q=>!q.right).map(q=>q.topic))];
   document.getElementById('finReview').innerHTML = failed.length

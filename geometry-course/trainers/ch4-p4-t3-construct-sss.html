@@ -62,6 +62,8 @@ button.tool.hidden{display:none}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -72,7 +74,8 @@ button.tool.hidden{display:none}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Анализ</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="distance" href="../atlas/distance.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -107,7 +110,7 @@ button.tool.hidden{display:none}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p4-t3-construct-sss';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,events:[]}}catch{return{runs:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function logE(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),e:ev,phase,step,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 
@@ -214,34 +217,34 @@ function pick(w){ const r=cv.getBoundingClientRect(); const k=Math.max(1,W/r.wid
 function reject(t){ lastReject=t; mistakes++; setMsg(t,'err'); logE('step_reject',{reason:t}); }
 function tryArc(centerPt, sp){
   if(phase!=='build') return;
-  if(step===0){
-    if(!centerPt || centerPt.name!=='A'){ reject('Первую окружность строим из вершины A (её радиус — сторона CA). Поставь ножку в A.'); return; }
-    if(Math.abs(sp-L3)>4){ reject('Раствор не равен стороне CA. Возьми отрезок P₃Q₃ — это сторона CA.'); return; }
-    pushUndo(); addArc('A',L3,'cA'); step=1; lastReject=null;
-    setMsg('Окружность из A радиусом CA готова. Теперь окружность из B радиусом CB — возьми образец P₂Q₂.','ok'); logE('draw_arc',{c:'A'}); updateUI();
-  } else if(step===1){
-    if(!centerPt || centerPt.name!=='B'){ reject('Вторую окружность строим из вершины B (её радиус — сторона CB). Поставь ножку в B.'); return; }
-    if(Math.abs(sp-L2)>4){ reject('Раствор не равен стороне CB. Возьми отрезок P₂Q₂ — это сторона CB.'); return; }
-    pushUndo(); addArc('B',L2,'cB');
-    const hits=interCC(ptByName('A'),L3,ptByName('B'),L2); hits.sort((u,v)=>u.y-v.y);
-    addPtXY(hits[0].x,hits[0].y,'inter','C'); if(hits[1]) addPtXY(hits[1].x,hits[1].y,'inter','C2');
-    step=2; tool='line'; lastReject=null;
-    setMsg('Окружности пересеклись — вершина C найдена. Возьми линейку и проведи сторону AC.','ok'); logE('draw_arc',{c:'B'}); updateUI();
-  } else { reject('Окружности уже построены. Теперь линейкой соедини A–C и B–C.'); }
+  if(step>=2){reject('Окружности построены. Проведи стороны AC и BC.');return;}
+  const center=centerPt?.name;
+  if(!['A','B'].includes(center)||C.some(c=>c.center===center)){
+    reject('Нужно построить по одной окружности из A и B.');return;
+  }
+  const radius=center==='A'?L3:L2;
+  if(Math.abs(sp-radius)>4){
+    reject(center==='A'?'Для вершины A сними длину CA с отрезка P₃Q₃.':'Для вершины B сними длину CB с отрезка P₂Q₂.');return;
+  }
+  pushUndo(); addArc(center,radius,'c'+center); step++; lastReject=null;
+  if(step===2){
+    const hits=interCC(ptByName('A'),L3,ptByName('B'),L2).sort((u,v)=>u.y-v.y);
+    addPtXY(hits[0].x,hits[0].y,'inter','C');addPtXY(hits[1].x,hits[1].y,'inter','C2');
+    tool='line';
+  }
+  setMsg(instruction(),'ok');logE('draw_arc',{c:center});updateUI();
 }
 function tryLine(n1,n2){
-  if(phase!=='build') return;
-  if(step<2){ reject('Сначала циркулем построй две окружности.'); return; }
-  const s=new Set([n1,n2]);
-  if(step===2){
-    if(s.has('A')&&s.has('C')){ pushUndo(); addLine('A','C','sideAC','segment'); step=3; lastReject=null; setMsg('Сторона AC проведена. Осталась сторона B–C.','ok'); logE('draw_line',{a:'A',b:'C'}); updateUI(); }
-    else if(s.has('A')&&s.has('C2')){ reject('Обе точки пересечения дают треугольник; для определённости соедини с верхней точкой C.'); }
-    else { reject('Соедини вершину A с точкой пересечения окружностей — C.'); }
-  } else if(step===3){
-    if(s.has('B')&&s.has('C')){ pushUndo(); addLine('B','C','sideBC','segment'); phase='proof'; proofStep=0; tool=null; lastReject=null; setMsg('Треугольник ABC построен! Разберёмся, почему он искомый.','info'); logE('draw_line',{a:'B',b:'C'}); updateUI(); }
-    else if(s.has('B')&&s.has('C2')){ reject('Сторону BC веди к той же вершине C (верхней).'); }
-    else { reject('Соедини вершину B с точкой пересечения C.'); }
+  if(phase!=='build')return;
+  if(step<2){reject('Сначала циркулем построй две окружности.');return;}
+  const side=n1==='C'?n2:n1;
+  if(![n1,n2].includes('C')||!['A','B'].includes(side)||L.some(l=>l.name==='side'+side+'C')){
+    reject(instruction());return;
   }
+  pushUndo();addLine(side,'C','side'+side+'C','segment');step++;lastReject=null;
+  if(step===4){phase='proof';proofStep=0;tool=null;setMsg('Треугольник построен. Объясни равенство всех трёх сторон образцам.','info');}
+  else setMsg(instruction(),'ok');
+  logE('draw_line',{a:side,b:'C'});updateUI();
 }
 function triangleOK(){
   const Aa=ptByName('A'),Bb=ptByName('B'),Cc=ptByName('C'); if(!Cc) return false;
@@ -255,7 +258,7 @@ function triangleOK(){
 const ANALYZE={ q:'Пусть треугольник ABC уже построен и сторона AB есть. На каких линиях лежит вершина C?',
   opts:[
     {t:'На окружности радиуса CA вокруг A и радиуса CB вокруг B', ok:true, d:''},
-    {t:'На серединном перпендикуляре к стороне AB', ok:false, d:'Серединный перпендикуляр — это точки, равноудалённые от A и B. Но CA и CB разные. C удалена от A на CA, от B на CB — значит на пересечении двух окружностей.'},
+    {t:'На серединном перпендикуляре к стороне AB', ok:false, d:'Серединный перпендикуляр — это точки, равноудалённые от A и B. Сравни длины CA и CB.'},
     {t:'Где-то между A и B, ставим на глаз', ok:false, d:'В построении «на глаз» точки не ставят. C удалена от A на CA и от B на CB — её даёт пересечение двух окружностей.'}
   ]};
 const INVEST={ q:'Всегда ли по трём отрезкам можно построить треугольник?',
@@ -266,7 +269,6 @@ const INVEST={ q:'Всегда ли по трём отрезкам можно п
   ]};
 
 function clearOpts(){ document.getElementById('opts').innerHTML=''; }
-function revealChoice(box,arr){ const i=arr.findIndex(o=>o.ok); if(box.children[i])box.children[i].classList.add('good'); }
 function showChoice(obj,onOk){
   document.getElementById('taskText').innerHTML=obj.q;
   document.getElementById('stepText').innerHTML='';
@@ -275,11 +277,11 @@ function showChoice(obj,onOk){
   arr.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.className='opt'; b.textContent=o.t;
     b.addEventListener('click',()=>{ if(b.disabled)return;
       if(o.ok){ [...box.children].forEach(x=>x.disabled=true); b.classList.add('good'); setMsg('Верно.','ok'); onOk(); }
-      else { mistakes++; b.classList.add('bad'); setMsg(o.d,'err'); revealChoice(box,arr); } });
+      else { mistakes++; b.classList.add('bad'); setMsg(o.d,'err'); b.disabled=true; } });
     box.appendChild(b); });
 }
-function analyzeOk(){ phase='build'; step=0; tool='transfer'; armed=null; span=null; clearOpts(); setMsg('Дано: сторона AB и образцы сторон. Возьми «Перенести раствор» и сними длину CA с отрезка P₃Q₃.','info'); logE('phase',{to:'build'}); updateUI(); }
-function investOk(){ phase='done'; clearOpts(); const s=lS(); s.runs=(s.runs||0)+1; s.passed=true; sS(s); logE('finish',{mistakes,hints}); updateUI(); }
+function analyzeOk(){ phase='build'; step=0; tool='transfer'; armed=null; span=null; clearOpts(); setMsg('Дано: сторона AB и образцы сторон. Начни с окружности из A или из B.','info'); logE('phase',{to:'build'}); updateUI(); }
+function investOk(){ phase='done'; clearOpts(); const s=lS(); s.runs=(s.runs||0)+1; LegacySession.construction(s,6,mistakes,hints); sS(s); logE('finish',{mistakes,hints}); updateUI(); }
 
 /* ───────── ДОКАЗАТЕЛЬСТВО / ФИНАЛ ───────── */
 function proofNext(){
@@ -287,14 +289,11 @@ function proofNext(){
 }
 
 /* ───────── UNDO / RESET / HINT ───────── */
-function undo(){ if(phase!=='build') return; const s=undoStack.pop(); if(s)loadSnap(s); else loadSnap(initSnap); setMsg('Шаг отменён.','info'); updateUI(); }
-function reset(){ if(phase!=='build') return; undoStack=[]; loadSnap(initSnap); setMsg('Холст очищен. Дано: сторона AB и образцы сторон.','info'); updateUI(); }
+function undo(){ if(phase!=='build') return; const s=undoStack.pop(); if(s)loadSnap(s); else loadSnap(initSnap); tool=step<2?'transfer':'line'; setMsg('Шаг отменён.','info'); updateUI(); }
+function reset(){ if(phase!=='build') return; undoStack=[]; loadSnap(initSnap); tool='transfer'; setMsg('Холст очищен. Дано: сторона AB и образцы сторон.','info'); updateUI(); }
 function showHint(){
   if(phase==='build'){ hints++; logE('hint');
-    const h=['Возьми «Перенести раствор», коснись концов отрезка P₃Q₃ (это CA), затем поставь ножку в вершину A.',
-             'Тем же инструментом сними длину с P₂Q₂ (это CB) и поставь ножку в вершину B — окружности пересекутся.',
-             'Возьми линейку и соедини A с точкой пересечения окружностей C.',
-             'Линейкой соедини B с той же точкой C — получится сторона BC.'][step];
+    const h=instruction();
     setMsg('💡 '+h,'info');
   }
 }
@@ -374,12 +373,12 @@ function draw(){
 
 /* ───────── UI ───────── */
 function setMsg(t,cls){const el=document.getElementById('msg');el.innerHTML=t;el.className='msg '+cls;}
-const STEP_INSTR=[
-  '<b>Перенести раствор:</b> сними длину CA с образца <b>P₃Q₃</b> (коснись концов), затем поставь ножку в вершину <b>A</b>.',
-  'Тем же инструментом сними длину CB с образца <b>P₂Q₂</b> и поставь ножку в вершину <b>B</b>.',
-  '<b>Линейка:</b> проведи сторону через <b>A</b> и точку пересечения <b>C</b>.',
-  '<b>Линейка:</b> проведи сторону через <b>B</b> и ту же точку <b>C</b>.'
-];
+function instruction(){
+  if(step===0)return 'Перенеси P₃Q₃ в A или P₂Q₂ в B. Коснись концов образца, затем центра окружности.';
+  if(step===1)return C[0].center==='A'?'Перенеси P₂Q₂ в B.':'Перенеси P₃Q₃ в A.';
+  if(step===2)return 'Линейкой соедини верхнюю точку пересечения C с A или B.';
+  return L.some(l=>l.name==='sideAC')?'Соедини B и C.':'Соедини A и C.';
+}
 function updateTool(){
   document.getElementById('btnTransfer').classList.toggle('active',tool==='transfer');
   document.getElementById('btnLine').classList.toggle('active',tool==='line');
@@ -399,10 +398,10 @@ function updateUI(){
     bd.textContent='Построение'; opts.style.display='none';
     document.getElementById('taskTtl').textContent='Построение';
     document.getElementById('taskText').innerHTML='Построй треугольник ABC по трём сторонам — <b>циркулем и линейкой</b>. Сторона AB дана; радиусы бери с образцов P₂Q₂ (это BC) и P₃Q₃ (это CA).';
-    document.getElementById('stepText').innerHTML='Шаг '+(step+1)+' из 4 · '+STEP_INSTR[step];
+    document.getElementById('stepText').innerHTML='Шаг '+(step+1)+' из 4 · '+instruction();
   } else if(phase==='proof'){
     bd.textContent='Доказательство'; opts.style.display='none'; sc.style.display='none'; why.style.display='block'; pb.style.display='inline-block';
-    why.innerHTML='<b>Почему ABC — искомый?</b><br>По построению: AB равна образцу P₁Q₁; CA равна радиусу первой окружности — образцу P₃Q₃; CB равна радиусу второй — образцу P₂Q₂. Все три стороны равны данным отрезкам (засечки на чертеже).';
+    why.innerHTML='<b>Почему ABC — искомый?</b><br>По построению: AB равна образцу P₁Q₁; CA равна радиусу окружности с центром A — образцу P₃Q₃; CB равна радиусу второй — образцу P₂Q₂. Все три стороны равны данным отрезкам (засечки на чертеже).';
     pb.textContent='Дальше → исследование';
   } else if(phase==='invest'){
     bd.textContent='Исследование'; opts.style.display='';

@@ -63,7 +63,7 @@ button.act{border:none;border-radius:10px;padding:11px 16px;font:800 14px system
 .fin .lbl{font-size:15px;color:#475569;margin:6px 0 16px}
 .dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
 .dot{width:14px;height:14px;border-radius:50%}
-.dot.g{background:#16a34a}.dot.r{background:#dc2626}
+.dot.y{background:#eab308}.dot.g{background:#16a34a}.dot.r{background:#dc2626}
 .review{max-width:560px;margin:0 auto 16px;text-align:left;background:#fffbeb;border:1.5px solid #fde68a;border-radius:12px;padding:14px;font-size:13.5px;line-height:1.6;color:#78350f;display:none}
 .review b{color:#92400e}
 .review ul{margin:8px 0 0;padding-left:18px}
@@ -80,6 +80,8 @@ button.act{border:none;border-radius:10px;padding:11px 16px;font:800 14px system
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -90,7 +92,8 @@ button.act{border:none;border-radius:10px;padding:11px 16px;font:800 14px system
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Зачёт</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-angles" href="../atlas/triangle-angles.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
 
@@ -134,7 +137,7 @@ button.act{border:none;border-radius:10px;padding:11px 16px;font:800 14px system
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p2-t8-quiz';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),q:probIdx+1,e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 
 /* ───────── ХОЛСТ ───────── */
@@ -349,22 +352,30 @@ function renderChoose(){
   const arr=shuffle(cur.opts.slice());
   arr.forEach(o=>{const b=document.createElement('button');b.type='button';b.className='opt';b.textContent=o.t;b.addEventListener('click',()=>chooseCommit(o,b,arr));box.appendChild(b);});
 }
-function record(correct){ results.push(correct?'g':'r'); if(!correct) weak.push({topic:cur.topic, review:cur.review}); }
+function record(correct,button){
+  const reason=LegacySession.ru.sides[probIdx===7?4:probIdx];
+  if(LegacySession.retry(cur,correct,reason,button,setMsg))return false;
+  results.push(!correct?'r':cur.retried?'y':'g');
+  if(!correct || cur.retried) weak.push({topic:cur.topic,review:cur.review});
+  return true;
+}
 function showSol(){ const sb=document.getElementById('solbox'); sb.innerHTML='<b>Решение.</b> '+cur.sol; sb.style.display='block'; }
 function checkNum(val){
   if(stepResolved||!cur)return;
   const inp=document.getElementById('numIn');
-  let v=(typeof val==='number')?val:(inp&&inp.value!==''?parseInt(inp.value,10):NaN);
+  let v=(typeof val==='number')?val:(inp&&inp.value!==''?Number(inp.value):NaN);
   if(isNaN(v)){ setMsg('Введи число.','info'); return; }
   const correct=(v===cur.answer);
-  record(correct); log('answer',{n:probIdx+1,topic:cur.topic,value:v,correct});
+  log('answer',{n:probIdx+1,topic:cur.topic,value:v,correct});
+  if(!record(correct,null))return;
   setMsg(correct?'Верно!':('Неверно. Правильный ответ: '+cur.answer+'.'), correct?'ok':'err');
   showSol(); if(inp)inp.disabled=true; advanceReady();
 }
 function chooseCommit(opt,btn,arr){
   if(stepResolved||!cur)return;
   const correct=!!opt.ok;
-  record(correct); log('answer',{n:probIdx+1,topic:cur.topic,pick:opt.t,correct});
+  log('answer',{n:probIdx+1,topic:cur.topic,pick:opt.t,correct});
+  if(!record(correct,btn))return;
   [...document.getElementById('opts').children].forEach(b=>b.disabled=true);
   btn.classList.add(correct?'ok-pick':'bad-pick');
   if(!correct){ const idx=arr.findIndex(o=>o.ok); const bs=document.getElementById('opts').children; if(bs[idx])bs[idx].classList.add('correct-reveal'); }
@@ -392,15 +403,15 @@ function finish(){
   const seen={}, weakList=[];
   weak.forEach(w=>{ if(!seen[w.topic]){ seen[w.topic]=1; weakList.push(w); } });
   log('finish',{score:g,total:NQ,weak:weakList.map(w=>w.topic)});
-  const st=lS();st.runs=(st.runs||0)+1;st.passed=true;if(g>(st.best||0))st.best=g;sS(st);
+  const st=lS();st.runs=(st.runs||0)+1;LegacySession.complete(st,results);if(g>(st.best||0))st.best=g;sS(st);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('fin').style.display='block';
   document.getElementById('finScore').textContent=g+'/'+NQ;
   document.getElementById('finLbl').textContent =
     g===NQ?'Чисто! Весь §2 освоен.':
-    g>=6?'Зачёт пройден. Загляни в разбор тем ниже.':
-    g>=4?'Зачёт со скрипом — повтори отмеченные темы и пройди снова.':
+    st.passed?'Зачёт пройден. Загляни в разбор тем ниже.':
+    g>=4?'Пока нет зачёта — повтори отмеченные темы и пройди снова.':
     'Стоит вернуться к §2: повтори темы из списка и попробуй зачёт ещё раз.';
   document.getElementById('finDots').innerHTML=results.map(r=>'<div class="dot '+r+'"></div>').join('');
   const rev=document.getElementById('review');

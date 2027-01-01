@@ -78,6 +78,8 @@ button.tool:hover{background:#f3f4f6}
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 
+<link rel="stylesheet" href="../assets/legacy-session.css">
+<script src="../assets/legacy-session.js"></script>
 </head>
 <body>
 <div class="app">
@@ -88,7 +90,8 @@ button.tool:hover{background:#f3f4f6}
     </div>
     <div style="display:flex;gap:12px;align-items:center">
       <div class="badge" id="badge">Попробуй сломать 180°</div>
-      <a class="back" href="../index.html">← к списку</a>
+      <a class="back" data-lesson="triangle-angles" href="../atlas/triangle-angles.html">К теме</a>
+      <a class="back" href="../legacy7.html">К списку</a>
     </div>
   </div>
   <div class="success" id="successBar"></div>
@@ -140,7 +143,7 @@ button.tool:hover{background:#f3f4f6}
 /* ───────── ПРОГРЕСС / ЖУРНАЛ ───────── */
 const SK='mathExamCourseProgress.v1', TID='ch4-p1-t1-angle-sum-lab';
 function lS(){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');return d[TID]||{runs:0,best:0,events:[]}}catch{return{runs:0,best:0,events:[]}}}
-function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function sS(s){try{const d=JSON.parse(localStorage.getItem(SK)||'{}');s.updated=Date.now();d[TID]=s;localStorage.setItem(SK,JSON.stringify(d))}catch{}}
 function log(ev,extra){try{const s=lS();s.events=(s.events||[]);s.events.push({t:Date.now(),phase:ph,kind:NM[ph],e:ev,...(extra||{})});if(s.events.length>300)s.events=s.events.slice(-300);sS(s)}catch{}}
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -353,7 +356,6 @@ function renderOpts(list){
 }
 function clearOpts(){document.getElementById('opts').innerHTML=''}
 function markPick(btn,ok){if(btn)btn.classList.add(ok?'ok-pick':'bad-pick')}
-function revealCorrect(label){[...document.getElementById('opts').children].forEach(b=>{if(b.textContent.trim()===label)b.classList.add('correct-reveal')})}
 function lockOpts(){[...document.getElementById('opts').children].forEach(b=>b.disabled=true)}
 function setMsg(t,cls){const el=document.getElementById('msg');el.innerHTML=t;el.className='msg '+cls}
 function pushResult(){results.push(mistakes===0&&hints===0?'g':(mistakes<=1&&hints<=1?'y':'r'))}
@@ -449,7 +451,7 @@ function answerBreak(canBreak,btn){
   } else {
     mistakes++; log('distractor',{q:'break',pick:'yes'});
     markPick(btn,false);
-    revealCorrect('Нет — у любого треугольника всегда 180°');
+    btn.disabled=true;
     setMsg('Попробуй! Тяни C ещё — сумма не двинется с 180°. Потом нажми верный ответ.','err');
   }
 }
@@ -473,9 +475,9 @@ function answerObtuse(kind,btn){   // kind: 'ok' | 'always' | 'two'
   } else {
     mistakes++; log('distractor',{q:'obtuse',pick:kind});
     markPick(btn,false);
-    revealCorrect('Не больше одного');
-    if(kind==='always') setMsg('Не совсем. В остроугольном треугольнике тупых углов нет вовсе — все три острые. Тупой угол может быть, а может и не быть, но больше одного — никогда. Нажми верный ответ.','err');
-    else setMsg('Нет: два угла больше 90° дали бы вместе больше 180°, на третий ничего не останется. Нажми верный ответ.','err');
+    btn.disabled=true;
+    if(kind==='always') setMsg('Не совсем. В остроугольном треугольнике тупых углов нет вовсе — все три острые. Тупой угол может быть, а может и не быть, но больше одного — никогда. Попробуй ещё раз.','err');
+    else setMsg('Нет: два угла больше 90° дали бы вместе больше 180°, на третий ничего не останется. Попробуй ещё раз.','err');
   }
 }
 
@@ -550,7 +552,7 @@ function resetTask(){ log('reset'); initPhase(ph); }
 function finish(){
   const g=results.filter(r=>r==='g').length;
   log('finish',{score:g});
-  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;s.passed=true;sS(s);
+  const s=lS();s.runs=(s.runs||0)+1;if(g>(s.best||0))s.best=g;LegacySession.complete(s,results);sS(s);
   document.getElementById('mainArea').style.display='none';
   document.getElementById('bar').style.display='none';
   document.getElementById('successBar').style.display='none';

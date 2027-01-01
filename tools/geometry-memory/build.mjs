@@ -22,6 +22,10 @@ for(const t of moves){
 }
 const books=JSON.parse(read('book-map.json'))
 assert.equal(books.length,14)
+const atlas=JSON.parse(read('../../geometry-course/data/course.json'))
+const textbook=new Map(books[0].points.map(p=>[p.n,p.ids]))
+const atlasReview=Object.fromEntries(atlas.units.map(u=>[u.id,[...new Set(u.points.flatMap(n=>textbook.get(n)||[]))]]))
+for(const [id,ids] of Object.entries(atlasReview))assert(ids.length&&ids.every(id=>cards.some(c=>c.id===id)),id)
 const points=books.flatMap(b=>b.points)
 assert.equal(points.length,691)
 assert.equal(points.filter(p=>p.ids.length).length,688)
@@ -55,11 +59,11 @@ for (const c of cards){
 if(refresh)writeFileSync('src/timing.json',JSON.stringify(media,null,2))
 let css=replace(read('src/style.css'),'@@FONT@@',readFileSync('src/main.woff2').toString('base64'))
 css=replace(css,'@@LICENSE@@',read('src/Manrope-OFL.txt'))
-const js=read('src/spatial.js')+';\n'+read('src/app.js')
+const js=['spatial','plane-repeat','coordinate-repeat','spatial-repeat','extra-spatial','review','app'].map(name=>read('src/'+name+'.js')).join(';\n')
 assert(!/<\/script\s*>/i.test(js))
 new vm.Script(js)
 let html=read('src/document.in')
-for(let [token,value] of Object.entries({CSS:css,JS:js,CONTENT:JSON.stringify({cards,books,groups:index,media,offlineMB,moves}).replaceAll('<','\\u003c')})){
+for(let [token,value] of Object.entries({CSS:css,JS:js,CONTENT:JSON.stringify({cards,books,atlasReview,groups:index,media,offlineMB,moves}).replaceAll('<','\\u003c')})){
  html=replace(html,'@@'+token+'@@',value)
 }
 assert(!/@@\w+@@/.test(html))

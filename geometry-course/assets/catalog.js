@@ -48,3 +48,9 @@ window.addEventListener('pageshow',refresh);
 document.getElementById('export-progress').onclick=()=>GeoStore.download(store.export(),'geometry-progress.json');document.getElementById('import-progress').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>8e6)throw Error('Файл слишком большой.');const n=store.import(JSON.parse(await f.text()));document.getElementById('import-result').textContent='Прочитано учебных записей: '+n+'. Более новые записи этого браузера сохранены.';refresh();}catch(err){document.getElementById('import-result').textContent='Не удалось импортировать: '+err.message;}e.target.value='';});
 window.addEventListener('storage',refresh);refresh();
 })();
+
+function revealProgress(){
+ if(location.hash==='#progress')document.getElementById('progress').open=true;
+}
+window.addEventListener('hashchange',revealProgress);
+revealProgress();

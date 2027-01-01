@@ -10,6 +10,7 @@ body.afs-public{margin:0;background:#f5f7f2;color:#23372d;font-family:Inter,"Seg
 .atanasyan-first-steps h2{font-size:1.25rem;line-height:1.35;letter-spacing:-.02em;margin:0 0 1rem}
 .atanasyan-first-steps h3{font-size:1.13rem;line-height:1.4;margin:0 0 .8rem;color:var(--afs-green)}
 .atanasyan-first-steps p{margin:.7rem 0 1.1rem;overflow-wrap:anywhere}
+.atanasyan-first-steps .afs-written-work [data-numeric-form] small{display:block;margin-top:.4rem;color:var(--afs-muted)}
 .atanasyan-first-steps a{color:var(--afs-green)}
 .atanasyan-first-steps button{font:inherit;font-size:.94rem;line-height:1.4;font-weight:600;padding:.7rem 1rem;min-height:48px;max-width:100%;white-space:normal;overflow-wrap:anywhere;border:1px solid #b7cdbd;border-radius:10px;background:#fff;color:var(--afs-green);cursor:pointer}
 .atanasyan-first-steps button:hover{background:#eaf3eb;border-color:#7da58c}

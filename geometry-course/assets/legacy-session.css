@@ -1,0 +1,44 @@
+#run-result {max-width:42rem;margin:0 auto .8rem;border-radius:.7rem;padding:.75rem 1rem;font:700 1rem/1.45 system-ui}
+#run-result.retry {color:#78350f;background:#fff7dd}
+#run-result.ok {color:#14532d;background:#dcfce7}
+.extra summary {cursor:pointer;font-weight:700;min-height:2.75rem;align-content:center}
+.extra summary:focus-visible,.back:focus-visible {outline:3px solid #bca6ff;outline-offset:3px}
+.extra p {margin:4px 0}
+.app .back {display:inline-flex;align-items:center;justify-content:center;min-height:44px;white-space:nowrap}
+.app .head>div:last-child {flex-wrap:wrap}
+.app .bad-pick,.app .opt:disabled.bad {background:#fee2e2;border-color:#dc2626;color:#991b1b}
+.app .opt:disabled {cursor:default}
+@media(max-width:850px) {
+  body {padding:5px!important}
+  .app {display:flex;flex-direction:column;overflow:visible}
+  .app .head {order:-5;gap:0;padding:8px 12px 0;border-radius:14px 14px 0 0;align-items:flex-start;flex-direction:column}
+  .app .title {font-size:17px;line-height:1.2}
+  .app .sub {font-size:11px}
+  .app .badge {white-space:normal;font-size:11px;padding:4px 9px}
+  .app .head>div:last-child {width:100%;gap:10px!important}
+  .app .head .badge {margin-right:auto}
+  .app .main:not([style*="display: none"]) {display:contents!important}
+  .app .work {order:-4;padding:5px;min-width:0}
+  .app .bar {order:-3;position:static;display:flex;flex-wrap:wrap;gap:5px;padding:6px 8px}
+  .app .bar button {padding:7px 10px;min-height:44px;font-size:14px!important}
+  .app .bar .spacer {display:none}
+  .app .side {padding:7px;gap:6px}
+  .app .card,.app .msg,.app .given {padding:8px}
+  .app .task,.app .msg,.app .qprompt {font-size:14px;line-height:1.35}
+  .app .card h2 {font-size:12px;margin-bottom:4px}
+  .app .pnum {margin-top:3px}
+  .app .extra {order:10;padding:0 10px}
+  .app .opts {gap:6px}
+  .app .opt {padding:7px 9px}
+  .app .side > #opts,.app .side > #qprompt,.app .side > #answerRow {order:0}
+  .app .side > .card:has(.row):not(:has(input,button)),.app .side > #statusCard {order:1}
+  .app .side > .card:has(#taskText) {order:-1}
+  .app .side > #msg.info {order:2}
+  .app .side > #msg.err {order:0}
+}
+@media(max-width:850px) {
+  .app .side.with-reference>.card:has(#givenBox) {order:1}
+  .app .side.with-reference>.card:has(#taskText) h2 {display:none}
+  .app:has(.side.with-reference) .bar {order:-2}
+  .app .side.with-reference {order:-3}
+}
