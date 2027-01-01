@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "9c54df93b52f15f1f2611530f25eca29ba35ed7d",
+  "baseSha": "8580b22fb925a8e1ab539593590d9e6df9166cb9",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -347,10 +347,10 @@
       "placement": "before-head-close"
     },
     "ege-profil/index.html": {
-      "beforeSha256": "37092e4c62a08c9a7999af0b7c66740095c5667af3b12772e68551bfa8535b00",
-      "afterSha256": "d5dbe06ba4f66bbe1e9b767c2717ed24528c1e5e601bb3715f54899429aa7a73",
+      "beforeSha256": "a355c40eed88efbdc9e1a6fcfc7a0c9fe5f9b4efe2f584e8bf8dd63b4fc88a3b",
+      "afterSha256": "b281928cf7100bd91eb195e98e3ebd5c409180264b4ae21712c74454185dd09b",
       "placement": "before-head-close",
-      "sourceSha": "5cf152d0d009ea0d87202ac63c8a51e7cbae2115"
+      "sourceSha": "8580b22fb925a8e1ab539593590d9e6df9166cb9"
     },
     "ege-profil/lesson/index.html": {
       "beforeSha256": "129bb48681535c7cc49c832569f2f9857196dcec0e2b31b25882db655c52f38c",
@@ -17359,6 +17359,15 @@
       "task": "docs/tasks/CI_VECTOR_ANSWER_INTEGRITY_20270101.md",
       "changedPaths": [
         "trainers/ege-profile-vectors-trainer.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "previousBaseSha": "9c54df93b52f15f1f2611530f25eca29ba35ed7d",
+      "sourceBaseSha": "8580b22fb925a8e1ab539593590d9e6df9166cb9",
+      "task": "docs/tasks/PROFILE_REASONING_20270101.md",
+      "changedPaths": [
+        "ege-profil/index.html"
       ],
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
