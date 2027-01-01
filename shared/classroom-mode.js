@@ -244,8 +244,33 @@
     plain.innerHTML = card.solution;
     return {answer:plain.content.textContent};
   }
+  // Separate opt-in paper task. A generator seed can reproduce this card,
+  // never an unrelated random practice attempt already in progress.
+  const canAssign = !file && /^\/trainers\/oge-basics\/(?:order-of-operations|decimal-add-subtract|fraction-meaning|fraction-common-denominator|negative-add-subtract|units-area|units-length-time|multiplication-division\/(?:multiplication-meaning|multiplication-pythagoras-table|tabular-division|column-multiplication-(?:one|two)-digit|division-with-remainder|long-division-(?:quotient-digit|zero-in-quotient)|decimal-division-natural|decimal-divisor-shift)|percentages\/(?:percent-(?:meaning|of-number-and-whole|change|choose-question|final-checkpoint)|proportion))\.html$/.test(path);
+  let example;
+  async function assign(title,button) {
+    const sheet = document.getElementById('mx-notebook') || document.createElement('section');
+    sheet.id = 'mx-notebook';
+    sheet.setAttribute('aria-live','polite');
+    sheet.textContent = 'Открываем пример…';
+    if (!sheet.isConnected) document.body.append(sheet);
+    root.dataset.notebook = 'on';
+    if (button) button.disabled = true;
+    example = null;
+    try {
+      const {render} = await import('./classroom-notebook.js');
+      example = render(sheet, path, projector ? null : query.get('seed') || '');
+      title.textContent = example.title;
+      if (button) button.textContent = 'Другой пример';
+      window.scrollTo(0,0);
+    } catch {
+      sheet.textContent = 'Не удалось открыть этот пример. Проверьте ссылку и обновите страницу.';
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
   function currentTask() {
-    const item = window.MathExamProjection?.() || arithmeticTask() || {};
+    const item = example || window.MathExamProjection?.() || arithmeticTask() || {};
     const checks = prompts.find(([pattern]) => pattern.test(path));
     return {
       title: item.title || document.title.split(/ [|·—] /)[0],
@@ -271,6 +296,11 @@
       <p class="mx-qr-link"></p>`;
     const find = selector => dialog.querySelector(selector);
     find('#mx-qr-label').textContent = task.title;
+    if (!example && canAssign) {
+      const notice = document.createElement('p');
+      notice.textContent = 'Откроется тренажёр. Числа могут измениться. Для одинакового задания выберите «Общий пример».';
+      find('.mx-code').before(notice);
+    }
     find('.mx-qr-link').textContent = task.url;
     const text = task.title + '\n' + task.url + '\nЗапиши в тетради первый шаг и ответь на вопрос. ' + task.question;
     const fallback = find('textarea');
@@ -350,6 +380,19 @@
       stage.scrollTop = 0;
     }
     for (const name of ['start','question','answer']) find(name).onclick = () => change(name);
+    if (canAssign) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.mx = 'example';
+      button.textContent = 'Общий пример';
+      find('qr').before(button);
+      button.onclick = async () => {
+        change('start');
+        find('qr').disabled = true;
+        await assign(title,button);
+        find('qr').disabled = !example;
+      };
+    }
     find('qr').onclick = () => projectQR(find('qr'));
     // Leaving a card should not disclose its solution on the next card.
     const hide = () => { if (!stage.hidden) change('start'); };
@@ -420,6 +463,7 @@
     strip.append(title,reset);
     document.body.prepend(strip);
     if (projector) present(title);
+    if (canAssign && query.get('view') === 'notebook' && !projector) assign(title);
     document.querySelectorAll('a[href]').forEach(adapt);
     if (document.querySelector('link[href*="/classroom.css"],link[href*="/classroom-mode.css"]')?.sheet) {
       document.getElementById('mx-class-pending')?.remove();

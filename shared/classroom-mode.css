@@ -155,3 +155,21 @@ html[data-view-mode="class"] :is(.mx-classbar,.mx-projection) button:focus-visib
   .mx-qr-screen .mx-code { width:125mm; max-width:100% }
   .mx-qr-screen .mx-qr-link { display:block; overflow-wrap:anywhere }
 }
+
+/* Keep the underlying trainer intact, with its own exercise and scoring state. */
+html[data-notebook="on"] body > :not(#mx-notebook,.mx-classbar,.mx-projection,.mx-qr-screen) {
+  display:none!important;
+}
+html[data-notebook="on"] #mx-notebook {
+  display:block; box-sizing:border-box; margin:1rem auto; width:min(100%,48rem);
+  padding:clamp(12px,3vw,32px); background:#fff; color:#102940; overflow-wrap:anywhere;
+  font:500 clamp(1rem,1.8vw,1.25rem)/1.5 system-ui,sans-serif;
+}
+#mx-notebook .mx-problem {
+  font:600 clamp(1.25rem,2.25vw,1.8rem)/1.45 system-ui,sans-serif;
+}
+#mx-notebook .mx-problem table { font-size:clamp(14px,1.65vw,24px)!important }
+#mx-notebook .mx-problem li { padding:4px 0 }
+@media screen and (max-width:760px) {
+  .mx-projection:has([data-mx=example]) [data-mx=qr] { grid-column:auto }
+}
