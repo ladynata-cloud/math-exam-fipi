@@ -96,7 +96,7 @@ const answerFormatChanges=Object.freeze([
 ]);
 // Only reverse the verified lesson adapter. Keep all former engine pins.
 function restoreTask6Lesson(script){
-  assert.equal(hash(script),'f4f5d544df76e0c2575282c992d218f9bb918e7d9debd5e9820e6a1452243c6f','Current task 6 lesson engine');
+  assert.equal(hash(script),'59d3b93e89303a1701321b9c2de9db23fdb966dd6938b4a500668c93140c7044','Current task 6 lesson engine');
   const start=script.indexOf('// The public lesson is temporary.');
   const end=script.indexOf('// Initialize trainer');
   assert(start>=0&&end>start,'Expected isolated task 6 lesson block');
