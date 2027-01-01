@@ -92,6 +92,9 @@ async function checkConsent(p,base){
   const fit=async hash=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),hash);
   await p.clock.install();
   await p.goto(base+'#lab');
+  const home=p.locator('#mx-site-return a.brand');
+  await home.waitFor({state:'visible'});
+  assert.equal(await home.getAttribute('href'),'/');
   assert.equal(await p.locator('.experiments a').count(),7);
   for(const [n,values] of Object.entries(answers)){
    const hash='#experiment/'+n;
