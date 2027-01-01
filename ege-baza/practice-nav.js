@@ -5,8 +5,15 @@
   const compact = params.get('challenge') === '1' || params.get('mode') === 'class' || params.get('clean') === '1';
   const assistant = document.getElementById('maxexam-public-assistant');
   if (compact) {
-    assistant?.remove();
-    document.getElementById('mathexam-home-navigation')?.remove();
+    // The global return bar loads asynchronously after the navigator.
+    const removeNavigation = () => {
+      for (const id of ['maxexam-public-assistant','mathexam-home-navigation','mx-site-return']) {
+        document.getElementById(id)?.remove();
+      }
+    };
+    removeNavigation();
+    document.querySelector('script[data-mx-site-return]')?.addEventListener('load', removeNavigation, {once:true});
+    window.addEventListener('load', removeNavigation, {once:true});
     return;
   }
   if (!assistant?.shadowRoot) return;
