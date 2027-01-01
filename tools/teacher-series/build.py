@@ -1,5 +1,6 @@
-"""Build the checked, extra practice series and separate diagnostic sheets. Use --check in CI."""
+"""Build the extra practice series and its release manifest. Use --check in CI."""
 from pathlib import Path
+import hashlib
 import io
 import json
 import runpy
@@ -27,12 +28,55 @@ checking = '--check' in sys.argv
 labels = 'АБВГ'
 
 
+# Pin every published byte, including font subsets and ZIP metadata. The
+# system font build and compression library can differ on another runner.
+# Additionally compare fresh builds by their complete page commands, text,
+# font names and uncompressed Word parts, independently of the manifest.
+manifest = HERE / 'artifacts.json'
+hashes = {}
+
+
+def check_pdf(name, published, fresh):
+    with fitz.open(stream=published, filetype='pdf') as saved, fitz.open(stream=fresh, filetype='pdf') as built:
+        assert not saved.is_repaired and saved.metadata == built.metadata, name
+        assert len(saved) == len(built), name
+        for a, b in zip(saved, built):
+            page = f'{name} page {a.number+1}'
+            assert (a.mediabox, a.cropbox, a.rotation) == (b.mediabox, b.cropbox, b.rotation), page
+            assert a.read_contents() == b.read_contents(), f'Outdated print layout: {page}'
+            assert a.get_text() == b.get_text(), f'Outdated text: {page}'
+            assert a.get_fonts() == b.get_fonts(), f'Unexpected fonts: {page}'
+            assert not a.get_images() and not a.get_links() and not a.first_annot, page
+
+
+def check_bundle(published, expected):
+    with zipfile.ZipFile(io.BytesIO(published)) as saved:
+        assert saved.namelist() == list(expected) and saved.testzip() is None, 'Damaged or stale archive'
+        for name, payload in expected.items():
+            member = saved.read(name)
+            if name.endswith('.docx'):
+                with zipfile.ZipFile(io.BytesIO(payload)) as word_zip:
+                    check_bundle(member, {part: word_zip.read(part) for part in word_zip.namelist()})
+            else:
+                # All XML, styles, relationships, images and the actual PDFs served on the site.
+                assert member == payload, f'Outdated archive member: {name}'
+
+
 def store(path, data):
     if checking:
-        assert path.read_bytes() == data, f'Outdated file: {path}'
+        published = path.read_bytes()
+        if path.suffix == '.pdf':
+            check_pdf(path, published, data)
+        elif path.suffix == '.zip':
+            check_bundle(published, files)
+        else:
+            assert published == data, f'Outdated file: {path}'
     else:
         path.parent.mkdir(exist_ok=True, parents=True)
         path.write_bytes(data)
+        published = data
+    hashes[path.relative_to(OUT).as_posix()] = hashlib.sha256(published).hexdigest()
+    return published
 
 
 def pack_zip(files):
@@ -146,8 +190,7 @@ for w in works:
     catalog.append({k:w[k] for k in ('id','title','grade','umk','minutes','diaryPrompt')})
     for mode in ['compact','work','keys']:
         rel=wid+'/'+mode+'.pdf'
-        files[rel]=render(w,mode)
-        store(OUT/rel,files[rel])
+        files[rel]=store(OUT/rel,render(w,mode))
     for keys in (False,True):
         files[wid+('/keys.docx' if keys else '/work.docx')]=word(w,keys)
     for key in ('prompt','answer'):
@@ -155,4 +198,10 @@ for w in works:
         store(OUT/wid/(key+'.json'), (json.dumps({'title':w['title'],'rows':rows}, ensure_ascii=False, indent=2)+'\n').encode())
 store(OUT/'series.zip',pack_zip(files))
 store(OUT/'catalog.json',(json.dumps(catalog,ensure_ascii=False,indent=2)+'\n').encode())
+if checking:
+    pinned = json.loads(manifest.read_text())
+    stale = sorted(k for k in pinned.keys() | hashes.keys() if pinned.get(k) != hashes.get(k))
+    assert not stale, f'Changed release bytes: {stale}'
+else:
+    manifest.write_text(json.dumps(hashes, sort_keys=True, indent=2)+'\n')
 print('Verified',len(works),'worksheets and',len(files),'ZIP entries.')
