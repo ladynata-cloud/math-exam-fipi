@@ -204,6 +204,12 @@
       const row = bodyStyle.display.includes('flex') && bodyStyle.flexDirection.startsWith('row');
       const container = row && (document.querySelector('main') || document.body.querySelector(':scope > div')) || document.body;
       container.prepend(host);
+      if (location.pathname === '/trainers/oge-basics/fraction-common-denominator.html') {
+        // Keep the first answer button visible on short phones when the masthead is above it.
+        const style = document.createElement('style');
+        style.textContent = '@media(max-height:700px){body.fs-show-entry:has(>#mx-site-return) .wrap{padding-top:0}}';
+        document.head.append(style);
+      }
     }
     const sectionLink = document.createElement('a');
     sectionLink.target = '_self';

@@ -51,7 +51,6 @@ body.fs-show-entry .wrap { max-width:790px; margin:auto; padding:16px 10px 38px;
 .fs-grid-form .fs-answer { margin: 0; }
 @media (max-height: 700px) {
   body.fs-show-entry .wrap { padding-top: 8px; }
-  body.fs-show-entry:has(> #mx-site-return) .wrap { padding-top: 0; }
   #fs-entry .fs-lesson { padding-block: 12px; }
   #fs-entry .fs-expression { margin-block: 6px; }
   .fs-bars { margin-block: 8px; padding: 8px 12px; gap: 4px; }
