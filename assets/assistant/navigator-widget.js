@@ -983,8 +983,14 @@
       add(document.querySelector('nav.course-nav'), '');
       // The extra return row must leave room for the full figure on a phone.
       if (track === 's') {
-        document.head.append(element('style',
-          '@media(max-width:430px){body>#mx-site-return~#textbook-app.textbook-reading .textbook-lesson-header{margin-block:2px}}'));
+        document.head.append(element('style', `
+          @media (max-width:430px) {
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-lesson-header { margin-block:2px }
+          }
+          @media (max-width:360px) {
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-condition { line-height:1.28; margin-bottom:5px }
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-goal { line-height:1.28; margin-block:5px }
+          }`));
       }
     } else if (track === 'p') {
       add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
