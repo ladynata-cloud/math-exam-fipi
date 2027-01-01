@@ -16,6 +16,7 @@ function historicalFile(file){
  if(!change)return raw;
  const quantity=require('./quantity-amendment.json');
  if(name===quantity.file){
+  raw=require('./catalog-notice.cjs')(prefix+name,raw);
   assert.equal(crypto.createHash('sha256').update(raw).digest('hex'),quantity.afterSha256,'Live quantitative self-check');
   let text=raw.toString();
   for(const row of [...quantity.changes].reverse()){

@@ -402,7 +402,7 @@ function createApp(root,options){
  }
  function home(){if(destroyed||locked)return;destroyScene();current=null;state=null;view.replaceChildren();win.history?.replaceState(null,'',win.location.pathname+win.location.search);view.append(el('h1','Курс к учебнику Атанасяна и соавторов · Геометрия 7–9'),el('p','Базовый уровень · '+catalog.book.edition));
   const total=sourceInventory?.summary?.continuousNumberCount;
-  view.append(el('p',(total?'В учебнике '+total+' номеров задач. ':'')+'Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.',{class:'course-coverage'}),el('p','Доступно карточек с разборами: '+coverage.available+'. Остальные материалы готовятся.'));
+  view.append(el('p',(total?'В учебнике '+total+' номеров задач. ':'')+'Полностью доступны задачи: '+coverage.availableExercises+'; пункты теории: '+coverage.availableTheoryPoints+(coverage.availableSelfchecks?'; вопросы самопроверки: '+coverage.availableSelfchecks:'')+'.',{class:'course-coverage'}),el('p','Доступно карточек с разборами: '+coverage.available+'.'));
   if(sourceInventory?.chapters?.length){
    const inventory=el('details',undefined,{class:'book-inventory'});inventory.append(el('summary','Материалы к главам и параграфам учебника'));
    for(const grade of [7,8,9]){
@@ -424,7 +424,8 @@ function createApp(root,options){
     inventory.append(section);
    }view.append(inventory);
   }
-  if(!coverage.inventoryComplete)view.append(el('p','Подробный каталог ещё дополняется. Полный курс не готов: доступные материалы перечислены ниже.',{class:'course-note'}));
+  const catalogCopy = {find: 'Введи номер задачи или выбери тему в оглавлении.'};
+  if(!coverage.inventoryComplete)view.append(el('p',catalogCopy.find,{class:'course-note'}));
   if(!available.size)view.append(el('p','Проверенные материалы пока не опубликованы.'));
   const controls=el('section',undefined,{class:'catalog-filters','aria-label':'Найти материал'}),search=el('input',undefined,{id:'catalog-search',type:'search',placeholder:'Номер задачи, пункт, параграф или название'});
   const collectionNames={main:'Задачи учебника',ege:'ЕГЭ в учебнике',practical:'Практические задачи',research:'Исследования',selfcheck:'Вопросы для самопроверки',theory:'Теория',example:'Разобранные примеры'};

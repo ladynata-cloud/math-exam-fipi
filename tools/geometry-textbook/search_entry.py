@@ -4,7 +4,8 @@ import sys
 
 # The exporter and the historical gate both receive the HTML after the
 # independently verified public navigator pair has been removed.
-WEB = 'ed1d55cc84b73cec8cf78ee2a44f6acc22c9423df9dbef0ca93663a74e914c09'
+WEB = '589ef040b956225f1ce3da5478afa268f020112674cf57c082a34cfca64b9204'
+PREVIOUS_WEB = 'ed1d55cc84b73cec8cf78ee2a44f6acc22c9423df9dbef0ca93663a74e914c09'
 BOOK = '7a25c96d1dcdc869dc022a4f5bb7431abd1890cc2a7168a577a92ef19b2fda4b'
 START = b'<!-- angle-entry:start -->'
 END = b'<!-- angle-entry:end -->'
@@ -12,8 +13,25 @@ OLD_DESCRIPTION = '<meta name="description" content="Курс к учебник�
 
 
 def before_search_entry(raw):
-    if hashlib.sha256(raw).hexdigest() != WEB:
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest not in (WEB, PREVIOUS_WEB):
         return raw
+    if digest == WEB:
+        # The offline edition embeds its own data. Restore its exact loader
+        # only for this complete, hash-bound online entry, then verify BOOK.
+        raw = raw.replace(b'src="assets/engine.js?v=20270101"', b'src="assets/engine.js"', 1)
+        for opening, closing, replacement in (
+            (b'#catalog-retry{', b'.grade-route{', ''),
+            (b'// Online catalog start', b'// Online catalog end\n',
+             "fetch('data/course.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error('Не удалось загрузить курс');return response.json();}).then(GeometryAdditionalLessons.forCourse).then(bundle=>{\n"),
+            (b'// Online retry start', b'// Online retry end\n',
+             "}).catch(()=>{document.getElementById('textbook-app').textContent='Материалы сейчас не удалось открыть. Попробуй обновить страницу.';});\n")
+        ):
+            if raw.count(opening) != 1 or raw.count(closing) != 1:
+                raise ValueError('Ambiguous online catalog edit')
+            start = raw.index(opening)
+            end = raw.index(closing, start) + (0 if closing == b'.grade-route{' else len(closing))
+            raw = raw[:start] + replacement.encode() + raw[end:]
     meta = b'<meta name="description"'
     if any(raw.count(token) != 1 for token in (START, END, meta)):
         raise ValueError('Ambiguous textbook search entry')

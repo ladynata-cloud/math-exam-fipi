@@ -48,6 +48,14 @@ def before_quantity_check(path, raw):
     """Recover the exact runtime immediately preceding the numeric self-check."""
     if path.name != 'engine.js' or path.parent.name != 'assets':
         return raw
+    notice = json.loads(PATCH.with_name('catalog-notice.json').read_text())
+    binding = notice['files']['geometry-course/textbook/assets/engine.js']
+    if sha(raw) == binding['afterSHA256']:
+        for edit in reversed(notice['changes']):
+            new = edit['after'].encode()
+            assert raw.count(new) == 1
+            raw = raw.replace(new, edit['before'].encode(), 1)
+        assert sha(raw) == binding['beforeSHA256']
     amendment = json.loads(PATCH.with_name('quantity-amendment.json').read_text())
     if sha(raw) != amendment['afterSha256']:
         return raw
