@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),path=require('node:path');
 const {chromium}=require('playwright');
 const origin='https://mathexam.space',index='/books/oge-links.html',practice='/books/oge-practice/';
-const files=new Map([[index,index],[practice,practice+'index.html'],['/books/oge-cover.webp','/books/oge-cover.webp']]);
+const files=new Map([[index,index],[practice,practice+'index.html'],['/books/oge-cover.webp','/books/oge-cover.webp'],['/learning/site-return.js','/learning/site-return.js']]);
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROME75});
   try{
