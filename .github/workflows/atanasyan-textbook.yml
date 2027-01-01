@@ -1,7 +1,7 @@
 name: Atanasyan textbook — source, proof and interactive course
 on:
   pull_request:
-    paths: ['stereo-course/textbook/**', 'stereo-course/merzlyak-10-base/**', 'stereo-course/shestakov-yaschenko-10-11/**', 'stereo-course/assets/**', 'geometry-merzlyak/assets/viewer.js', 'geometry-pogorelov/assets/viewer.js', 'tools/stereo-textbook/**', '.github/workflows/atanasyan-textbook.yml']
+    paths: ['stereo-course/textbook/**', 'stereo-course/merzlyak-10-base/**', 'stereo-course/shestakov-yaschenko-10-11/**', 'stereo-course/assets/**', 'geometry-merzlyak/assets/viewer.js', 'geometry-pogorelov/assets/viewer.js', 'tools/stereo-textbook/**', 'assets/assistant/navigator-data.js', 'assets/assistant/navigator-widget.js', 'assets/assistant/widget.css', 'learning/site-return.js', 'stereo-course/reader/reader.css', '.github/workflows/atanasyan-textbook.yml']
 permissions:
   contents: read
 jobs:
