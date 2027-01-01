@@ -245,11 +245,40 @@ async function verify(browser, width, height, seed, deep) {
     assert.deepEqual(errors, []);
   }
 }
+async function verifyStoredAttempt(browser) {
+  const ctx=await browser.newContext({viewport:{width:390,height:840},serviceWorkers:'block'});
+  await ctx.route('**/*',r=>{
+    const u=new URL(r.request().url());
+    const file=path.resolve(root,'.'+u.pathname+(u.pathname.endsWith('/')?'index.html':''));
+    if(u.origin!==origin||!file.startsWith(root+path.sep)||!fs.statSync(file,{throwIfNoEntry:false})?.isFile())return r.abort();
+    return r.fulfill({path:file});
+  });
+  const p=await ctx.newPage();
+  try {
+    await p.goto(url);
+    const story=await p.locator('p.story:not(.ask)').innerText();
+    await p.locator('.options label').first().click();
+    await p.locator('#num').fill('3');await p.locator('#den').fill('7');
+    await p.locator('#why').fill('TEST_NOTE_DO_NOT_STORE');
+    await p.reload();
+    assert.equal(await p.locator('p.story:not(.ask)').innerText(),story);
+    assert.equal(await p.locator('input[type=radio]:checked').count(),1);
+    assert.equal(await p.locator('#num').inputValue(),'3');
+    assert.equal(await p.locator('#den').inputValue(),'7');
+    assert.equal(await p.locator('#why').inputValue(),'');
+    assert.doesNotMatch(await p.evaluate(()=>JSON.stringify(sessionStorage)),/TEST_NOTE_DO_NOT_STORE/);
+    await p.locator('#save').click();
+    const next=await p.locator('p.story:not(.ask)').innerText();
+    await p.reload();assert.equal(await p.locator('p.story:not(.ask)').innerText(),next);
+    await p.locator('#back').click();assert.equal(await p.locator('#num').inputValue(),'3');
+  } finally {await ctx.close();}
+}
 (async () => {
   const browser = await { chromium, firefox, webkit }[engine].launch({
     executablePath: process.env.BROWSER_EXECUTABLE_PATH,
   });
   try {
+    await verifyStoredAttempt(browser);
     const seen = new Set();
     for (const [w, h, seed, deep] of [
       [320, 640, 0.001, true],
