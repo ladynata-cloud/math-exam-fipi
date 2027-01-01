@@ -1,3 +1,8 @@
+# 1 января 2027 — «Что изменится?» в практикуме ЕГЭ
+
+- До подготовки выпуска подтверждена [сборка d5942db1](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/53052473991). База для работы включает также [№1422](https://github.com/ladynata-cloud/math-exam-fipi/pull/1422).
+- [Восемь опытов](tasks/PROFILE_CHANGE_20270101.md) доступны из вариантов А и Б. Для учителя подготовлены сценарий урока, листы и решения. [Проверка переходов и снимки](reports/profile-change/README.md). Состояние публикации фиксируется в PR.
+
 # 1 января 2027 — подготовка к уроку на главной
 
 - После [№1410](https://github.com/ladynata-cloud/math-exam-fipi/pull/1410) с выдачей заданий по QR подтверждена [публикация 9ab8b3a4](https://github.com/ladynata-cloud/math-exam-fipi/actions/runs/53025241258).

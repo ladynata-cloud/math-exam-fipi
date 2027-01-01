@@ -165,6 +165,39 @@ function reading(n,url,method,data,course) {
   };
 }
 
+// The paired tasks also power other editions. Add links only to the online course.
+const changeLabels = {
+  open: ({number,variant}) => `Что изменится? Опыт № ${number}${variant} →`,
+  tab: 'Откроется в новой вкладке',
+  worksheet: ({number}) => `Что изменится? Два листа № ${number} без ответов · PDF`,
+  offline: 'Что изменится? Восемь опытов без сети · HTML'
+};
+
+function addChangeExperiment(root, number, index) {
+  const base = '/downloads/profile-change/';
+  const kit = root.querySelector('.ab-kit');
+  const entry = document.createElement('a');
+  entry.dataset.changeExperiment = '';
+  entry.href = base + 'MathExam.html#' + number + ['a','b'][index];
+  entry.target = '_blank';
+  entry.rel = 'noopener noreferrer';
+  entry.textContent = changeLabels.open({number,variant:['А','Б'][index]});
+  entry.title = changeLabels.tab;
+  entry.setAttribute('aria-description', changeLabels.tab);
+  kit.parentElement.prepend(entry);
+  const teacher = kit.querySelector('details');
+  for (const [file, label] of [
+    [`worksheets-${number}.pdf`, changeLabels.worksheet({number})],
+    ['MathExam.html', changeLabels.offline]
+  ]) {
+    const link = document.createElement('a');
+    link.href = base + file;
+    link.download = 'MathExam-change-' + file;
+    link.textContent = label;
+    teacher.before(link);
+  }
+}
+
 // The directory, the practice deck and direct links share a single copy of each exercise.
 // Loading can be asynchronous. Only the latest navigation is allowed to update a mounted screen.
 export function createLibrary(url, exam) {
@@ -182,7 +215,12 @@ export function createLibrary(url, exam) {
       if (!pairs.has(key)) {
         const practice = await import('./pair/view.js');
         await practice.stylesReady();
-        if (!pairs.has(key)) pairs.set(key,practice.createPair(n,stage === 'pair-a' ? 0 : 1,s => url(n,s)));
+        if (!pairs.has(key)) {
+          const index = stage === 'pair-a' ? 0 : 1;
+          const pair = practice.createPair(n,index,s => url(n,s));
+          addChangeExperiment(pair.root,n,index);
+          pairs.set(key,pair);
+        }
       }
       return () => {
         const pair = pairs.get(key);

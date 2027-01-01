@@ -1,0 +1,2696 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Что изменится? · MathExam</title>
+<style>:root{--control:#627f77;--ink:#123b39;--text:#183836;--green:#087060;--sub:#415f5a;--paper:#fffefa;--grid:#c9d8d1;--peach:#ffeddb;--coral:#993b19;--mist:#e8f4ec;--soft:#f3f5ef;--serif:Georgia,"Liberation Serif",serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--text);background:var(--soft);font:1.04rem/1.53 Arial,"Liberation Sans",sans-serif;overflow-wrap:anywhere}
+button,input,textarea,summary{font:inherit;color:inherit;scroll-margin-block:14px}
+button,input,textarea{border-radius:9px;border:1px solid var(--control);padding:10px 14px;min-height:46px;background:#fff}
+button,summary{cursor:pointer;font-size:.965rem;font-weight:600;line-height:1.3}
+button:hover,summary:hover{background:#e2eee7}
+button.primary,button[aria-pressed=true]:not(.card){color:#fff;background:var(--green);border-color:var(--green)}
+button.primary:hover,button[aria-pressed=true]:not(.card):hover{background:#07564b}
+button.primary span{padding-left:12px}
+.plain{background:transparent;color:var(--green);border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:5px}
+:focus-visible,li[tabindex]:focus,.result:focus{outline:3px solid #b64212;outline-offset:3px}
+h1,h2,h3,p{margin:0 0 .72em}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;color:var(--ink)}
+h1,h2{font-family:var(--serif)}
+h1{font-size:clamp(2rem,4.2vw,3.55rem);margin:.17em 0 .29em}
+h2{font-size:clamp(1.48rem,2.4vw,2.05rem)}
+h3{font-size:1.12rem}
+h1[tabindex]:focus,h2[tabindex]:focus{outline:none}
+.shell{width:min(1150px,94%);margin:0 auto}
+header{background:var(--ink);color:white}
+.mast,.logo,.row,nav,.values,.tools,.forecast{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mast{min-height:74px;padding:10px 0;gap:8px 26px}
+.logo,.series{font:bold 1.53rem var(--serif)}
+.logo{gap:9px}
+.series{border-left:1px solid #668884;padding-left:26px;font-weight:400}
+.grade,.over,.k{font-size:.77rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.grade{color:#c3dfd8}
+.mast .plain{color:white;margin-left:auto;font-size:.88rem}
+.mast .plain:hover{background:#24514e}
+.mast button:focus-visible{outline-color:#ffc693}
+nav{padding:21px 0 17px;border-bottom:1px solid var(--grid);gap:8px}
+nav button{min-width:80px;background:transparent;border-color:var(--control)}
+nav button:nth-child(2n+3){margin-left:10px}
+.intro{display:grid;grid-template-columns:1fr minmax(255px,30%);gap:40px;align-items:center;padding:32px 0}
+.over,.k{color:var(--green)}
+.question{font-size:1.13rem;line-height:1.56;margin:0;max-width:70ch}
+.shift{border:1px solid #b5cfc4;border-radius:20px;padding:28px 14px;background-color:#e0ede6;background-image:linear-gradient(to right,#cddfd94d 1px,transparent 1px),linear-gradient(to bottom,#cddfd94d 1px,transparent 1px);background-size:18px 18px;text-align:center;color:#355852;font-size:.94rem}
+.values{justify-content:center;gap:12px;color:var(--ink);font:bold clamp(2.1rem,3.5vw,3rem) var(--serif);margin:12px 0}
+.values span:nth-last-child(1){color:var(--coral)}
+.values svg{color:#638980}
+.paper{border:1px solid var(--grid);border-radius:18px;background:var(--paper);padding:clamp(18px,2.2vw,30px);box-shadow:0 5px 15px #1f3a3205}
+.k{font-family:Arial,sans-serif;display:inline-block;vertical-align:middle;border:1px solid #a9cec0;border-radius:30px;margin-right:10px;padding:7px 9px;letter-spacing:.02em}
+.predict{max-width:100%}
+.predict h2,.model h2,.answers h2{margin-bottom:14px}
+.choices,.columns,.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.choices{margin:22px 0}
+fieldset,legend{padding:0;margin:0;border:none}
+legend,.because,.motivation,.count{font-size:.99rem;font-weight:bold}
+legend{margin-bottom:8px}
+.options,.switch{display:flex;gap:6px;flex-wrap:wrap}
+.options label,.switch button{flex:1 1 7rem}
+.options label{position:relative;cursor:pointer}
+.options input{position:absolute;opacity:0;width:1px;height:1px;padding:0;min-height:0;margin:0;top:50%}
+.options span{display:flex;justify-content:center;align-items:center;border:1px solid var(--control);padding:10px 5px;border-radius:9px;min-height:46px;background:white;font-size:.96rem;font-weight:500;line-height:1.15;height:100%}
+.options input:focus-visible+span{outline:3px solid #b64212;outline-offset:2px}
+.options input:checked+span{background:var(--ink);color:#fff;border-color:var(--ink)}
+.options label:hover span{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+label,textarea,input{display:block;width:100%}
+textarea{margin-top:7px;resize:vertical;min-height:70px;font-weight:400}
+label small{color:var(--sub);font-weight:normal;margin-left:8px}
+.row{margin-top:13px}
+.notice{margin:8px 0 0}.notice:empty,.result:empty,.extra:empty{display:none}
+.work{scroll-margin:10px}
+.forecast{padding:12px 18px;border-radius:12px;background:#dcece3;margin-bottom:16px;gap:6px 16px}
+.forecast,.record{font-size:.97rem}
+.personal{white-space:pre-wrap;overflow-wrap:anywhere;flex-basis:100%}
+.columns{align-items:start}
+.note,footer,.msg,.notice{font-size:.94rem;color:var(--sub);line-height:1.44}
+.note{margin:9px 0 15px}
+.switch{margin-top:18px}
+.deck{--entry:max(3.1rem,calc((100% - 45px)/6));display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--entry)),1fr));gap:9px;padding:12px 0}
+.card{position:relative;font:bold clamp(1.4rem,3.15vw,2.12rem) var(--serif);min-height:66px;width:100%;line-height:1.1;border:1.5px solid var(--control);box-shadow:0 3px 0 #e1e9e3;padding:.38rem 0 1.15rem;background:#fff}
+.card[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card[aria-pressed=true]:after{content:'✓';position:absolute;right:5px;bottom:.06rem;font:bold .82rem/1 Arial,sans-serif}
+.card.bad[aria-pressed=true]{background:#ffdfca;color:#893311;border:2px solid #a33c10}
+.card.bad[aria-pressed=true]:after{content:'!'}
+.reads,.result,.catch,.hints{padding:16px;background:var(--mist);border-radius:12px;margin:14px 0 0;line-height:1.5}
+.count{display:block;margin-bottom:5px}
+.reads>div+div{margin-top:7px}
+.warn,.alarm,.msg{color:#993711;font-weight:bold}
+.reads.warn,.catch,.hints{background:var(--peach)}
+.fields{gap:12px}
+.answers{overflow-anchor:none}
+.answerset{margin:17px 0 23px;width:100%}
+.answerset legend{color:var(--green)}
+.fields>div{display:grid;grid-template-rows:1fr auto auto;gap:4px}
+.fields label{font-size:.94rem;line-height:1.25;align-self:end}
+input[aria-invalid=true]{border:2px solid var(--coral);background:#fffaf6}
+input{font-size:1.13rem}
+.hints{padding-left:36px}
+li{margin:0 0 12px;padding-left:3px;scroll-margin:14px}
+li:last-child,.result p:last-child,.more p:last-child,.catch p:last-child{margin-bottom:0}
+.result strong+p{margin-top:8px}
+.proof,.record{margin-top:18px}
+.proof{padding-block:8px}
+summary{padding:14px 4px;color:var(--green);font-size:1rem}
+.proof>summary{font-size:1.12rem}
+.steps{padding-left:26px;max-width:85ch;line-height:1.65}
+.steps li::marker{font-weight:bold;color:var(--green)}
+.more,.extra:not(:empty){border-top:1px solid var(--grid);padding:19px 0 12px;margin-top:18px}
+.record>div{padding:10px 20px}
+.tools{border-top:1px solid var(--grid);padding:12px 0;gap:9px 20px;margin-top:18px}
+.next{margin-left:auto}
+footer{padding:12px 0 34px}
+dialog{max-width:min(445px,94vw);padding:26px;border:1px solid var(--grid);color:var(--text);border-radius:16px}
+dialog::backdrop{background:#0927248a}
+@media(max-width:980px){
+  .choices,.columns{grid-template-columns:1fr}
+  .intro{gap:22px}
+  .grade{display:none}
+  .deck{max-width:510px}
+  .model .reads{max-width:620px}
+}
+@media(max-width:720px){
+  .shell{width:93%}
+  .series{display:none}
+  .intro{grid-template-columns:1fr;padding:20px 0;gap:14px}
+  .shift{display:flex;gap:9px;align-items:center;justify-content:space-around;flex-wrap:wrap;padding:9px;border-radius:12px}
+  .values{margin:0;font-size:1.7rem;gap:5px}
+  .values svg{width:28px}
+  .shift>div:last-child{display:none}
+  .mast{padding:4px 0;gap:4px;min-height:60px}
+  .logo{font-size:1.25rem}.logo svg{width:29px}
+  nav{padding:13px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  nav button{min-width:0;padding:7px 3px;font-size:.9rem}
+  nav button:nth-child(2n+3){margin:0}
+  .question{font-size:1.03rem}
+  .options label{flex:1 1 6rem}
+  .deck{gap:6px}
+  .deck{--entry:max(3.1rem,calc((100% - 30px)/6))}
+  .next{margin-left:0}
+}
+@media(max-width:420px){
+  .mast{min-height:54px}
+  .mast .plain{font-size:.81rem}
+  nav{padding:7px 0}
+  nav button{min-height:44px}
+  .paper{padding:16px 13px;border-radius:13px}
+  .proof{padding-block:5px}
+  .deck{--entry:max(3.1rem,calc((100% - 18px)/4))}
+  .extra .deck{--entry:max(3.1rem,calc((100% - 12px)/3))}
+  .fields{grid-template-columns:1fr}
+  .options label{flex:1 1 100%}
+  .options span{min-height:44px}
+  .row{gap:8px}
+  .row button{flex:1 1 100%}
+  .shift .over{font-size:.72rem}
+  .k{margin-right:6px;padding:6px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+@media(forced-colors:active){
+  .options input:checked+span,button[aria-pressed=true]{outline:3px double Highlight;outline-offset:-5px}
+  .options input:checked:focus-visible+span,button[aria-pressed=true]:focus-visible{outline:3px solid Highlight;outline-offset:2px;text-decoration:underline;text-underline-offset:.15em}
+}
+@page{size:A4;margin:16mm}
+@media print{
+  body>*:not(#sheet){display:none!important}
+  #sheet[hidden]{display:block!important}
+  body,#sheet{color:#000;background:#fff;font-size:12pt}
+  #sheet h1{margin-top:6mm;font-size:23pt}
+  #sheet h2{margin:5mm 0 0;font-size:15pt}
+  .lines div{height:8.1mm;border-bottom:.65pt solid #86918d}
+}
+@media screen and (max-width:720px){
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .prompt{display:none}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .choices{margin:12px 0}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .options{gap:5px}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .options label{flex:1 1 4.6rem}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .options span{font-size:.91rem;padding:6px 2px}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .over{font-size:.7rem}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .intro>div:first-child>.over{display:none}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .intro{padding:10px 0;gap:8px}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .question{font-size:1rem;line-height:1.38}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) h1{font-size:clamp(1.34rem,6.65vw,1.9rem);margin:.1em 0 .28em}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .shift{padding:6px 8px;gap:4px}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .values{font-size:1.35rem}
+  article:is([data-topic="19"],[data-topic="18"],[data-topic="14"],[data-topic="17"]) .values svg{width:24px}
+}
+.model-report,.snapshot{margin:14px 0;padding:14px 16px;border-left:4px solid var(--green);background:#eaf2ee;border-radius:0 10px 10px 0}
+.model-report.caution{background:var(--peach);border-color:var(--coral)}
+.model-report strong,.snapshot strong{display:block;margin-bottom:4px}
+.model-report p,.snapshot p{margin:0}
+.model-report p+strong{margin-top:10px}
+.snapshot small{display:block;font-size:.94rem;margin-top:6px;color:var(--sub)}
+.practice{margin-top:18px;padding-block:8px}
+.practice>summary{font-size:1.12rem}
+.practice>p,.practice>details{max-width:76ch}
+.practice .deck{max-width:490px}
+.practice .reads{max-width:68ch}
+.practice .row{margin-bottom:10px}
+.practice .case-copy{padding:14px;background:var(--peach);border-radius:12px}
+.practice>details{border-top:1px solid var(--grid)}
+.practice .note{margin:10px 0 12px}
+.result .comment{font-size:.96rem}
+@media(max-width:420px){.practice{padding-block:5px}}
+article[data-topic="18"] .values{font-size:clamp(1.45rem,2.5vw,2rem);gap:8px}
+article[data-topic="18"] .values svg{width:34px}
+article[data-topic="18"] .switch{margin:8px 0 16px}
+article[data-topic="18"] .switch button{padding-inline:4px}
+.eq18{font:bold 1.42rem var(--serif);margin-bottom:12px}
+.plot{margin:8px auto;border:1px solid var(--grid);border-radius:12px;background:#fff;max-width:500px}
+.plot svg{width:100%;display:block}
+.plot text{font:20px Arial,sans-serif;text-anchor:middle;fill:var(--ink)}
+.plot .gridline{stroke:#dae7e0}
+.plot .axis{stroke:#6e8981;stroke-width:1.8;fill:none}
+.plot .branch,.plot .extension{stroke:var(--green);stroke-width:4.5;fill:none}
+.plot .extension{stroke:#68817c;stroke-dasharray:6 6;stroke-width:3}
+.plot .cut{stroke:var(--coral);stroke-width:3.3}
+.plot .solid,.plot .hole{stroke:var(--ink);stroke-width:3;fill:var(--ink)}
+.plot .hole{fill:white}
+.plot .solution{stroke:var(--coral);stroke-width:4;fill:none}
+.control18,.probes18{display:grid;grid-template-columns:minmax(90px,1fr) 1.65fr;gap:14px;margin:16px 0;align-items:end}
+.control18 label,.probes18 label{font-size:.96rem;font-weight:600}
+.control18 input,.probes18 input{margin:4px 0 0;font-weight:400}
+.level-slider{accent-color:var(--green);padding:0;cursor:pointer}
+.level-value{padding-inline:10px}
+.read18{padding:14px;border-radius:12px;background:var(--mist)}
+.read18 p{margin:0}
+.read18.invalid,.read18 .precision:not(:empty){color:var(--coral);font-weight:600;background:var(--peach);border-radius:8px}
+.read18 .precision:not(:empty){margin-top:8px;padding:10px;font-size:.96rem}
+.level-count{display:flex;gap:8px;align-items:center;font-weight:600;margin:6px 0}
+.root-count{display:inline-block;border-radius:18px;background:var(--ink);color:white;min-width:32px;text-align:center;line-height:2rem}
+.legend18{border-top:1px solid var(--grid)}
+.boundary18{max-width:780px;padding-bottom:12px}
+.probes18{grid-template-columns:repeat(3,1fr);align-items:start}
+.boundary18 button{margin-top:14px}
+.probes18 .result{margin:8px 0 0;font-size:.94rem;padding:10px}
+@media(max-width:720px){
+  article[data-topic="18"] .values{font-size:1.32rem;gap:4px}
+  article[data-topic="18"] .values svg{width:22px}
+  article[data-topic="18"] .options label{flex-basis:6.4rem}
+  .probes18{grid-template-columns:1fr}
+  .control18{gap:10px}
+}
+@media(forced-colors:active){
+  .plot svg{forced-color-adjust:none}
+  .plot{background:white;forced-color-adjust:none}
+}
+.plot.unavailable{display:grid;place-items:center;background:var(--soft)}
+.plot.unavailable::before,.plot.unavailable svg{grid-area:1/1}
+.plot.unavailable::before{content:'Проверь запись уровня';font-weight:600;color:var(--sub);text-align:center}
+.boundary18 .result.warn{background:var(--peach)}
+.roots18{padding-bottom:12px;max-width:780px}
+.roots18 .fields{margin:12px 0 18px;align-items:start}
+.roots18 .fields label{font-weight:600;align-self:start}
+.roots18 .options{display:grid;grid-template-columns:1fr;gap:8px}
+article[data-topic="18"] .roots18 .options span{padding:10px 12px;justify-content:start;line-height:1.4}
+.roots18 .result.warn{margin:0;background:var(--peach)}
+.roots18 button{margin-top:14px}
+.roots18 .result{line-height:1.4;padding:12px 14px;font-size:1rem}
+.roots18 .result p{margin:6px 0 0}
+.ranges18{margin-top:14px;padding-block:8px}
+.ranges18>summary{font-size:1.12rem}
+.ranges18>p,.ranges18>form,.ranges18>details{max-width:760px}
+.range-row{display:grid;grid-template-columns:minmax(210px,1fr) 1.1fr;column-gap:12px;align-items:center;margin-bottom:12px}
+.range-row label{font-size:1rem;font-weight:bold;color:var(--green)}
+.range-row .msg{grid-column:1/-1}
+.range-row .msg:not(:empty){margin:6px 0;background:var(--peach);padding:10px;border-radius:9px}
+.heights18 .choice{margin:15px 0}
+.heights18 button{margin-bottom:12px}
+.heights18 .result{padding:12px;margin:0 0 12px;line-height:1.38}
+.heights18 .result.warn{flex:1 1 100%;background:var(--peach)}
+.range-why,.range-first{border-top:1px solid var(--grid)}
+@media(max-width:660px){
+  .range-row{grid-template-columns:1fr;row-gap:4px}
+  .heights18 .options{display:grid;grid-template-columns:1fr}
+}
+.quick18{display:flex;align-items:center;gap:6px 14px;justify-content:space-between;flex-wrap:wrap;max-width:500px;margin:0 auto;padding:7px 12px;border-radius:10px;background:var(--mist);font-size:.96rem;font-variant-numeric:tabular-nums}
+.quick18.invalid{color:var(--coral);background:var(--peach)}
+.quick-count{white-space:normal}
+.quick-count:not(:empty)::before{content:'Число корней ';}
+.quick-count:empty{display:none}
+.range-row .probe-height{grid-column:1/-1;justify-self:start;margin:0;text-align:left}
+.back18{margin-top:6px}
+article[data-topic="14"] .values{font-size:clamp(1.28rem,2.2vw,1.8rem);gap:8px}
+article[data-topic="14"] .values svg{width:30px}
+article[data-topic="14"] .choices:has(.choice:nth-child(3)){grid-template-columns:repeat(3,1fr)}
+article[data-topic="14"] .switch{margin:0 0 12px}
+article[data-topic="14"] .switch button{padding-inline:6px}
+.facts14{font-size:.96rem;color:var(--sub);font-weight:600;scroll-margin:14px;white-space:pre-wrap}
+.solid14{margin:10px auto;border-radius:14px;max-width:525px;border:1px solid var(--grid);background:white}
+.solid14 svg{width:100%;display:block}
+.solid14 .box-top{fill:#f5f6ee}
+.solid14 .box-side{fill:#f2eee6}
+.solid14 .box-face{fill:#a9e0cd;fill-opacity:.59}
+.solid14 .box-triangle{fill:#ffe1af;fill-opacity:.6}
+.solid14 .box-edge{stroke:#667875;stroke-width:2.3}
+.solid14 .occluded{stroke-dasharray:6 6}
+.solid14 .on-plane{stroke:#007464;stroke-width:3.6}
+.solid14 .space-diagonal{stroke:#9e3a13;stroke-width:4.8}
+.solid14 .chosen-edge{stroke:#6240b4;stroke-width:5;stroke-dasharray:10 6}
+.solid14 .projection-line{stroke:#005d4f;stroke-width:6}
+.solid14 .drop-line{stroke:#5c407b;stroke-width:5;stroke-dasharray:10 5}
+.solid14 .right-angle,.solid14 .plane-angle{stroke:#45214f;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;fill:none}
+.solid14 .box-dot{fill:var(--ink);stroke:white;stroke-width:1.5}
+.solid14 .marked{fill:#6849ad;stroke-width:3}
+.solid14 .target{fill:var(--green);stroke-width:2;r:7}
+.solid14 .corner{font:bold 23px var(--serif);text-anchor:middle;fill:var(--ink);stroke:#fffefa;stroke-width:5px;stroke-linejoin:round;paint-order:stroke fill;pointer-events:none}
+.solid14 .box-hit{fill:transparent;cursor:pointer}
+.solid14 .box-hit:hover{fill:#805aca29;stroke:#805aca;stroke-width:1}
+.key14{display:flex;gap:5px 16px;flex-wrap:wrap;font-size:.92rem;align-items:center}
+.key14 span{display:inline-flex;align-items:center;gap:7px}
+.key14 span:before{content:"";width:22px;border-top:3px solid #9e3a13}
+.key14 .face-key:before{border:1px solid var(--green);background:#c4edde;height:12px}
+.key14 .mine-key:before{border-top:3px dashed #6240b4}
+.key14 .mine-key.shown:before{border-top:4px solid #005d4f}
+.rotate14{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.95rem;font-weight:600;margin:6px 0}
+.rotate14 input{min-height:44px;flex:1 1 120px;width:auto;padding:0;accent-color:var(--green);margin:0;cursor:pointer}
+.vertices14{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(3.7rem,calc((100% - 21px)/4))),1fr));gap:7px}
+.vertices14 button{padding-inline:4px;font:bold 1.22rem var(--serif)}
+article[data-topic="14"] .vertices14 button[aria-pressed=true]{background:#6240a5}
+.answer14,.construction14{background:var(--mist);border-radius:10px;padding:12px;margin:12px 0 4px;font-size:.96rem}
+.answer14.warn,.proof14 .msg:not(:empty){background:var(--peach)}
+.construction14 p{margin:8px 0 0}
+.proof14 form{max-width:760px;padding-bottom:12px}
+.proof14 .choice{margin:14px 0 20px}
+.proof14 .options{display:grid;grid-template-columns:1fr}
+article[data-topic="14"] .proof14 .options span{justify-content:start;text-align:left;padding:10px 14px;line-height:1.38}
+.proof14 .msg:not(:empty){padding:10px 14px;border-radius:10px}
+.proof14 .claims-first{max-width:76ch}
+@media(max-width:980px){
+ article[data-topic="14"] .choices:has(.choice:nth-child(3)){grid-template-columns:1fr}
+}
+@media(max-width:720px){
+ article[data-topic="14"] .values{font-size:1.22rem;gap:5px}
+ article[data-topic="14"] .values svg{width:23px}
+ article[data-topic="14"] .options span{font-size:.875rem}
+ article[data-topic="14"] .question{line-height:1.32}
+ article[data-topic="14"] .switch{gap:5px}
+ article[data-topic="14"] .switch button{font-size:.91rem}
+}
+@media(forced-colors:active){.solid14,.key14 span:before{forced-color-adjust:none}}
+.view14{margin:6px 0 12px;background:var(--peach);padding:9px 12px;border-radius:10px;color:var(--ink)}
+article[data-topic="14"] .choices .options span{text-align:center}
+
+.alt14{margin-top:14px;padding-block:8px}
+.alt14>summary{font-size:1.12rem}
+.alt14>p,.alt14 form,.alt-tabs{max-width:740px}
+.alt14 form{padding-bottom:10px}
+.alt-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alt-tabs button{padding-inline:6px}
+.alt14 fieldset{margin:18px 0}
+.alt14 .options{display:grid;grid-template-columns:repeat(3,1fr)}
+article[data-topic="14"] .alt14 .options span{font-size:1rem;text-align:center}
+article[data-topic="14"] .alt14 [id^="14b"] .options{grid-template-columns:1fr}
+article[data-topic="14"] .alt14 [id^="14b"] .options span{justify-content:start;text-align:left;line-height:1.32;padding:10px 12px}
+.alt14 .msg{background:var(--peach);border-radius:9px;padding:10px 12px;grid-column:1/-1;font-weight:600}
+.alt14 input+.msg,.alt14 fieldset>.msg{margin-top:6px}
+.alt14 .alt-first{border-top:1px solid var(--grid);margin-top:12px}
+.alt14 .result p{margin:6px 0 0}
+.alt14 .alt-math{padding:12px 16px;background:var(--mist);border-radius:12px;margin:14px 0}
+.alt14 .alt-math div+div{margin-top:6px}
+.alt14 .alt-math strong{color:var(--green)}
+.alt14 .single{grid-template-columns:1fr}
+@media(max-width:420px){
+ .alt-tabs button{font-size:.89rem}
+ .alt14 .fields{gap:8px}
+}
+.section14{background:#fff;border:1px solid var(--grid);padding:12px 16px;border-radius:12px;margin:12px 0}
+.section14 svg{width:100%;display:block;max-width:385px;margin:auto}
+.section14 text{text-anchor:middle;fill:#123b39;font:bold 19px var(--serif)}
+.section14 line,.section14 path{fill:none;stroke:#123b39;stroke-linejoin:round;stroke-width:2.5}
+.section14 .bar-main{stroke:#087060;stroke-width:4.5}
+.section14 .bar-copy{stroke:#087060;stroke-width:3;stroke-dasharray:8 5}
+.section14 .angle{stroke:#993b19;stroke-width:2}
+.section14 figcaption{margin:8px auto 0;max-width:56ch;color:var(--sub);font-size:.95rem}
+@media(forced-colors:active){.section14 svg{forced-color-adjust:none;background:white}}
+/* Площади в трапеции */
+article[data-topic="17"] .choices .options span{text-align:center}
+article[data-topic="17"] .switch{display:grid;grid-template-columns:1fr 1fr;margin:0}
+article[data-topic="17"] .switch button{font-size:.93rem;padding:9px 5px}
+article[data-topic="17"] .values{font-size:clamp(1.26rem,2.5vw,1.9rem);gap:6px}
+article[data-topic="17"] .values svg{width:30px}
+.facts17{font-weight:600;color:var(--sub);font-size:.96rem;margin:12px 0 8px;text-align:center}
+.plot17{background:#fff;border:1px solid var(--grid);border-radius:14px;max-width:510px;margin:0 auto;overflow:hidden}
+.plot17 svg{display:block;width:100%}
+.mark17{padding:7px 5px;text-align:center;font-weight:bold;font-size:.89rem;background:var(--peach);color:#702805}
+.back17{margin-top:4px}
+.plot17 svg>*{pointer-events:none}
+.plot17 .piece17{pointer-events:all;fill:#e9f4ed;cursor:pointer}
+.plot17 .piece17:nth-of-type(2n){fill:#e6edf3}
+.plot17 .piece17.given17{fill:#ffdda5}
+.plot17 .piece17.selected17{fill:#92d9c6;stroke:#006351;stroke-width:4;stroke-linejoin:round}
+.plot17 .piece17:hover{stroke:#097363;stroke-width:5}
+.plot17 .guide17{stroke:#91aaa8;stroke-width:1.7;stroke-dasharray:6 6}
+.plot17 .edge17,.plot17 .diagonal17{fill:none;stroke:#143e3b;stroke-width:2.4;stroke-linejoin:round}
+.plot17 .diagonal17{stroke-width:2.2}
+.plot17 .base17{stroke:#006351;stroke-width:5}
+.plot17 .altitude17,.plot17 .right17,.plot17 .parallel17{stroke:#9e3815;stroke-width:3.3;fill:none;stroke-linejoin:round}
+.plot17 .altitude17{stroke-dasharray:8 5}
+.plot17 text{font:bold 24px var(--serif);text-anchor:middle;fill:#123b39;stroke:#fff;stroke-width:3px;paint-order:stroke fill}
+.plot17 .number17{font:bold 23px Arial,sans-serif;fill:#86360e;stroke-width:5}
+.plot17 .origin17{fill:#fff}
+.plot17 [data-name="O"]{font-size:21px}
+.legend17,.slide17{display:flex;gap:5px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.92rem;margin:10px 0 4px}
+.legend17 b{display:inline-block;min-width:2em;text-align:right;font-variant-numeric:tabular-nums}
+.legend17 span:not(:last-child){display:inline-flex;gap:6px;align-items:center}
+.legend17 span:not(:last-child)::before{content:"";width:15px;height:13px;border:1px solid #995728;background:#ffdda5;border-radius:3px}
+.legend17 span:nth-child(2)::before{background:#92d9c6;border-color:#006351}
+.slide17{font-weight:bold;margin:8px 0 2px}
+.slide17 input{accent-color:var(--green);padding:0;min-height:44px;flex:1 1 120px;margin:0;cursor:pointer}
+.moves17,.parts17{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.parts17,.measure17 dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(3.45rem,calc((100% - 18px)/4))),1fr))}
+.moves17 button,.parts17 button{padding:8px 3px}
+.ask17{font-weight:bold;margin:15px 0 10px}
+.answer17,.measure17{border-radius:12px;padding:12px 14px;background:var(--mist);margin:12px 0 3px;font-size:.96rem}
+.answer17.warn,.argument17 .msg:not(:empty){background:var(--peach)}
+
+.measure17 dl{display:grid;gap:6px;margin:12px 0}
+.measure17 dl>div{padding:7px 3px;text-align:center;background:white;border-radius:8px}
+.measure17 dl>div:last-child{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px}
+.measure17 dd{font-weight:bold;font-variant-numeric:tabular-nums;margin:0}
+.measure17 p:last-child{margin-bottom:0}
+.argument17{max-width:760px;padding-bottom:10px}
+.argument17 .fields label{font-weight:600}
+.argument17 .choice{margin:18px 0}
+.argument17 .options{display:grid;grid-template-columns:1fr}
+article[data-topic="17"] .argument17 .options span{font-size:1rem;text-align:left;justify-content:start;line-height:1.36;padding:10px 13px}
+.argument17 .msg:not(:empty){padding:9px 12px;border-radius:9px}
+.argument17 input+.msg{margin-top:7px}
+.history17{margin-top:8px}
+@media(max-width:720px){
+ article[data-topic="17"] .question{line-height:1.3}
+ article[data-topic="17"] .switch button{font-size:.85rem}
+ article[data-topic="17"] .choices .options span{font-size:.88rem}
+ .legend17{gap:5px 8px;font-size:.875rem}
+}
+@media(forced-colors:active){.plot17,.legend17 span::before{forced-color-adjust:none}}
+
+@media(max-height:360px){
+ .measure17{padding-block:8px;line-height:1.3}
+ .measure17 dl,.measure17 p{margin-block:6px}
+ .measure17 dl>div{padding-block:4px}
+}
+
+.jump-predict{background:#fffefa;color:var(--ink);border:1px solid transparent;margin-left:auto;padding:8px 12px}
+.mast .jump-predict:not([hidden])+.plain{margin-left:6px}
+.choice .notice{margin:0 0 8px;line-height:1.32}
+.choices input[aria-invalid=true]+span{border-color:var(--coral)}
+.choices input[aria-invalid=true]:focus+span{outline:3px solid var(--coral);outline-offset:2px}
+.answers .result.caution{background:var(--peach)}
+.answers .result.caution strong{color:var(--coral)}
+.compare-first{margin-top:4px}
+.revision{padding:16px 20px 19px;border:1px solid var(--grid);background:var(--paper);border-radius:14px}
+.revision .question-now{font-weight:bold}
+.revision .diff{border-left:3px solid var(--green);padding-left:14px}
+.revision .note{margin:0 0 12px}
+@media(max-width:540px){
+  .mast:has(.jump-predict:not([hidden])) .logo{font-size:0;gap:0}
+  .jump-predict{font-size:.9rem;padding-inline:8px}
+  .revision,.record>div{padding:12px}
+}
+@media screen and (min-width:580px) and (max-width:860px){
+  nav{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding-block:8px}
+  nav button:nth-child(n){min-width:0;margin:0;padding-inline:1px;font-size:.88rem}
+}
+@media screen and (max-height:460px){
+  .mast{min-height:52px;padding-block:3px}
+  .mast .grade{display:none}
+  .answers .result{padding:10px 12px;line-height:1.36}
+  .answers .result p{margin:6px 0 0}
+  .model-report{margin-block:8px;padding-block:10px}
+}
+</style>
+</head>
+<body>
+<header><div class="shell mast">
+  <span class="logo"><svg width="37" height="32" aria-hidden="true" viewBox="0 0 42 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"><path d="M2 32 12 4 22 32Z"/><path stroke="#f2bc79" d="M14 32 29 4 40 32Z"/></svg>MathExam</span>
+  <span class="series">Что изменится?</span><span class="grade">10–11 классы</span>
+  <button class="jump-predict" hidden>К прогнозу <span aria-hidden="true">↓</span></button>
+  <button class="plain" id="restart">Для новой группы</button>
+</div></header>
+<noscript>Для интерактивного опыта нужен JavaScript. Можно использовать файл «Листы.pdf».</noscript>
+<main class="shell">
+<nav aria-label="Выбор опыта" id="nav"></nav>
+<section id="tasks" aria-label="Опыты"></section>
+<footer>Работает без сети. Ответы и открытые разборы остаются в этой вкладке до перезагрузки. Перед передачей устройства нажми «Для новой группы».<br>Авторские учебные опыты MathExam. Номера обозначают темы занятий.</footer>
+</main>
+<dialog id="resetDialog" aria-labelledby="resetTitle"><form method="dialog">
+  <h2 id="resetTitle">Начать заново?</h2><p id="resetText"></p>
+  <div class="row"><button value="cancel" autofocus>Отмена</button><button class="primary" value="reset">Очистить</button></div>
+</form></dialog>
+<section id="sheet" hidden></section>
+<script>
+'use strict';
+const topics=[{"id": "19a", "title": "Сумма на единицу меньше", "question": "На столе 12 карточек с числами от 1 до 12, по одной с каждым числом. Сначала нельзя брать две карточки с суммой 14. Затем вместо 14 запрещена сумма 13. Для каждого правила найди максимум карточек и число разных наборов такого размера. Порядок выбора не важен. Докажи оба ответа.", "prompt": "Как, по твоему прогнозу, изменятся размер наибольшего набора и число таких наборов? Почему?", "hints": ["Какую другую карточку нельзя взять вместе с карточкой x? Проверь, всегда ли такая карточка есть на столе.", "Выпиши все запрещённые пары для каждого правила. Что можно взять из каждой пары и что делать с карточками, оставшимися без пары?"], "proof": ["При сумме 14 карточке x может помешать только другая карточка с числом 14 − x. Получаем пары (2, 12), (3, 11), (4, 10), (5, 9), (6, 8). Для 1 нет карточки 13, а для 7 нужна ещё одна семёрка.", "Из каждой пары можно взять не более одной карточки. Вместе с 1 и 7 получится не более 5 + 2 = 7. Взять все числа от 1 до 7 можно, ведь даже 6 + 7 \u003c 14. Максимум равен 7.", "Для семи карточек обязательны 1, 7 и ровно одна карточка из каждой пары. Выборы независимы, так как все запрещённые пары перечислены и не пересекаются. По набору видно, что выбрано в каждой паре. Получаем ровно 2⁵ = 32 набора.", "При сумме 13 каждая карточка x имеет ровно одного напарника 13 − x. Это пары (1, 12), (2, 11), (3, 10), (4, 9), (5, 8), (6, 7). Значит, больше шести карточек взять нельзя. Числа от 1 до 6 дают допустимый набор, поэтому максимум равен 6.", "Теперь любой наибольший набор получается выбором одной карточки из каждой из шести пар. Любой такой выбор годится, а смена выбора хотя бы в одной паре меняет набор. Всего 2⁶ = 64 набора. Размер уменьшился на одну карточку, а число наборов удвоилось."], "misconception": "«При запрете суммы 14 брать семёрку нельзя, ведь 7 + 7 = 14». Чтобы нарушить правило, нужны две разные карточки, а семёрка только одна.", "transfer": "Какие карточки входят в каждый наибольший набор при первом правиле? А при втором?", "criterion": "При сумме 14 обязательны только 1 и 7. При сумме 13 обязательных карточек нет. Любую карточку из пары можно заменить её напарником, сохранив допустимость и размер набора."}, {"id": "19b", "title": "Шаг между карточками", "question": "На столе 12 карточек с числами от 1 до 12, по одной с каждым числом. Сначала нельзя брать два числа, отличающиеся ровно на 2. Затем вместо 2 запрещена разность 3. Для каждого правила найди максимум карточек и число разных наборов такого размера. Порядок выбора не важен. Докажи оба ответа.", "prompt": "Как изменится каждый из двух ответов при смене шага? На чём основан твой прогноз?", "hints": ["Начни с 1 и выпиши числа с запрещённым шагом до конца. Начни новый ряд с наименьшего оставшегося числа. Где находятся карточки, которые нельзя брать вместе?", "Разбей каждый ряд на пары соседних мест без перекрытий. Если взять правую карточку одной пары и левую следующей, какой будет их разность?"], "proof": ["При шаге 2 ряды таковы — (1, 3, 5, 7, 9, 11) и (2, 4, 6, 8, 10, 12). При шаге 3 получаем (1, 4, 7, 10), (2, 5, 8, 11) и (3, 6, 9, 12). Числа с запрещённой разностью имеют одинаковый остаток при делении на шаг. Поэтому запрещены ровно соседи внутри одного ряда.", "Разобьём каждый ряд слева направо на пары соседних мест. При обоих правилах всего шесть пар. Из каждой можно взять не более одной карточки, значит, максимум не выше 6. Взяв левую карточку каждой пары, получим шесть карточек без соседей в рядах. В обоих случаях максимум равен 6.", "Для шести карточек нужна одна из каждой пары. Обозначим выбор левой через Л, правой через П. Внутри ряда нельзя писать ПЛ подряд, ведь тогда выбраны соседи на границе пар. Других запретов между парами нет. Значит, все Л идут перед всеми П. Можно выбрать и только Л или только П.", "При шаге 2 в ряду три пары. Подходят ровно ЛЛЛ, ЛЛП, ЛПП, ППП. К каждой записи для первого ряда подходит любая для второго. Итого 4 · 4 = 16 наборов.", "При шаге 3 в каждом из трёх рядов две пары. Подходят ЛЛ, ЛП, ПП. Ряды независимы, получаем 3 · 3 · 3 = 27 наборов. В обоих подсчётах записи определяют набор и однозначно восстанавливаются по нему, поэтому нет ни пропусков, ни повторов."], "misconception": "«В каждой из шести пар два варианта, значит, всегда 64 набора». При шаге 3 в парах (1, 4) и (7, 10) нельзя одновременно выбрать 4 и 7. Выборы в соседних парах зависят друг от друга.", "transfer": "Можно ли собрать набор, который останется наибольшим при смене шага без единой замены? Единственный ли он?", "criterion": "Подходит набор 1, 2, 6, 7, 11, 12. Разности в нём равны 1 или не меньше 4. Для единственности разбей числа на группы 1–5, 6–10 и 11–12. Если бы из пяти последовательных чисел удалось взять три, оба промежутка между ними были бы равны 1. Иначе один из них был бы не меньше 4 и крайние отличались бы как минимум на 5. Но при двух промежутках по 1 разность крайних равна 2, что запрещено. Значит, для шести карточек нужны две из каждой группы. Обязательные 11 и 12 исключают 8, 9, 10. Остаются 6 и 7, которые исключают 3, 4, 5. В первой группе остаются 1 и 2."}, {"id": "18a", "title": "Включаем левый конец", "question": "Рассмотри уравнение (x − 4)² + 3 = a сначала на (1; 6], затем на [1; 6]. Для каждого промежутка укажи число корней при a = 7 и найди все действительные a, при которых есть ровно два различных корня. Обоснуй обе границы ответа.", "prompt": "Изменится ли число корней при a = 7? А множество всех a, дающих два корня? Объясни свой прогноз.", "hints": ["Выпиши решения при a = 7 на всей числовой прямой. Как проверить каждое из них в обоих опытах?", "На каком расстоянии от оси симметрии параболы лежит каждый конец промежутка? Какие расстояния от этой оси допустимы сразу с обеих сторон?"], "proof": ["При a = 7 имеем (x − 4)² = 4, откуда x = 2 или x = 6. Оба корня подходят в каждом опыте, так как правый конец включён. Итак, в обоих случаях по два корня.", "При a \u003c 3 квадрат должен быть отрицательным, что невозможно. При a = 3 прямая y = a касается параболы в вершине. Получается один корень x = 4.", "При a > 3 положим t = √(a − 3). Все решения имеют вид 4 − t и 4 + t, причём t > 0. Левый корень принадлежит (1; 6] тогда и только тогда, когда t \u003c 3, а отрезку [1; 6] — когда t ≤ 3. Правый корень подходит в обоих опытах тогда и только тогда, когда t ≤ 2.", "Чтобы подошли оба корня, необходимо t ≤ 2. Этого и достаточно при t > 0, ведь тогда левый корень не меньше 2. Условие 0 \u003c t ≤ 2 равносильно 3 \u003c a ≤ 7. И до, и после изменения получаем a ∈ (3; 7].", "При 7 \u003c a \u003c 12 остаётся только левый корень. При a = 12 решения на прямой — 1 и 7. Сначала не подходит ни одно, а после изменения подходит только 1. При a > 12 оба корня вне отрезка [1; 6]."], "misconception": "«Раз ответ тот же, число корней нигде не изменилось». Проверь уровень a = 12. Дополнительный корень появился, но стал первым, а для ответа нужны два.", "transfer": "Если вместо двух корней требовать ровно один, какие уровни подойдут до и после изменения?", "criterion": "В обоих опытах подходит касание при a = 3. Выше вершины ровно один корень остаётся при 7 \u003c a \u003c 12 в первом опыте и при 7 \u003c a ≤ 12 во втором. Уровень 7 исключён, так как оба корня допустимы."}, {"id": "18b", "title": "Включаем правый конец", "question": "Рассмотри уравнение (x − 3)² + 2 = a сначала на [0; 5), затем на [0; 5]. Для каждого промежутка найди все действительные a, при которых есть ровно один корень. Отдельно укажи уровень касания прямой y = a с параболой и остальные подходящие a. Докажи полноту ответа.", "prompt": "Изменится ли уровень касания? А множество всех a, дающих один корень? Почему ты так думаешь?", "hints": ["Что задаёт число a на рисунке? Где расположена вершина параболы относительно концов каждого промежутка?", "Раздели график в вершине. Выпиши высоты, которых достигает каждая часть. Как учесть вершину ровно один раз?"], "proof": ["При a \u003c 2 решений нет, поскольку (x − 3)² ≥ 0. При a = 2 прямая y = 2 касается параболы в вершине (3; 2). Корень x = 3 единственный и входит в оба промежутка.", "На [0; 3] расстояние от x до 3 непрерывно убывает от 3 до 0. Поэтому функция непрерывно и строго убывает от 11 до 2. Каждый уровень из [2; 11] даёт здесь ровно один корень.", "Вершина уже учтена слева. Справа от неё функция непрерывно и строго возрастает. При 3 \u003c x \u003c 5 она принимает каждое значение из (2; 6) ровно раз. Включив x = 5, добавляем только высоту 6 на правой ветви.", "При 2 \u003c a \u003c 6 в каждом опыте есть два корня, по одному на каждой ветви. При a = 6 получаем x = 1 и x = 5. На [0; 5) подходит только 1, а на [0; 5] подходят оба корня.", "При 6 \u003c a ≤ 11 остаётся только левый корень. При a = 11 это разрешённый конец x = 0, а второе решение x = 6 лежит за правой границей. Выше 11 подходящих корней нет.", "Итак, уровень касания в обоих опытах равен 2. Остальные подходящие значения a образуют промежуток [6; 11] до изменения и (6; 11] после него."], "misconception": "«На [0; 5) при a = 6 есть только один корень, значит, это касание». Уравнение имеет ещё один корень x = 5. Его исключило условие на x. При касании же на всей прямой был бы только один корень.", "transfer": "Как доказать, что при включении правого конца из ответа мог исчезнуть только один уровень, не перебирая значения a?", "criterion": "Из всех точек параболы добавлена только (5; 6). Лишь горизонталь y = 6 проходит через неё. На этой высоте уже был корень x = 1, поэтому с появлением второго корня уровень 6 перестал подходить."}, {"id": "14a", "title": "Меняем грань", "question": "В прямоугольном параллелепипеде ABCDA₁B₁C₁D₁ даны AB = 12, BC = 15, AA₁ = 16. Спроектируй AC₁ ортогонально сначала на плоскость DCC₁D₁, затем на плоскость ABB₁A₁. В каждом случае покажи проекции обоих концов, обоснуй построение и найди длину проекции. Назови угол между AC₁ и плоскостью, укажи его вершину и найди синус.", "prompt": "При смене грани останется ли проекцией тот же отрезок? Что будет с длиной проекции и синусом угла? Объясни прогноз.", "hints": ["Где относительно выбранной плоскости находится каждый конец диагонали? Проверь это для обеих граней.", "Какие прямые в плоскости помогут доказать перпендикулярность к ней? Какие лучи образуют искомый угол?"], "proof": ["На первой грани прямые DC и DD₁ пересекаются в D. Ребро AD перпендикулярно обеим, так как грани прямоугольные. Значит, AD ⟂ (DCC₁D₁). Поэтому A переходит в D, а C₁ остаётся на месте. Проекция есть DC₁.", "В прямоугольнике DCC₁D₁ имеем DC = AB и CC₁ = AA₁, поэтому DC₁ = √(12² + 16²) = 20. Так как AD ⟂ DC₁ и AD = BC = 15, получаем AC₁ = √(15² + 20²) = 25.", "Искомый угол — острый угол между AC₁ и его проекцией DC₁. Это ∠AC₁D с вершиной C₁. Против него лежит AD, поэтому sin ∠AC₁D = AD/AC₁ = 15/25 = 3/5.", "На второй грани B₁A₁ и B₁B пересекаются в B₁. По свойству прямоугольных граней C₁B₁ перпендикулярно обеим прямым, значит, и плоскости ABB₁A₁. Теперь A остаётся на месте, а C₁ переходит в B₁. Проекция есть AB₁.", "В прямоугольнике ABB₁A₁ получаем AB₁ = √(12² + 16²) = 20. Так как C₁B₁ ⟂ AB₁, угол с плоскостью равен ∠C₁AB₁ с вершиной A. Против него лежит B₁C₁, равный по длине BC. Итак, sin ∠C₁AB₁ = 15/25 = 3/5. Отрезки проекций разные, длины и синусы совпали."], "misconception": "«Синус равен 20/25». Катет длины 20 прилежит к углу с плоскостью. Его отношение к гипотенузе даёт косинус этого угла. Покажи противоположный катет в каждом случае.", "transfer": "Как доказать равенство углов с двумя плоскостями без вычислений?", "criterion": "Прямоугольные треугольники ADC₁ и C₁B₁A равны по общей гипотенузе AC₁ и равным катетам AD и C₁B₁. Против этих катетов лежат искомые углы."}, {"id": "14b", "title": "Меняем заданную длину ребра", "question": "В прямоугольном параллелепипеде ABCDA₁B₁C₁D₁ даны AB = 9 и AA₁ = 12. Синус угла между AC₁ и плоскостью ABB₁A₁ равен 8/17. Во втором опыте замени в условии только AB = 9 на AB = 16. В каждом случае обоснуй построение ортогональной проекции AC₁ на эту плоскость. Найди длину проекции и длину BC. Докажи единственность и проверь оба ответа подстановкой.", "prompt": "Изменится ли длина проекции? А длина BC? Объясни, на чём основан прогноз.", "hints": ["Куда проектируется каждый конец диагонали? Какие отрезки на чертеже позволяют это доказать?", "В каком треугольнике виден заданный угол? Как связать два его катета, если известен синус?"], "proof": ["Прямые B₁A₁ и B₁B грани ABB₁A₁ пересекаются в B₁. Ребро C₁B₁ перпендикулярно обеим по свойству прямоугольных граней. Значит, C₁B₁ ⟂ (ABB₁A₁). Точка A остаётся на месте, C₁ переходит в B₁. Проекция есть AB₁.", "Пусть p = AB₁. В прямоугольнике ABB₁A₁ сторона BB₁ равна 12. При AB = 9 получаем p = √(9² + 12²) = 15, при AB = 16 получаем p = √(16² + 12²) = 20.", "Так как B₁C₁ ⟂ AB₁, треугольник AB₁C₁ прямоугольный. Угол с плоскостью α = ∠C₁AB₁ острый. Против него лежит катет B₁C₁. Отрезки B₁C₁ и BC разные, но как противоположные стороны прямоугольника они имеют одну длину x.", "Имеем sin α = x/AC₁ = 8/17. Поскольку α острый, cos α = p/AC₁ = √(1 − (8/17)²) = 15/17. Делим синус на косинус и получаем x/p = 8/15. При каждом p возможна лишь одна длина x. Сначала x = 15 · 8/15 = 8, затем x = 20 · 8/15 = 32/3.", "Проверим существование. Оба набора положительных длин задают прямоугольные параллелепипеды. В первом AC₁ = √(15² + 8²) = 17, синус равен 8/17. Во втором AC₁ = √(20² + (32/3)²) = 68/3, синус равен (32/3)/(68/3) = 8/17. Оба ответа подходят."], "misconception": "«Из синуса 8/17 сразу видно, что BC = 8». Дробь задаёт отношение длин. Если при p = 20 взять x = 8, то x/p = 2/5 вместо необходимых 8/15.", "transfer": "Подобны ли эти параллелепипеды при соответствии одноимённых рёбер? А если убрать обозначения?", "criterion": "При тех же метках высоты равны, а длины AB различны. Если снять метки, увеличение в 4/3 раза переводит размеры 8, 9, 12 в 32/3, 12, 16. Достаточно повернуть увеличенный параллелепипед."}, {"id": "17a", "title": "Где задана площадь 75?", "question": "В трапеции ABCD основания AB и CD параллельны, AB : CD = 3 : 5. Диагонали AC и BD пересекаются в точке O. В первом случае площадь BCO равна 75. Во втором та же площадь 75 задана для ABO вместо BCO. В каждом случае найди площади CDO и всей трапеции. Обоснуй сравнение площадей.", "prompt": "Как изменится площадь CDO? А площадь трапеции? Объясни свой прогноз.", "hints": ["Какие треугольники с вершиной O подобны? Каким сторонам соответствуют основания трапеции?", "На какие два треугольника отрезок CO делит BCD? Найди их общую высоту и сравни основания. Повтори для AO в треугольнике ABD."], "proof": ["Углы AOB и COD равны как вертикальные, а углы BAO и DCO равны как накрест лежащие при AB ∥ CD. Треугольники ABO и CDO подобны по двум углам. Значит, AO/OC = BO/OD = AB/CD = 3/5. Площади подобных треугольников относятся как квадраты длин соответствующих сторон. Запишем S(ABO) = 9t и S(CDO) = 25t, где t > 0.", "У BCO и CDO общая высота из C к прямой BD. Значит, S(BCO)/S(CDO) = BO/OD = 3/5, откуда S(BCO) = 15t. У ABO и DAO общая высота из A к BD. Поэтому S(ABO)/S(DAO) = BO/OD = 3/5 и S(DAO) = 15t.", "Диагонали делят трапецию на эти четыре треугольника. В сумме получаем (9 + 15 + 25 + 15)t = 64t.", "Сначала 15t = 75, откуда t = 5. Тогда S(CDO) = 125, площадь всей трапеции равна 320. После изменения 9t = 75, откуда t = 25/3. Теперь S(CDO) = 75 · (5/3)² = 625/3, площадь трапеции равна 1600/3.", "В каждом случае значение t единственно. Построим трапецию с основаниями 15 и 25 и высотой h. Её площадь (15 + 25)h/2 = 20h. Для h = 16 она равна 320, для h = 80/3 равна 1600/3. По доказанному отношению частей в первом случае S(BCO) = 75, во втором S(ABO) = 75."], "misconception": "«В обоих случаях ответ 75 · 5/3 = 125». Во втором случае это площадь BCO. У BCO и ABO общая высота из B к AC. Почему для CDO и ABO нужен другой множитель?", "transfer": "Что произойдёт с четырьмя площадями, если сдвинуть всё основание AB вдоль его прямой, оставив CD на месте?", "criterion": "Длины оснований и высота сохраняются, значит, сохраняется вся площадь 64t. Отношение частей по-прежнему равно 9 : 15 : 25 : 15. Поэтому t и каждая из четырёх площадей остаются прежними."}, {"id": "17b", "title": "Меняем площадь ABO", "question": "В трапеции ABCD основания AB и CD параллельны, AB \u003c CD. Диагонали AC и BD пересекаются в точке O. Площади ABO и CDO равны 49 и 121 соответственно. Во втором случае замени только 49 на 36. В каждом случае найди площади DAO и всей трапеции. Докажи, что данных достаточно.", "prompt": "Как изменится площадь DAO? А площадь трапеции? На чём основан прогноз?", "hints": ["Как восстановить отношение длин по площадям подобных треугольников? Обоснуй подобие.", "Укажи основания на BD у двух частей, на которые AO делит треугольник ABD. Повтори для CO в треугольнике BCD."], "proof": ["Пусть S(ABO) = m², где m > 0. Тогда сначала m = 7, затем m = 6. В обоих случаях S(CDO) = 11². Углы AOB и COD вертикальные, углы ABO и CDO равны как накрест лежащие при AB ∥ CD. Треугольники ABO и CDO подобны по двум углам.", "Отношение площадей подобных треугольников равно квадрату отношения соответствующих сторон. Значит, (BO/OD)² = m²/11². Длины положительны, поэтому BO/OD = AB/CD = m/11.", "У ABO и DAO общая высота из A к BD. Отсюда S(ABO)/S(DAO) = BO/OD = m/11 и S(DAO) = 11m. У BCO и CDO общая высота из C к BD, поэтому S(BCO)/S(CDO) = m/11 и S(BCO) = 11m.", "Сумма четырёх площадей равна m² + 22m + 121 = (m + 11)². При m = 7 получаем S(DAO) = 77 и площадь трапеции 324. При m = 6 получаем S(DAO) = 66 и площадь трапеции 289.", "Итак, площади определены однозначно. Возьмём AB = 2m, CD = 22 и высоту m + 11. Тогда AB \u003c CD. По формуле площади трапеции получаем (2m + 22)(m + 11)/2 = (m + 11)². При AB/CD = m/11 по тем же сравнениям площади ABO, BCO, CDO и DAO относятся как m² : 11m : 121 : 11m. Сумма этих чисел равна площади трапеции, поэтому S(ABO) = m² и S(CDO) = 121."], "misconception": "«Умножу 77 на 36/49». Множитель 36/49 относится к площади ABO. Для DAO множитель равен 66/77 = 6/7. Где в доказательстве отношение длин возводится в квадрат, а где используется один раз?", "transfer": "Сохранятся ли площади при сдвиге AB вдоль его прямой, если CD неподвижно? Следует ли из равенства площадей DAO и BCO, что AD = BC?", "criterion": "Длины оснований и высота сохраняются. Сохраняются сумма и отношение четырёх площадей, значит, и сами площади. Сдвинем AB так, чтобы AD стало высотой. Тогда BC — гипотенуза прямоугольного треугольника с катетами AD и CD − AB, поэтому BC > AD."}];
+// Модуль опыта задаёт подписи, точные ключи, диагностику и собственную модель.
+// Ученический ввод никогда не вставляется в HTML.
+const models = Object.create(null);
+const $ = (el, query) => el.querySelector(query);
+const $$ = (el, query) => [...el.querySelectorAll(query)];
+const codeOf = id => id.slice(0,2)+(id.endsWith('a')?'А':'Б');
+const el = (tag, cls, value) => {
+  const x = document.createElement(tag);
+  if(cls) x.className=cls;
+  if(value!==undefined) x.textContent=value;
+  return x;
+};
+function focusHere(node) {
+  node.focus({preventScroll:true});
+  function reveal(){
+    if(document.activeElement!==node)return;
+    const target=node.type==='radio'?node.nextElementSibling:node;
+    const rect=target.getBoundingClientRect();
+    if(rect.top<8 || rect.bottom>innerHeight-8){
+      target.scrollIntoView({block:rect.height>innerHeight-16?'start':'center',behavior:'instant'});
+    }
+  }
+  reveal();
+  // Firefox may restore the caret scroll position after an implicit submission.
+  requestAnimationFrame(reveal);
+}
+// Ограничение проверяем после ввода. maxlength отрезал значимый хвост при вставке.
+const numberLimit=45;
+function longEntry(limit){
+  return 'В записи больше '+limit+' знаков. Сократи её без округления и проверь снова. Ввод сохранён в поле целиком.';
+}
+function rational(v,limit=numberLimit) {
+  v=v.trim().replace(/−/g,'-').replace(',','.');
+  if(v.length>limit) return null;
+  let m=v.match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
+  if(m) return BigInt(m[2])===0n?null:[BigInt(m[1]),BigInt(m[2])];
+  m=v.match(/^([+-]?)(\d*)(?:\.(\d+))?$/);
+  if(!m || (!m[2]&&!m[3])) return null;
+  return [BigInt(m[1]+m[2]+(m[3]||'')),10n**BigInt((m[3]||'').length)];
+}
+function equalValue(v,key) {
+  const q=rational(String(key)), p=rational(v);
+  return !!(q&&p&&p[0]*q[1]===p[1]*q[0]);
+}
+function stepHeading(k,title){return '<h2><span class="k">'+k+'</span>'+title+'</h2>'}
+function swapText(root, s, warn=false) {
+  root.textContent=s;
+  root.classList.toggle('warn',warn);
+}
+
+// После первой полной попытки. Текст записи ученика не оценивается автоматически.
+const reviewQuestion={
+  '19a':'Как ты убедился, что каждый наибольший набор посчитан ровно один раз?',
+  '19b':'Какой вывод относится к твоему набору, а какой — ко всем возможным наборам?',
+  '18a':'Что твой расчёт доказывает для одного уровня? Что доказано для остальных?',
+  '18b':'Как ты решал, включать ли каждую из границ в ответ?',
+  '14a':'Как проверить, что выбран именно тот отрезок, даже если его длина подошла?',
+  '14b':'Как ты проверил результат по исходным данным? Почему других решений нет?',
+  '17a':'Какие две площади ты сравниваешь в каждой строке? Почему выбран такой множитель?',
+  '17b':'Какие свойства следуют из данных? Какие могли зависеть от рисунка?'
+};
+
+function conflicts(nums,rule,amount){
+  const n=[...nums].sort((a,b)=>a-b);
+  return n.flatMap((x,i)=>n.slice(i+1).filter(y=>rule==='sum'?x+y===amount:y-x===amount).map(y=>[x,y]));
+}
+function makeDeck(container,count,update,initial=[]){
+  const selected=new Set(initial);
+  const buttons=Array.from({length:count},(_,i)=>{
+    const b=el('button','card',String(i+1));
+    b.type='button';
+    b.setAttribute('aria-label','Карточка '+(i+1));
+    b.addEventListener('click',()=>{
+      if(selected.has(i+1)) selected.delete(i+1); else selected.add(i+1);
+      paint();
+    });
+    container.append(b);
+    return b;
+  });
+  function paint(){
+    const bad=update(selected);
+    buttons.forEach((b,i)=>{
+      b.setAttribute('aria-pressed',String(selected.has(i+1)));
+      b.classList.toggle('bad',bad.has(i+1));
+    });
+  }
+  paint();
+  return {paint,clear(){selected.clear();paint()},reset(){selected.clear();initial.forEach(x=>selected.add(x));paint()}};
+}
+function experiment19(node, spec, log) {
+  node.innerHTML='<div class="switch" role="group" aria-label="Действующий запрет"></div>'+
+    '<p class="note">Выбери карточки и смени правило. Набор останется на столе.</p>'+
+    '<div class="deck"></div><div role="status" class="reads"></div>'+
+    '<div class="row"><button class="empty">Снять все</button><button class="both" aria-pressed="false">Сравнить оба правила</button></div>';
+  const change=$(node,'.switch'), output=$(node,'.reads'), both=$(node,'.both');
+  let active=0, compare=false, values=[];
+  const switches=spec.captions.map((word,i)=>{
+    const b=el('button','',word);
+    b.addEventListener('click',()=>{active=i;deck.paint()});
+    change.append(b);
+    return b;
+  });
+  function update(selected){
+    values=[...selected].sort((a,b)=>a-b);
+    switches.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+    const invalid=new Set();
+    output.replaceChildren(el('strong','count','Выбрано '+selected.size+' из 12'));
+    spec.limits.forEach((limit,i)=>{
+      if(!compare&&i!==active) return;
+      const pairs=conflicts(selected,spec.rule,limit);
+      const eq=pairs.map(([x,y])=>spec.rule==='sum'?x+' + '+y+' = '+limit:y+' − '+x+' = '+limit);
+      const s=!selected.size?'стол пуст. Выбери карточки.':
+        pairs.length?'нарушен запрет. '+eq.join(', ')+'.':'набор допустим. Можно ли взять больше?';
+      output.append(el('div',pairs.length?'alarm':'',spec.captions[i]+' — '+s));
+      if(i===active) pairs.flat().forEach(x=>invalid.add(x));
+    });
+    if(compare)output.append(el('small','note','На карточках отмечены нарушения выбранного правила.'));
+    node.dispatchEvent(new Event('modelchange'));
+    return invalid;
+  }
+  const deck=makeDeck($(node,'.deck'),12,update);
+  $(node,'.empty').onclick=()=>deck.clear();
+  both.onclick=()=>{
+    compare=!compare;both.setAttribute('aria-pressed',String(compare));
+    both.textContent=compare?'Показать одно правило':'Сравнить оба правила';
+    deck.paint();
+  };
+  return {snapshot(){
+    const current=desk19(values,spec,active,compare);
+    if(current.caution)current.headline=' Проверь пример на столе.';
+    if(compare&&values.length){
+      // Другой запрет может нарушаться намеренно. Сохраняем наблюдение без оценки.
+      const second=1-active;
+      const conflict=conflicts(values,spec.rule,spec.limits[second])[0];
+      const comparison=' Для другого правила («'+spec.captions[second]+'») '+
+        (conflict?'есть конфликт — '+conflict.join(' и ')+'.':'этот набор допустим.');
+      current.description+=comparison;
+      current.advice+=comparison;
+    }
+    return current;
+  }};
+}
+// This classifies only the observed selection. It never judges a written proof.
+function desk19(values,spec,active,compare){
+  const amount=spec.limits[active], caption=spec.captions[active];
+  const selected=new Set(values);
+  const invalid=conflicts(selected,spec.rule,amount);
+  const prefix=caption+'. ';
+  const desk='Выбран запрет «'+caption+'». '+(compare?'Показаны оба правила. ':'');
+  if(!values.length) return {kind:'empty',description:desk+'Карточек на столе нет.',
+    advice:prefix+'Стол пуст. Приведи пример на бумаге или собери его здесь.'};
+  const listing=desk+'Карточки '+values.join(', ')+'. ';
+  if(invalid.length){
+    const [x,y]=invalid[0];
+    const pair=x+' и '+y+' нарушают запрет.';
+    return {kind:'conflict',description:listing+pair,advice:prefix+pair+' Если ты приводишь этот набор как пример, измени его.',caution:true};
+  }
+  const canAdd=Array.from({length:12},(_,i)=>i+1).some(n=>!selected.has(n)&&!conflicts([...selected,n],spec.rule,amount).length);
+  const text=listing+'Набор допустим. ';
+  if(canAdd)return {kind:'open',description:text+'Можно добавить карточку.',advice:prefix+'К выбранным карточкам можно добавить ещё одну. Какую?',caution:true};
+  if(selected.size<spec.answers[active][0])return {kind:'stuck',description:text+'Ещё одну карточку добавить нельзя.',
+    advice:prefix+'Сюда ничего не добавить. Что это доказывает про другие наборы? Попробуй изменить выбор.',caution:true};
+  return {kind:'attained',description:text+'Ещё одну карточку добавить нельзя.',
+    advice:prefix+'Пример нужного размера есть. Теперь объясни, почему больше взять нельзя и как учтены все способы.'};
+}
+function practice19(block,log){
+  const start=[3,4,9,10];
+  block.innerHTML=`
+    <summary>Проверь довод «Больше ничего не добавить»</summary>
+    <p class="case-copy">Запрещена разность 2. «Я выбрал 3, 4, 9 и 10. Ничего добавить нельзя. Значит, больше четырёх карточек взять невозможно».</p>
+    <p>Что здесь уже проверено? Исследуй оставшиеся карточки. Затем попробуй изменить сам набор.</p>
+    <div class="deck" role="group" aria-label="Отдельная проба с разностью 2"></div>
+    <div class="reads" role="status"></div>
+    <div class="row"><button type="button" class="again">Вернуть исходные четыре</button></div>
+    <details class="blocked"><summary>Можно ли добавить карточку к исходным четырём?</summary>
+      <p>Карточка 3 исключает 1 и 5, карточка 4 исключает 2 и 6. Из-за 9 нельзя взять 7 и 11, из-за 10 нельзя взять 8 и 12. Перечислены все восемь оставшихся карточек.</p>
+    </details>
+    <details class="exchange"><summary>Разобрать замену</summary>
+      <p>Убери 3 и возьми 1 и 5. Получится 1, 4, 5, 9, 10. Ни одна пара не отличается на 2. Уже пяти карточек достаточно, чтобы опровергнуть вывод о четырёх.</p>
+      <p>Если теперь заменить 4 на 2 и 6, получится 1, 2, 5, 6, 9, 10. Чтобы доказать, что это максимум, осталось исключить все наборы большего размера.</p>
+    </details>
+    <p class="note">Эта проба не меняет основной стол.</p>`;
+  const reads=$(block,'.reads');
+  const deck=makeDeck($(block,'.deck'),12,selected=>{
+    const bad=conflicts(selected,'diff',2);
+    let msg='Выбрано '+selected.size+'. ';
+    if(bad.length)msg+='Есть разность 2. Проверь пары '+bad.map(([x,y])=>x+' и '+y).join(', ')+'.';
+    else if(selected.size>4)msg+='Контрпример найден. Этого достаточно, чтобы опровергнуть вывод о четырёх. Что нужно для доказательства максимума?';
+    else if(start.every(n=>selected.has(n)))msg+='Проверь каждую оставшуюся карточку. Что удалось установить?';
+    else msg+='Запрет соблюдён. Можно ли собрать больше четырёх?';
+    swapText(reads,msg,!!bad.length);
+    return new Set(bad.flat());
+  },start);
+  $(block,'.again').onclick=()=>deck.reset();
+  for(const [part,label] of [[block,'проверка довода'],[$(block,'.blocked'),'объяснение запретов'],[$(block,'.exchange'),'разбор замены']]){
+    part.ontoggle=()=>{if(part.open)log(label)};
+  }
+}
+function further19(node){
+  node.innerHTML='<h3>Верно ли это для шести?</h3>'+
+    '<p>«Среди первых шести карточек нельзя выбрать три, если одновременно запрещены разности 2 и 3». Попробуй опровергнуть эту фразу.</p>'+
+    '<div class="deck"></div><div class="reads" role="status"></div>'+
+    '<details><summary>Чем шесть отличается от пяти?</summary><p>Каждый промежуток между выбранными числами равен 1 или не меньше 4. Среди пяти подряд расстояние между крайними не больше четырёх. Для трёх выбранных карточек остаются два промежутка по единице, но тогда крайние отличаются на два. Среди шести уже возможны промежутки 1 и 4. Подходят, например, 1, 2 и 6.</p></details>';
+  makeDeck($(node,'.deck'),6,selected=>{
+    const errors=[...conflicts(selected,'diff',2),...conflicts(selected,'diff',3)];
+    const s=errors.length?'Проверь пары '+errors.map(p=>p.join(' и ')).join(', ')+'.':
+      selected.size===3?'Контрпример найден. Как изменилось расстояние между крайними?':
+      'Выбрано '+selected.size+' из 3. Разности 2 и 3 пока не встретились.';
+    swapText($(node,'.reads'),s,!!errors.length);
+    return new Set(errors.flat());
+  });
+}
+function cardSpec(isSum){
+  const limits=isSum?[14,13]:[2,3];
+  return {
+    intro:'Карточки от 1 до 12 даны по одной. '+(isSum?'Нельзя брать две с указанной суммой.':'Разность большего и меньшего не должна равняться указанному числу.')+' Найди максимум карточек и число наибольших наборов до и после замены. Порядок не важен. Докажи оба ответа.',
+    options:['Меньше','Столько же','Больше'],
+    subject:'Карточки',change:isSum?'Запрещённая сумма':'Запрещённая разность',
+    display:limits.map(String),limits,captions:limits.map(n=>(isSum?'Сумма ':'Разность ')+n),
+    fields:['Максимум карточек','Число наибольших наборов'],
+    direction:['Максимум','Число наборов'], rule:isSum?'sum':'diff',
+    answers:isSum?[[7,32],[6,64]]:[[6,16],[6,27]],
+    model:experiment19, practice:isSum?null:practice19, extra:isSum?null:further19,
+    explain:'Приведи пример для каждого запрета. Почему нельзя взять больше? Как ты проверил, что учёл все наборы ровно по одному разу?',
+    inputMode:'numeric',
+    feedback(v,row,col){
+      if(!/^\+?\d+$/.test(v.trim()))return 'Запиши целое число цифрами.';
+      const n=Number(v);
+      if(!col && n>12)return 'На столе всего 12 карточек.';
+      if(!col && n<this.answers[row][col]) return isSum?
+        'Проверь, все ли карточки без напарника и все ли пары учтены в твоём примере.':
+        'Какие ещё наборы допускает правило? Попробуй изменить выбор и собрать больше карточек.';
+      if(!col)return 'Проверь, сколько непересекающихся запрещённых пар удастся выделить. Сколько карточек допустимо взять из каждой?';
+      if(isSum && !row && n===64) return 'Какая вторая карточка образует с семёркой сумму 14? Есть ли она на столе?';
+      if(isSum && row && n===32)return 'Изменилось ли число пар при переходе от 14 к 13? Проверь крайние карточки.';
+      if(!isSum && n===64) return row?'В парах (1, 4) и (7, 10) можно ли одновременно взять 4 и 7?':'В парах (1, 3) и (5, 7) можно ли одновременно взять 3 и 5?';
+      if(!isSum && n===1) return 'Если в каждом ряду выбирать через одну карточку, важно ли, с какого конца начинать?';
+      return isSum?'Различай выбор карточки внутри пары и порядок, в котором ты берёшь карточки.':'Выпиши все варианты для одного ряда. Какие ограничения связывают разные ряды?';
+    },
+    accepts(v,expected){return /^\+?\d+$/.test(v.trim()) && equalValue(v,expected)}
+  };
+}
+models['19a']=cardSpec(true);
+models['19b']=cardSpec(false);
+
+// Ветви строго монотонны. Их общую точку (вершину) учитываем ровно один раз.
+// Округлённое value служит только для координат на рисунке.
+function level18(id,after,raw) {
+  if ((id!=='18a' && id!=='18b') || ![false,true,0,1].includes(after)) return null;
+  if (typeof raw!=='string' && typeof raw!=='number') return null;
+  // Между двумя высотами с 45 знаками в записи может понадобиться длинная дробь.
+  const s=String(raw);
+  const pair=rational(s,s.includes('/')?96:45);
+  if (!pair) return null;
+  let [p,q]=pair;
+  if (q<0n) {p=-p; q=-q}
+  const compare=height=>{
+    const d=p-BigInt(height)*q;
+    return d===0n ? 0 : d<0n ? -1 : 1;
+  };
+  const isA=id==='18a';
+  const vertical=compare(isA?3:2);
+  const cmpLeft=compare(isA?12:11), cmpRight=compare(isA?7:6);
+  const left=vertical>0 && (cmpLeft<0 || (cmpLeft===0 && (!isA || !!after)));
+  const right=vertical>0 && (cmpRight<0 || (cmpRight===0 && (isA || !!after)));
+  const touch=vertical===0;
+  return {
+    count:Number(touch)+Number(left)+Number(right), left,right,touch,below:vertical<0,
+    cmp:isA?cmpLeft:cmpRight, cmpLeft,cmpRight, onTick:4n*p%q===0n, inScale:compare(-1)>=0 && compare(14)<=0, value:Number(p)/Number(q)
+  };
+}
+
+// Приводим интервал к двум границам и двум признакам включения.
+// Пробелы внутри чисел оставляем на проверку rational, чтобы «1 1» не стало «11».
+const intervalLimit18=128;
+function interval18(input) {
+  if (typeof input!=='string' || input.length>intervalLimit18) return null;
+  const s=input.trim().replace(/[≤⩽]/g,'<=').replace(/[≥⩾]/g,'>=');
+  const bracket=s.match(/^(?:[aа]\s*∈\s*)?(\[|\()([^;]+);([^;]+)(\]|\))$/);
+  let lo,hi,loClosed,hiClosed;
+  if (bracket) {
+    lo=bracket[2]; hi=bracket[3];
+    loClosed=bracket[1]==='['; hiClosed=bracket[4]===']';
+  } else {
+    const chain=s.match(/^([^<>=]+)([<>]=?)\s*[aа]\s*([<>]=?)([^<>=]+)$/);
+    if (!chain || chain[2][0]!==chain[3][0]) return null;
+    const forward=chain[2][0]==='<';
+    lo=forward?chain[1]:chain[4]; hi=forward?chain[4]:chain[1];
+    loClosed=(forward?chain[2]:chain[3]).endsWith('=');
+    hiClosed=(forward?chain[3]:chain[2]).endsWith('=');
+  }
+  if (!rational(lo) || !rational(hi)) return null;
+  return {lo:lo.trim(),hi:hi.trim(),loClosed,hiClosed};
+}
+
+function accept18(id,row,col,v) {
+  if ((id!=='18a' && id!=='18b') || (row!==0 && row!==1) || (col!==0 && col!==1)) return false;
+  if (typeof v!=='string' && typeof v!=='number') return false;
+  const s=String(v).trim();
+  if (col===0) {
+    // В А это число корней, в Б — значение параметра при касании.
+    return equalValue(id==='18b'?s.replace(/^[aа]\s*=\s*/,''):s,2);
+  }
+  const interval=interval18(s);
+  if (!interval) return false;
+  const isA=id==='18a';
+  return interval.hiClosed && interval.loClosed===(!isA && row===0) &&
+    equalValue(interval.lo,isA?3:6) && equalValue(interval.hi,isA?7:11);
+}
+
+// Разрезаем область в вершине. Вершину относим к левой части, чтобы не удвоить корень.
+function branches18(spec){
+  const {h,k,L,R,id}=spec,A=id==='18a';
+  const parts=[];
+  for(const left of [true,false]){
+    const moving=left===A;
+    for(const closed of (moving?[false,true]:[true])){
+      const end=left?L:R;
+      const domain=left?(closed?'[':'(')+L+'; '+h+']':'('+h+'; '+R+(closed?']':')');
+      parts.push({domain,left,phase:moving?closed:null,lo:String(k),hi:String(k+(end-h)**2),
+        caption:(moving?(closed?'После':'До'):'До и после')+' · x ∈ '+domain,
+        loClosed:left,hiClosed:closed});
+    }
+  }
+  return parts;
+}
+
+// Проверяем точную принадлежность граничных точек и по одной точке каждого
+// открытого промежутка между ними. Для двух интервалов этого достаточно.
+function gap18(entered,target){
+  const input=interval18(entered);
+  if(!input)return {error:'format'};
+  function number(x){
+    const [p,q]=rational(x);
+    return q<0n?[-p,-q]:[p,q];
+  }
+  function cmp([p,q],[s,t]){const d=p*t-s*q;return d>0n?1:d<0n?-1:0}
+  function contains(range,point){
+    const l=cmp(point,number(range.lo)),r=cmp(point,number(range.hi));
+    return (l>0||(!l&&range.loClosed))&&(r<0||(!r&&range.hiClosed));
+  }
+  function format([p,q]){
+    let x=p<0n?-p:p,y=q;
+    while(y){const rem=x%y;x=y;y=rem}
+    return q===x?String(p/x):String(p/x)+'/'+String(q/x);
+  }
+  if(cmp(number(input.lo),number(input.hi))>=0)return {error:'order'};
+  const edges=[target.lo,target.hi,input.lo,input.hi].map(number);
+  const ordered=edges.slice().sort(cmp);
+  const samples=edges.slice();
+  for(let i=1;i<ordered.length;i++){
+    const a=ordered[i-1],b=ordered[i];
+    if(!cmp(a,b))continue;
+    // Медианта лежит строго между различными дробями с положительными знаменателями.
+    samples.push([a[0]+b[0],a[1]+b[1]]);
+  }
+  for(const point of samples){
+    const claimed=contains(input,point);
+    if(claimed!==contains(target,point))return {error:'gap',a:format(point),claimed};
+  }
+  return null;
+}
+
+function rangeProbe18(block,spec,model,log){
+  const A=spec.id==='18a',parts=branches18(spec);
+  const section=el('details','ranges18 paper');
+  block.after(section);
+  section.append(el('summary','','Как доказать, что учтены все уровни?'),
+    el('p','',spec.equation+'. Раздели график в вершине. Включи вершину только в левую часть. Для каждой части запиши все высоты a, которых она достигает.'),
+    el('p','note','Подойдёт промежуток со скобками или двойное неравенство. Если часть по x не менялась, запиши её высоты один раз.'));
+  section.ontoggle=()=>{if(section.open)log('проверка всех высот')};
+  const form=el('form','heights18');form.autocomplete='off';
+  const probe=el('button','plain probe-height','Проверить этот уровень на модели');
+  probe.type='button';
+  const entries=parts.map((part,i)=>{
+    const line=el('div','range-row'),input=el('input'),msg=el('div','msg');
+    const label=el('label','',part.caption);
+    input.id=spec.id+'-heights-'+i;input.autocomplete='off';input.spellcheck=false;
+    input.type='text';label.htmlFor=input.id;
+    msg.id=input.id+'-msg';msg.setAttribute('aria-live','polite');
+    input.setAttribute('aria-describedby',msg.id);
+    line.append(label,input,msg);form.append(line);return {part,input,msg};
+  });
+  const choice=makeRadio((A?'Два разных корня есть':'Ровно один корень есть')+' тогда и только тогда, когда уровень a встречается…',
+    ['на обеих частях','только на одной','хотя бы на одной'],spec.id+'-coverage');
+  const submit=el('button','','Проверить высоты');submit.type='submit';
+  const status=el('div','result');status.tabIndex=-1;status.setAttribute('role','status');
+  status.id=spec.id+'-height-status';
+  const first=el('details','range-first');
+  first.hidden=true;first.append(el('summary','','Сравнить с первой записью высот'));
+  form.append(choice,submit,status);section.append(form,first);
+  function clear(){
+    probe.remove();    for(const {input,msg} of entries){input.removeAttribute('aria-invalid');msg.textContent=''}
+    for(const radio of $$(choice,'input')){
+      radio.removeAttribute('aria-invalid');radio.removeAttribute('aria-describedby');
+    }
+    status.replaceChildren();status.className='result';form.append(status);
+  }
+  form.oninput=()=>{clear();model.markRange('Запись высот изменена. Проверь её отдельно.')};
+  function show(input,msg){
+    input.setAttribute('aria-invalid','true');
+    focusHere(input);
+    requestAnimationFrame(()=>{
+      if(document.activeElement!==input || !msg.textContent)return;
+      const top=(input.type==='radio'?input.nextElementSibling:input).getBoundingClientRect().top;
+      const end=msg.getBoundingClientRect().bottom;
+      if(end>innerHeight-10 && end-top<innerHeight-24)window.scrollBy({top:end-innerHeight+12,behavior:'instant'});
+    });
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();clear();
+    const selected=$(choice,':checked');
+    if(first.hidden&&selected&&entries.every(item=>item.input.value.trim()&&item.input.value.length<=intervalLimit18)){
+      first.hidden=false;
+      for(const {part,input} of entries)first.append(el('p','personal',part.caption+' → '+input.value.trim()));
+      first.append(el('p','','Высота встречается '+selected.nextElementSibling.textContent+'.'));
+    }
+    for(const {part,input,msg} of entries){
+      const issue=gap18(input.value,part);
+      if(!issue)continue;
+      if(!input.value.trim())msg.textContent='Запиши промежуток высот для этой части.';
+      else if(input.value.length>intervalLimit18)msg.textContent=longEntry(intervalLimit18);
+      else if(issue.error==='format')msg.textContent='Проверь скобки и разделитель или запиши двойное неравенство с буквой a.';
+      else if(issue.error==='order')msg.textContent='Это пустой промежуток или одна высота. Запиши границы в порядке возрастания или проверь направление знаков в неравенстве.';
+      else msg.textContent='Твоя запись '+(issue.claimed?'включает':'исключает')+' a = '+issue.a+'. Есть ли на этой высоте корень именно при x ∈ '+part.domain+'?';
+      if(issue.error==='gap'){
+        msg.after(probe);
+        probe.onclick=()=>model.showWitness(issue.a,part.phase,input);
+      }
+      model.markRange('Проверь множество высот при x ∈ '+part.domain+'.');
+      show(input,msg);return;
+    }
+    if(!selected||selected.value!==(A?'0':'1')){
+      const target=selected||$(choice,'input');
+      const prompt=!selected?'Выбери правило отбора высот.':selected.value==='0'?
+        'Возьми высоту, встречающуюся на обеих частях. Сколько разных точек ты получишь?':
+        A?'Проверь высоту вершины. На скольких частях она учтена и сколько корней даёт?':
+        'Сравни высоту вершины с высотой между вершиной и правым концом. Одинаково ли число корней?';
+      model.markRange('Высоты найдены. Проверь правило отбора.');
+      const note=selected?.value==='2'?'Это необходимо. Достаточно ли этого? ':'';
+      swapText(status,note+prompt,true);target.setAttribute('aria-describedby',status.id);
+      target.closest('label').after(status);show(target,status);return;
+    }
+    model.markRange('');
+    status.append(el('strong','','Высоты и правило отбора верны.'),
+      el('p','',A?'Возьми пересечение двух промежутков высот. Почему каждый такой уровень даёт два разных корня?':
+        'Оставь уровни, встречающиеся ровно на одной части. Что произойдёт с высотой вершины?'));
+    focusHere(status);
+  };
+  const why=el('details','range-why');
+  why.append(el('summary','','Почему этот способ работает?'),
+    el('p','','Парабола непрерывна. Слева от вершины функция строго убывает, справа строго возрастает. Вычисли высоты на концах каждой части, даже если конец исключён. Любая высота строго между этими двумя достигается на части ровно один раз. Для самих граничных высот проверь, включены ли соответствующие концы.'),
+    el('p','','Части по x не пересекаются и вместе дают весь разрешённый промежуток. Каждый корень учтён ровно один раз. Сколько частей достигает этой высоты, столько и различных корней.'));
+  section.append(why);
+}
+
+// На экране у графика конечное разрешение. Число корней вычисляется независимо в level18.
+function plot18(svg,spec,state,after) {
+  const {h,k,L,R,id}=spec;
+  const X=x=>65+43*x,Y=y=>268-17*y,F=x=>(x-h)**2+k;
+  const add=(tag,attrs,caption)=>{
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,value] of Object.entries(attrs))node.setAttribute(key,String(value));
+    if(caption!=null)node.textContent=caption;
+    svg.append(node);
+  };
+  svg.replaceChildren();
+  const line=(x1,y1,x2,y2,cls)=>add('line',{x1,y1,x2,y2,class:cls});
+  for(let y=1;y<=14;y++)line(38,Y(y),424,Y(y),'gridline');
+  for(let x=1;x<=8;x++)line(X(x),17,X(x),280,'gridline');
+  line(38,Y(0),428,Y(0),'axis');
+  line(X(0),7,X(0),280,'axis');
+  add('path',{d:'M59 16 L65 6 L71 16 M418 262 L428 268 L418 274',class:'axis'});
+  for(let x=0;x<=7;x++)add('text',{x:X(x),y:306},x);
+  for(let y=2;y<=14;y+=2)add('text',{x:19,y:Y(y)+7},y);
+  add('text',{x:90,y:20},'y');add('text',{x:414,y:305},'x');
+  // Квадратичная кривая Безье точно воспроизводит параболу, включая наклоны на концах.
+  function curve(a,b,cls){
+    const controlY=F(a)+(a-h)*(b-a);
+    add('path',{d:'M'+X(a)+' '+Y(F(a))+' Q'+X((a+b)/2)+' '+Y(controlY)+' '+X(b)+' '+Y(F(b)),class:cls});
+  }
+  const span=Math.sqrt(14.6-k);
+  curve(h-span,L,'extension');curve(R,h+span,'extension');
+  curve(L,R,'branch');
+  const a=state.value, visible=state.inScale;
+
+  const edge=(x,closed)=>add('circle',{cx:X(x),cy:Y(F(x)),r:7.2,class:closed?'solid':'hole'});
+
+  const mark=x=>add('circle',{cx:X(x),cy:Y(a),r:11,class:'solution'});
+  const leftY=F(L),rightY=F(R);
+  // Близкие отметки не должны превращаться в ложное касание или закрашивать дырку.
+  const compareV=state.below?-1:state.touch?0:1;
+  const near=[[k,compareV],[leftY,state.cmpLeft],[rightY,state.cmpRight]].find(([y,c])=>c && Math.abs(y-a)<0.55);
+  // Не проводить линию точно через вершину или конец, если равенства в действительности нет.
+  const merged=near && Math.abs(Y(near[0])-Y(a))<3.5;
+  if(visible && !merged)line(41,Y(a),423,Y(a),'cut');
+  edge(L,id==='18b'||after);edge(R,id==='18a'||after);
+  if(visible && !near) {
+    if(state.touch)mark(h);
+    if(state.left)mark(h-Math.sqrt(Math.max(0,a-k)));
+    if(state.right)mark(h+Math.sqrt(Math.max(0,a-k)));
+  }
+  if(near) return 'Уровень '+(near[1]<0?'ниже ':'выше ')+near[0]+'. В этом масштабе точки можно перепутать. '+(merged?'Прямая и кольца скрыты. ':'Кольца скрыты. ')+'Число корней посчитано точно.';
+  if(!visible)return 'Этот уровень за пределами шкалы. Число корней посчитано точно.';
+  return '';
+}
+function model18(node,spec){
+  const {id}=spec;
+  let after=false;
+  node.innerHTML='<p class="eq18"></p><div class="switch"></div>'+
+    '<div class="quick18" aria-hidden="true"><span></span><strong class="quick-count"></strong></div>'+
+    '<div class="plot"><svg viewBox="0 0 440 318" role="img"></svg></div>'+
+    '<div class="control18"><label>Уровень a<input class="level-value" type="text" value="5" autocomplete="off" spellcheck="false"></label>'+
+      '<label>Перемести прямую<input class="level-slider" type="range" min="-1" max="14" value="5" step="0.25" autocomplete="off"></label></div>'+
+    '<div class="read18" role="status" aria-atomic="true"><div class="level-line"></div>'+
+      '<div class="level-count">Число корней <strong class="root-count"></strong></div>'+
+      '<p class="branches"></p><p class="precision"></p></div>'+
+    '<p class="note">Ползунок идёт с шагом 0,25. В поле можно ввести дробь или десятичное число. При смене промежутка уровень сохранится.</p>'+
+    '<details class="legend18"><summary>Как читать рисунок</summary><p>Сплошная часть параболы соответствует разрешённым x. Пунктир показывает продолжение. Пустой кружок исключает конец, закрашенный включает его. Горизонтальная прямая задаёт уровень a. Кольца отмечают подходящие пересечения.</p><p>Проверь совпадения вычислением. Одного рисунка недостаточно для вывода обо всех уровнях.</p></details>';
+  $(node,'.eq18').textContent=spec.equation;
+  const field=$(node,'.level-value'),slider=$(node,'.level-slider'),svg=$(node,'svg');
+  const line=$(node,'.level-line'), branches=$(node,'.branches'),precision=$(node,'.precision'),count=$(node,'.root-count');
+  const quick=$(node,'.quick18');
+  // Для экранного диктора уже есть единая живая область ниже графика.
+  function reveal(control,feedback){
+    requestAnimationFrame(()=>{
+      if(document.activeElement!==control||!control.getClientRects().length)return;
+      const top=control.getBoundingClientRect().top,end=feedback.getBoundingClientRect().bottom;
+      const vh=window.visualViewport;
+      const y=vh?.offsetTop||0, height=vh?.height||innerHeight;
+      if(end-top>height-22)return;
+      const shift=top<y+10?top-y-10:end>y+height-12?end-y-height+12:0;
+      if(shift)window.scrollBy({top:shift,behavior:'instant'});
+    });
+  }
+  const messageId='level-'+id;
+  line.id=messageId;field.setAttribute('aria-describedby',messageId);
+  let capture;
+  const switches=spec.display.map((text,i)=>{
+    const b=el('button','',(i?'После · ':'До · ')+text);
+    b.onclick=()=>{after=!!i;render();reveal(b,quick)};
+    $(node,'.switch').append(b);return b;
+  });
+  function render(){
+    const raw=field.value.trim(),state=level18(id,after,raw);
+    const label=spec.captions[+after];
+    switches.forEach((b,i)=>b.setAttribute('aria-pressed',String(after===!!i)));
+    $(quick,'span').textContent=state?'a = '+raw:'Проверь запись уровня';
+    $(quick,'.quick-count').textContent=state?String(state.count):'';
+    quick.classList.toggle('invalid',!state);
+    $(node,'.plot').classList.toggle('unavailable',!state);
+    $(node,'.level-count').hidden=!state;
+    $(node,'.read18').classList.toggle('invalid',!state);
+    if(!state){
+      field.setAttribute('aria-invalid','true');slider.removeAttribute('aria-valuetext');
+      svg.replaceChildren();svg.setAttribute('aria-label','График появится после исправления уровня.');
+      count.textContent=branches.textContent=precision.textContent='';
+      line.textContent='Введи число до 45 знаков или дробь до 96 знаков. Знаменатель не должен быть нулём.';
+      capture={headline:' Проверь запись уровня.',description:label+'. Уровень не распознан.',advice:'Исправь запись уровня, чтобы проверить пересечения.',caution:true};
+    } else {
+      field.removeAttribute('aria-invalid');
+      slider.value=String(Math.min(14,Math.max(-1,state.value)));
+      slider.setAttribute('aria-valuetext',state.onTick&&state.inScale?raw:
+        'Ближайшее деление '+slider.value.replace('.',',')+'. Выбран точный уровень '+raw);
+      line.textContent=label+'  ·  a = '+raw;
+      count.textContent=String(state.count);
+      branches.textContent=state.below?'Прямая ниже вершины.':
+        state.touch?'Касание в вершине. Корень один.':
+        (state.left?'Левый подходит. ':'Левый вне промежутка. ')+(state.right?'Правый подходит.':'Правый вне промежутка.');
+      precision.textContent=plot18(svg,spec,state,after);
+      const desc=line.textContent+'. Число корней — '+state.count+'. '+branches.textContent;
+      svg.setAttribute('aria-label',spec.equation+'. '+desc+' '+precision.textContent);
+      capture={description:desc,advice:desc+' '+(state.cmp===0?
+        'Сравни этот уровень при двух условиях. Как он влияет на множество из ответа?':
+        'Одна горизонталь проверяет один уровень. Обоснуй все границы и промежутки между ними.'),caution:false};
+    }
+    node.dispatchEvent(new Event('modelchange'));
+  }
+  field.oninput=()=>{
+    render();
+    reveal(field,field.hasAttribute('aria-invalid')?line:$(node,'.level-count'));
+  };
+  slider.oninput=()=>{field.value=slider.value.replace('.',',');render();reveal(slider,$(node,'.level-count'))};
+  render();
+  const back=el('button','plain back18','Вернуться к записи высот');
+  back.hidden=true;$(node,'.read18').after(back);
+  let trial='',range='';
+  return {
+    snapshot(){
+      if(!trial&&!range)return capture;
+      const note=[trial,range].filter(Boolean).join(' ');
+      return {
+        headline:capture.caution?' Проверь уровень и доводы.':' Проверь дополнительную пробу.',
+        description:capture.description+' Отдельная проба. '+note,
+        pending:note,advice:capture.advice,
+        caution:true
+      };
+    },
+    showWitness(a,phase,origin){
+      if(phase!==null)after=phase;
+      field.value=a;render();
+      back.hidden=false;
+      back.onclick=()=>{
+        back.hidden=true;
+        origin.closest('details').open=true;
+        focusHere(origin);
+      };
+      focusHere(field);
+      reveal(field,$(node,'.level-count'));
+    },
+    markRange(message){
+      if(message===range)return;
+      range=message;node.dispatchEvent(new Event('modelchange'));
+    },
+    markTrial(message){
+      if(message===trial)return;
+      trial=message;
+      node.dispatchEvent(new Event('modelchange'));
+    }
+  };
+}
+
+function practice18(block,log,spec,model){
+  const {id}=spec, A=id==='18a';
+  block.append(el('summary','','Найди уровень, где меняется число корней'),
+    el('p','','Укажи один и тот же уровень для двух промежутков. Проверь, меняется ли число корней и что это даёт для ответа.'));
+  const form=el('form','boundary18');form.autocomplete='off';
+  const row=el('div','probes18');
+  const controls=['Уровень a','Корней до','Корней после'].map((s,i)=>{
+    const label=el('label','',s),input=el('input');
+    input.type='text';input.autocomplete='off';
+    if(i)input.inputMode='numeric';
+    const wrap=el('div');label.append(input);wrap.append(label);row.append(wrap);return input;
+  });
+  const question=makeRadio('Когда этот уровень даёт '+(A?'ровно два корня?':'ровно один корень?'),
+    ['В обоих случаях','Только до','Только после','Ни в одном'],id+'-changed');
+  const submit=el('button','','Проверить сравнение');
+  submit.type='submit';
+  const status=el('div','result');status.tabIndex=-1;status.setAttribute('role','status');
+  status.id='comparison-'+id;
+  form.append(row,question,submit,status);block.append(form);
+  const roots=checkRoots18(block,spec,model);
+  rangeProbe18(block,spec,model,log);
+  block.ontoggle=()=>{if(block.open)log('сравнение на одном уровне')};
+  function clear(){
+    roots.hide();
+    status.textContent='';status.className='result';form.append(status);
+    for(const input of $$(form,'input')){
+      input.removeAttribute('aria-invalid');input.removeAttribute('aria-describedby');
+    }
+  }
+  form.oninput=()=>{
+    clear();
+    model.markTrial('Отдельное сравнение пока не проверено.');
+  };
+  form.onsubmit=event=>{
+    event.preventDefault();clear();
+    const [a,b,c]=controls.map(input=>input.value.trim());
+    const before=level18(id,false,a),after=level18(id,true,a);
+    const choice=$(question,':checked');
+    function issue(input,text){
+      const what=input===controls[0]?'уровень':input===controls[1]?'число корней до изменения':
+        input===controls[2]?'число корней после изменения':'вывод о числе корней';
+      model.markTrial('В отдельном сравнении проверь '+what+'.');
+      swapText(status,text,true);
+      input.setAttribute('aria-invalid','true');input.setAttribute('aria-describedby',status.id);
+      if(input.type==='radio')question.after(status);
+      else input.closest('label').after(status);
+      focusHere(input);
+      function reveal(){
+        if(document.activeElement!==input || !status.textContent)return;
+        const b=(input.type==='radio'?input.nextElementSibling:input).getBoundingClientRect();
+        const bottom=status.getBoundingClientRect().bottom;
+        if(bottom>innerHeight-10 && bottom-b.top<innerHeight-20)window.scrollBy({top:bottom-innerHeight+12,behavior:'instant'});
+      }
+      requestAnimationFrame(reveal);
+    }
+    if(!before)return issue(controls[0],'Запиши значение a числом или дробью.');
+    if(before.count===after.count)return issue(controls[0],'Здесь число корней одинаково. Какую точку графика добавили?');
+    if(!equalValue(b,before.count))return issue(controls[1],'Вернись к условию «До». Какие решения на всей прямой попадают в этот промежуток?');
+    if(!equalValue(c,after.count))return issue(controls[2],'Какие корни входят в промежуток после изменения? Пересчитай их.');
+    if(!choice || choice.value!==(A?'3':'1'))return issue(choice||$(question,'input'),
+      'Сравни оба числа с требованием «ровно '+(A?'два корня':'один корень')+'».');
+    roots.show();
+    status.textContent='Сравнение верно. Проверь ниже, какие именно корни ты учёл.';
+    focusHere(status);
+  };
+}
+
+function message18(A,v,row,col){
+  if(!col) {
+    const num=A?v:v.replace(/^[aа]\s*=\s*/,'');
+    if(!rational(num))return A?'Запиши количество корней одним числом.':'Запиши число a для касания отдельно от промежутка.';
+    return A?'Реши уравнение на всей прямой при a = 7. Затем проверь каждый корень по скобкам условия.':
+      'При касании уравнение имеет один корень даже без ограничения на x. Проверь ординату вершины.';
+  }
+  const x=interval18(v);
+  if(!x)return 'Проверь запись. Подойдут скобки с точкой с запятой или двойное неравенство с буквой a.'+(A?'':' Касание записывается отдельно.');
+  if(!equalValue(x.lo,A?3:6))return A?'Где перестают совпадать два корня уравнения на прямой?':
+    'Отдели касание. На какой высоте заканчивается правая ветвь в выбранном промежутке?';
+  if(x.loClosed!==(!A&&!row))return A?'Подставь левую границу. Получились ли два различных корня?':
+    'Подставь левую границу по a. Какие из корней допустимы с учётом правой скобки по x?';
+  if(!equalValue(x.hi,A?7:11))return A?'С ростом a какой корень первым покинет разрешённый промежуток? На каком уровне?':
+    'До какой высоты доходит левая ветвь? Проверь значение функции на конце.';
+  return A?'Проверь на верхнем уровне оба корня. Разрешено ли равенство на правом конце по x?':
+    'На верхнем уровне проверь, входит ли левый конец по x. Сколько корней ему соответствует?';
+}
+
+for (const id of ['18a','18b']){
+  const A=id==='18a',display=A?['(1; 6]','[1; 6]']:['[0; 5)','[0; 5]'];
+  const equation=A?'(x − 4)² + 3 = a':'(x − 3)² + 2 = a';
+  const spec=models[id]={
+    id,h:A?4:3,k:A?3:2,L:A?1:0,R:A?6:5,equation,
+    subject:'Параметр',change:'Промежуток для x',display,captions:display.map(x=>'x ∈ '+x),
+    intro:equation+'. '+(A?'Для каждого промежутка посчитай корни при a = 7 и найди все a, дающие ровно два разных корня. Обоснуй ответ.':
+      'Для каждого промежутка найди все a, дающие ровно один корень. Выдели касание и обоснуй полноту ответа.'),
+    direction:A?['Число корней при a = 7','Множество a с двумя корнями']:['Уровень касания','Множество a с одним корнем'],
+    options:['Сохранится','Изменится'],predictions:A?[0,0]:[0,1],
+    fields:A?['Число корней при a = 7','Все a с двумя корнями']:['Значение a при касании','Остальные a с одним корнем'],
+    answers:A?[[2,'(3;7]'],[2,'(3;7]']]:[[2,'[6;11]'],[2,'(6;11]']],
+    format:'Промежуток задай скобками с точкой с запятой или двойным неравенством с буквой a. Можно писать <= вместо ≤.'+(A?'':' Касание укажи только в первом поле каждой строки.'),
+    explain:A?'Почему подходят все уровни внутри твоих границ? Проверь сами границы и объясни, почему других уровней нет.':
+      'Почему уравнение может иметь один корень без касания? Разбери границы и объясни, как учтена вершина.',
+    liveTitle:'Сейчас на графике',captureTitle:'Уровень при первой проверке',
+    lengthError(v,col){
+      if(col===1)return v.length>intervalLimit18?longEntry(intervalLimit18):'';
+      // Уровень касания допускает префикс «a = ». Ограничение относится к самому числу.
+      const number=A?v:v.replace(/^[aа]\s*=\s*/,'');
+      return number.length>numberLimit?longEntry(numberLimit):'';
+    },
+    accepts:(v,key,row,col)=>accept18(id,row,col,v),
+    feedback:(v,row,col)=>message18(A,v,row,col),
+    model:model18, practice:(block,log,model)=>practice18(block,log,spec,model),
+    extra(node){
+      const task=A?'При a = 7,000000000000000001 на рисунке хочется отметить x = 6. Останутся ли два корня?':
+        'При a = 6,000000000000000001 точка кажется лежащей прямо на конце. Сколько корней в каждом опыте?';
+      const answer=A?'Имеем 7 < a < 12, поэтому 2 < √(a − 3) < 3. Правый корень больше 6, левый строго между 1 и 2. В обоих опытах подходит только левый корень.':
+        'Имеем 6 < a < 11, поэтому 2 < √(a − 2) < 3. Правый корень больше 5, левый строго между 0 и 1. В обоих опытах подходит только левый корень.';
+      const fold=el('details');
+      fold.append(el('summary','','Проверить без округления'),el('p','',answer));
+      node.append(el('h3','','Когда масштаб обманывает'),el('p','',task),fold);
+    }
+  };
+}
+
+// Одинаковое число корней ещё не говорит, что правильно выбраны сами корни.
+// Сравнение предшествует этой проверке, поэтому здесь можно назвать уже найденный уровень.
+function checkRoots18(block,spec,model){
+  const {id,h}=spec, A=id==='18a';
+  const fresh=A?spec.L:spec.R, other=2*h-fresh, level=(fresh-h)**2+spec.k;
+  const details=el('details','roots18');
+  details.hidden=true;
+  const summary=el('summary','','Какие корни ты учёл?');
+  details.append(summary,el('p','','При a = '+level+' реши уравнение на всей прямой. Укажи оба решения в нужном порядке.'));
+  const form=el('form','select18');form.autocomplete='off';
+  const row=el('div','fields');
+  const controls=['Какой x добавился?','Какой второй корень уравнения на прямой?'].map((caption,i)=>{
+    const col=el('div'),label=el('label','',caption),input=el('input'),msg=el('div','msg');
+    input.type='text';input.autocomplete='off';input.spellcheck=false;
+    input.id=id+'-roots-'+i;label.htmlFor=input.id;
+    msg.id=input.id+'-error';msg.setAttribute('aria-live','polite');
+    input.setAttribute('aria-describedby',msg.id);
+    col.append(label,input,msg);row.append(col);
+    return {input,msg};
+  });
+  const facts=[
+    ['Добавилась одна точка графика. Через неё проходит только одна горизонталь.',
+      'Остальные горизонтали проходят мимо новой точки.'],
+    ['Вершина и ось симметрии параболы остались на прежних местах.',
+      'Это верный факт. Объясняет ли он, какие точки графика добавились при замене скобки?'],
+    ['На всех остальных уровнях в каждом промежутке есть ровно два корня.',
+      'Рассмотри горизонталь через вершину. Сколько различных точек пересечения у неё?']
+  ];
+  const order=A?[1,0,2]:[2,1,0];
+  const reasons=makeRadio('Что доказывает, что на других уровнях число корней прежнее?',order.map(i=>facts[i][0]),id+'-only');
+  const submit=el('button','','Проверить отбор и довод');submit.type='submit';
+  const status=el('div','result');status.tabIndex=-1;status.setAttribute('role','status');status.id=id+'-selection';
+  form.append(row,reasons,submit,status);details.append(form);block.append(details);
+  let note='';
+  function report(s){note=s?'При a = '+level+'. '+s:'';model.markTrial(note)}
+  function clear(){
+    for(const {input,msg} of controls){input.removeAttribute('aria-invalid');msg.textContent=''}
+    for(const r of $$(reasons,'input')){
+      r.removeAttribute('aria-invalid');r.removeAttribute('aria-describedby');
+    }
+    status.textContent='';status.className='result';form.append(status);
+  }
+  form.oninput=()=>{clear();report('Числа корней совпали. Отбор корней и довод пока не проверены.')};
+  form.onsubmit=e=>{
+    e.preventDefault();clear();
+    const coords=controls.map(({input})=>input.value.trim().replace(/^[xх]\s*=\s*/i,''));
+    function issue(i,s){
+      const {input,msg}=controls[i];
+      msg.textContent=s;input.setAttribute('aria-invalid','true');
+      report(i?'Числа корней совпали. Проверь второй корень.':'Числа корней совпали. Проверь, какой корень добавился.');
+      focusHere(input);
+      requestAnimationFrame(()=>{
+        if(document.activeElement!==input)return;
+        const start=input.getBoundingClientRect().top,end=msg.getBoundingClientRect().bottom;
+        if(end>innerHeight-12 && end-start<innerHeight-26)window.scrollBy({top:end-innerHeight+12,behavior:'instant'});
+      });
+    }
+    for(const i of [0,1]){
+      if(!rational(coords[i]))return issue(i,'Запиши одно значение x числом или дробью.');
+      if(equalValue(coords[i],i?other:fresh))continue;
+      if(!i && equalValue(coords[i],other))return issue(0,A?
+        'Это решение на всей прямой. Проверь, лежит ли оно хотя бы в новом промежутке.':
+        'Этот корень подходил ещё до замены скобки. Какой конец был исключён?');
+      if(i && equalValue(coords[i],fresh))return issue(1,'Ты повторил один корень. Где вторая точка на таком же расстоянии от оси симметрии?');
+      return issue(i,'Подставь это значение x в левую часть. Получился ли уровень '+level+'?');
+    }
+    const selected=$(reasons,':checked'),kind=selected?order[Number(selected.value)]:-1;
+    if(kind!==0){
+      const target=selected||$(reasons,'input');
+      report('Оба корня выбраны верно. Проверь, почему не изменились другие уровни.');
+      swapText(status,kind<0?'Выбери довод о других уровнях.':facts[kind][1],true);
+      target.setAttribute('aria-invalid','true');target.setAttribute('aria-describedby',status.id);
+      target.closest('label').after(status);
+      focusHere(target);
+      requestAnimationFrame(()=>{
+        if(document.activeElement!==target)return;
+        const y=target.nextElementSibling.getBoundingClientRect().top,end=status.getBoundingClientRect().bottom;
+        if(end>innerHeight-12 && end-y<innerHeight-26)window.scrollBy({top:end-innerHeight+12,behavior:'instant'});
+      });
+      return;
+    }
+    report('');
+    status.append(el('strong','','Отбор корней и довод о других уровнях верны.'),
+      el('p','',A?'Добавился x = 1. Корень x = 7 по-прежнему не подходит.':
+        'К корню x = 1 добавился x = 5. Уровень 6 выпал из ответа.'),
+      el('p','',facts[0][1]+' Обоснуй весь ответ отдельно.'));
+    focusHere(status);
+  };
+  return {
+    hide(){details.hidden=true},
+    show(){details.hidden=false;model.markTrial(note)}
+  };
+}
+
+// Одна единица модели равна одной единице длины. Ни один ответ не вычисляется по пикселям.
+const names14=['A','B','C','D','A1','B1','C1','D1'];
+const label14=name=>name.replaceAll('1','₁');
+const segment14=pair=>pair.map(label14).join('');
+function solid14(id,after){
+  const a=id==='14a',far=a&&!after;
+  const w=a?12:after?16:9,d=a?15:after?32/3:8,h=a?16:12;
+  const P={};
+  names14.forEach((name,i)=>{P[name]=[w*Number([1,2].includes(i%4)),d*Number(i%4>=2),i>=4?h:0]});
+  return {P,w,d,h,a,far,after,
+    face:far?['D','C','C1','D1']:['A','B','B1','A1'],
+    projection:far?['D','C1']:['A','B1'],normal:far?['A','D']:['C1','B1'],
+    fixed:far?'C1':'A',foot:far?'D':'B1',angle:far?'∠AC₁D':'∠C₁AB₁'};
+}
+function verdict14(box,pair){
+  const {face,fixed,projection}=box;
+  if(!pair.length)return 'empty';
+  if(pair.length!==2)return 'partial';
+  if(projection.every(v=>pair.includes(v)))return 'correct';
+  if(!pair.every(v=>face.includes(v)))return 'outside';
+  if(!pair.includes(fixed))return 'fixed';
+  return 'foot';
+}
+function feedback14(box,pair){
+  const kind=verdict14(box,pair);
+  const selected='Выбран '+segment14(pair)+'. ';
+  const face=segment14(box.face);
+  if(kind==='empty'||kind==='partial')return 'Выбери две разные вершины. Повторное нажатие снимает отметку.';
+  const parallel=box.far?['A','B1']:['D','C1'];
+  if(kind==='outside'&&parallel.every(v=>pair.includes(v)))
+    return selected+'Эту диагональ можно использовать для вычисления угла, если доказать параллельность проекции. Лежит ли сам отрезок в плоскости '+face+'?';
+  if(kind==='outside') return selected+'Проверь обе вершины. Лежат ли они в плоскости '+face+'?';
+  if(kind==='fixed')return selected+'Какой конец AC₁ уже лежит в плоскости '+face+' и должен остаться на месте?';
+  if(kind==='foot')return selected+'Одну точку ты сохранил. Проверь, по какому ребру опускается перпендикуляр из второй.';
+  return 'Отрезок выбран верно. Какие две пересекающиеся прямые позволяют обосновать построение?';
+}
+// Ортогональная камера. Нижний и верхний прямоугольники проецируются одним преобразованием.
+function draw14(svg,box,angle,pair,show,onVertex){
+  const {P,face,projection,normal,foot,fixed}=box;
+  const yaw=angle*Math.PI/180, pitch=26*Math.PI/180;
+  const c=Math.cos(yaw),s=Math.sin(yaw),u=Math.cos(pitch),v=Math.sin(pitch);
+  const camera=([x,y,z])=>[c*x-s*y,(-s*x-c*y)*v-z*u];
+  // Масштаб и направление взгляда сохраняются при смене данных. В Б размеры ограничены второй конфигурацией.
+  const dims=box.a?[12,15,16]:[16,32/3,12];
+  const scale=Math.min(362/(dims[0]*c+dims[1]*s),273/((s*dims[0]+c*dims[1])*v+u*dims[2]));
+  const center=camera([box.w/2,box.d/2,box.h/2]);
+  function point(p){
+    const [x,y]=camera(p);
+    return [230+scale*(x-center[0]),179+scale*(y-center[1])];
+  }
+  const at=k=>point(P[k]);
+  const along=(a,b,t)=>a.map((x,i)=>x+t*(b[i]-x));
+  const dist=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+  const step=(a,b,r)=>along(a,b,r/dist(a,b));
+  const put=(tag,attrs,txt)=>{
+    const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,x] of Object.entries(attrs))n.setAttribute(key,String(x));
+    if(txt!=null)n.textContent=txt;
+    svg.append(n);return n;
+  };
+  const poly=(pts,cls)=>put('polygon',{points:pts.map(p=>p.join(',')).join(' '),class:cls});
+  const strokes=[];
+  const edge=([a,b],cls)=>{
+    strokes.push([at(a),at(b),cls]);
+    const [x1,y1]=at(a),[x2,y2]=at(b);
+    return put('line',{x1,y1,x2,y2,class:cls,'data-ends':a+'-'+b});
+  };
+  svg.replaceChildren();
+  // Грань и противоположные рёбра различимы также по формам и штриховке.
+  poly(['A1','B1','C1','D1'].map(at),'box-top');
+  poly(['A','D','D1','A1'].map(at),'box-side');
+  const plane=poly(face.map(at),'box-face');
+  plane.setAttribute('data-plane',face.join('-'));
+  if(show)poly(['A','C1',foot].map(at),'box-triangle');
+  const edges=[['A','D'],['D','C'],['D','D1'],['A','B'],['B','C'],['A1','B1'],['B1','C1'],['C1','D1'],['D1','A1'],['A','A1'],['B','B1'],['C','C1']];
+  for(const r of edges)edge(r,'box-edge'+(r.includes('C')?' occluded':'')+(r.every(k=>face.includes(k))?' on-plane':''));
+  edge(['A','C1'],'space-diagonal');
+  if(show){
+    edge(normal,'drop-line');edge(projection,'projection-line');
+    // Знак прямого угла — проекция квадрата в плоскости треугольника.
+    const a=P[foot],b=step(a,P[fixed],1.7),d=step(a,P[normal[0]],1.7);
+    const middle=b.map((x,i)=>x+d[i]-a[i]);
+    put('polyline',{points:[b,middle,d].map(p=>point(p).join(',')).join(' '),class:'right-angle'});
+    // Дуга угла строится в пространстве через нормированные направления к катетам.
+    const origin=P[fixed],p=P[normal[0]],q=P[foot],arc=[];
+    for(let i=0;i<=24;i++)arc.push(point(step(origin,along(step(origin,p,1),step(origin,q,1),i/24),3.8)));
+    put('polyline',{points:arc.map(a=>a.join(',')).join(' '),class:'plane-angle','data-vertex':fixed});
+  }else if(pair.length===2)edge(pair,'chosen-edge');
+  // У двух внутренних вершин подпись легко заслоняет нужную диагональ.
+  // Ищем свободный сектор вблизи вершины. Соотношение осей учитывает ширину индекса.
+  function distanceTo([x,y],[x1,y1],[x2,y2],aspect=1){
+    const dx=(x2-x1)/aspect,dy=y2-y1,px=(x-x1)/aspect,py=y-y1;
+    const t=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy)));
+    return Math.hypot(px-t*dx,py-t*dy);
+  }
+  const placed=[];
+  function offset(key,x,y){
+    if(key!=='A1'&&key!=='C')return ({A:[-2,24],B:[18,11],D:[-18,8],B1:[22,-5],C1:[3,-20],D1:[-22,-6]})[key];
+    let best=-Infinity,result;
+    for(const r of [24,28,32,36,40])for(let i=0;i<32;i++){
+      const dx=r*Math.cos(i*Math.PI/16),dy=r*Math.sin(i*Math.PI/16),q=[x+dx,y+dy];
+      if(placed.some(([a,b])=>Math.abs(a-q[0])<32&&Math.abs(b-q[1])<31))continue;
+      if(names14.some(k=>k!==key&&dist(q,at(k))<r+5))continue;
+      let score=0;
+      for(const [a,b,cls] of strokes){
+        const rx=key==='C'?11:16,ry=15;
+        const [dx,dy]=[b[0]-a[0],b[1]-a[1]],len=Math.hypot(dx,dy);
+        const gap=Math.max(Math.abs((q[0]-a[0])*dy-(q[1]-a[1])*dx)/len-(rx*Math.abs(dy)+ry*Math.abs(dx))/len,
+          Math.abs(q[0]-(a[0]+b[0])/2)-Math.abs(dx)/2-rx,Math.abs(q[1]-(a[1]+b[1])/2)-Math.abs(dy)/2-ry);
+        score-=Math.max(0,3-gap)**2*(cls.startsWith('box-edge')?1:40);
+      }
+      score-=.3*r;
+      if(score>best){best=score;result=[dx,dy]}
+    }
+    placed.push([x+result[0],y+result[1]]);
+    return result;
+  }
+  const aligned=['A1','C'].some(k=>distanceTo(at(k),at('A'),at('C1'))<=
+    (!show&&pair.includes(k)?13:8));
+  const warning=svg.closest('.stage').querySelector('.view14');
+  warning.hidden=!aligned;
+  for(const key of names14){
+    const [x,y]=at(key);
+    const [dx,dy]=offset(key,x,y);
+    const active=!show&&pair.includes(key);
+    put('circle',{cx:x,cy:y,r:active?10:5,class:'box-dot'+(active?' marked':'')+(show&&projection.includes(key)?' target':'')});
+    put('text',{x:x+dx,y:y+dy+6,class:'corner'},label14(key));
+    if(!show){
+      const hit=put('circle',{cx:x,cy:y,r:22,'data-point':key,class:'box-hit'});
+      hit.onclick=()=>onVertex(key);
+    }
+  }
+  svg.setAttribute('aria-label','Параллелепипед ABCDA₁B₁C₁D₁. Выделена грань '+segment14(face)+
+    '. Проведена диагональ AC₁.'+(show?' Проекция '+segment14(projection)+', перпендикуляр '+segment14(normal)+', угол '+box.angle+'.':
+    pair.length?' Отмечено '+pair.map(label14).join(', ')+'.':''));
+}
+
+// Дополнительный способ решения. Выбор на основном чертеже и черновик остаются на месте.
+function alternatives14(anchor,a,log,model){
+  const block=el('details','paper alt14');
+  anchor.after(block);
+  const title=a?'Можно ли найти угол по другой диагонали?':'Как обойтись без косинуса? Внутри есть промежуточные значения';
+  block.append(el('summary','',title));
+  const labels=a?['DCC₁D₁','ABB₁A₁']:['AB = 9','AB = 16'];
+  const group=el('div','alt-tabs');
+  group.setAttribute('role','group');group.setAttribute('aria-label',a?'Выбор плоскости':'Выбор длины AB');
+  block.append(el('p','',a?
+    'Сравни три равные диагонали граней. Как меняется их роль при выборе другой плоскости?':
+    'Обозначим AB₁ через p, а BC через x. В прямоугольном треугольнике AB₁C₁ катет B₁C₁ равен x. Восстанови ход решения через уравнение.'),group);
+  block.ontoggle=()=>{if(block.open)log(a?'сравнение диагоналей':'решение через уравнение')};
+  const buttons=[],forms=[];
+  for(const [i,label] of labels.entries()){
+    const id=(a?'14a':'14b')+'-alt-'+i;
+    const tab=el('button','',(i?'После · ':'До · ')+label);
+    tab.type='button';tab.setAttribute('aria-pressed',String(i===0));
+    const form=el('form');form.id=id;form.autocomplete='off';form.hidden=!!i;
+    form.setAttribute('aria-label',label);tab.setAttribute('aria-controls',id);
+    tab.onclick=()=>forms.forEach((f,j)=>{f.hidden=i!==j;buttons[j].setAttribute('aria-pressed',String(i===j))});
+    buttons.push(tab);forms.push(form);group.append(tab);block.append(form);
+    const msg=el('div','msg');msg.id=id+'-error';msg.setAttribute('role','status');
+    const status=el('div','result');status.tabIndex=-1;status.setAttribute('role','status');
+    const figure=el('figure','section14');figure.hidden=true;
+    const memory=el('details','alt-first');memory.hidden=true;
+    memory.append(el('summary','','Первая проба · '+label));
+    const button=el('button','primary',a?'Проверить выбор':'Проверить решение');button.type='submit';
+    function radio(task,options,suffix){
+      const field=makeRadio(task,options,id+'-'+suffix);
+      form.append(field);return field;
+    }
+    function clear(){
+      msg.remove();msg.textContent='';status.replaceChildren();figure.hidden=true;figure.replaceChildren();
+      for(const f of $$(form,'[aria-invalid]')){
+        f.removeAttribute('aria-invalid');f.removeAttribute('aria-describedby');
+      }
+    }
+    function wrong(target,text){
+      const option=target.type==='radio',visual=option?target.nextElementSibling:target;
+      msg.textContent=text;
+      if(a)target.closest('fieldset').append(msg);
+      else (option?target.closest('label'):target).after(msg);
+      target.setAttribute('aria-invalid','true');target.setAttribute('aria-describedby',msg.id);
+      model.setProofFeedback('Дополнительная проба «'+label+'». Проверь '+(a?'роль диагонали.':'решение уравнения.'),id);
+      focusHere(target);
+      requestAnimationFrame(()=>{
+        if(document.activeElement!==target||!msg.isConnected)return;
+        const first=visual.getBoundingClientRect().top,last=msg.getBoundingClientRect().bottom;
+        if(last>innerHeight-8||first<8)
+          window.scrollBy({top:Math.min(first-10,Math.max(0,last-innerHeight+10)),behavior:'instant'});
+      });
+    }
+    function remember(lines){
+      if(!memory.hidden)return;
+      for(const line of lines)memory.append(el('p','',line));
+      memory.hidden=false;
+    }
+    function done(header,proof){
+      model.setProofFeedback('',id);
+      status.append(el('strong','',header),el('p','',proof));
+      illustrate14(figure,a,i);
+      focusHere(status);
+    }
+    function current(field){return $(field,':checked')}
+    function need(field){wrong($(field,'input'),'Выбери один вариант.')}
+    let verify;
+    if(a){
+      const names=['AB₁','DC₁',i?'BA₁':'CD₁'];
+      const roles=[
+        'Какой отрезок является проекцией AC₁ на плоскость '+label+'?',
+        'Какая диагональ противоположной грани параллельна проекции и позволяет вычислить угол?',
+        'Какая диагональ лежит в выбранной грани, но имеет другое направление?'
+      ];
+      const fields=roles.map((r,n)=>radio(r,names,n));
+      const answers=i?[0,1,2]:[1,0,2];
+      const reasons=[
+        'Какой конец AC₁ уже лежит в плоскости '+label+'? Он должен сохраниться.',
+        'Проверь две вещи. На какой грани лежит отрезок? Совпадёт ли его направление с направлением проекции после переноса?',
+        'Диагонали прямоугольника равны. Какая из них пересекает проекцию внутри грани?'
+      ];
+      verify=()=>{
+        const choices=fields.map(current);
+        if(choices.every(Boolean))remember(choices.map((c,n)=>['Проекция','Параллельная замена','Другое направление'][n]+' — '+names[c.value]+'.'));
+        for(const [n,c] of choices.entries()){
+          if(!c)return need(fields[n]);
+          if(Number(c.value)!==answers[n])return wrong(c,reasons[n]);
+        }
+        done('Диагонали выбраны верно.',
+          'Проекция на '+label+' — '+names[answers[0]]+'. Перенос на вектор AD переводит AB₁ в DC₁. Поэтому AB₁ ∥ DC₁, а углы ∠AC₁D и ∠C₁AB₁ равны как накрест лежащие при секущей AC₁. '+names[2]+' пересекает проекцию и не параллельна ей.');
+      };
+    }else{
+      const p=i?20:15,x=i?'32/3':'8';
+      const card=el('div','alt-math');
+      card.append(el('strong','','p = √('+(i?16:9)+'² + 12²) = '+p),el('div','','x / √(p² + x²) = 8/17'),
+        el('div','','После возведения в квадрат'),
+        el('div','','289x² = 64(p² + x²)'),el('strong','','225x² = 64p²'));
+      form.append(card);
+      const scope=radio('Где решаешь последнее уравнение?',['Сразу при x > 0','Сначала на всей числовой прямой'],'domain');
+      const roots=el('fieldset','alt-roots'),legend=el('legend'),row=el('div','fields');roots.hidden=true;
+      roots.append(legend,row);form.append(roots);
+      const fields=[0,1].map(n=>{
+        const part=el('div'),caption=el('label'),field=el('input');
+        field.type='text';field.autocomplete='off';field.spellcheck=false;
+        field.id=id+'-x'+n;caption.htmlFor=field.id;
+        part.append(caption,field);row.append(part);return {part,caption,field};
+      });
+      roots.append(el('p','note','Дробь запиши через /. Округлять не нужно.'));
+      const proof=radio('Почему от уравнения с квадратами можно вернуться к исходному отношению для длины?',[
+        'Квадраты равны, поэтому каждый действительный корень подходит.',
+        'При x > 0 знаменатель положителен, обе части исходного равенства положительны. Из равенства квадратов следует их равенство.',
+        'Достаточно того, что квадратный корень в знаменателе положителен.'],'reverse');
+      const [first,second]=fields.map(r=>r.field);
+      const drafts=[[''],['','']];
+      let mode=-1;
+      scope.onchange=()=>{
+        if(mode>=0)drafts[mode]=[first.value,second.value];
+        mode=Number(current(scope).value);
+        const both=mode===1;
+        roots.hidden=false;legend.textContent=both?'Укажи оба корня в любом порядке.':'Укажи корень в выбранной области.';
+        fields[0].caption.textContent=both?'Один корень':'Длина x';
+        fields[1].caption.textContent='Второй корень';
+        fields[1].part.hidden=!both;second.disabled=!both;
+        row.classList.toggle('single',!both);
+        first.value=drafts[mode][0];second.value=drafts[mode][1]||'';
+      };
+      verify=()=>{
+        if(!current(scope))return need(scope);
+        const both=mode===1,inputs=both?[first,second]:[first],answer=current(proof);
+        if(answer&&inputs.every(f=>f.value.trim()&&f.value.trim().length<=numberLimit))remember([
+          current(scope).nextElementSibling.textContent+'.', 'Введено '+inputs.map(f=>f.value.trim()).join(' и ')+'.',
+          answer.nextElementSibling.textContent
+        ]);
+        for(const [n,f] of inputs.entries()){
+          if(!f.value.trim())return wrong(f,both?'Здесь нужны оба действительных корня.':'Укажи положительный корень.');
+          if(f.value.trim().length>numberLimit)return wrong(f,longEntry(numberLimit));
+          const v=rational(f.value);
+          if(!v)return wrong(f,'Запиши число или дробь с ненулевым знаменателем.');
+          if(!both&&v[0]*v[1]<=0n)return wrong(f,'Ты выбрал область x > 0. Может ли это значение быть длиной?');
+          if(!equalValue(f.value,x)&&!equalValue(f.value,'-'+x)){
+            if(i&&(equalValue(f.value,8)||equalValue(f.value,-8)))return wrong(f,'В этом случае p = 20. Подставь своё значение в 225x² = 64p².');
+            return wrong(f,'Проверь, равны ли 225x² и 64p². Сохраняй дробь до конца вычислений.');
+          }
+          if(n&&equalValue(f.value,first.value))return wrong(f,'Это один и тот же корень. Как меняется квадрат при смене знака?');
+        }
+        if(!answer)return need(proof);
+        if(answer.value!=='1')return wrong(answer,answer.value==='0'?
+          'Сравни квадраты 1 и −1, затем сами числа. Какой знак имеет левая часть исходного равенства при x < 0?':
+          'Знаменатель положителен и при x < 0. Каким будет знак всего отношения в этом случае?');
+        done('Единственная длина BC = '+x+'.',
+          (both?'Из двух корней −'+x+' и '+x+' подходит положительный. У отрицательного корня отношение равно −8/17. ':
+            'При x > 0 равенство квадратов равносильно 15x = 8p. Отрицательный корень здесь искать не требуется. ')+
+          'Проверка даёт AC₁ = '+(i?'√(16² + 12² + (32/3)²) = 68/3 и (32/3) / (68/3) = 8/17.':'√(9² + 12² + 8²) = 17 и BC / AC₁ = 8/17.'));
+      };
+    }
+    form.append(button,status,figure,memory);
+    form.oninput=e=>{
+      clear();
+      model.setProofFeedback('Дополнительная проба «'+label+'» ещё не проверена.',id);
+      // В узком окне новый комментарий над пробой может сдвинуть активный вариант вниз.
+      if(document.activeElement===e.target)focusHere(e.target);
+    };
+    form.onsubmit=e=>{e.preventDefault();clear();verify()};
+  }
+}
+
+// Плоское сечение без перспективы. В обоих положениях Б масштаб равен 12 на единицу.
+function illustrate14(figure,a,after){
+  const x=38, y=a?218:170;
+  const p=a||after?20:15, b=a?15:after?32/3:8;
+  const X=x+12*p,Y=y-12*b;
+  const upper=a&&!after,projection=upper?'DC₁':'AB₁';
+  const rightX=upper?x:X,rightY=upper?Y:y,sign=upper?1:-1;
+  const diagonal=a?'25':after?'68/3':'17',edge=a?'15':after?'32/3':'8';
+  const desc=a?'Прямоугольное сечение AB₁C₁D. Проекция '+projection+' выделена сплошной линией. Отмечены равные углы при A и C₁.':
+    'Треугольник AB₁C₁. Прямой угол при B₁. Катеты '+p+' и '+edge+', гипотенуза '+diagonal+'.';
+  // Точки концов дуг получены из точных отношений катетов к гипотенузе.
+  const [dx,dy]=a?[27.2,20.4]:[30,16];
+  const bar=(h,main)=>'<line class="'+(main?'bar-main':'bar-copy')+'" x1="'+x+'" x2="'+X+'" y1="'+h+'" y2="'+h+'"/>';
+  const label=(x,y,s)=>'<text x="'+x+'" y="'+y+'">'+s+'</text>';
+  const path=(d,cls)=>'<path class="'+cls+'" d="'+d+'"/>';
+  const top=a?bar(Y,upper)+label(x,Y-10,'D')+
+    path('M'+(X-34)+' '+Y+' A34 34 0 0 0 '+(X-dx)+' '+(Y+dy),'angle'):'';
+  const marker='M'+(rightX+sign*13)+' '+rightY+'v'+(sign*13)+'h'+(-sign*13);
+  const contour='M'+x+' '+y+'L'+X+' '+Y+'V'+y+(a?' M'+x+' '+y+'V'+Y:'');
+  const arc='M'+(x+34)+' '+y+' A34 34 0 0 0 '+(x+dx)+' '+(y-dy);
+  // The drawing contains only constants derived from the task, never user input.
+  figure.innerHTML='<svg role="img" aria-label="'+desc+'" viewBox="0 0 336 '+(y+36)+'">'+
+    path(contour,'outline')+bar(y,!upper)+top+path(marker,'angle')+path(arc,'angle')+
+    label(x,y+24,'A')+label(X,y+24,'B₁')+label(X,Y-10,'C₁')+
+    label((x+X)/2,y+24,p)+label(X+28,(y+Y)/2+6,edge)+label((x+X)/2-14,(y+Y)/2-12,diagonal)+'</svg>';
+  figure.append(el('figcaption','',a?'Сечение AB₁C₁D. Сплошная зелёная линия — проекция '+projection+
+    '. Пунктиром показана параллельная диагональ. Дуги отмечают равные углы.':
+    'Угол при A одинаков в обоих случаях. Чертежи выполнены в одном масштабе.'));
+  figure.hidden=false;
+}
+
+function model14(node,spec,log){
+  const states=[false,true].map(after=>({box:solid14(spec.id,after),pair:[],checked:false}));
+  let index=0,show=false;
+  const reviews=new Map();
+  node.innerHTML='<div class="switch"></div><div class="facts14"></div>'+
+    '<div class="solid14"><svg viewBox="0 0 460 358" role="img"></svg></div>'+
+    '<div class="key14"><span>Диагональ AC₁</span><span class="face-key"></span><span class="mine-key" hidden>Твой отрезок</span></div>'+
+    '<div class="construction14" hidden></div>'+
+    '<label class="rotate14">Повернуть фигуру<input type="range" min="22" max="55" value="32" autocomplete="off"></label>'+
+    '<p class="note view14" hidden>В этом ракурсе A₁ и C кажутся точками диагонали AC₁. Поверни фигуру, чтобы увидеть их отдельно.</p>'+
+    '<p class="note pick-note">Отметь концы проекции AC₁ на рисунке или кнопками. Порядок не важен. Повторное нажатие снимает отметку.</p>'+
+    '<div class="vertices14" role="group" aria-label="Вершины для построения проекции"></div>'+
+    '<div class="answer14" role="status" aria-atomic="true"></div>'+
+    '<div class="row"><button class="verify14">Проверить отрезок</button><button class="show14" aria-expanded="false">Показать построение</button></div>';
+  const svg=$(node,'svg'),angle=$(node,'.rotate14 input'),response=$(node,'.answer14');
+  const hint=$(node,'.show14'),construction=$(node,'.construction14');
+  const switches=spec.captions.map((label,i)=>{
+    const b=el('button','',(i?'После · ':'До · ')+label);
+    b.onclick=()=>{if(index!==i){index=i;show=false;render()}};
+    $(node,'.switch').append(b);return b;
+  });
+  function selectPoint(vertex){
+    const state=states[index];
+    if(show)return;
+    if(state.pair.includes(vertex))state.pair=state.pair.filter(x=>x!==vertex);
+    else if(state.pair.length===2){
+      swapText(response,'Уже отмечены '+state.pair.map(label14).join(' и ')+'. Сними одну отметку для замены.',true);
+      return;
+    }else state.pair.push(vertex);
+    state.checked=false;render();
+  }
+  const points=['A1','B1','C1','D1','A','B','C','D'].map(k=>{
+    const b=el('button','',label14(k));b.dataset.vertex=k;
+    b.onclick=e=>{
+      selectPoint(k);
+      // Вторая отметка может перенести легенду на новую строку и сместить кнопку.
+      if(e.detail===0)focusHere(b);
+    };
+    $(node,'.vertices14').append(b);return b;
+  });
+  function diagram(){
+    const {box,pair}=states[index];
+    draw14(svg,box,Number(angle.value),pair,show,selectPoint);
+  }
+  angle.oninput=diagram;
+  function render(){
+    const {box,pair,checked}=states[index];
+    const plane=segment14(box.face);
+    switches.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    points.forEach(b=>b.setAttribute('aria-pressed',String(pair.includes(b.dataset.vertex))));
+    $(node,'.facts14').textContent='AB = '+box.w+'   ·   '+(box.a?'BC = 15':'BC = ?')+'   ·   AA₁ = '+box.h+(box.a?'':'   ·   sin α = 8/17');
+    $(node,'.face-key').textContent='Грань '+plane;
+    const key=$(node,'.mine-key');
+    key.hidden=!show&&pair.length!==2;key.textContent=show?'Проекция '+segment14(box.projection):'Твой отрезок';
+    key.classList.toggle('shown',show);
+    $(node,'.pick-note').hidden=show;$(node,'.vertices14').hidden=show;
+    $(node,'.verify14').hidden=show;
+    hint.textContent=show?'Вернуться к своему построению':'Показать построение';
+    hint.setAttribute('aria-expanded',String(show));
+    construction.hidden=!show;
+    construction.replaceChildren();
+    if(show){
+      construction.append(el('strong','','Проекция '+segment14(box.projection)+' · '+box.angle),
+        el('p','',box.far?
+          'Точка C₁ остаётся на грани. Из A опускаем AD. Рёбра DC и DD₁ пересекаются в D и оба перпендикулярны AD.':
+          'Точка A остаётся на грани. Из C₁ опускаем C₁B₁. Прямые B₁A₁ и B₁B пересекаются в B₁ и обе перпендикулярны C₁B₁.'),
+        el('p','','Фиолетовый пунктир — перпендикуляр к плоскости, дуга — угол с плоскостью. Какой катет лежит напротив угла?'));
+    }
+    response.hidden=show;
+    const kind=verdict14(box,pair);
+    swapText(response, checked?feedback14(box,pair):pair.length===2?'Твой отрезок — '+segment14(pair)+'.':
+      pair.length?'Отмечена '+label14(pair[0])+'. Выбери вторую вершину.':'Выбери две вершины на грани '+plane+'.',checked&&kind!=='correct');
+    diagram();
+    node.dispatchEvent(new Event('modelchange'));
+  }
+  $(node,'.verify14').onclick=()=>{
+    states[index].checked=true;render();
+    response.tabIndex=-1;focusHere(response);
+  };
+  hint.onclick=()=>{
+    show=!show;
+    if(show)log('построение · '+spec.captions[index]);
+    render();
+    if(show){
+      const title=$(node,'.facts14');title.tabIndex=-1;
+      title.focus({preventScroll:true});
+      title.scrollIntoView({block:'start',behavior:'instant'});
+    }else focusHere(points[0]);
+  };
+  render();
+  return {
+    setProofFeedback(text,source='claims'){
+      if((reviews.get(source)||'')===text)return;
+      if(text)reviews.set(source,text);else reviews.delete(source);
+      node.dispatchEvent(new Event('modelchange'));
+    },
+    snapshot(){
+      const extra=[...reviews.values()].join(' ');
+      const list=states.map(({pair},i)=>spec.captions[i]+' — '+(pair.map(label14).join(' и ')||'без отметок')).join('. ')+'.';
+      const view='Выбрано условие «'+spec.captions[index]+'». '+(show?'Открыто построение. ':'');
+      const wrong=states.find(({pair,box})=>pair.length&&verdict14(box,pair)!=='correct');
+      let review;
+      if(wrong)review=spec.captions[states.indexOf(wrong)]+'. '+feedback14(wrong.box,wrong.pair);
+      else if(states.every(r=>r.pair.length===2))review='Оба отрезка выбраны верно. Обоснуй перпендикулярность к плоскости в каждом случае.';
+      else if(states.some(r=>r.pair.length===2))review=spec.captions[states.findIndex(r=>!r.pair.length)]+'. Здесь отрезок пока не отмечен. Укажи проекции A и C₁ на рисунке или на бумаге.';
+      else review='Если строил на бумаге, назови проекции обоих концов AC₁. Совпадение длин само по себе отрезок не определяет.';
+      const headline=wrong?(extra?' Проверь построение и доводы.':' Проверь построение.'):(extra?' Проверь доводы.':'');
+      return {headline,description:view+list+(extra?' '+extra:''),advice:[extra,review].filter(Boolean).join(' '),caution:!!wrong||!!extra};
+    }
+  };
+}
+
+function diagnose14(a,v,row,col){
+  const pair=rational(v);
+  if(!pair)return 'Запиши одно число, десятичную или обыкновенную дробь с ненулевым знаменателем.';
+  const [p,q]=pair;
+  if(p*q<=0n)return 'Проверь знак. Здесь и длины, и синус острого угла положительны.';
+  if(a&&col===1){
+    if(equalValue(v,'4/5'))return 'Какой катет ты разделил на гипотенузу? Проверь, где лежит сторона напротив угла с плоскостью.';
+    if(equalValue(v,'3/4'))return 'Похоже на отношение катетов. Что должно стоять в знаменателе синуса?';
+    if(p*p>=q*q)return 'Прямая наклонена к грани под острым углом. Каким может быть его синус?';
+    return 'Назови вершину угла между AC₁ и проекцией. Какой катет лежит напротив этой вершины?';
+  }
+  if(!col){
+    if(a&&equalValue(v,25))return 'Проверь, лежат ли оба конца измеренного отрезка в выбранной плоскости.';
+    if(a&&equalValue(v,15))return 'Это длина ребра BC. Какие рёбра задают прямоугольник выбранной грани?';
+    if(!a&&equalValue(v,row?15:20))return 'Для какого AB сделан расчёт? Подставь данные именно этой строки.';
+    if(equalValue(v,a?28:row?28:21))return 'Сравни диагональ грани и путь по двум её рёбрам. Как связаны квадраты этих длин?';
+    return 'Проверь концы проекции и выбери два взаимно перпендикулярных ребра нужной грани.';
+  }
+  if(row&&equalValue(v,8))return 'Синус задаёт отношение. Проверь полученную длину с новым AB, заново найдя AC₁.';
+  if(equalValue(v,row?'160/17':'120/17'))return 'Какой отрезок ты умножил на синус? Вспомни, какая сторона служит гипотенузой.';
+  if(equalValue(v,row?'68/3':17))return 'Проверь, нашёл ли ты ребро или пространственную диагональ.';
+  if(equalValue(v,row?20:15))return 'Где находится BC относительно грани? Сравни его с катетом, лежащим в грани.';
+  if(row&&equalValue(v,'128/9'))return 'Изменилось одно данное. Во сколько раз изменилась диагональ грани? Сравни с отношением длин AB.';
+  return 'Используй точную дробь. Подставь BC обратно и проверь отношение BC к AC₁ без округления.';
+}
+
+for(const id of ['14a','14b']){
+  const a=id==='14a';
+  models[id]={
+    id,subject:'Стереометрия',change:a?'Плоскость грани':'Длина AB',
+    display:a?['DCC₁D₁','ABB₁A₁']:['9','16'],
+    intro:'Прямоугольный параллелепипед ABCDA₁B₁C₁D₁. '+(a?
+      'AB = 12, BC = 15, AA₁ = 16. Для каждой грани построй ортогональную проекцию AC₁, найди её длину и синус угла AC₁ с плоскостью.':
+      'AA₁ = 12. Синус угла α между AC₁ и плоскостью ABB₁A₁ равен 8/17. Для обоих значений AB найди длину проекции AC₁ и длину BC. Докажи единственность.'),
+    captions:a?['DCC₁D₁','ABB₁A₁']:['AB = 9','AB = 16'],
+    direction:a?['Отрезок проекции','Длина проекции','Синус угла']:['Длина проекции','Длина BC'],
+    options:a?['Сохранится','Изменится']:['Станет меньше','Не изменится','Станет больше'],predictions:a?[1,0,0]:[2,2],
+    fields:a?['Длина проекции','Синус угла']:['Длина проекции','Длина BC'],
+    answers:a?[[20,'3/5'],[20,'3/5']]:[[15,8],[20,'32/3']],
+    format:'Можно ввести точную дробь через знак /. '+(a?'Для синуса укажи отношение длин.':'Не округляй промежуточные значения.'),
+    explain:a?'Назови проекции A и C₁, две пересекающиеся прямые для обоснования и вершину угла с каждой плоскостью.':
+      'Обоснуй проекцию и единственность BC любым способом. Проверь найденные длины по исходному синусу.',
+    model:model14,practice:(block,log,model)=>reason14(block,a,log,model),
+    liveTitle:'Построение и доводы',captureTitle:'Отмеченные вершины при первой проверке',
+    feedback:(v,row,col)=>diagnose14(a,v,row,col)
+  };
+}
+
+// Независимая проба. Числа, отрезок и обоснование проверяются раздельно.
+function reason14(block,a,log,model){
+  block.classList.add('proof14');
+  alternatives14(block,a,log,model);
+  block.append(el('summary','',a?'Где прямой угол, а где угол с плоскостью?':'Проверь доводы после решения. Внутри есть ответы'),
+    el('p','',a?'Для каждой грани примени признак перпендикулярности прямой и плоскости. Затем найди оба луча, образующие угол между AC₁ и плоскостью.':
+      'Две вымышленные записи при AB = 9 заканчиваются числом 8. Здесь α — угол между AC₁ и плоскостью ABB₁A₁. Проверь, какой довод можно перенести на AB = 16.'));
+  const form=el('form','evidence14');form.autocomplete='off';
+  const items=[];
+  const add=(i,task,options,answer,msg)=>{
+    const radio=makeRadio(task,options,(a?'14a':'14b')+'-claim-'+i);
+    const feedback=el('div','msg');feedback.id=(a?'14a':'14b')+'-why-'+i;
+    feedback.setAttribute('role','status');form.append(radio,feedback);
+    items.push({radio,answer,msg,feedback});
+  };
+  if(a){
+    add(0,'Дальняя грань. Какие две прямые в ней пересекаются у основания перпендикуляра из A?',
+      ['DC и D₁C₁','DC и DD₁','AD и DC'],1,['Эти прямые параллельны. Какие два направления ты проверил?','','Обе ли прямые лежат в плоскости DCC₁D₁?']);
+    add(1,'Какой угол образуют AC₁ и её проекция именно на плоскость DCC₁D₁?',
+      ['∠AC₁D','∠ADC₁','∠C₁AD','∠AC₁D₁','∠CC₁D'],0,
+      ['','Это прямой угол. Где встречаются диагональ и её проекция?','При A получился угол с перпендикуляром. Найди общую точку AC₁ и дальней грани.','Вершина верна. Куда проектируется A? Принадлежит ли её проекция лучу C₁D₁?',
+       'Вершина верна, синус тоже равен 12/20. Есть ли среди сторон угла луч вдоль AC₁? Какой луч нужно заменить?']);
+    add(2,'Передняя грань. Какие прямые в ней позволяют обосновать перпендикулярность C₁B₁ к плоскости?',
+      ['BB₁ и CC₁','AB и A₁B₁','B₁A₁ и B₁B'],2,['Проверь, принадлежит ли CC₁ передней грани.','Проверь, пересекаются ли эти две прямые.','']);
+    add(3,'Какой угол образуют AC₁ и её проекция именно на плоскость ABB₁A₁?',
+      ['∠AB₁C₁','∠C₁AB₁','∠AC₁B₁','∠C₁AB','∠A₁AB₁'],1,
+      ['Не перепутаны ли вершины прямого угла и угла с плоскостью?','','Какой из концов диагонали лежит на передней грани?','Вершина верна. Через какую точку должен пройти второй луч? Проверь, куда проектируется C₁.',
+       'Вершина верна, синус тоже равен 12/20. Есть ли среди сторон угла луч вдоль AC₁? Какой луч нужно заменить?']);
+  }else{
+    add(0,'Какой довод обосновывает ответ при AB = 9?',
+      ['«BC = 8, ведь 8 стоит в числителе синуса».','«В прямоугольном треугольнике AB₁C₁ катет AB₁ = 15. Из синуса находим cos α = 15/17 = AB₁/AC₁. Тогда AC₁ = 17 и B₁C₁ = 8. Ребро BC той же длины, что и противоположное ему B₁C₁».'],1,
+      ['Запиши ту же дробь как 16/34. Изменится ли от этого длина ребра?','']);
+    add(1,'Какой отрезок соединяет C₁ с основанием перпендикуляра к грани ABB₁A₁?',
+      ['BC','AB₁','C₁B₁'],2,['Длины равны. Содержит ли выбранный отрезок точку C₁?','Этот отрезок лежит в плоскости грани.','']);
+    add(2,'Как связаны длины BC и AB₁ в обоих случаях?',
+      ['BC / AB₁ = 8/15','BC / AB₁ = 8/17','BC / AB₁ = 15/8'],0,
+      ['','Синус связывает катет с гипотенузой. Какая сторона стоит здесь в знаменателе?','Проверь порядок деления катетов.']);
+    add(3,'Как проверить найденное BC при AB = 16 независимо от первого случая?',
+      ['Проверить, что BC выросло в 16/9 раза.','Вычислить AC₁ по трём рёбрам и проверить BC / AC₁ = 8/17.','Проверить, что BC / AA₁ = 8/17.'],1,
+      ['Одно ребро основания выросло. Пропорционально ли ему изменилась диагональ грани при неизменной высоте?','','Какой отрезок служит гипотенузой в определении синуса?']);
+  }
+  const button=el('button','','Проверить доводы');button.type='submit';
+  const status=el('div','result');status.setAttribute('role','status');status.tabIndex=-1;
+  const record=el('details','claims-first');
+  record.hidden=true;record.append(el('summary','','Какими были первые ответы?'));
+  form.append(button,status);block.append(form,record);
+  block.ontoggle=()=>{if(block.open)log('проверка доводов')};
+  function clear(){
+    for(const {radio,feedback} of items){
+      feedback.textContent='';radio.after(feedback);
+      for(const r of $$(radio,'input')){r.removeAttribute('aria-invalid');r.removeAttribute('aria-describedby')}
+    }
+    status.replaceChildren();
+  }
+  form.oninput=e=>{
+    clear();model.setProofFeedback('Проверка доводов ещё не завершена.');
+    if(document.activeElement===e.target)focusHere(e.target);
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();clear();
+    const choices=items.map(({radio})=>$(radio,':checked'));
+    if(choices.every(Boolean)&&record.hidden){
+      record.hidden=false;
+      for(const [i,r] of choices.entries())record.append(el('p','',String(i+1)+'. '+r.nextElementSibling.textContent));
+    }
+    for(const [i,{radio,feedback,answer,msg}] of items.entries()){
+      const choice=choices[i];
+      if(choice&&Number(choice.value)===answer)continue;
+      const target=choice||$(radio,'input');
+      feedback.textContent=choice?msg[choice.value]:'Выбери один ответ.';
+      target.closest('label').after(feedback);
+      target.setAttribute('aria-invalid','true');target.setAttribute('aria-describedby',feedback.id);
+      model.setProofFeedback('Перепроверь довод '+(i+1)+' в отдельной пробе.');
+      focusHere(target);
+      requestAnimationFrame(()=>{
+        const top=target.nextElementSibling.getBoundingClientRect().top,end=feedback.getBoundingClientRect().bottom;
+        if(document.activeElement===target&&end>innerHeight-10&&end-top<innerHeight-22)
+          window.scrollBy({top:end-innerHeight+12,behavior:'instant'});
+      });
+      return;
+    }
+    model.setProofFeedback('');
+    status.append(el('strong','','Доводы выбраны верно.'),el('p','',a?
+      'Теперь обоснуй, почему меняется вершина угла, хотя синус остаётся тем же.':
+      'Объясни, почему отношение катетов задаёт единственное положительное BC. Проверь оба случая на бумаге.'));
+    focusHere(status);
+  };
+}
+
+// Экранные координаты вычисляются из четырёх наглядных реализаций.
+// Площади считаются отдельно в точных дробях по основаниям и высоте.
+const parts17=['ABO','BCO','CDO','DAO'];
+function exact17(n,d){
+  let a=n,b=d;
+  while(b)[a,b]=[b,a%b];
+  return n/a+(a===d?'':'/'+(d/a));
+}
+function trapezoid17(a,after){
+  const u=a?15:after?12:14,v=a?25:22;
+  const [h,d]=a?(after?[80,3]:[16,1]):[after?17:18,1];
+  const denominator=2*(u+v)*d;
+  const areas=[u*u,u*v,v*v,u*v,(u+v)**2].map(n=>exact17(n*h,denominator));
+  return {a,after,u,v,H:h/d,areas,dimensions:'AB = '+u+' · CD = '+v+' · h = '+exact17(h,d),
+    given:a?[after?'ABO':'BCO']:['ABO','CDO'],
+    pair:[],checked:false};
+}
+function pair17(state){
+  const {a,after,pair}=state;
+  if(pair.length!==2)return '';
+  const has=t=>pair.includes(t);
+  if(a)return (has('CDO')&&has(after?'ABO':'BCO'))?(after?'similar':'C'):'';
+  if(has('DAO'))return has('ABO')?'A':has('CDO')?'D':'';
+  return '';
+}
+function ask17({a,after}){
+  return a?(after?'Выбери две части с основаниями AB и CD. Как подобие связывает их площади?':
+    'Выбери две части с общей высотой из C к прямой BD. Какие отрезки служат основаниями?'):
+    'Выбери DAO и ещё одну часть с общей высотой к прямой AC или BD. Подойдут два способа.';
+}
+function review17(state){
+  const {a,after,pair}=state,kind=pair17(state);
+  if(pair.length!==2)return 'Отметь две части на чертеже или кнопками. Повторное нажатие снимает отметку.';
+  if(kind==='similar')return 'Пара выбрана верно. Укажи равные углы. Как перейти от отношения соответствующих сторон к отношению площадей?';
+  if(kind){
+    const line=kind==='D'?'AC':'BD';
+    return 'Пара выбрана верно. Общая высота из '+kind+' к '+line+' показана пунктиром. В каком порядке возьмёшь основания?';
+  }
+  if(!a&&!pair.includes('DAO'))return 'С какой из двух частей ты сравниваешь DAO? Отметь и сам треугольник DAO.';
+  if(!a)return 'У DAO и BCO общая точка O. Есть ли общая вершина вне прямой AC или BD, из которой можно провести одну высоту?';
+  if(after)return 'Проверь, у какой части сторона AB, а у какой CD. Какие углы у них вертикальные?';
+  return 'Найди вершину C в каждом выбранном треугольнике. Лежат ли обе противоположные стороны на прямой BD?';
+}
+function draw17(svg,state,shift,toggle){
+  const {u,v,H,pair,areas,given,checked}=state;
+  const left=(v-u)/2+shift, fraction=u/(u+v);
+  const coords={A:[left,H],B:[left+u,H],C:[v,0],D:[0,0],
+    O:[left+(v-left)*fraction,H*(1-fraction)]};
+  const points=Object.fromEntries(Object.entries(coords).map(([k,[x,y]])=>[k,[114+9.6*x,302-9.6*y]]));
+  const [A,B,C,D,O]=['A','B','C','D','O'].map(k=>points[k]);
+  svg.replaceChildren();
+  function put(tag,attrs,txt){
+    const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [k,val] of Object.entries(attrs))node.setAttribute(k,val);
+    if(txt!=null)node.textContent=txt;
+    svg.append(node);return node;
+  }
+  function line(p,q,cls,attrs={}){
+    return put('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],class:cls,...attrs});
+  }
+  const kind=checked?pair17(state):'';
+  const label=(x,y,t,cls,more={})=>put('text',{x,y,class:cls,'dominant-baseline':'central',...more},t);
+  const corners=t=>Array.from(t,k=>points[k]);
+  const poly=t=>corners(t).map(p=>p.join(',')).join(' ');
+  line([6,A[1]],[462,A[1]],'guide17');
+  for(const part of parts17){
+    const n=put('polygon',{points:poly(part),'data-triangle':part,
+      class:'piece17'+(given.includes(part)?' given17':'')+(pair.includes(part)?' selected17':'')});
+    n.onclick=()=>toggle(part);
+  }
+  put('polygon',{points:poly('ABCD'),class:'edge17'});
+  line(A,C,'diagonal17',{'data-diagonal':'AC'});line(B,D,'diagonal17',{'data-diagonal':'BD'});
+  if(kind==='similar'){
+    for(const [p,q] of [[A,B],[D,C]]){
+      line(p,q,'base17');
+      const x=(p[0]+q[0])/2,y=p[1];
+      put('polyline',{points:[[x-6,y-7],[x+6,y],[x-6,y+7]].map(t=>t.join(',')).join(' '),class:'parallel17'});
+    }
+  }else if(kind){
+    // Ортогональная проекция на прямую, без привязки к наклону или длине диагонали.
+    const [p,q]=kind==='D'?[A,C]:[D,B],V=points[kind];
+    const dx=q[0]-p[0],dy=q[1]-p[1],len=Math.hypot(dx,dy),e=[dx/len,dy/len];
+    const dist=(V[0]-p[0])*e[0]+(V[1]-p[1])*e[1],F=p.map((x,i)=>x+dist*e[i]);
+    const h=Math.hypot(V[0]-F[0],V[1]-F[1]),m=Math.min(17,h/3);
+    // Рядом с O разворачиваем знак вдоль прямой от буквы. При F = O высота лежит на диагонали.
+    const along=(F[0]-O[0])*e[0]+(F[1]-O[1])*e[1];
+    const direction=Math.abs(along)<35?(along < -1e-7?-1:1):(dist<len/2?1:-1);
+    const U=F.map((x,i)=>x+m*e[i]*direction);
+    const W=F.map((x,i)=>x+m*(V[i]-x)/h);
+    const T=F.map((x,i)=>U[i]+W[i]-x);
+    line(p,q,'base17');
+    line(V,F,'altitude17',{'data-from':kind});
+    put('polyline',{points:[U,T,W].map(t=>t.join(',')).join(' '),class:'right17'});
+  }
+  // При построении высоты данные остаются в строке над схемой, вне пунктира.
+  if(!kind||kind==='similar')for(const name of given){
+    const p=corners(name);
+    const [x,y]=[0,1].map(i=>(p[0][i]+p[1][i]+p[2][i])/3);
+    label(x,y,areas[parts17.indexOf(name)],'number17',{'data-given':name});
+  }
+  put('circle',{cx:O[0],cy:O[1],r:13,'data-o':'',class:'origin17'});
+  for(const [k,[x,y]] of Object.entries(points)){
+    label(x,k==='O'?y:y+(k==='A'||k==='B'?-19:19),k,'letter17',{'data-name':k});
+  }
+  const text='Трапеция. AB сверху, D и C внизу. O — точка пересечения диагоналей. '+
+    given.map(t=>'Площадь '+t+' равна '+areas[parts17.indexOf(t)]+'.').join(' ')+
+    (pair.length?' Выбрано '+pair.join(' и ')+'.':'')+(kind?' '+review17(state):'');
+  svg.setAttribute('aria-label',text);
+}
+
+// Эта проба оценивает только явные ответы. Доказательство на бумаге можно привести любым способом.
+function claims17(block,a,log,model){
+  const id=a?'17a':'17b';
+  block.classList.add('proof17');
+  block.append(el('summary','','Когда нужен квадрат отношения?'),
+    el('p','',a?'Укажи отношение площади заданного треугольника к площади CDO. Учитывай, где именно стоит 75.':
+      'Восстанови отношение длин BO и OD из двух известных площадей. Высоту трапеции вычислять не требуется.'));
+  const form=el('form','argument17');form.autocomplete='off';
+  const fields=el('div','fields');
+  form.append(fields);
+  const inputs=(a?['До · S(BCO) / S(CDO)','После · S(ABO) / S(CDO)']:['До · BO / OD','После · BO / OD']).map((text,i)=>{
+    const wrap=el('div'),label=el('label','',text),input=el('input');
+    input.id=id+'-ratio-'+i;input.type='text';input.autocomplete='off';input.spellcheck=false;
+    label.htmlFor=input.id;wrap.append(label,input);fields.append(wrap);return input;
+  });
+  form.append(el('p','note','Введи точные отношения через знак /.'));
+  const questions=[];
+  function add(title,opts,feedback){
+    const r=makeRadio(title,opts,id+'-arg-'+questions.length);
+    questions.push({r,feedback});form.append(r);
+  }
+  if(a){
+    add('Почему для BCO и CDO можно сравнить BO и OD без возведения в квадрат?',[
+      'BCO и CDO подобны, поэтому их площади относятся как BO и OD.',
+      'Основания BO и OD лежат на BD. Высота из C у треугольников общая.',
+      'Достаточно того, что оба треугольника имеют вершину O.'
+    ],['Какие два угла ты сравнил? Какая степень отношения сторон нужна при подобии?','','Из какой вершины проведена высота к BD? Одной общей точки недостаточно.']);
+  }else{
+    add('Какая запись объясняет переход от площадей к длинам?',[
+      'S(ABO) / S(CDO) = BO / OD, потому что BO и OD лежат на одной прямой.',
+      'Треугольники ABO и CDO подобны. Отношение площадей равно (BO / OD)², а длины положительны.',
+      'BO = OD, потому что O — точка пересечения диагоналей.'
+    ],['К прямой BD высоты идут из разных точек. Почему они должны быть равны?','','Всегда ли диагонали трапеции делятся пополам? Сравни длины оснований.']);
+  }
+  add('Как обосновать S(DAO) = S(BCO) при любом положении AB?',[
+    'У ABC и ABD основание AB общее, высоты равны. Из обеих площадей вычтем S(ABO).',
+    'Треугольники DAO и BCO зеркально равны. Это видно, если поставить AB по центру.',
+    'Обе части имеют вершину O и лежат по разные стороны от неё.'
+  ],['','Сдвинь AB так, чтобы точка A оказалась над D. Сравни AD и BC. Чем подтверждена симметрия после сдвига?',
+    'Положение относительно O не задаёт площади. Из каких двух больших треугольников можно вычесть одну и ту же часть?']);
+  add('Почему при любом сдвиге AB вдоль своей прямой каждая из четырёх площадей сохраняется?',[
+    'Я проверил несколько положений ползунка, включая оба крайних.',
+    'Общая площадь постоянна. Значит, каждая часть постоянна.',
+    'Сумма постоянна, а отношение четырёх площадей задаётся неизменным отношением оснований. Значит, масштаб всех четырёх площадей тот же.'
+  ],['Ползунок даёт примеры. Как обосновать вывод для всех положений AB?',
+    'Например, 2 + 5 = 3 + 4. Что ещё, кроме суммы, остаётся неизменным?','']);
+  const button=el('button','primary','Проверить отношения и доводы');button.type='submit';
+  const result=el('div','result');result.setAttribute('role','status');result.tabIndex=-1;
+  const msg=el('div','msg');msg.id=id+'-arg-error';msg.setAttribute('role','status');
+  const archive=el('details','history17');archive.hidden=true;
+  archive.append(el('summary','','Первые отношения и доводы'));
+  block.ontoggle=()=>{if(block.open)log('сравнение отношений и доводов')};
+  const example=el('details','example17');example.hidden=true;
+  example.append(el('summary','',a?'Всегда ли BCO и CDO подобны?':'Равные площади означают равные боковые стороны?'));
+  const lines=a?[
+    'В первом условии выбери сдвиг −12. Зададим координаты D(0, 0), C(25, 0), A(−7, 16), B(8, 16). Основания равны 15 и 25.',
+    'Прямые AC и BD имеют угловые коэффициенты −1/2 и 2. Они перпендикулярны. Точка O(5, 10) лежит на обеих прямых. По теореме Пифагора BO = 3√5, OD = 5√5, OC = 10√5. Условие выполнено, так как S(BCO) = BO · OC / 2 = 75.',
+    'У прямоугольных треугольников BCO и CDO отношения меньшего катета к большему равны 3/10 и 1/2. Подобия нет. Общая высота из C к BD в этом положении совпадает с CO.'
+  ]:[
+    'Выбери второе условие и сдвиг −5. При основаниях 12 и 22 точка A окажется прямо над D. Высота модели равна 17.',
+    'Тогда AD = 17, а BC — гипотенуза прямоугольного треугольника с катетами 17 и 22 − 12 = 10. Поэтому BC > AD, хотя S(DAO) = S(BCO).',
+    'Равенство площадей следует из сравнения ABC и ABD. Оно сохранится и при следующем сдвиге.'
+  ];
+  for(const line of lines)example.append(el('p','',line));
+  example.ontoggle=()=>{if(example.open)log('контрпример к доводу')};
+  form.append(button,result);block.append(form,example,archive);
+  function clear(){
+    example.hidden=true;example.open=false;
+    msg.remove();msg.textContent='';result.replaceChildren();
+    for(const f of $$(form,'[aria-invalid]')){
+      f.removeAttribute('aria-invalid');f.removeAttribute('aria-describedby');
+    }
+  }
+  function warn(f,reason,step){
+    const radio=f.type==='radio',visual=radio?f.nextElementSibling:f;
+    msg.textContent=reason;(radio?f.closest('label'):f).after(msg);
+    f.setAttribute('aria-invalid','true');f.setAttribute('aria-describedby',msg.id);
+    model.setProofFeedback('В пробе об отношениях перепроверь '+step+'.');
+    focusHere(f);
+    requestAnimationFrame(()=>{
+      if(document.activeElement!==f||!msg.isConnected)return;
+      const y=visual.getBoundingClientRect().top,bottom=msg.getBoundingClientRect().bottom;
+      if(bottom>innerHeight-10||y<8)window.scrollBy({top:Math.min(y-10,Math.max(0,bottom-innerHeight+10)),behavior:'instant'});
+    });
+  }
+  form.oninput=e=>{
+    clear();model.setProofFeedback('Проверка отношений и доводов ещё не закончена.');
+    if(document.activeElement===e.target)focusHere(e.target);
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();clear();
+    const values=inputs.map(f=>f.value.trim()),picks=questions.map(({r})=>$(r,':checked'));
+    if(archive.hidden&&values.every(v=>v&&v.length<=numberLimit)&&picks.every(Boolean)){
+      archive.hidden=false;
+      archive.append(el('p','','До изменения — '+values[0]+'. После — '+values[1]+'.'));
+      for(const [i,c] of picks.entries())archive.append(el('p','',String(i+1)+'. '+c.nextElementSibling.textContent));
+    }
+    const key=a?['3/5','9/25']:['7/11','6/11'];
+    for(const [i,v] of values.entries()){
+      if(equalValue(v,key[i]))continue;
+      const fraction=rational(v);
+      let advice;
+      if(v.length>numberLimit)advice=longEntry(numberLimit);
+      else if(!fraction)advice='Запиши отношение числом или дробью с ненулевым знаменателем.';
+      else if(fraction[0]*fraction[1]<=0n)advice='Оба числа в отношении положительны.';
+      else if(equalValue(v,key[i].split('/').reverse().join('/')))advice='Проверь порядок числителя и знаменателя.';
+      else if(a)advice=i?'Укажи соответствующие стороны подобных треугольников. Как связаны их площади и длины?':
+        'Сравни высоты из C к прямой BD. Нужен ли квадрат отношения оснований?';
+      else if(equalValue(v,i?'36/121':'49/121'))advice='Ты записал отношение площадей. Как получить из него отношение длин соответствующих сторон?';
+      else advice='Для какого значения S(ABO) взято отношение? Выбери положительный корень из отношения площадей.';
+      return warn(inputs[i],advice,i?'отношение после изменения':'исходное отношение');
+    }
+    for(const [i,{r,feedback}] of questions.entries()){
+      const f=picks[i];
+      if(!f||feedback[f.value])return warn(f||$(r,'input'),f?feedback[f.value]:'Выбери один довод.','довод '+(i+1));
+    }
+    model.setProofFeedback('');
+    result.append(el('strong','','Отношения и доводы выбраны верно.'),el('p','',a?
+      'В первом случае сравниваем по общей высоте, во втором — по подобию. Теперь объясни, как изменится вся площадь.':
+      'Теперь объясни, почему для вычисления S(DAO) по S(CDO) достаточно одного множителя AO/OC.'));
+    example.hidden=false;focusHere(result);
+  };
+}
+
+function model17(node,spec,log){
+  const a=spec.id==='17a',states=[false,true].map(x=>trapezoid17(a,x));
+  let pos=0,open=false,extra='';
+  node.innerHTML='<div class="switch"></div><p class="facts17"></p>'+
+    '<div class="plot17"><svg role="img" viewBox="0 0 468 342"></svg><div class="mark17" aria-hidden="true" hidden></div></div>'+
+    '<div class="legend17"><span>Дано</span><span>Выбрано</span><span>Сдвиг · <b></b></span></div>'+
+    '<label class="slide17">Сдвинь всё основание AB<input type="range" min="-12" max="12" step="1" value="-7" autocomplete="off"></label>'+
+    '<div class="moves17" role="group" aria-label="Положения верхнего основания"></div>'+
+    '<p class="note">При сдвиге длины оснований и высота трапеции постоянны. Ноль означает, что середины оснований на одной вертикали.</p>'+
+    '<p class="ask17"></p><div class="parts17" role="group" aria-label="Выбор двух частей"></div>'+
+    '<p class="answer17" role="status" aria-atomic="true" tabindex="-1"></p>'+
+    '<button class="back17 plain" hidden>↑ К чертежу и сдвигу</button>'+
+    '<div class="row"><button class="verify17">Проверить пару</button><button class="reveal17" aria-expanded="false">Показать площади</button></div>'+
+    '<div class="measure17" hidden tabindex="-1"></div>';
+  const range=$(node,'.slide17 input'),svg=$(node,'svg'),msg=$(node,'.answer17');
+  const toggle=$(node,'.reveal17'),table=$(node,'.measure17');
+  table.id=spec.id+'-values';toggle.setAttribute('aria-controls',table.id);
+  const mark=$(node,'.mark17'),back=$(node,'.back17');
+  back.onclick=()=>{
+    range.focus({preventScroll:true});
+    const first=$(node,'.plot17').getBoundingClientRect().top,last=range.getBoundingClientRect().bottom;
+    const space=innerHeight-(last-first);
+    window.scrollBy({top:first-(space>20?space/2:space-10),behavior:'instant'});
+  };
+  const tabs=spec.captions.map((title,i)=>{
+    const b=el('button','',(i?'После · ':'До · ')+title);
+    b.onclick=()=>{if(i!==pos){pos=i;open=false;render()}};
+    $(node,'.switch').append(b);return b;
+  });
+  const presets=[[-7,'Слева'],[0,'По центру'],[7,'Справа']].map(([value,label])=>{
+    const button=el('button','',label);
+    button.onclick=()=>{range.value=String(value);move()};
+    $(node,'.moves17').append(button);return {value,button};
+  });
+  const buttons=parts17.map(t=>{
+    const b=el('button','',t);b.dataset.part=t;
+    b.onclick=()=>{choose(t);if(document.activeElement===b)focusHere(b)};
+    $(node,'.parts17').append(b);return b;
+  });
+  function choose(t){
+    const state=states[pos];
+    if(state.pair.includes(t))state.pair=state.pair.filter(k=>k!==t);
+    else if(state.pair.length===2){
+      swapText(msg,'Сначала сними одну отметку. Сейчас выбраны '+state.pair.join(' и ')+'.',true);
+      return;
+    }else state.pair.push(t);
+    state.checked=false;render();
+  }
+  function move(){
+    const s=Number(range.value);
+    const offset=s===0?'0':s<0?'−'+(-s):'+'+s;
+    $(node,'.legend17 b').textContent=offset;
+    range.setAttribute('aria-valuetext',s===0?'По центру':(s<0?'Влево на ':'Вправо на ')+Math.abs(s));
+    presets.forEach(({value,button})=>button.setAttribute('aria-pressed',String(s===value)));
+    const r=states[pos],kind=r.checked&&pair17(r);
+    back.hidden=!kind;mark.hidden=!kind;
+    if(!kind)mark.textContent='';
+    else if(kind==='similar')mark.textContent='Основания AB и CD параллельны.';
+    else{
+      // AC ⟂ BD тогда и только тогда, когда h²+s²=((AB+CD)/2)².
+      // Во всех трёх случаях с высотой размеры целочисленны.
+      const atO=r.H**2+s**2===((r.u+r.v)/2)**2;
+      mark.textContent='Высота из '+kind+(atO?' проходит через O.':' проходит мимо O.');
+      const note=review17(r)+(atO?' Здесь высота проходит через O. Всегда ли это так?':
+        ' Здесь основание высоты не совпадает с O.');
+      if(msg.textContent!==note)swapText(msg,note,false);
+    }
+    draw17(svg,r,s,choose);
+  }
+  range.oninput=move;
+  function render(){
+    const r=states[pos],valid=pair17(r);
+    tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',String(i===pos)));
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(r.pair.includes(b.dataset.part))));
+    $(node,'.facts17').textContent=a?'AB : CD = 3 : 5   ·   S('+(pos?'ABO':'BCO')+') = 75':
+      'S(ABO) = '+(pos?'36':'49')+'   ·   S(CDO) = 121';
+    $(node,'.ask17').textContent=ask17(r);
+    const s=r.pair.length===0?'Отметь две части на чертеже или кнопками.':r.pair.length===1?
+      'Выбрана '+r.pair[0]+'. Добавь вторую часть.':'Выбраны '+r.pair.join(' и ')+'.';
+    swapText(msg,r.checked?review17(r):s,r.checked&&!valid);
+    toggle.textContent=open?'Скрыть площади':'Показать площади';
+    toggle.setAttribute('aria-expanded',String(open));table.hidden=!open;
+    table.replaceChildren();
+    if(open){
+      table.append(el('strong','','Площади · '+spec.captions[pos]));
+      const list=el('dl');
+      [...parts17,'ABCD'].forEach((name,i)=>{
+        const item=el('div'),value=el('dd','',r.areas[i]);value.dataset.area=name;
+        item.append(el('dt','',name),value);list.append(item);
+      });
+      table.append(list,el('p','',r.dimensions+'. Это один возможный чертёж.'),
+        el('p','','Сдвинь AB. Докажи, что при любом сдвиге площади сохраняются.'));
+    }
+    move();node.dispatchEvent(new Event('modelchange'));
+  }
+  $(node,'.verify17').onclick=()=>{
+    states[pos].checked=true;render();focusHere(msg);
+  };
+  toggle.onclick=()=>{
+    open=!open;
+    if(open)log('площади · '+spec.captions[pos]);
+    render();if(open)focusHere(table);else focusHere(toggle);
+  };
+  render();
+  return {
+    setProofFeedback(value){
+      if(extra===value)return;
+      extra=value;node.dispatchEvent(new Event('modelchange'));
+    },
+    snapshot(){
+      const descriptions=states.map((r,i)=>spec.captions[i]+' — '+(r.pair.join(' и ')||'без отметок'));
+      const wrong=states.filter(r=>r.pair.length&&!pair17(r));
+      const note=wrong.length?wrong.map(r=>spec.captions[Number(r.after)]+'. '+review17(r)).join(' '):
+        states.every(pair17)?'Обе пары подходят. Обоснуй сравнение площадей и объясни, что сохраняется при сдвиге.':
+        'Если решал на бумаге, покажи основания и высоты для сравнения. Что доказывает равенство боковых площадей?';
+      const headline=wrong.length?(extra?' Проверь пары и доводы.':' Проверь выбор треугольников.'):(extra?' Проверь доводы.':'');
+      return {headline,caution:!!wrong.length||!!extra,advice:[extra,note].filter(Boolean).join(' '),
+        description:descriptions.join('. ')+'. Сдвиг '+range.value+'. Условие «'+spec.captions[pos]+'». '+
+          (open?'Площади открыты. ':'')+extra};
+    }
+  };
+}
+function feedback17(a,v,row,col){
+  const n=rational(v),is=x=>equalValue(v,x);
+  if(!n)return 'Введи число или точную дробь с ненулевым знаменателем.';
+  if(n[0]*n[1]<=0n)return 'Площадь каждой части и всей трапеции положительна.';
+  if(a){
+    if(col===0&&((row&&is(125))||(!row&&is('625/3'))))return 'У какого треугольника площадь 75 в этой строке? Сравниваешь по общей высоте или по подобию?';
+    if(col===0&&is(75))return 'Назови две боковые части с равными площадями. Принадлежит ли CDO к этой паре?';
+    if(col&&is(row?320:'1600/3'))return 'Проверь, к какому условию относится эта сумма. На какую часть теперь приходится 75?';
+    if(col&&is(row?'1225/3':245))return 'Все ли части вошли в сумму? Покажи вторую боковую часть.';
+    if(col&&is(row?'850/3':170))return 'Сколько частей даёт пересечение диагоналей? Учти обе боковые части.';
+    if(row)return 'Сохрани точную дробь до конца вычислений. Проверь, какое отношение площадей следует из подобия.';
+  }else{
+    if(!col&&(is(row?77:66)))return 'Проверь, какая площадь ABO задана именно в этой строке.';
+    if(!col&&is(row?36:49))return 'У ABO и DAO общая высота из A. Равны ли их основания на прямой BD?';
+    if(!col&&is(row?4356:5929))return 'Произведение площадей при основаниях равно квадрату площади DAO. Как найти саму площадь, если известен её квадрат?';
+    if(col&&is(row?157:170))return 'В сумму вошли только треугольники при основаниях. Какие две части ещё нужны?';
+    if(col&&is(row?223:247))return 'Отметь четыре части. Обе ли боковые площади учтены в сумме?';
+  }
+  return col?'Сложи площади всех четырёх частей. Проверь, что ни одна не потеряна и не повторена.':
+    'Проверь, какие стороны соответствуют друг другу в подобных треугольниках и где высота общая.';
+}
+for(const id of ['17a','17b']){
+  const a=id==='17a';
+  models[id]={
+    id,subject:'Планиметрия',change:a?'Где дана площадь 75':'Площадь ABO',
+    display:a?['BCO','ABO']:['49','36'],
+    intro:'В трапеции ABCD с основаниями AB и CD диагонали пересекаются в O. '+(a?
+      'AB : CD = 3 : 5. Найди площади CDO и всей трапеции в обоих случаях. Обоснуй сравнение.':
+      'AB < CD. Площадь CDO равна 121. Найди площади DAO и всей трапеции в обоих случаях. Докажи, что данных достаточно.'),
+    captions:a?['S(BCO) = 75','S(ABO) = 75']:['S(ABO) = 49','S(ABO) = 36'],
+    direction:a?['Площадь CDO','Площадь трапеции']:['Площадь DAO','Площадь трапеции'],
+    fields:a?['Площадь CDO','Вся трапеция']:['Площадь DAO','Вся трапеция'],
+    predictions:a?[2,2]:[0,0],options:['Станет меньше','Не изменится','Станет больше'],
+    answers:a?[[125,320],['625/3','1600/3']]:[[77,324],[66,289]],
+    format:'Используй точные числа. Обыкновенную дробь запиши через /.',
+    explain:'Обоснуй подобие и сравнение по общей высоте. Проверь, что такая трапеция существует. Почему сдвиг AB сохраняет площади?',
+    liveTitle:'Проверка пар и доводов',captureTitle:'Модель при первой проверке',
+    model:model17,practice:(block,log,model)=>claims17(block,a,log,model),
+    feedback:(v,row,col)=>feedback17(a,v,row,col)
+  };
+}
+
+// Возвращаясь к загруженному заново файлу, не прокручиваем пустой опыт на место старого разбора.
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const panels=new Map(), nav=document.querySelector('#nav'), tasks=document.querySelector('#tasks');
+const dialog=document.querySelector('#resetDialog'), sheet=document.querySelector('#sheet');
+let current='', resetMode='';
+const jump=document.querySelector('.jump-predict');
+function placeJump(){
+  const root=panels.get(current);
+  if(!root)return;
+  const target=$(root,'.choices label');
+  jump.hidden=$(root,'.predict').hidden||target.getBoundingClientRect().bottom+window.scrollY<=innerHeight-4;
+}
+jump.onclick=()=>{
+  const choices=$(panels.get(current),'.choices');
+  const group=$$(choices,'.choice').find(g=>!$(g,':checked'))||$(choices,'.choice');
+  const input=$(group,':checked')||$(group,'input');
+  focusHere(input);
+  group.scrollIntoView({block:'center',behavior:'instant'});
+};
+function makeRadio(label,options,name) {
+  const part=el('fieldset','choice');
+  part.append(el('legend','',label));
+  const grid=el('div','options');
+  for(const [i,s] of options.entries()){
+    const item=el('label'), radio=el('input');
+    radio.type='radio';radio.autocomplete='off'; radio.name=name; radio.value=String(i);
+    item.append(radio,el('span','',s));grid.append(item);
+  }
+  part.append(grid);
+  return part;
+}
+function makePanel(t){
+  const key=t.id, spec=models[key];
+  const root=el('article');
+  root.setAttribute('aria-labelledby','title-'+key);root.hidden=true;
+  root.dataset.topic=key.slice(0,2);
+  const state={predicted:null,aided:new Set(),initial:null};
+  root.innerHTML=`
+    <div class="intro"><div>
+      <span class="over">Опыт № ${codeOf(key)} · ${spec.subject}</span>
+      <h1 tabindex="-1" id="title-${key}">${t.title}</h1>
+      <p class="question"></p></div>
+      <div class="shift"><div class="over">${spec.change}</div>
+        <div class="values"><span>${spec.display[0]}</span><svg width="48" height="22" aria-label="заменяем на" role="img" viewBox="0 0 48 22"><path d="M1 11h44m-11-9 11 9-11 9" stroke="currentColor" stroke-width="2.5" fill="none"/></svg><span>${spec.display[1]}</span></div>
+        <div>Остальные данные те же.</div>
+      </div>
+    </div>
+    <div class="predict paper">
+      ${stepHeading('01','Сделай прогноз')}
+      <p class="prompt"></p>
+      <div class="choices"></div>
+      <label class="motivation">На чём основан прогноз? <small>По желанию</small>
+        <textarea autocomplete="off" rows="2" maxlength="1600" placeholder="Предполагаю, что…"></textarea>
+      </label>
+      <div class="row"><button class="primary start">Проверить на модели <span aria-hidden="true">→</span></button>
+        <button class="skip plain">Пока не знаю</button></div>
+      <p role="status" class="notice"></p>
+    </div>
+    <div class="work" hidden>
+      <div class="forecast"></div>
+      <div class="columns">
+        <section class="model paper">${stepHeading('02','Проверь на модели')}<div class="stage"></div></section>
+        <section class="paper answers">${stepHeading('03','Сравни результаты')}
+          <form autocomplete="off" novalidate>
+            <div class="inputRows"></div>
+            <label class="because">Обоснование</label>
+            <p class="note reasoning"></p>
+            <textarea class="reason" rows="3" maxlength="8000" placeholder="Сначала я заметил…"></textarea>
+            <div class="row"><button class="primary" type="submit">Проверить значения</button>
+              <button type="button" class="help">Подсказка 1</button></div>
+            <div class="result" role="status" tabindex="-1"></div>
+            <div class="model-report" role="status" hidden></div>
+            <button class="compare-first plain" type="button" hidden>К первой записи</button>
+            <ol class="hints" hidden></ol>
+          </form>
+        </section>
+      </div>
+      <details class="proof paper">
+        <summary>Сверить с доказательством</summary>
+        <ol class="steps"></ol>
+        <div class="catch"><h3>Где можно ошибиться</h3><p></p></div>
+        <div class="more"><h3>Для обсуждения</h3><p></p>
+        <details><summary>Показать обоснование</summary><p></p></details></div>
+        <div class="extra"></div>
+      </details>
+      <details class="record"><summary>Моя первая проверка</summary><div></div>
+        <section class="revision" hidden>
+          <h3>Что изменилось в записи?</h3>
+          <p class="question-now"></p>
+          <div class="diff"></div>
+          <button type="button" class="edit-reason">Вернуться к обоснованию</button>
+        </section>
+      </details>
+    </div>
+    <div class="tools row"><button class="print plain">Печать условия</button>
+      <button class="reset plain">Начать этот опыт заново</button>
+      <button class="next"></button></div>`;
+  $(root,'.question').textContent=spec.intro||t.question;$(root,'.prompt').textContent=t.prompt;
+  const options=spec.options || ['Уменьшится','Сохранится','Увеличится'];
+  spec.direction.forEach((s,i)=>$(root,'.choices').append(makeRadio(s,options,key+'-'+i)));
+  const work=$(root,'.work'), forecast=$(root,'.forecast');
+  const skipButton=$(root,'.skip');
+  const notice=$(root,'.notice');
+  notice.id=key+'-notice';
+  function clearNotice(){
+    notice.textContent='';
+    for(const radio of $$(root,'.choices input[aria-describedby]')){
+      radio.removeAttribute('aria-describedby');radio.removeAttribute('aria-invalid');
+    }
+  }
+  $(root,'.choices').addEventListener('change',()=>{
+    const count=$$(root,'.choices .choice input:checked').length;
+    skipButton.textContent=count===0?'Пока не знаю':'Продолжить с этим прогнозом';
+    skipButton.hidden=count===spec.direction.length;
+    clearNotice();
+  });
+  function open(skip){
+    const choices=$$(root,'.choices .choice').map(group=>$(group,':checked')?.value);
+    const missing=choices.indexOf(undefined);
+    if(!skip&&missing>=0){
+      clearNotice();
+      const group=$$(root,'.choices .choice')[missing];
+      $(group,'legend').after(notice);
+      const first=$(group,'input');
+      for(const radio of $$(group,'input')){
+        radio.setAttribute('aria-invalid','true');radio.setAttribute('aria-describedby',notice.id);
+      }
+      swapText(notice,missing===0&&!choices.some(v=>v!==undefined)?
+        'Сделай прогноз или выбери «Пока не знаю».':'Отметь '+(['первый','второй','третий'][missing])+' прогноз или продолжи с уже сделанным.',true);
+      focusHere(first);
+      group.scrollIntoView({block:'center',behavior:'instant'});
+      return;
+    }
+    const note=$(root,'.motivation textarea').value.trim();
+    state.predicted=choices.map(v=>v===undefined?null:Number(v));
+    forecast.append(el('strong','','Первый прогноз'));
+    forecast.append(el('span','',state.predicted.every(v=>v===null)?'Пока не знаю.':
+      spec.direction.map((s,i)=>s+' — '+(state.predicted[i]===null?'пока не знаю':options[choices[i]].toLowerCase())).join(' · ')));
+    if(note) forecast.append(el('span','personal',note));
+    work.hidden=false; $(root,'.predict').hidden=true;placeJump();
+    $(root,'.model h2').tabIndex=-1;
+    $(root,'.model h2').focus({preventScroll:true});
+    work.scrollIntoView({block:'start',behavior:'instant'});
+    if ($(root,'.model h2').getBoundingClientRect().bottom>innerHeight-8) focusHere($(root,'.model h2'));
+  }
+  $(root,'.start').onclick=()=>open(false);$(root,'.skip').onclick=()=>open(true);
+  const noteHelp=s=>state.aided.add(s);
+  const model=spec.model($(root,'.stage'),spec,noteHelp);
+  if(spec.practice){
+    const block=el('details','practice paper');
+    $(root,'.proof').before(block);
+    spec.practice(block,noteHelp,model);
+  }
+  $(root,'.reasoning').textContent=spec.explain;
+  $(root,'.reasoning').id='guidance-'+key;
+  $(root,'.reason').setAttribute('aria-describedby','guidance-'+key);
+  $(root,'.reason').id='reason-'+key;
+  $(root,'.because').htmlFor='reason-'+key;
+  const form=$(root,'.answers form'), result=$(form,'.result');
+  const desk=$(form,'.model-report');
+  function updateDesk(){
+    const review=model?.snapshot?.();
+    if(!review || !result.childElementCount){desk.hidden=true;desk.classList.remove('caution');desk.replaceChildren();return}
+    desk.hidden=false;
+    const header=$(result,'strong');
+    const warning=review.caution?(review.headline||' Проверь работу на модели.'):'';
+    const value='Четыре значения совпали.'+warning;
+    if(header.textContent!==value)header.textContent=value;
+    result.classList.toggle('caution',!!review.caution);
+    desk.classList.toggle('caution',!!review.caution);
+    desk.replaceChildren(el('strong','',spec.liveTitle||'Сейчас на столе'),el('p','',review.advice));
+    if(review.pending)desk.prepend(el('strong','','Отдельная проба'),el('p','',review.pending));
+  }
+  $(root,'.stage').addEventListener('modelchange',updateDesk);
+  function updateReason(){
+    const sentence=$(result,'.comment');
+    if(sentence)sentence.textContent=$(form,'.reason').value.trim()?'Объяснение проверь отдельно.':'Осталось записать обоснование.';
+  }
+  $(form,'.reason').addEventListener('input',updateReason);
+  const inputs=[];
+  for(const [r,words] of spec.captions.entries()){
+    const group=el('fieldset','answerset');
+    group.append(el('legend','',(r?'После · ':'До · ')+words));
+    const split=el('div','fields');
+    for(const [c,field] of spec.fields.entries()){
+      const wrap=el('div'), label=el('label','',field);
+      const input=el('input'), msg=el('div','msg');
+      input.id=key+'-'+r+'-'+c;label.htmlFor=input.id;
+      msg.id='msg-'+input.id;msg.setAttribute('aria-live','polite');
+      input.setAttribute('aria-describedby',msg.id);
+      input.type='text';input.inputMode=spec.inputMode||'text';
+      input.autocomplete='off';input.spellcheck=false;
+      inputs.push({input,msg,r,c});wrap.append(label,input,msg);split.append(wrap);
+    }
+    group.append(split);$(form,'.inputRows').append(group);
+  }
+  if(spec.format) $(form,'.inputRows').append(el('p','note',spec.format));
+  const record=$(root,'.record>div'),compare=$(root,'.compare-first');
+  const revision=$(root,'.revision'),differences=$(revision,'.diff');
+  $(revision,'.question-now').textContent=reviewQuestion[key];
+  let firstReason='';
+  function differencesNow(){
+    if(!state.initial||!$(root,'.record').open)return;
+    differences.replaceChildren();
+    for(const [i,{r,c,input}] of inputs.entries()){
+      const now=input.value.trim();
+      if(now!==state.initial[i]){
+        const label=(r?'После':'До')+' · '+spec.fields[c];
+        differences.append(el('p','personal',label+' — '+state.initial[i]+' → '+(now||'поле очищено')));
+      }
+    }
+    if(!differences.childElementCount)differences.append(el('p','','Запись четырёх значений прежняя.'));
+    else differences.append(el('p','note','Показаны изменения записи. Разные записи могут означать одно число или множество.'));
+    const reason=$(root,'.reason').value.trim();
+    if(reason!==firstReason)differences.append(el('p','personal','Мой довод сейчас. '+(reason||'Поле очищено.')));
+    else differences.append(el('p','',reason?'Текст обоснования прежний.':'Обоснование пока не записано.'));
+    revision.hidden=false;
+  }
+  $(root,'.record').ontoggle=differencesNow;
+  form.addEventListener('input',differencesNow);
+  compare.onclick=()=>{
+    $(root,'.record').open=true;
+    differencesNow();
+    const summary=$(root,'.record>summary');
+    focusHere(summary);summary.scrollIntoView({block:'start',behavior:'instant'});
+  };
+  $(revision,'.edit-reason').onclick=()=>focusHere($(root,'.reason'));
+  record.textContent='Здесь останется первая запись всех четырёх ответов. Если запись слишком длинная, сначала понадобится её сократить.';
+  function clearFeedback(){
+    result.replaceChildren(); result.className='result';desk.hidden=true;desk.classList.remove('caution');desk.replaceChildren();
+    for(const {input,msg} of inputs){msg.textContent='';input.removeAttribute('aria-invalid')}
+  }
+  for(const item of inputs) item.input.oninput=clearFeedback;
+  function verify(e) {
+    e.preventDefault();clearFeedback();
+    const values=inputs.map(({input})=>input.value.trim());
+    let first=values.findIndex(v=>!v);
+    const empty=first!==-1;
+    const lengthErrors=values.map((v,i)=>spec.lengthError?spec.lengthError(v,inputs[i].c):
+      v.length>numberLimit?longEntry(numberLimit):'');
+    if(!empty)first=lengthErrors.findIndex(Boolean);
+    if(first<0){
+      if(!state.initial){
+        if($(root,'.proof').open)state.aided.add('разбор');
+        state.initial=values;
+        firstReason=$(root,'.reason').value.trim();
+        compare.hidden=false;
+        differencesNow();
+        record.replaceChildren();
+        spec.captions.forEach((label,r)=>record.append(el('p','personal',label+' — '+spec.fields.map((field,c)=>field.toLowerCase()+' '+values[r*2+c]).join(', '))));
+        const capture=model?.snapshot?.();
+        if(capture){
+          const box=el('div','snapshot');
+          box.append(el('strong','',spec.captureTitle||'На столе при первой проверке'),el('p','',capture.description),
+            el('small','','Так выглядела проба в этот момент. Она могла быть промежуточной.'));
+          record.append(box);
+        }
+        record.append(el('p','personal','Мой довод. '+(firstReason||'Не записан.')));
+        record.append(el('p','',state.aided.size?'До проверки использованы следующие материалы — '+[...state.aided].join(', ')+'.':'До проверки подсказки и разбор не открывались.'));
+      }
+      first=inputs.findIndex(({r,c},i)=>(spec.accepts||equalValue)(values[i],spec.answers[r][c],r,c)===false);
+    }
+    if(first>=0){
+      const {r,c,input,msg}=inputs[first];
+      msg.textContent=empty?'Введи значение. Для проверки нужны все четыре поля.':
+        lengthErrors[first]||spec.feedback(values[first],r,c);
+      input.setAttribute('aria-invalid','true');
+      input.focus({preventScroll:true});
+      const showError=()=>{
+        if(document.activeElement!==input||!msg.textContent)return;
+        const box=input.getBoundingClientRect(), end=msg.getBoundingClientRect().bottom;
+        if(box.top<14 || end>innerHeight-12){
+          const start=Math.max(14,(innerHeight-(end-box.top))/2);
+          window.scrollBy({top:box.top-start,behavior:'instant'});
+        }
+      };
+      showError();
+      requestAnimationFrame(showError);
+      return;
+    }
+    const expected=spec.predictions || spec.answers[0].map((x,i)=>1+Math.sign(spec.answers[1][i]-x));
+    const verdict=state.predicted.every(v=>v===null)?'Сравни оба результата.':
+      spec.direction.map((label,i)=>label+' — '+(state.predicted[i]===null?'без прогноза':
+        state.predicted[i]===expected[i]?'прогноз совпал':'пересмотри прогноз')).join('. ')+'.';
+    result.append(el('strong','','Четыре значения совпали.'),el('p','',verdict),
+      el('p','comment'));
+    updateReason();
+    updateDesk();
+    focusHere(result);
+  }
+  form.onsubmit=verify;
+  let hint=0;
+  $(form,'.help').onclick=()=>{
+    const list=$(form,'.hints'),btn=$(form,'.help');
+    const item=el('li','',t.hints[hint++]);item.tabIndex=-1;
+    list.hidden=false; list.append(item);state.aided.add('подсказка '+hint);
+    if(hint===t.hints.length)btn.hidden=true;
+    else btn.textContent='Подсказка '+(hint+1);
+    focusHere(item);
+  };
+  $(root,'.proof').ontoggle=e=>{if(e.target.open)state.aided.add('разбор')};
+  t.proof.forEach(s=>$(root,'.steps').append(el('li','',s)));
+  $(root,'.catch p').textContent=t.misconception;
+  $(root,'.more>p').textContent=t.transfer;
+  $(root,'.more details p').textContent=t.criterion;
+  spec.extra?.($(root,'.extra'));
+  $(root,'.print').onclick=()=>window.print();
+  $(root,'.reset').onclick=()=>reset('one');
+  const next=topics[(topics.indexOf(t)+1)%topics.length];
+  const go=$(root,'.next');
+  go.textContent='К опыту № '+codeOf(next.id)+' →';go.onclick=()=>activate(next.id);
+  return root;
+}
+function activate(id,move=true){
+  if(current) panels.get(current).hidden=true;
+  current=id;
+  const root=panels.get(id);
+  root.hidden=false;
+  for(const b of $$(nav,'button'))b.setAttribute('aria-pressed',String(b.dataset.task===id));
+  const t=topics.find(t=>t.id===id);
+  sheet.replaceChildren(el('strong','','MathExam  /  Что изменится?  /  № '+codeOf(id)),
+    el('h1','',t.title),el('p','',t.question),el('h2','','Мой прогноз'),el('p','',t.prompt),
+    el('div','lines short'),el('h2','','До изменения'),el('div','lines'),
+    el('h2','','После изменения'),el('div','lines'));
+  for(const block of $$(sheet,'.lines'))for(let i=0;i<(block.classList.contains('short')?3:7);i++)block.append(el('div'));
+  placeJump();
+  if(move){
+    window.scrollTo({top:0,behavior:'instant'});
+    const title=$(root,'h1');
+    if(keysMode)focusHere(title);
+    else title.focus({preventScroll:true});
+  }
+}
+function reset(mode){
+  resetMode=mode;dialog.returnValue='';
+  $(dialog,'#resetText').textContent=mode==='all'?
+    'Все прогнозы, заметки и ответы в этой вкладке будут удалены. Разборы закроются.':
+    'Сотрётся только запись опыта № '+codeOf(current)+'. Другие опыты сохранятся.';
+  dialog.showModal();
+}
+dialog.onclose=()=>{
+  if(dialog.returnValue!=='reset')return;
+  for(const t of topics) if(resetMode==='all'||t.id===current){
+    const fresh=makePanel(t);panels.get(t.id).replaceWith(fresh);panels.set(t.id,fresh);
+  }
+  activate(resetMode==='all'?topics[0].id:current);
+};
+document.querySelector('#restart').onclick=()=>reset('all');
+for(const t of topics){
+  const b=el('button','','№ '+codeOf(t.id));
+  b.dataset.task=t.id;
+  b.setAttribute('aria-label','№ '+codeOf(t.id)+' · '+t.title);
+  b.onclick=()=>activate(t.id);nav.append(b);
+  const panel=makePanel(t);
+  panels.set(t.id,panel);tasks.append(panel);
+}
+window.addEventListener('resize',placeJump);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(placeJump).observe(tasks);
+const requested=location.hash.slice(1);
+activate(panels.has(requested)?requested:topics[0].id,false);
+window.addEventListener('pageshow',e=>{if(!e.persisted)window.scrollTo(0,0)});
+// Some browsers only scroll far enough to reveal a fragment of a newly focused control.
+let keysMode=false;
+document.addEventListener('keydown',e=>{if(e.key==='Tab'||e.key.startsWith('Arrow'))keysMode=true},true);
+document.addEventListener('pointerdown',()=>{keysMode=false},true);
+document.addEventListener('focusin',e=>{
+  if(!keysMode || !e.target.matches('button, input, textarea, summary') || dialog.open)return;
+  const input=e.target, item=input.type==='radio'?input.nextElementSibling:input;
+  function showControl(){
+    if(!keysMode || document.activeElement!==input)return;
+    const box=item.getBoundingClientRect();
+    if(box.height<innerHeight-16 && (box.top<7||box.bottom>innerHeight-7)){
+      item.scrollIntoView({block:'center',behavior:'instant'});
+    }
+  }
+  showControl();
+  requestAnimationFrame(showControl);
+});
+
+</script>
+</body></html>
