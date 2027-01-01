@@ -65,7 +65,7 @@ nav.route{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
  <p>Теперь все числа строго больше −100. Синие кратны 5, красные чётные, повторы внутри цвета запрещены. Наибольшее синее равно числу красных, наибольшее красное вдвое больше числа синих. Найди наибольшее общее количество и предъяви пример.</p>
  <div id="build8"></div><div id="f8" class="feedback" aria-live="polite"></div>
  <details class="hint"><summary>Подсказка</summary><p>Оцени количество чисел каждого цвета до нуля включительно. Может ли любое целое число красных стоять на синей карточке?</p></details>
- <details id="repeatSolution" hidden><summary>Сверить обоснование</summary><p>k ≤ s + 50 и 5s − 100 ≤ k. Значит, 4s ≤ 150, то есть s ≤ 37. Тогда k ≤ 87. Из кратности пяти следует k ≤ 85. Получаем не более 122 карточек. В твоём примере эта граница достигнута.</p></details>
+ <details id="repeatSolution" hidden><summary>Сверить обоснование</summary><p>k ≤ s + 50 и 5s − 100 ≤ k. Значит, 4s ≤ 150, то есть s ≤ 37. Тогда k ≤ 87. Из кратности пяти следует k ≤ 85. Получаем не более 122 карточек. В твоём примере эта граница достигнута.</p><p id="earlyValues" hidden></p></details>
  </div>
 </section>
 <div class="nav"><button id="back">← Назад</button><div class="right"><span id="gateText" class="locked">Ответь на вопрос, чтобы продолжить.</span><button id="skip" class="subtle">Пропустить</button><button id="next" class="primary">Дальше →</button></div></div>
@@ -146,7 +146,7 @@ const state={
  stepErrors:{...saved.stepErrors},assistedSteps:{...saved.assistedSteps},
  firstProofSnapshot:typeof saved.firstProofSnapshot==='string'?saved.firstProofSnapshot:'',
  revisitDueAt:Number.isSafeInteger(saved.revisitDueAt)?saved.revisitDueAt:null,
- earlyRevisit:!!saved.earlyRevisit, rows:{...saved.rows},
+ earlyRevisit:!!saved.earlyRevisit, earlyWork:saved.earlyWork, rows:{...saved.rows},
  blue:Array.isArray(saved.blue)?saved.blue.slice(0,3):[], smallS:saved.smallS??''
 };
 if(saved.helped||saved.done&&!saved.assistedSteps)state.assistedSteps[8]=true;
@@ -187,8 +187,10 @@ function record(n){
  const used=!passedThrough(n)||!proofReady(state.firstProofSnapshot)||
   Object.keys(state.assistedSteps).some(k=>+k<=Math.max(8,n+1))||
   (n===8&&(state.earlyRevisit||!state.revisitDueAt||Date.now()<state.revisitDueAt));
+ // Preserve the ID of the first attempt, including those from older drafts.
+ const phase=n===last&&state.earlyWork?':due':'';
  window.ProfileStore?.record(19,{source:'lab',stage:['solo','transfer','revisit'][n-6],
-  correct:true,difficulty:'exam',assisted:used,id:'cards:'+n+(state.attempt?':'+state.attempt:'')});
+  correct:true,difficulty:'exam',assisted:used,id:'cards:'+n+(state.attempt?':'+state.attempt:'')+phase});
 }
 function recordOriginal(){
  // Step 8 contains the written part of the original problem.
@@ -223,17 +225,42 @@ function refresh(){
   done.size===stages.length?(proofReady(state.firstProofSnapshot)?'Самостоятельно с первой попытки':'Числа проверены. Сверь письменное решение.') : '';
 }
 function canRepeat(){return state.earlyRevisit||state.revisitDueAt&&Date.now()>=state.revisitDueAt}
+function readyForRepeat(){return state.earlyRevisit&&state.revisitDueAt&&Date.now()>=state.revisitDueAt}
+function startRepeat(){
+ state.earlyWork={rows:state.rows[last],done:done.has(last),errors:state.stepErrors[last+1]||0};
+ state.earlyRevisit=false;
+ delete state.assistedSteps[last+1];
+ delete state.stepErrors[last+1];
+ done.delete(last);
+ state.rows[last]={};
+ $('build8').replaceChildren();
+ builder(last);
+ $('f8').textContent='';
+ $('repeatSolution').hidden=true;
+ for(const details of $('repeat').querySelectorAll('details'))details.open=false;
+}
 function countdown(){
  if(idx!==last)return;
+ if(readyForRepeat()){
+  $('countdown').hidden=false;
+  $('timeLeft').textContent='Срок повтора наступил. Досрочная запись сохранится отдельно.';
+  $('early').textContent='Начать повтор без подсказок';
+  return;
+ }
  const open=!!canRepeat();
  $('repeat').hidden=!open;$('countdown').hidden=open;
  const mins=Math.ceil((state.revisitDueAt-Date.now())/60000);
  $('timeLeft').textContent=state.revisitDueAt?'До повтора '+Math.floor(mins/60)+' ч '+mins%60+' мин. Досрочное решение не закрепляет тему.':'Выполни первые восемь шагов. Через 72 часа проверь, помнишь ли метод.';
 }
-$('early').onclick=()=>{if(!canRepeat()){state.earlyRevisit=true;assisted(last)}countdown()};
+$('early').onclick=()=>{
+ if(readyForRepeat())return show(last);
+ if(!canRepeat()){state.earlyRevisit=true;assisted(last)}
+ countdown();
+};
 setInterval(countdown,30000);
 function show(n,focus=true){
  idx=Math.max(0,Math.min(last,n));
+ if(idx===last&&readyForRepeat())startRepeat();
  stages.forEach((s,i)=>s.classList.toggle('active',i===idx));
  countdown();refresh();store();
  if(focus){stages[idx].querySelector('h2').focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'})}
@@ -380,6 +407,13 @@ function validate(n,restore=false){
   $('transferSolution').classList.toggle('gone',!ok);
  }else{
   $('repeatSolution').hidden=!ok;
+  if(ok&&state.earlyWork?.rows){
+   const row=state.earlyWork.rows;
+   $('earlyValues').textContent='Твоя досрочная запись. Всего карточек — '+(row.total||'…')+
+    ', синих — '+(row.s||'…')+', первое синее число — '+(row.first||'…')+
+    ', шаг — '+(row.step||'…')+', максимум красных — '+(row.max||'…')+'.';
+   $('earlyValues').hidden=false;
+  }
   if(!restore)feedback(n,error||'Верно! Построен набор из 122 карточек. Сверь верхнюю оценку.',ok);
  }
 }
@@ -409,6 +443,8 @@ for(const n of [6,7,8]){
 }
 if(passedThrough(7)&&!state.revisitDueAt)state.revisitDueAt=Date.now()+72*3600000;
 if(done.has(7))$('f7').textContent='Число и пример проверены.';
+const replaceEarly=idx===last&&readyForRepeat();
 report();show(idx,false);initializing=false;
+if(replaceEarly)store();
 if(!ProfileStore.persistent)$('storageNote').hidden=false;})();
 </script></body></html>

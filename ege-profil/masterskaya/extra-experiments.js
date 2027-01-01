@@ -2,6 +2,10 @@ import {drawingArea,savePanel,escape} from './notebook.js';
 import {back,observeHelp} from './practice.js';
 import {report,waitForBoundary,bracketError} from './progress.js';
 
+// Insert both exact tangencies between the regular 0.05 slope increments.
+const tangent=2/Math.sqrt(5);
+const slopes=[...Array.from({length:81},(_,i)=>(i-40)/20),-tangent,tangent].sort((a,b)=>a-b);
+
 // Only these keys select the checker. Model changes never alter the exercise.
 const content={
  13:{title:'Углы на отрезке',question:'Реши (sin 2x · cos x) / sin x + cos x = 1. Запиши все корни на [0; 2π].',
@@ -36,19 +40,20 @@ const content={
   error:'Сравни разность радиусов с расстоянием между центрами. Для угла проверь, является ли AB диаметром окружности через T.',
   proof:'Проекции отрезка между центрами дают AB² = 13² − 5² = 144. Из равенства касательных MA = MT = MB. Поэтому A, T, B лежат на окружности с диаметром AB и ∠ATB = 90°.'},
  18:{title:'Пучок прямых и окружность',question:'При каких a система (x − 3)² + y² = 4, y = ax имеет ровно два различных решения?',
-  controls:[['Наклон a',-2,2,.6,.05]],model:'Вращай прямую вокруг начала координат. Число точек меняется при касании. Для ответа найди точные границы.',
+  controls:[['Наклон a',0,slopes.length-1,slopes.indexOf(.6),1]],model:'Вращай прямую вокруг начала координат. Найди оба положения касания. Сравни число точек пересечения до и после каждого касания.',
   fields:[['Множество значений a','set','(-2√5/5;2√5/5)']],
   hint:'После подстановки y = ax выпиши коэффициент при x². Какое условие на дискриминант даёт две разные точки?',
   error:'Подставь граничное значение в дискриминант. Две совпавшие точки дают только одно решение.',
   proof:'Уравнение (1 + a²)x² − 6x + 5 = 0 имеет два разных корня при 36 − 20(1 + a²) > 0. Отсюда −2√5/5 < a < 2√5/5.'},
  19:{title:'Среднее и крайнее число',question:'Среднее арифметическое пяти различных положительных целых чисел равно 8. Найди наибольшее возможное число и предъяви весь набор.',
-  controls:[['Первое из четырёх последовательных чисел',1,7,4,1]],model:'Пятый столбик дополняет сумму до нужной. Когда последний столбик повторяет один из предыдущих, такой набор не годится.',
+  controls:[['Первое из трёх последовательных чисел',1,7,4,1],['Разность четвёртого и третьего чисел',1,5,1,1]],model:'Пятый столбик дополняет сумму до 40. Меняй четвёртое число и следи, чтобы пятое не повторяло ни одно из первых четырёх.',
   fields:[['Наибольшее число','number','30'],['Пять чисел через пробел','witness','']],
   hint:'Какая наименьшая сумма возможна у четырёх остальных чисел? Учти различность и положительность.',
   error:'В наборе должны быть пять различных положительных целых чисел с суммой 40. Проверь, можно ли уменьшить сумму четырёх меньших.',
   proof:'Сумма равна 40. Четыре меньших в сумме дают не менее 1 + 2 + 3 + 4 = 10. Число 30 достижимо на наборе 1, 2, 3, 4, 30.'}
 };
 const fmt=x=>String(+x.toFixed(3)).replace('.',',').replace('-','−');
+const slopeLabel=x=>Math.abs(x)===tangent?(x<0?'−':'')+'2/√5':fmt(x);
 const draw=(n,[v,u])=>{
  const dot=(x,y,label,open=false)=>'<circle cx="'+x+'" cy="'+y+'" r="5" stroke="#06665c" stroke-width="2" fill="'+(open?'white':'#06665c')+'"/><text x="'+x+'" y="'+(y+22)+'">'+label+'</text>';
  const plane=svg=>'<svg viewBox="0 0 340 204" aria-hidden="true" text-anchor="middle" font-size="14" fill="currentColor">'+svg+'</svg>';
@@ -80,11 +85,12 @@ const draw=(n,[v,u])=>{
   return [plane(corner+circle(100,R)+circle(100+d,r)+line('M15 21H325')+line('M100 102V21M'+(100+d)+' '+(21+r)+'V21')+right(100,1)+right(100+d,-1)+line('M'+m+' 21L'+x+' '+y+'L100 21M'+x+' '+y+'L'+(100+d)+' 21','#b24716')+dot(100,21,'A')+dot(100+d,21,'B')+dot(m,21,'M')+dot(x,y,'T')),'Радиусы 9 и '+v+'. Точка M делит отрезок AB пополам.'];
  }
  if(n===18){
-  const disc=Math.abs(16-20*v*v)<1e-10?0:16-20*v*v;
+  const disc=Math.abs(v)===tangent?0:16-20*v*v;
   const roots=disc<0?[]:disc===0?[3/(1+v*v)]:[-1,1].map(k=>(6+k*Math.sqrt(disc))/(2+2*v*v));
-  return [plane(line('M12 102H328M60 7V197','#80948a')+'<circle cx="192" cy="102" r="88" fill="none" stroke="#06665c" stroke-width="2"/>'+line('M12 '+(102+48*v)+'L330 '+(102-270*v),'#b24716')+roots.map(x=>dot(60+44*x,102-44*x*v,'')).join('')),'Наклон '+fmt(v)+'. Точек пересечения — '+roots.length+'.'];
+  return [plane(line('M12 102H328M60 7V197','#80948a')+'<circle cx="192" cy="102" r="88" fill="none" stroke="#06665c" stroke-width="2"/>'+line('M12 '+(102+48*v)+'L330 '+(102-270*v),'#b24716')+roots.map(x=>dot(60+44*x,102-44*x*v,'')).join('')),'Наклон '+slopeLabel(v)+'. Точек пересечения — '+roots.length+'.'];
  }
- const nums=[v,v+1,v+2,v+3,34-4*v];
+ const nums=[v,v+1,v+2,v+2+u];
+ nums.push(40-nums.reduce((a,b)=>a+b,0));
  return [plane(nums.map((x,i)=>'<rect x="'+(24+63*i)+'" y="'+(186-x*5)+'" width="38" height="'+x*5+'" fill="'+(i===4?'#b24716':'#06665c')+'"/><text x="'+(43+63*i)+'" y="'+(180-x*5)+'">'+x+'</text>').join('')),nums.join(' + ')+' = 40. '+(new Set(nums).size===5?'Все числа различны.':'Есть повтор.')];
 };
 export function shelf(){
@@ -113,7 +119,13 @@ export function experiment(n){
   '<div class="help"><details><summary>Подсказка</summary><p>'+t.hint+'</p></details><details><summary>Разбор</summary><p>'+t.proof+'</p></details></div><p class="meta assist support"></p><div class="deposit"></div></div></div>';
  const q=sel=>root.querySelector(sel),controls=[...root.querySelectorAll('[type=range]')];
  function update(){
-  const values=controls.map(el=>{el.previousElementSibling.value=fmt(el.valueAsNumber);return el.valueAsNumber;});
+  const values=controls.map(el=>{
+   const value=n===18?slopes[el.valueAsNumber]:el.valueAsNumber;
+   const label=n===18?slopeLabel(value):fmt(value);
+   el.previousElementSibling.value=label;
+   el.setAttribute('aria-valuetext',label);
+   return value;
+  });
   const [diagram,text]=draw(n,values);q('.diagram').innerHTML=diagram;q('.explain').textContent=text;
  }
  controls.forEach(el=>el.oninput=update);update();

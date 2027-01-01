@@ -7,7 +7,7 @@ const preference='mathExam.studio.1.autosave';
 let enabled=false;
 try { enabled=sessionStorage.getItem(preference)==='yes'; } catch {}
 const adapters=new WeakMap();
-const pages=new WeakSet();
+const pages=new WeakMap();
 const pending=new Set();
 const texts={
   shared:'Черновик сохранён в этом браузере.',
@@ -56,12 +56,8 @@ function plainForm(root){
 export function bindDraft(root,route){
   const panel=root.querySelector('.save-panel');
   if(!panel)return;
-  if(pages.has(panel)){
-    const input=panel.querySelector('.draft-consent input');
-    if(input&&!input.disabled)input.checked=enabled;
-    return;
-  }
-  pages.add(panel);
+  const refresh=pages.get(panel);
+  if(refresh)return refresh();
   const comparison=root.querySelector('.compare-lab');
   const adapter=adapters.get(root.querySelector('.pw-action form,.ab-form'))||plainForm(comparison||root);
   const key=adapter.key||route;
@@ -81,6 +77,12 @@ export function bindDraft(root,route){
   consent.append(choice,'Автоматически сохранять черновики этой вкладки на устройстве');
   panel.prepend(consent);
   status.textContent=enabled?texts.help:texts.off;
+  // A cached screen may predate the tab's most recent change of consent.
+  pages.set(panel,()=>{
+    if(choice.disabled||choice.checked===enabled)return;
+    choice.checked=enabled;
+    status.textContent=enabled?texts.help:texts.off;
+  });
   const remove=document.createElement('button');
   remove.type='button';
   remove.className='subtle';

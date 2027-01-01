@@ -9,7 +9,7 @@ PROOF='Сначала считаю красные карточки. Их не б
 
 
 def scoring(browser,site):
-    for mode in ('clean','hint','mistake','skip','no-proof','early'):
+    for mode in ('clean','hint','mistake','skip','no-proof','early','early-open','early-hint'):
         p=browser.new_page(locale='ru-RU',reduced_motion='reduce',service_workers='block')
         p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(site+'/') else r.abort())
         p.set_default_timeout(4200)
@@ -18,7 +18,8 @@ def scoring(browser,site):
         def score():
             return p.evaluate('ProfileStore.get(19)')
         # A clean score from another trainer must not turn assisted work here into a pass.
-        clean=mode in ('clean','early')
+        early=mode.startswith('early')
+        clean=mode in ('clean','early','early-open')
         if not clean:
             p.evaluate("""ProfileStore.record(19,{source:'studio',id:'other',stage:'solo',
                          difficulty:'exam',correct:true,assisted:false})""")
@@ -39,7 +40,7 @@ def scoring(browser,site):
             window.build=(n,values)=>['s','first','step','max'].forEach((field,i)=>
                 enter('#'+field+n,values[i]));
             build(6,[45,-115,5,90]);click('#buildButton6');click('[data-q="6"][data-v="exact"]');
-            if(mode==='hint')click('[data-stage="6"] details.hint summary');
+            if(mode==='hint'||mode==='early-hint')click('[data-stage="6"] details.hint summary');
             click('#progress button:nth-child(8)');
         }""",mode)
         assert score()['cleanSolves']==int(not clean)
@@ -70,7 +71,7 @@ def scoring(browser,site):
             assert score()['transferPassedClean']
         assert p.evaluate("!!ProfileStore.load('lab').revisitDueAt")
         p.locator('#next').click()
-        if mode=='early':
+        if early:
             p.locator('#early').click()
         else:
             p.clock.fast_forward(72*3600*1000+60000)
@@ -80,6 +81,37 @@ def scoring(browser,site):
         assert p.locator('#next').is_enabled()
         assert (score()['status']=='mastered')==(mode=='clean'),(mode,score())
         assert ('Самостоятельно' in p.locator('#support').inner_text())==(mode=='clean')
+        if early:
+            fields={'total8':'122','s8':'37','first8':'-95','step8':'5','max8':'74'}
+            p.locator('#repeatSolution summary').click()
+            p.locator('#repeat details.hint summary').click()
+            if mode!='early-open':
+                p.reload()
+                assert p.locator('#total8').input_value()=='122'
+            p.clock.fast_forward(72*3600*1000+60000)
+            if mode=='early-open':
+                assert 'Начать повтор' in p.locator('#early').inner_text()
+                p.locator('#early').click()
+            else:
+                p.reload()
+            assert p.locator('#next').is_disabled()
+            assert p.locator('#repeatSolution').is_hidden() and not p.locator('#repeat details[open]').count()
+            assert not p.locator('#line8 span').count()
+            assert all(p.locator('#'+id).input_value()=='' for id in fields)
+            saved=p.evaluate("ProfileStore.load('lab')")
+            assert not saved['earlyRevisit'] and '9' not in saved['assistedSteps']
+            assert saved['earlyWork']['done'] and saved['earlyWork']['errors']>=2
+            assert saved['earlyWork']['rows']=={key[:-1]:value for key,value in fields.items()}
+            assert (not saved['assistedSteps'])==clean and not score()['revisitPassedClean']
+            p.reload()
+            for id,value in fields.items():
+                p.locator('#'+id).fill(value)
+            p.locator('#buildButton8').click()
+            p.locator('#repeatSolution summary').click()
+            assert '122' in p.locator('#earlyValues').inner_text()
+            assert (score()['status']=='mastered')==clean,(mode,score())
+            assert ('Самостоятельно' in p.locator('#support').inner_text())==clean
+            assert len([v for v in score()['recent'] if v['id'].startswith('lab:revisit:')])==2
         p.close()
     print('Proof, transfer and delayed credit OK',flush=True)
 
