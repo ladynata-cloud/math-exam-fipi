@@ -60,6 +60,10 @@ async function main(){
  const enrolled=JSON.parse(linked.localStorage.getItem('geo-recall-v2')).records[first.id]
  assert.equal(enrolled.level,1);assert.equal(enrolled.tries,1)
  assert(!linked.plan('r',330).some(c=>c.id===first.id))
+ linked.assess(first,1,true,true)
+ const repeated=JSON.parse(linked.localStorage.getItem('geo-recall-v2')).records[first.id]
+ assert.equal(repeated.tries,2);assert.equal(repeated.due,enrolled.due);assert.equal(repeated.level,enrolled.level)
+ assert(linked.repeatProblem(first).task)
  const segment=catalog.find(c=>c.id==='start-02')
  for(let i=0;i<2;i++)linked.assess(segment,i,true)
  const generated=linked.repeatProblem(segment)

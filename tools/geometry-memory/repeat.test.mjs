@@ -2,7 +2,7 @@ import {cards} from './src/course.mjs'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
-const script=['plane-repeat','coordinate-repeat','spatial-repeat','review']
+const script=['plane-repeat','coordinate-repeat','spatial-repeat','extra-spatial','review']
  .map(name=>fs.readFileSync(new URL('./src/'+name+'.js',import.meta.url),'utf8')).join(';\n')
 let tries=0
 const context=vm.createContext({record:()=>({tries})})
@@ -25,5 +25,5 @@ for(const c of cards){
  counts[c.subject]++
 }
 assert.equal(counts.p,148)
-assert(counts.s>=119)
+assert.equal(counts.s,182)
 console.log('Parameterized reviews',counts,'new exercises',7*(counts.p+counts.s))
