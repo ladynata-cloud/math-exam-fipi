@@ -38,13 +38,35 @@ def button(page, name):
     return page.get_by_role('button', name=name, exact=True)
 
 
+WITNESSES = [
+    ['1;2;3;4;20','1;3;5;7;29','8;12;14;16'],
+    ['11;12;13;14','13;15;17;19;23','12;14;16']
+]
+
+
+def answers(level,n,bank,row):
+    values = row[:]
+    if level=='profile' and n==19:
+        for column, witness in zip([1,9,13],WITNESSES[bank]):
+            values[column] = witness
+    return values
+
+
+def open_practice(chapter):
+    menu=chapter.locator('.more-formats')
+    if menu.count() and not menu.evaluate('d=>d.open'):
+        menu.locator('summary').click()
+    chapter.locator('[data-try]').click()
+
+
 def exercise(page, url, level, n, bank, row, blocked):
     page.goto(url + (f'#practice-b-{n}' if bank else f'#try{n}'))
     chapter = page.locator(f'#n{n}')
     work = page.locator('#work')
     expect(work).to_be_visible()
+    row=answers(level,n,bank,row)
     label = f'№{n} · {"Б" if bank else "А"} · Первая попытка'
-    expect(work.locator('.kicker')).to_have_text(label)
+    expect(work.locator('.kicker')).to_have_text(label.replace('Первая попытка', 'Самостоятельно') if level=='profile' else label)
     expect(work.locator('.problem')).not_to_be_empty()
     expect(work.locator('a[data-book]')).to_have_attribute('href', chapter.locator('a[data-book]').get_attribute('href'))
     expect(work.locator('a.study')).to_have_attribute('href', chapter.locator('a.study').get_attribute('href'))
@@ -52,7 +74,10 @@ def exercise(page, url, level, n, bank, row, blocked):
         expect(work.locator('.lab-link')).to_have_attribute('href', f'{level}-{n}.html')
     fit(page)
     check_answer(page, row[2])
-    expect(work.locator('#work-feedback')).to_have_text(row[3])
+    if level=='profile' and n in (13,15,19) or level=='profile' and (n,bank) in ((14,0),(18,1)):
+        expect(work.locator('#work-feedback')).to_contain_text({13:'знаменатель' if bank==0 else 'серию',14:'плоскости',15:'границу',18:'корней',19:'В наборе'}[n])
+    else:
+        expect(work.locator('#work-feedback')).to_have_text(row[3])
     expect(page.locator('#work-next')).to_have_count(0)
     page.locator('#work-repair').click()
     repair = page.locator('#repair-value')
@@ -73,7 +98,7 @@ def exercise(page, url, level, n, bank, row, blocked):
     check_answer(page, row[1])
     expect(work.locator('#work-feedback')).to_contain_text('с помощью')
     page.locator('#work-next').click()
-    expect(work.locator('.kicker')).to_contain_text('Другая задача')
+    expect(work.locator('.kicker')).to_contain_text('Перенос' if level=='profile' else 'Другая задача')
     expect(page.locator('#work-value')).to_have_value('')
     expect(work.locator('.comparison')).to_be_empty()
     if n==2:
@@ -92,48 +117,38 @@ def exercise(page, url, level, n, bank, row, blocked):
     button(page, 'К главе').click()
     expect(work).to_be_hidden()
     assert page.url.endswith(f'#n{n}')
-    chapter.locator('[data-try]').click()
-    expect(work.locator('.kicker')).to_contain_text('Повторение')
+    open_practice(chapter)
+    expect(work.locator('.kicker')).to_contain_text('Через 3 дня' if level=='profile' else 'Повторение')
     fit(page)
     button(page, 'К главе').click()
 
 
-def profile_dialogs(page, url):
-    page.goto(url+'#try14')
-    work=page.locator('#work')
-    button(work,'В тетрадь №14').click()
-    paper=page.frame_locator('#paper30 iframe')
-    expect(paper.locator('#title')).to_contain_text('14.1')
-    expect(paper.locator('#select option')).to_have_count(30)
-    expect(paper.locator('#source a')).to_have_attribute('href', '../kurs-molodogo-egeshnika-profil.pdf#page=61')
-    paper.locator('#answer').fill('777')
-    paper.locator('#help').click()
-    paper.locator('#back').click()
-    expect(paper.locator('#answer')).to_have_value('777')
-    assert paper.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#paper30 form button').click()
-    expect(page.locator('#paper30')).not_to_be_visible()
-    button(work,'В тетрадь №14').click()
-    expect(paper.locator('#answer')).to_have_value('777')
-    paper.locator('#answer').press('Escape')
-    expect(page.locator('#paper30')).not_to_be_visible()
-    button(work,'Ещё №14').click()
-    more=page.frame_locator('#extra iframe')
-    expect(more.locator('#jump')).to_have_value('14')
-    expect(more.locator('#jump option')).to_have_count(19)
-    expect(more.locator('#task-text')).not_to_be_empty()
-    assert more.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#extra form button').click()
-    page.goto(url+'#try19')
-    button(work,'В тетрадь №19').click()
-    expect(paper.locator('#title')).to_contain_text('19.1')
-    assert paper.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#paper30 form button').click()
-    button(work,'Ещё №19').click()
-    expect(more.locator('#jump')).to_have_value('19')
-    assert more.locator('html').evaluate('el=>el.scrollWidth<=innerWidth')
-    page.locator('#extra form button').click()
-    fit(page)
+def profile_links(page, url, blocked):
+    for n in (14,19):
+        page.goto(url+f'#try{n}')
+        work=page.locator('#work')
+        button(work,f'В тетрадь №{n}').click()
+        assert f'profile-notebook.html?task={n}&from=book' in page.url
+        expect(page.locator('#title')).to_contain_text(f'{n}.1')
+        expect(page.locator('#select option')).to_have_count(30)
+        if n==14:
+            expect(page.locator('#source a')).to_have_attribute('href','../kurs-molodogo-egeshnika-profil.pdf#page=61')
+            page.locator('#answer').fill('777')
+            if not blocked:
+                page.reload()
+                expect(page.locator('#answer')).to_have_value('777')
+        fit(page)
+        page.locator('#return-to-guide a').first.click()
+        expect(work.locator('.kicker')).to_contain_text(f'№{n} ·')
+        button(work,f'Ещё №{n}').click()
+        assert f'profile-extra.html?task={n}&from=book' in page.url
+        expect(page.locator('#jump')).to_have_value(str(n))
+        expect(page.locator('#jump option')).to_have_count(19)
+        expect(page.locator('#task-text')).not_to_be_empty()
+        fit(page)
+        page.locator('#return-to-guide a').first.click()
+        expect(work.locator('.kicker')).to_contain_text(f'№{n} ·')
+        fit(page)
 
 
 def run(browser, site, width, blocked):
@@ -172,7 +187,7 @@ def run(browser, site, width, blocked):
             page.goto(url+'#practice-a-1')
             page.evaluate('window.practiceDays=4')
             button(page,'К главе').click()
-            page.locator('#n1 [data-try]').click()
+            open_practice(page.locator('#n1'))
             expect(page.locator('#work-value')).to_have_value('')
             expect(page.locator('#work')).to_contain_text('досрочно')
             check_answer(page,json.loads(page.locator('#chapter-questions').text_content())[0][13])
@@ -181,9 +196,9 @@ def run(browser, site, width, blocked):
         if level=='profile':
             assert not any(s in target for target in requested for s in ('/profile-notebook.html', '/profile-extra.html'))
             expect(page.locator('dialog iframe')).to_have_count(0)
-            profile_dialogs(page,url)
+            profile_links(page,url,blocked)
             for resource in ['profile-extra.html','profile-notebook.html']:
-                assert sum(x.endswith('/'+resource) for x in requested)==1
+                assert sum('/'+resource+'?task=' in x for x in requested)>=2
 
             page.goto(url+'#square')
             expect(page.locator('#work')).to_be_hidden()
@@ -199,7 +214,7 @@ def run(browser, site, width, blocked):
             if blocked:
                 page.goto(site+'/books/ege/profile-extra.html?m=12')
                 expect(page.locator('#jump')).to_have_value('12')
-                expect(page.locator('#stateinfo')).to_contain_text('только до закрытия')
+                expect(page.locator('#stateinfo')).to_contain_text('до закрытия')
                 expect(page.locator('#return-to-guide')).to_be_visible()
                 page.goto(site+'/books/ege/profile-notebook.html#19.2')
                 expect(page.locator('#title')).to_contain_text('19.2')
@@ -208,7 +223,7 @@ def run(browser, site, width, blocked):
 
         assert not errors, errors
     ctx.close()
-    print(f'width={width}, storage blocked={blocked}, exercises={count}, dialogs OK', flush=True)
+    print(f'width={width}, storage blocked={blocked}, exercises={count}, direct links OK', flush=True)
 
 
 if __name__=='__main__':

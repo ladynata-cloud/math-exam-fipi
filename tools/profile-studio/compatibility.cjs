@@ -35,7 +35,7 @@ async function check(browser,engine,width,base){
    await p.locator('form .pw-primary').click();
    assert(await p.locator('form+.pw-right').count());
    await p.locator('.pq-note summary').click();
-   await p.locator('.pq-save button').click();
+   await p.locator('.draft-state small').filter({hasText:'сохранён'}).waitFor();
    await p.reload();
    await p.locator('.pq-answer').waitFor();
    assert.equal(await p.locator('.pq-answer').inputValue(),'2,0 ⩽ a < 6,0');

@@ -1,161 +1,173 @@
 'use strict';
-// Recompute final answers from the rendered exercise data. This is a seeded
-// regression (some exercises repeat), not a review of the text of the proofs.
+// Recompute the mathematics from the values actually displayed in this edition.
+// No access to the random generator's private state. The separate CI check
+// verifies every field against the grading API, including forbidden roots.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const src = fs.readFileSync(path.join(__dirname, '../../books/ege/profile-extra.html'), 'utf8');
-const from = src.indexOf('function mulberry32');
-const to = src.indexOf('/* Хранилище отработки');
-assert(from >= 0 && to > from, 'Locate the standalone generator before its UI and storage code');
-const bank = vm.runInNewContext(src.slice(from, to) + ';({modules,bankSeed})', Object.create(null));
-assert.equal(bank.modules.length, 19);
-
-const numbers = s => (s.match(/-?\d+(?:,\d+)?/gu) || []).map(x=>Number(x.replace(',', '.')));
-const close = (u,v) => Math.abs(u-v)<1e-8;
-const compact = s => s.replace(/(?<=\d)\s(?=\d)/g, '');
+const bank = require('../../ege-profil/exam/2027/bank.js');
+const parser = require('../../ege-profil/shared/math-parser.js');
+const nums = s=>(s.replace(/−/g,'-').replace(/-\s+/g,'-').match(/-?\d+(?:,\d+)?/g)||[]).map(v=>Number(v.replace(',','.')));
+const close = (a,b)=>Math.abs(a-b)<1e-7;
 const seen = Array.from({length:19},()=>new Set());
-const families = new Set();
 
-function checkParameter(text, vals, answer, values) {
-  if (text.includes('не имеет корней')) {
-    families.add('none');
-    const [a,b,c,d]=vals, p=values[0];
-    assert(a*p===b && c*p!==d);
-  } else if (text.includes('бесконечно много')) {
-    families.add('infinite');
-    const [square,a]=vals, p=values[0];
-    assert(a+p===0 && square===p*p);
-  } else if (text.includes('ровно один действительный')) {
-    families.add('tangent');
-    const c=vals.at(-2);
-    const roots=answer.split(';').map(x=>{
-      if(!x.includes('√')) return numbers(x)[0];
-      return (1+(x.includes('-')?-1:1)*Math.sqrt(Number(x.match(/√(\d+)/)[1])))/2;
-    });
-    assert(roots.length===2 && roots[0]!==roots[1] && roots.every(x=>close(x*x-x-c,0)));
-  } else if (text.includes('сумма корней')) {
-    families.add('sum');
-    const a=values[0], square=vals[0];
-    assert(a<0 && a*a===square);
-  } else if (text.includes('разные стороны')) {
-    families.add('sides');
-    const [k,k2,,m]=vals;
-    assert(k===k2 && k>m && values[0]===m && answer.includes('(-∞;') && answer.endsWith(').'));
-  } else if (text.includes('ровно один корень')) {
-    families.add('rational');
-    const m=vals[0];
-    assert.deepEqual(values,[-m,0,m]);
-  } else if (text.includes('ровно два корня')) {
-    families.add('absolute');
-    const offset=text.split('|')[2].split('=')[0].replaceAll(' ','')||'0';
-    assert(values[0]===Number(offset) && answer.includes('+∞)') && answer.includes('('));
-  } else if (text.includes('отрезком длины')) {
-    families.add('range');
-    assert(values[0]>0 && values[0]**2===vals.at(-1));
-  } else throw new Error('Unknown parameter problem');
-}
-
-function shortAnswer(id, task, text, vals) {
-  switch(id) {
-    case 1: return Math.hypot(...vals)/2;
-    case 2: return vals[0]*vals[2]+vals[1]*vals[3];
-    case 3: return 3*vals[0]**2;
-    case 4: {
-      const [num,den]=task.exactAnswer.split('/').map(Number);
-      assert(den>0 && num*vals[0]===den*vals[1]);
-      return vals[1]/vals[0];
+function short(t,[a,b,c,d,e,f,g,h]) {
+  const pts = [...t.visual.matchAll(/\((-?\d+); (-?\d+)\)/g)].map(m=>[+m[1],+m[2]]);
+  const [[x,y]=[],[u,v]=[]] = pts;
+  const byX = t.text.includes('абсциссу');
+  switch (t.kind) {
+    case 'height': return a*b/Math.hypot(a,b);
+    case 'median': return Math.hypot(a,b)/2;
+    case 'inscribed': return a/2;
+    case 'bisector': return c*a*b/2*a/(a+b);
+    case 'vector-sum': return Math.hypot(a+c,b+d);
+    case 'vector-square': return -((c-a)**2+(d-b)**2);
+    case 'scalar': return (c-a)*(g-e)+(d-b)*(h-f);
+    case 'orthogonal': return -(a*c+b*d)/(a*e+b*f);
+    case 'cylinder': return 2*Math.sqrt(a/b);
+    case 'corner': return a*b*c/6;
+    case 'pour': return a-a/b**2;
+    case 'complement': return (a-b)/a;
+    case 'seating': return 2/(a-1);
+    case 'disjoint': return Array.from({length:b},(_,i)=>i+1).filter(x=>x<c||x>=d).length/b;
+    case 'parallel': return (1-a)*b+(1-b)*a+(1-a)*(1-b);
+    case 'total': return (a*b+(100-a)*c)/10000;
+    case 'bayes': return Math.floor(100*a*b/(a*b+c*(100-a))+.500000001)/100;
+    case 'power': return Math.log(c)/Math.log(a)-b;
+    case 'squaring': return (a-2*c+Math.sqrt(a*a-4*a*c+4*b))/2;
+    case 'log-base': return (1+Math.sqrt(1+4*c))/2-a;
+    case 'powers': return a**(b/c)-Math.log(e)/Math.log(d);
+    case 'double-angle': case 'reduction': {
+      const rad = Math.acos(a)*(b>=180?-1:1);
+      return t.kind==='double-angle' ? d*Math.sin(2*rad) : d*Math.cos(Math.PI/2+2*rad)+Math.log(h)/Math.log(g);
     }
-    case 5: return 2*vals[0]-2*vals[0]**2;
-    case 6: return Math.log(vals[2])/Math.log(vals[0])-vals[1];
-    case 7: return Math.log(vals[1]/vals[3])/Math.log(vals[0]);
-    case 8: return 2*vals[0]*vals[2]+(text.includes('² -')?-1:1)*vals[1];
-    case 9: return vals.reduce((a,b)=>a*b,1);
-    case 10: return (vals[0]+vals[1])*vals[2];
-    case 11: {
-      const points=[...task.visual.matchAll(/\((-?\d+), (-?\d+)\)/g)].map(x=>+x[2]);
-      assert.equal(points.length,7);
-      return Math.max(...points);
+    case 'tangent': return (v-y)/(u-x);
+    case 'sign-changes': return pts.slice(1).filter((p,i)=>p[1]*pts[i][1]<0).length;
+    case 'integral': return (u-x)*(v+y)/2;
+    case 'energy': return Math.sqrt(a*c/b);
+    case 'half-life': return b/Math.log2(c);
+    case 'doppler': return c-a*b/d;
+    case 'river': {
+      const time=c-b;
+      return (a+Math.sqrt(a*a+time*time*d*d))/time;
     }
-    case 12: {
-      const c=text.split('²')[0].match(/x\s*([+-])\s*(\d+)/);
-      const h=c?(c[1]==='+'?-1:1)*+c[2]:0;
-      const k=vals.at(-3)*(text.includes('² -')?-1:1);
-      const lo=vals.at(-2), hi=vals.at(-1);
-      // These quadratics have integer vertices. Include both ends of the interval.
-      return Math.min(...Array.from({length:hi-lo+1},(_,j)=>(lo+j-h)**2+k));
+    case 'alloy': return c*(2*(d-a)/(b-a)-1);
+    case 'teams': return 2*d/(1/a+1/b+1/c);
+    case 'parabola': return a*a*(v-y)+y;
+    case 'exponential': return (v-y+1)**a+y-1;
+    case 'intersection': return ((v-y)/(u-x))**2-1;
+    case 'cubic': case 'exp-min': case 'exp-square': {
+      const fn={
+        'cubic':x=>x*x*(a-x)+b,
+        'exp-min':x=>a*(x+b)*Math.exp(x+c),
+        'exp-square':x=>a*((x+b)**2+c)*Math.exp(d-x)
+      }[t.kind];
+      const [l,r] = t.kind==='cubic' ? [c,d] : t.kind==='exp-min' ? [0,30] : [e,f];
+      let best=l;
+      for(let x=l;x<=r;x+=.5) if (t.kind==='exp-min'?fn(x)<fn(best):fn(x)>fn(best)) best=x;
+      return byX ? best : fn(best);
     }
-    default: throw new Error('Unexpected short answer');
+    default: throw new Error(t.kind);
   }
 }
 
-function longAnswer(id, task, text, vals) {
-  assert(task.answerLine && task.model.length>=2);
-  const answer=compact(task.answerLine.replace(/−/g,'-'));
-  const values=numbers(answer);
-  switch(id){
+function long(t,[a,b,c,d,e]) {
+  const data=Object.fromEntries(t.fields.map(f=>[f.id,f.answer]));
+  const value=id=>parser.parseRadicalExpr(data[id]).value;
+  const final=value('final'), ratio=value('model');
+  const intervals=parser.parseIntervalSet(data.set).intervals;
+  const contains=x=>intervals.some(s=>(x>s.l.value||s.lc&&x===s.l.value)&&(x<s.r.value||s.rc&&x===s.r.value));
+  switch(t.no){
     case 13: {
-      const a=vals[2], b=vals.at(-2);
-      assert(a*a>4*b && values.length===2 && values[0]!==values[1]);
-      assert(values.every(x=>(2**x)**2-a*2**x+b===0));
-      break;
+      const numbers=s=>parser.parseAngleSet(s).coefficients.map(v=>v.split('/').map(Number).reduce((a,b)=>a/b));
+      const shift=numbers(t.text.match(/x − (.+?)\./)[1])[0];
+      const actual=numbers(data.base);
+      for (let i=0;i<24;i++) {
+        const x=i/12, angle=(x-shift)*Math.PI;
+        const cos=Math.cos(angle),sin=Math.sin(angle);
+        const match=t.kind==='factors'?close(sin*(2*cos-1),0):!close(sin,0)&&close(cos,.5);
+        assert.equal(actual.some(r=>close(r,x)),match);
+      }
+      return;
     }
     case 14:
-      assert(close(values[0],180*Math.atan2(vals[1]*Math.SQRT2,Math.hypot(vals[0],vals[0]))/Math.PI));
-      break;
-    case 15: {
-      const [num,den]=text.split('неравенство ')[1].split(' ≥')[0].split('/');
-      const f=(s,x)=>x+(s.includes(' + ')?1:-1)*Number(s.match(/\d+/)?.[0]||'0');
-      assert.match(answer,/\(-∞; -?\d+\] ∪ \(-?\d+; \+∞\)/);
-      // The generated critical points are integers in [-5,7]. Check each one,
-      // both tails, and the signs on both sides of every such point.
-      for(let j=-14;j<=16;j++){
-        const x=j/2;
-        assert.equal(Boolean(f(den,x) && f(num,x)/f(den,x)>=0), x<=values[0] || x>values[1]);
+      if(t.kind==='prism') assert(close(ratio,a/b)&&close(final,b/a));
+      if(t.kind==='section') assert(close(ratio,b/a)&&close(final,b/Math.sqrt(3)));
+      if(t.kind==='skew') assert(close(ratio,b/a)&&close(final,Math.sqrt(c*c-b*b)));
+      return;
+    case 15:
+      for(let i=-2;i<100;i++) {
+        const x=i/2;
+        const match=t.kind==='even-zero'?x+b!==0&&(x+a)**2/(x+b)>=0:
+          t.kind==='log-difference'?x+d>0&&(x+b)/(x+d)>=2:
+          x+a>0&&x+a!==1&&Math.log((x+b)**2+1)/Math.log(x+a)<=0;
+        assert.equal(contains(x),match,'x='+x);
       }
-      break;
-    }
+      return;
     case 16: {
-      const [principal,years,rate]=numbers(compact(text));
-      assert.equal(200*values[0],principal*(200+(years+1)*rate));
-      break;
+      let debt=a, paid=0;
+      if (t.kind==='annuity') {
+        assert(close(ratio,a*(1+b/100)));
+        for(let i=0;i<3;i++) debt=debt*(1+b/100)-final;
+        assert(close(debt,0));
+      } else {
+        const linear=t.kind==='linear';
+        const schedule=linear ? Array.from({length:b},(_,i)=>a*(b-1-i)/b) : [c,d,e,0].map(v=>a*v/100);
+        schedule.forEach((target,i)=>{
+          const due=debt*(1+(linear?c:b)/100);
+          if(linear && i===1) assert(close(ratio,due-debt));
+          if(!linear && i===2) assert(close(ratio,due-target));
+          paid+=due-target;
+          debt=target;
+        });
+        assert(close(final,linear?paid-a:paid));
+      }
+      return;
     }
     case 17:
-      assert(values[0]>0 && values[0]**2===vals[0]*vals[1]);
-      break;
-    case 18: checkParameter(text,vals,answer,values); break;
-    case 19: {
-      const [d,c,shift]=vals;
-      assert(d===shift && c+shift>0);
-      // Beyond d + (c + shift), the fraction is strictly between one and two.
-      const roots=Array.from({length:c+shift},(_,i)=>i+d+1).filter(n=>(n+c)%(n-shift)===0);
-      assert.deepEqual(roots,values);
-      break;
+      if(t.kind==='trapezoid') assert(close(ratio,a/b)&&close(final,c*a/b));
+      if(t.kind==='secant') assert(close(ratio,a/(a+b))&&close(final**2,a*(a+b)));
+      if(t.kind==='two-circles') assert(close(ratio,(a-b)/(a+b))&&close(final**2,4*a*b));
+      return;
+    case 18: {
+      const first=value('first'), second=value('second');
+      if(t.kind==='quadratic') assert(first===0&&second===a*a/4);
+      if(t.kind==='circle') assert(close(first,-Math.sqrt(b/(a-b)))&&first===-second);
+      if(t.kind==='even-hole') assert(first===a*a&&second===(a-b)**2);
+      for(const p of [0,first,second,first/2,second/2,(first+second)/2,first+1,second+1]) {
+        const valid=t.kind==='quadratic'?p>0&&a*a>4*p:
+          t.kind==='circle'?a*p*p<b*(1+p*p):
+          p>0&&Math.sqrt(p)<-a&&p!==(a-b)**2;
+        assert.equal(contains(p),valid);
+      }
+      return;
     }
-    default: throw new Error('Unexpected written task');
+    case 19: {
+      const [r,mod,sum,other,limit]=t.kind==='odd'?[1,2,a*3,b,c]:t.kind==='board'?[1,a,b,c,d]:[a,b,c,d,e];
+      const witness=nums(data.c);
+      assert(new Set(witness).size===3 && witness.every(x=>x>0&&x%mod===r));
+      assert.equal(witness.reduce((s,v)=>s+v),sum);
+      assert((other-3*r)%mod!==0 && +data.mod===mod);
+      let best=0;
+      for(let i=r;i<=limit;i+=mod) if(i>r+mod && i+r+r+mod<=limit) best=i;
+      assert.equal(best,value('max'));
+      return;
+    }
+    default: throw new Error(t.kind);
   }
 }
 
 let count=0;
-for(let seed=0;seed<2000;seed++){
-  bank.bankSeed(seed);
-  for(const module of bank.modules){
-    const task=module.make();
-    const text=task.text.replace(/<[^>]*>/g,' ').replace(/−/g,'-').replace(/\s+/g,' ');
-    seen[module.id-1].add(text+' '+(task.visual||''));
-    try{
-      assert(!/NaN|undefined|Infinity/.test(JSON.stringify(task)));
-      assert.equal(module.detailed,module.id>12);
-      if(module.detailed) longAnswer(module.id,task,text,numbers(text));
-      else assert(close(shortAnswer(module.id,task,text,numbers(text)),task.answer));
-    }catch(e){
-      throw new Error('seed '+seed+', №'+module.id+' '+text,{cause:e});
-    }
-    count++;
+for(let seed=0;seed<2000;seed++) for(let n=1;n<=19;n++) for(const level of bank.levels) {
+  const t=bank.generate(n,level,seed);
+  const vals=nums(t.text.replace(/<\/?(?:sub|sup)>/g,' '));
+  if(seed<100) seen[n-1].add(t.text+' '+(t.visual||''));
+  try {
+    if(n<=12) assert(close(short(t,vals),Number(t.answer.replace(',','.'))));
+    else long(t,vals);
+  } catch(cause) {
+    throw new Error(JSON.stringify({seed,n,level,text:t.text,vals,key:t.answer}),{cause});
   }
+  count++;
 }
-assert.equal(count,38000);
-assert.equal(families.size,8);
-assert(seen.every(s=>s.size>=2));
-console.log(JSON.stringify({answersChecked:count,distinctPromptsByNumber:seen.map(s=>s.size),parameterFamilies:families.size}));
+assert.equal(count,114000);
+assert(seen.every(s=>s.size>=8));
+console.log(JSON.stringify({answersChecked:count,distinctPromptsByNumber:seen.map(s=>s.size)}));

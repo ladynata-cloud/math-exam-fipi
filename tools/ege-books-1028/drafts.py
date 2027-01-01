@@ -14,7 +14,8 @@ def tabs(a, b, path):
     a.locator('#answer').fill('141')
     b.locator('#answer').fill('191')
     a.locator('#answer').fill('142')
-    items = a.evaluate('k=>JSON.parse(localStorage.getItem(k)).items', key)
+    assert a.evaluate('k=>localStorage.getItem(k)', key) is None
+    items = a.evaluate("()=>ProfileStore.load('notebook').items")
     assert [items[n]['ans'] for n in ('14.1', '19.1')] == ['142', '191']
     b.goto(notebook + '#14.1')
     expect(b.locator('#answer')).to_have_value('142')
@@ -77,11 +78,11 @@ def parallel_labs(ctx, root):
         b.get_by_role('button',name='Открыть общую запись').click()
         expect(b.locator(field)).to_have_value('Сохранить это доказательство.' if name=='profile-19' else '103')
     # Simulate another writer committing between the read and write of our tab.
-    key='mathexam-ege19-cards-lab-v1'
+    key='mathexam:ege-profil:2027:v1'
     a.locator('#proofText').fill('Оставить в первой вкладке.')
     b.evaluate('''key=>{
       const data=JSON.parse(localStorage.getItem(key));
-      data.proof='Запись другого окна.';
+      data.modules.lab.proof='Запись другого окна.';
       localStorage.setItem(key,JSON.stringify(data));
     }''',key)
     expect(a.locator('#storageNote')).to_contain_text('Своя копия')
@@ -97,7 +98,7 @@ def mobile(ctx, root):
     page=ctx.new_page()
     page.set_viewport_size({'width':320,'height':640})
     page.goto(root+'profile-19.html')
-    page.locator('#progress button').last.click()
+    page.locator('#progress button').nth(7).click()
     box=page.locator('#proofText')
     box.fill('Мой черновик с узкого экрана.')
     box.focus()
@@ -116,6 +117,8 @@ def mobile(ctx, root):
 
 
 def extra(page, path):
+    from extra_helpers import answer
+    page.add_init_script('Math.random = () => 0')
     page.goto(path + 'profile-extra.html?m=14')
     get = page.locator
 
@@ -133,43 +136,38 @@ def extra(page, path):
     expect(get('#written-solution')).to_have_value('Запись 14')
     assert get('#task-text').inner_html() == task
     get('#show-model').click()
-    get('[data-grade="2"]').click()
+    expect(get('[data-grade]')).to_have_count(0)
+    get('#on-paper').check()
     expect(get('#topic-score')).to_have_text('Попыток 1 · баллов за самостоятельные решения 0')
     jump(19)
     expect(get('#written-solution')).to_have_value('Запись 19')
 
-    def solve_short():
-        get('#short-answer').fill(page.evaluate('currentTask.exactAnswer || fmt(currentTask.answer)'))
-        get('#check-short').click()
-
     get('[data-mode="variant"]').click()
-    solve_short()
+    expect(get('#difficulty')).to_have_value('exam')
+    expect(get('#difficulty')).to_be_disabled()
+    answer(page, 1)
     get('#next').click()
-    expect(get('#variant-score')).to_have_text('Самостоятельно 1 из 19')
+    expect(get('#variant-score')).to_have_text('1 из 32 первичных баллов')
     page.once('dialog', lambda dialog: dialog.accept())
     get('#reset-progress').click()
     expect(get('#variant-step')).to_have_text('Задание 1 из 19')
-    expect(get('#variant-score')).to_have_text('Самостоятельно 0 из 19')
+    expect(get('#variant-score')).to_have_text('0 из 32 первичных баллов')
     for n in range(1, 20):
         if n == 1:
             get('#hint').click()
         elif n == 2:
             get('#short-answer').fill('99999999')
             get('#check-short').click()
-        elif n == 3:
-            get('#scaffold summary').click()
-            get('#scaffold summary').click()
-        if n <= 12:
-            solve_short()
-        else:
-            if n != 13:
-                get('#on-paper').check()
+        if n in (3, 13):
             get('#show-model').click()
-            get('[data-grade="2"]').click()
+        else:
+            answer(page,n)
+            expect(get('#feedback')).to_contain_text('Верно.')
         if n in (1, 2, 3, 13):
-            expect(get('#feedback')).to_contain_text('не засчитано')
+            expect(get('#feedback')).to_contain_text('В зачёт 0')
         get('#next').click()
-    expect(get('#feedback')).to_contain_text('Самостоятельно решено 15 из 19')
+    expect(get('#feedback')).to_contain_text('27 из 32 первичных баллов')
+    expect(get('#feedback')).to_contain_text('97 из 100')
     expect(get('#next')).to_be_disabled()
 
 

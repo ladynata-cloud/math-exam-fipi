@@ -311,6 +311,13 @@
       result.set(key, { n, help: !!(help || previous?.help), independent: !!(independent || previous?.independent), source });
     }
     books(level, read, add);
+    if(level==='profile') {
+      const current=read('mathexam:ege-profil:2027:v1');
+      for(const [id,t] of Object.entries(current?.tasks||{})){
+        if(!/^(?:[1-9]|1[0-9])$/.test(id)||!object(t)||!count(t.assistedSolves)||!count(t.cleanSolves))continue;
+        add(+id,'Профильный курс',t.assistedSolves>0,t.cleanSolves>0);
+      }
+    }
     if (level === 'base') {
       experiments(read, add);
       baseCourse(read, add);

@@ -18,7 +18,17 @@ function endpoint(value) {
   // Other № 18 cards also accept an integer written as an exact quotient.
   if (value.includes('/')) {
     const x = rational(value);
-    return x && x[0]%x[1] === 0n ? String(x[0]/x[1]) : null;
+    if (x) return x[0]%x[1] === 0n ? String(x[0]/x[1]) : null;
+    if (!globalThis.ProfileMath) return null;
+  }
+  if (globalThis.ProfileMath) {
+    // Preserve the workshop's strict input syntax (e.g. reject two adjacent
+    // plus signs), then compare exact normal forms, never decimal estimates.
+    if (/\+\s*\+|\+\s*0$/.test(value)) return null;
+    const parsed=globalThis.ProfileMath.parseRadicalExpr(value);
+    if (!parsed.ok) return null;
+    if (parsed.tuple?.[1]===0 && parsed.tuple[3]===1) return String(parsed.tuple[0]);
+    return parsed.key;
   }
   const terms = value.replace(/^\+\s*/, '').split(/\s*\+\s*/);
   if (terms.length !== 2) return null;

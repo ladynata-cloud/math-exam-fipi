@@ -58,7 +58,10 @@ def run(browser,site,width,blocked):
     choice(0,'14')
     advance()
     cards=p.locator('#pool button')
-    for i in range(2,7):
+    assert not p.locator('#blueValues input').count()
+    at('smallS').fill('1')
+    p.locator('#blueValues input').fill('5')
+    for i in range(4,9):
         cards.nth(i).press('Space')
         assert cards.nth(i).evaluate("e=>e===document.activeElement")
     at('checkBuild').click()
@@ -92,11 +95,26 @@ def run(browser,site,width,blocked):
     advance()
     choice(6,'exact')
     assert at('next').is_disabled()
-    at('fillMax').click()
+    for name,value in [('s6','45'),('first6','-120'),('step6','5'),('max6','90')]:
+        at(name).fill(value)
+    at('buildButton6').click()
+    assert at('maxValidation').is_hidden() and p.locator('#line6 .invalid').count()
+    at('first6').fill('-115')
+    at('buildButton6').click()
+    assert p.locator('#line6 span').count()==150
+    fit()
     assert at('maxValidation').is_visible()
     choice(6,'exact')
     advance()
     at('proofText').fill('Сначала ограничиваю число мест.')
+    assert at('compareProof').is_disabled() and not at('sample').is_visible()
+    proof='Сначала ограничиваю число мест. Красных не больше s + 60 с учётом нуля, синих не более 24 + k/5. Отсюда s ≤ 45, k ≤ 105 и всего не более 150 карточек.'
+    at('proofText').fill(proof)
+    at('compareProof').click()
+    assert at('sample').is_visible()
+    at('proofText').fill(proof+' Сохраняю правку.')
+    at('compareProof').click()
+    assert at('firstProof').text_content()==proof
     try_answer('transferInput',101)
     assert at('next').is_disabled()
     try_answer('transferInput',100)
@@ -104,12 +122,21 @@ def run(browser,site,width,blocked):
     at('transferInput').fill('10')
     assert at('next').is_disabled() and not at('transferSolution').is_visible()
     try_answer('transferInput',100)
-    assert '8 из 8' in at('progressCount').inner_text()
+    assert '8 из 9' in at('progressCount').inner_text()
     if not blocked:
         p.reload()
         assert at('transferInput').input_value()=='100' and at('proofText').input_value().startswith('Сначала')
     else:
         assert at('storageNote').is_visible()
+    advance()
+    assert at('repeat').is_hidden() and at('countdown').is_visible()
+    at('early').click()
+    for name,value in [('total8','122'),('s8','37'),('first8','-95'),('step8','5'),('max8','74')]:
+        at(name).fill(value)
+    at('buildButton8').click()
+    assert p.locator('#line8 span').count()==122 and at('next').is_enabled()
+    assert '9 из 9' in at('progressCount').inner_text() and 'опорой' in at('support').inner_text()
+    fit()
     p.goto(site+'/books/ege/base-20.html')
     for i,(bad,good) in enumerate([(75,360),(75,72),(75,78),(50,48),(80,60),(72,80)]):
         assert str(i+1) in at('counter').inner_text()

@@ -1,7 +1,7 @@
 """Integration checks for books/ege/profile.html. Run beside practice.py with CHROMIUM set."""
 import json, os
 from playwright.sync_api import sync_playwright,expect
-from practice import server,button,check_answer,fit
+from practice import answers,server,button,check_answer,fit
 
 
 def run(browser,host,width,blocked):
@@ -35,13 +35,13 @@ def run(browser,host,width,blocked):
     expect(compare).to_be_hidden()
     expect(proof.locator('.root-review')).to_be_empty()
     fit(p)
-    for text,part in [('1 1 5','повтор'),('1 5 17','пределами'),('1 5 3','знаменатель'),
-                      ('1 5 11','не выполняется'),('1 5','неполный'),('1 5 π','целые числа')]:
+    for text,part in [('π/6; π/6','повтор'),('π/6; 17π/6','пределами'),('π/6; π/2','знаменатель'),
+                      ('π/6; 11π/6','не выполняется'),('π/6; 5π/6','неполный'),('1 5 π','углы')]:
         send(text)
         expect(checked).to_contain_text(part)
         expect(proof.locator('.root-review')).to_be_empty()
-    expect(compare).to_be_hidden()
-    send('13 1 5')
+        expect(compare).to_be_hidden()
+    send('13π/6; pi/6; 5π/6')
     expect(checked).to_contain_text('Список корней верен')
     expect(proof.locator('.root-review')).to_be_empty()
     compare.click()
@@ -52,7 +52,7 @@ def run(browser,host,width,blocked):
     expect(proof).to_contain_text('самооценка')
     fit(p)
     if not blocked:
-        s=p.evaluate("JSON.parse(localStorage.getItem('mathExam:book:practice:1:profile:13'))")
+        s=p.evaluate("JSON.parse(ProfileStore.load('mathExam:book:practice:1:profile:13',null))")
         assert s['input']=='87' and s['paper']=='' and not s['correct'] and not any(s['record']) and not s['due']
         p.reload()
         expect(proof).to_be_visible()
@@ -62,13 +62,13 @@ def run(browser,host,width,blocked):
     p.goto(url+'#practice-b-13')
     sel('#root-toggle').click()
     expect(sel('#root-input')).to_have_value('')
-    for text,part in [('−5 −1 3','знаменатель'),('-5 -1 -3','знаменатель'),('-5 -1 -6','не выполняется'),('1 −5 −1','Список корней верен')]:
+    for text,part in [('−5π/3; −π/3; π','знаменатель'),('-5π/3; -π/3; -π','знаменатель'),('-5π/3; -π/3; -2π','не выполняется'),('π/3; −5π/3; −π/3','Список корней верен')]:
         send(text)
         expect(checked).to_contain_text(part)
     compare.click()
     expect(proof).to_contain_text('−5π/3')
     fit(p)
-    send('-5 -1')
+    send('-5π/3; -π/3')
     expect(proof.locator('.root-review')).to_be_empty()
     expect(checked).to_contain_text('После разбора')
     sel('#root-toggle').click()
@@ -79,7 +79,8 @@ def run(browser,host,width,blocked):
         row=json.loads(sel('#chapter-questions').text_content())[n-1]
         sel('#work-show').click()
         expect(sel('.comparison')).to_be_empty()
-        check_answer(p,'988')
+        row=answers('profile',n,0,row)
+        check_answer(p,row[2])
         sel('#work-show').click()
         expect(sel('.comparison')).to_contain_text('Сверьте ход решения')
         check_answer(p,row[1])
