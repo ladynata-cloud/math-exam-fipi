@@ -23,8 +23,10 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
-<body><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="/ege-profil/trainers/vectors-t2.html">ЕГЭ · векторы</a></nav>
+<body><nav aria-label="Навигация" data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="/ege-profil/trainers/vectors-t2.html">ЕГЭ · векторы</a></nav>
 <main><h1>Координаты и векторы для доказательства</h1>
 <label for="stage" class="noprint">Задача</label><select id="stage" class="noprint"></select>
 <section class="card"><span class="tag" id="phase"></span><h2 id="title"></h2><p id="given"></p>
@@ -42,7 +44,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <label for="proof">Обоснование</label><textarea id="proof" rows="2" placeholder="Почему выбранная ось, уравнение или геометрический довод дают ответ?"></textarea>
 </div></section>
 <section class="card"><p id="record" aria-live="polite"></p><div class="row"><button id="next">Следующая задача</button><button id="print">Печать задачи</button></div>
-<details id="teacher"><summary>Репетитору</summary><p id="teacherQ"></p><button id="key">Открыть решение</button><p id="solution"></p><label for="grade">Оценка доказательства преподавателем</label><select id="grade"><option>Ещё не проверено</option><option>Нет обоснования</option><option>Остался пробел</option><option>Доказательство полное</option></select></details>
+<details id="teacher" data-role="teacher-only"><summary>Репетитору</summary><p id="teacherQ"></p><button id="key">Открыть решение</button><p id="solution"></p><label for="grade">Оценка доказательства преподавателем</label><select id="grade"><option>Ещё не проверено</option><option>Нет обоснования</option><option>Остался пробел</option><option>Доказательство полное</option></select></details>
 <details><summary>Предварительные навыки</summary><p><a href="/geometry-course/atlas/coordinates.html">Координаты точек</a> · <a href="/geometry-course/atlas/vectors.html">Вектор</a> · <a href="/geometry-course/atlas/vector-basis.html">Разложение по базису</a> · <a href="./construction.html">Дополнительное построение</a></p></details></section>
 </main><script>
 "use strict";
@@ -60,8 +62,8 @@ const lessons=[
 ];
 const $=id=>document.getElementById(id);
 let all={},task,state,projectClick=null;
-try{all=JSON.parse(localStorage.getItem("mx-coordinates-vectors-v1")||"{}")||{};}catch{}
-function persist(){try{localStorage.setItem("mx-coordinates-vectors-v1",JSON.stringify(all));}catch{}}
+try{all=JSON.parse((window.MathExamLessonStorage || localStorage).getItem("mx-coordinates-vectors-v1")||"{}")||{};}catch{}
+function persist(){try{(window.MathExamLessonStorage || localStorage).setItem("mx-coordinates-vectors-v1",JSON.stringify(all));}catch{}}
 function scalar(str){const m=String(str).trim().replace(/−/g,"-").replace(",",".").match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);return m?Number(m[1])/(m[2]===undefined?1:Number(m[2])):NaN;}
 const fmt=x=>Number(x.toFixed(2)).toLocaleString("ru-RU");
 const match=(a,b)=>Number.isFinite(a)&&Math.abs(a-b)<1e-10;
@@ -183,4 +185,11 @@ $("miniCheck").onclick=()=>{if(!match(scalar($("mini").value),task.mini[1])){$("
 $("key").onclick=()=>{state.help=true;state.key=true;rich($("solution"),task.key);$("key").disabled=true;persist();note();};
 $("grade").onchange=()=>{state.grade=$("grade").value;persist();note();};
 $("print").onclick=()=>window.print();window.addEventListener("beforeprint",()=>figure(true));window.addEventListener("afterprint",()=>figure());loadLesson();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return task.hint || task.mini[0]; },
+    get solution() { return task.key.replace(/\{(\d+)\|(\d+)\}/g,'$1/$2'); }
+  };
+}
 </script></body></html>

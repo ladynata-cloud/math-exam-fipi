@@ -21,8 +21,10 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
-<body><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="../oge25.html">ОГЭ №25</a></nav>
+<body><nav aria-label="Навигация" data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Математические методы</a><a href="../oge25.html">ОГЭ №25</a></nav>
 <main><h1>Как догадаться о дополнительном построении</h1>
 <label for="stage" class="noprint">Задача</label><select id="stage" class="noprint"></select>
 <section class="card"><span class="tag" id="phase"></span><h2 id="title"></h2><p id="given"></p><p class="printonly" id="printQ"></p>
@@ -40,7 +42,7 @@ a[data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44p
 <div id="repair" hidden class="card"><label for="mini" id="miniQuestion"></label><div class="row"><input id="mini" type="text"><button id="miniCheck">Проверить и вернуться</button></div><p id="miniReply" aria-live="polite"></p></div>
 </div></section>
 <section class="card"><p id="record" aria-live="polite"></p><div class="row"><button id="next">Следующая задача</button><button id="print">Печать условия</button></div>
-<details id="teacher"><summary>Репетитору</summary><p id="teacherQuestion"></p><p>Попросите ученика обосновать каждый переход. Свой способ можно оценить по устному или письменному решению.</p>
+<details id="teacher" data-role="teacher-only"><summary>Репетитору</summary><p id="teacherQuestion"></p><p>Попросите ученика обосновать каждый переход. Свой способ можно оценить по устному или письменному решению.</p>
 <button id="key">Открыть решение этой задачи</button><p id="solution"></p>
 <label for="rating">Обоснование · оценка преподавателя</label><select id="rating"><option value="">Ещё не проверено</option><option>Пока нет обоснования</option><option>Остался пробел</option><option>Полное доказательство</option></select>
 </details><details><summary>Предварительные навыки</summary><p><a href="/school-discovery/labs/parallelogram-signs/index.html">Как распознать параллелограмм</a> · <a href="/geometry-course/atlas/pythagoras.html">Теорема Пифагора</a> · <a href="/geometry-course/atlas/parallelogram.html">Свойства диагоналей</a></p></details></section>
@@ -62,9 +64,9 @@ const $ = id => document.getElementById(id);
 const toolLabel = {place:"Зафиксировать положение P",alt:"Опустить высоту из A на BC",double:"Отразить A относительно M",bisB:"Провести биссектрису из B",middle:"Добавить ещё одну середину и провести отрезки",diag:"Провести обе диагонали",feet:"Опустить из D перпендикуляры к сторонам угла",joinBC:"Соединить B и C",own:"Записать своё построение"};
 const initial = () => ({move:"",first:"",own:"",reason:"",answer:"",replied:false,errors:0,help:false,key:false,solved:false,grade:"",corrected:false});
 let all = {};
-try { all = JSON.parse(localStorage.getItem("mx-construction-v1") || "{}") || {}; } catch {}
+try { all = JSON.parse((window.MathExamLessonStorage || localStorage).getItem("mx-construction-v1") || "{}") || {}; } catch {}
 let lesson, state;
-function persist() { try { localStorage.setItem("mx-construction-v1",JSON.stringify(all)); } catch {} }
+function persist() { try { (window.MathExamLessonStorage || localStorage).setItem("mx-construction-v1",JSON.stringify(all)); } catch {} }
 function number(text) {
   const match=String(text).trim().replace(",",".").match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))(?:\s*\/\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)))?$/);
   if (!match) return NaN;
@@ -238,4 +240,11 @@ $("key").onclick=()=>{state.key=true;state.help=true;$("solution").textContent=l
 $("rating").onchange=()=>{state.grade=$("rating").value;persist();record();};
 window.addEventListener("beforeprint",()=>renderFigure(true));window.addEventListener("afterprint",()=>renderFigure());
 $("print").onclick=()=>window.print();loadLesson();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return lesson.hint || lesson.mini[0]; },
+    get solution() { return lesson.proof; }
+  };
+}
 </script></body></html>

@@ -21,7 +21,14 @@ button[type=submit],#next{background:var(--teal);color:white}button:disabled{opa
 :focus-visible{outline:3px solid #a65012;outline-offset:3px}#sketch{accent-color:var(--teal);width:min(23rem,100%)}.small{font-size:.93rem}textarea{width:100%}details p:last-child{margin-bottom:0}
 @media(max-width:390px){body{font-size:1rem}th,td{font-size:.97rem}}
 @media print{@page{size:A4;margin:17mm}body{background:white;color:black;font:12pt/1.5 Georgia,serif}body>*:not(#homework){display:none!important}#homework{max-width:none;margin:0;padding:0}#homework button,#back-to-lesson{display:none}#homework section{break-inside:avoid;padding:0;border:0}#homework section::after{content:'';display:block;height:32mm;background:repeating-linear-gradient(to bottom,transparent 0 7mm,#aaa 7mm 7.2mm)}}
+@media screen {
+ html[data-presentation="on"] :is(main:not([hidden]) + #homework, #answer input, #answer select, #answer button, #homework #print) {display:none}
+ html[data-presentation="on"] :is(#homework section, #intro) {font-size:clamp(1.25rem,2.2vw,1.75rem)}
+ html[data-presentation="on"] body > .mx-projector-panel {max-width:min(96vw,49rem)}
+}
 </style>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
 <body>
 <nav><a href="../../ege-profil/trainers/finance.html">← К финансовым задачам</a></nav>
@@ -57,11 +64,11 @@ button[type=submit],#next{background:var(--teal);color:white}button:disabled{opa
 <button id="print">Печать домашней работы</button>
 <a id="back-to-lesson" href="#lesson" hidden>К задаче занятия</a>
 </aside>
-<aside id="teacher-panel"><details><summary>Учителю · сценарий и ключи</summary>
+<aside id="teacher-panel" data-role="teacher-only"><details data-role="teacher-only"><summary>Учителю · сценарий и ключи</summary>
 <p>Дайте 90 секунд на первый шаг. Спросите, какое число в строке таблицы обозначает долг до начисления. Зафиксируйте, кто первым предложил сравнить суммы процентов. В третьей задаче дайте ученику самостоятельно выбрать способ. После первой попытки спросите, чем уменьшение основного долга отличается от платежа клиента.</p>
 <p>Обозначьте остатки после платежей D₁, D₂, D₃ = 0. За год платёж равен Dₖ₋₁(1 + rₖ) − Dₖ, где ставка выражена в долях. После сложения останутся первоначальная сумма и проценты на три начальных остатка.</p>
-<p>Домашняя 1. А: 600 + 60 + 60 + 7,5 = 727,5. Б: 600 + 60 + 52,5 + 12,5 = 725. Б дешевле на 2,5. При ставке r процентов разность А − Б равна 7,5 − r, равенство при 7,5%.</p>
-<p>Домашняя 2. После первого платежа останется хотя бы 500, перед последним — хотя бы 200. Общая выплата ≥ 900 + 90 + 100 + 10 = 1100. Одновременно достичь обеих границ можно, уменьшая основной долг на 400, 300, 200. Тогда платежи равны 490, 400, 210.</p>
+<p id="later-key">Домашняя 1. А: 600 + 60 + 60 + 7,5 = 727,5. Б: 600 + 60 + 52,5 + 12,5 = 725. Б дешевле на 2,5. При ставке r процентов разность А − Б равна 7,5 − r, равенство при 7,5%.</p>
+<p id="week-key">Домашняя 2. После первого платежа останется хотя бы 500, перед последним — хотя бы 200. Общая выплата ≥ 900 + 90 + 100 + 10 = 1100. Одновременно достичь обеих границ можно, уменьшая основной долг на 400, 300, 200. Тогда платежи равны 490, 400, 210.</p>
 <p>Отдельно отметьте первый самостоятельный шаг, результат и письменное обоснование. Для обоснования проверьте, на какой долг начислены проценты, корректно ли сравнение и доказана ли достижимость. Открытие ключей считается помощью для текущей незавершённой задачи.</p>
 </details></aside>
 <script>
@@ -98,12 +105,12 @@ const key='mathexam.profile16.repayment.v1';
 const fresh=()=>({index:0,records:tasks.map(()=>({attempts:0,hints:0,keys:false,done:false,independent:false,reason:'',value:'',relation:''}))});
 let state=fresh();
 try{
-  const saved=JSON.parse(sessionStorage.getItem(key));
+  const saved=JSON.parse((window.MathExamLessonStorage || sessionStorage).getItem(key));
   if(saved && Number.isInteger(saved.index) && saved.index>=0 && saved.index<=tasks.length &&
      Array.isArray(saved.records) && saved.records.length===tasks.length &&
      saved.records.every(r=>r && Number.isInteger(r.hints) && r.hints>=0 && r.hints<=3 && Number.isInteger(r.attempts) && r.attempts>=0)) state=saved;
 }catch{}
-function save(){try{sessionStorage.setItem(key,JSON.stringify(state));}catch{}}
+function save(){try{(window.MathExamLessonStorage || sessionStorage).setItem(key,JSON.stringify(state));}catch{}}
 function totals(){const rate=Number(byId('sketch').value);byId('rate').textContent=rate+'%';
   byId('costs').textContent='Общая выплата А: '+(1172+3*rate)+'. Общая выплата Б: '+(1184+2*rate)+'.';}
 const teacher=document.querySelector('#teacher-panel details');
@@ -281,6 +288,23 @@ byId('restart').addEventListener('click',()=>{state=fresh();teacher.open=false;
 byId('print').addEventListener('click',()=>window.print());
 reconcileTransfer(state.records[2]);
 openFragment();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    host: document.body,
+    get trap() {
+      if (location.hash === '#later') return 'В какие годы отличаются суммы, на которые начисляют проценты?';
+      if (location.hash === '#week') return 'Какой наименьший долг может остаться после каждого платежа?';
+      return tasks[state.index]?.hints[0];
+    },
+    get solution() {
+      if (location.hash === '#later' || location.hash === '#week') {
+        return byId(location.hash.slice(1)+'-key').textContent.replace(/^Домашняя [12]\. /,'');
+      }
+      return tasks[state.index]?.worked;
+    }
+  };
+}
 </script>
 </body>
 </html>

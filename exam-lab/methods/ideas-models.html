@@ -44,9 +44,11 @@ input,textarea{width:100%}textarea{min-height:58px;resize:vertical}
 summary{cursor:pointer;font-weight:650}[hidden]{display:none!important}
 @media print{nav,header,main>h1,article,main>.small,#teacher,.controls{display:none!important}#card{display:block!important;border:none}}
 </style>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
 <body>
-<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Карта стратегий</a></header>
+<header data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Карта стратегий</a></header>
 <main>
 <h1>Величины, случаи и модели</h1>
 <nav id="topics" aria-label="Лаборатория"></nav><nav id="phases" aria-label="Этап занятия"></nav>
@@ -63,11 +65,11 @@ summary{cursor:pointer;font-weight:650}[hidden]{display:none!important}
 </div>
 <p id="msg" class="notice" aria-live="polite"></p><p class="progress small" id="progress" aria-live="polite"></p>
 </article>
-<details id="teacher"><summary>Преподавателю · сценарий, ключ и рубрика</summary>
+<details id="teacher" data-role="teacher-only"><summary>Преподавателю · сценарий, ключ и рубрика</summary>
 <p id="scenario" class="note"></p><p id="key"></p>
 <label for="grade">Ручная оценка обоснования</label><select id="grade"><option value="">Предстоит оценить</option><option>Пока есть только пример</option><option>Идея верна, один переход требует обоснования</option><option>Обоснование полное и применимо к исходной задаче</option></select>
 </details>
-<details id="card"><summary>Карточка для доски и печати</summary><h2 id="cardTitle"></h2><p id="cardText"></p>
+<details id="card" data-role="teacher-only"><summary>Карточка для доски и печати</summary><h2 id="cardTitle"></h2><p id="cardText"></p>
 <p>Мой первый ход</p><p>Решение и проверка</p><div class="row controls"><button class="secondary" id="copy">Скопировать условие</button><button class="secondary" id="print">Распечатать</button></div><p id="copied" aria-live="polite"></p>
 </details>
 </main>
@@ -137,8 +139,8 @@ function btn(text,handler) { const b=node('button',text,'secondary');b.type='but
 function navLink(text,href,active) { const a=node('a',text);a.href='#'+href;if(active)a.setAttribute('aria-current','page');return a; }
 let book={}, persistent=true, topic, phase, lab, task, state;
 const dbKey='mathexam.ideas-models.v1';
-try { const data=JSON.parse(localStorage.getItem(dbKey)||'{}'); if(data && typeof data==='object' && !Array.isArray(data))book=data; } catch { persistent=false; }
-function save() { try { localStorage.setItem(dbKey,JSON.stringify(book)); } catch { persistent=false; } }
+try { const data=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(dbKey)||'{}'); if(data && typeof data==='object' && !Array.isArray(data))book=data; } catch { persistent=false; }
+function save() { try { (window.MathExamLessonStorage || localStorage).setItem(dbKey,JSON.stringify(book)); } catch { persistent=false; } }
 function mark(note) { if(!state.action)state.action=note; save(); progress(); }
 function clearResult() {
  state.success=false;state.feedback='';state.grade='';$('grade').value='';txt('msg','');$('next').hidden=true;
@@ -392,5 +394,12 @@ $('copy').addEventListener('click',async()=>{
 $('print').addEventListener('click',()=>window.print());
 window.addEventListener('hashchange',open);
 open();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return task[4][0]; },
+    get solution() { return task[5]; }
+  };
+}
 </script>
 </body></html>

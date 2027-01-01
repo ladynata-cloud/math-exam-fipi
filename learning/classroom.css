@@ -2,7 +2,7 @@
 html[data-view-mode="class"] :is([data-class-hide],[data-class-share],[data-class-out],.profile-shell,
   .profile-role,#teacher-kit,#jan-ege-2027,.oge-wayfinding,.download-panel,.site-header,.atlas-header,
   .study-qr,.study-nav,.az-header,.footer-note,.mx-school-nav,.mx-school-return,[data-oge-reader-path],[data-oge-school],
-  #mathexam-home-navigation,#maxexam-public-assistant,[data-mathexam-home-link],.profile-clock,
+  #mathexam-home-navigation,#mx-site-return,#maxexam-public-assistant,[data-mathexam-home-link],.profile-clock,
   a[href="/"],a[href^="/lessons/"],a[href^="/pedagogam/"],a[href*="trainer-board.html"],
   a[href*="mathexam-board-"],a[href^="mailto:"],a[href^="https://t.me/"]),
 html[data-view-mode="class"] body > :is(header.bar,header.topbar,header:has(> .brand)),
@@ -71,3 +71,71 @@ html[data-view-mode="class"][data-hints="off"] #view-check [data-route]:not([dat
 html[data-view-mode="class"] :is(#share, #board[aria-pressed], .oge-topbar, .mx-school-footer) { display:none!important }
 button[data-class-share] { min-height:42px; font:600 15px/1.3 system-ui,sans-serif; padding:.6rem 1rem; background:white; border:1px solid #286451; color:#11503b; cursor:pointer; border-radius:6px }
 button[data-class-share]:hover { background:#e1f6ee }
+
+html[data-view-mode="class"] :is([data-role="teacher-only"], .site-footer, .site-nav, .breadcrumbs, .breadcrumb,
+  .course-nav, .lesson-prices, .lesson-contact, a[href^="https://vk.com/"], a[href^="tel:"]) { display:none!important }
+.mx-classbar button {
+  display:inline-block; min-height:40px; margin:0 .6rem; padding:.25rem .65rem;
+  color:white; border:1px solid currentColor; background:transparent; font:inherit; border-radius:6px; cursor:pointer;
+}
+html[data-presentation="on"] { font-size:100% }
+html[data-presentation="on"][data-lesson-lab="on"] :is(
+  .lab-review,.lab-caption,#draft-area,#firstArea,#firstWrap,#topic-lesson,.extras,
+  label[for=idea],textarea#idea,textarea#idea + button,#firstNote,
+  label[for=first]:has(+ textarea),textarea#first,#commit,#saveFirst,#copyNote,
+  #proofSection,#proofCard,.card:has(> details#teacher:only-child)
+) { display:none!important }
+html[data-presentation="on"][data-lesson-lab="on"] h1 {
+  font-size:clamp(1.45rem,3vw,2rem); margin:.4em 0; line-height:1.2;
+}
+@media (min-width:800px) and (min-height:560px) {
+  html[data-presentation="on"][data-lesson-lab="on"] .mx-projector-panel {
+    position:sticky; bottom:.5rem; z-index:15; overflow:auto;
+    max-height:58vh; box-shadow:0 5px 26px #10294020;
+  }
+}
+html[data-presentation="on"] :is(.condition,.question,.given,.prompt,.statement,.formula,
+  #condition,#question,#given,#prompt,#statement,#problem,#formula,#premise) {
+  font-size:clamp(1.25rem,2.2vw,1.75rem); line-height:1.45; overflow-wrap:anywhere;
+}
+html[data-presentation="on"] :is(.mx-projector-panel,.mx-lesson-code) {
+  box-sizing:border-box; font:600 1rem/1.35 "PT Sans", system-ui, sans-serif;
+  color:#15294a; background:white; border:1px solid #c7d5ea; border-radius:16px;
+  padding:clamp(12px,2vw,20px); margin:1rem auto; max-width:100%;
+}
+html[data-presentation="on"] :is(.mx-projector-panel,.mx-lesson-code) button {
+  color:#17396f; font:inherit; background:#edf3ff; min-height:46px;
+  border:1px solid transparent; padding:.6rem .85rem; border-radius:9px; cursor:pointer;
+  text-align:center; white-space:normal; box-shadow:none; margin:0;
+}
+html[data-presentation="on"] :is(.mx-projector-panel,.mx-lesson-code) button[hidden] { display:none!important }
+html[data-presentation="on"] :is(.mx-projector-panel,.mx-lesson-code) button:hover {border-color:currentColor}
+html[data-presentation="on"] :is(.mx-projector-panel,.mx-lesson-code) button:focus-visible {outline:3px solid #a84900;outline-offset:2px}
+html[data-presentation="on"] :is(.mx-projector-controls,.mx-time,.mx-lesson-title) {
+  display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap;
+  background:none; border:none; padding:0; margin:0;
+}
+.mx-time [role=timer] { font-size:1.35rem; font-variant-numeric:tabular-nums }
+.mx-reveal > div {
+  text-align:left; margin-bottom:1rem; white-space:pre-line; overflow-wrap:anywhere;
+  font:500 clamp(1.25rem,2.2vw,1.75rem)/1.45 "PT Sans",system-ui,sans-serif;
+  border-left:5px solid #d48a26; background:#fff8e9; padding:.55em .75em;
+}
+.mx-reveal > div + div {border-color:#0d766e; background:#e8f8f3}
+html[data-presentation="on"] :is(button.mx-advance,.mx-lesson-code button.mx-copy) {
+  background:#204fbd; color:white; flex:1 1 11rem;
+}
+html[data-presentation="on"] dialog.mx-lesson-code {
+  position:fixed; inset:0; width:min(98vw,530px); max-height:96dvh; margin:auto;
+  overflow:auto; text-align:center;
+}
+.mx-lesson-code::backdrop { background:rgb(9 30 63 / .82) }
+.mx-lesson-qr { width:clamp(320px,65vmin,420px); max-width:100%; margin:auto; overflow-wrap:anywhere }
+.mx-lesson-code .mx-lesson-qr svg { display:block; width:100%; height:auto; max-height:none; margin:auto }
+.mx-lesson-code textarea[hidden] { display:none!important }
+.mx-lesson-code [role=status]:not(:empty) { margin-top:.7rem }
+.mx-lesson-code textarea { width:100%; margin-top:.7rem; font:400 1rem/1.45 system-ui,sans-serif; box-sizing:border-box }
+@media (max-width:575px) {
+  html[data-presentation="on"] .mx-projector-controls > * { width:100%; flex-basis:100% }
+}
+@media print { .mx-projector-panel,.mx-lesson-code { display:none!important } }

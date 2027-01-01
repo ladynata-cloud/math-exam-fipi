@@ -7,7 +7,9 @@
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
-</head><body><main><nav><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Карта лабораторий</a><a href="#errors">Найти по ошибке</a></nav>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+</head><body><main><nav data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Карта лабораторий</a><a href="#errors">Найти по ошибке</a></nav>
 <header><h1>Не получается первый ход</h1><p>Найдите свою задачу и выберите фразу, которая похожа на вашу попытку.</p></header>
 <section class="work"><div id="topicPanel"><label for="topic">Над чем вы работаете?</label><select id="topic"></select>
 <div id="prompts" class="list" aria-label="Что вызывает затруднение"></div></div>
@@ -21,7 +23,7 @@
 <div class="caseLinks" data-path="example" hidden><a href="./methods/examples.html#recognise">Подобрать исключение</a><a href="./methods/examples.html#choose">Новая проверка · верна ли гипотеза?</a></div>
 <div class="caseLinks" data-path="boundary" hidden><a href="./methods/parameters.html#step-4">Исследовать выколотый конец</a><a href="./methods/parameters.html#step-6">Новая проверка · график с изломом</a></div>
 <div class="caseLinks" data-path="midpoint" hidden><a href="./methods/construction.html#point">Построить точку за серединой</a><a href="./methods/construction.html#perpendicular">Новая проверка · медиана и прямой угол</a></div>
-<details id="caseTeacher"><summary>Репетитору · возможная причина</summary><p id="caseReason"></p><p id="caseTeacherTip"></p></details>
+<details id="caseTeacher" data-role="teacher-only"><summary>Репетитору · возможная причина</summary><p id="caseReason"></p><p id="caseTeacherTip"></p></details>
 <p class="fine">Первое упражнение помогает исправить шаг. Второе дайте на новом условии и отдельно отметьте, понадобилась ли помощь.</p></div></section>
 <section id="talk" hidden><h2 tabindex="-1" id="talkTitle">Вопрос к вашей попытке</h2><p id="question"></p><div id="experiment" hidden><svg id="circle" viewBox="0 0 280 208" role="img" aria-label="Единичная окружность с координатными осями"><path d="M32 104H247M140 7V200" fill="none" stroke="#91a69f"/><circle cx="140" cy="104" r="84" fill="none" stroke="#274e46" stroke-width="2.5"/><line id="level" x1="35" x2="244" stroke="#ad522a" stroke-width="2"/><text x="249" y="107">x</text><text x="146" y="12">y</text><text x="143" y="118">0</text><text x="227" y="118">1</text><text x="120" y="22">1</text><g id="dots"></g><circle id="pointer" r="4" fill="white" stroke="#123f63" stroke-width="2"/></svg><div id="marking"><p class="fine">Отметьте точки щелчком на рисунке. С клавиатуры выберите x стрелками и нажмите «Отметить».</p><div class="tools"><label for="cx">x = <output id="xLabel">0</output></label><input id="cx" type="range" min="-10" max="10" value="0"><button id="mark">Отметить</button><button id="undo">Убрать последнюю</button></div><button id="verify">Готово, проверить</button></div><p aria-live="polite" id="circleStatus"></p><div id="heights" hidden><label for="cy">Попробуйте другую высоту y = <output id="yLabel">0,6</output></label><input id="cy" type="range" min="-10" max="10" value="6"></div></div><div class="list" id="replies"><button id="realized"></button><button id="stuck">Пока не вижу. Нужен шаг поменьше.</button></div>
 <div id="action" hidden><p id="cue" aria-live="polite"></p></div>

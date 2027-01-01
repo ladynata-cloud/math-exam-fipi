@@ -9,7 +9,7 @@ GUIDES = (
     "Нужны линейка и транспортир. В № 4 дайте 1 балл за построение, 1 за измерение. До начала работы согласуйте допуск, например ±2°.",
     "После изучения общего знаменателя. В СР № 4 дайте 1 балл за наименьший знаменатель, 1 за все три дроби. В КР № 5 оцените приведение и порядок.",
     "В СР № 4 дайте 1 балл за округление до сотых и десятых, 1 за целое по исходному числу. В КР № 5 по баллу за границы и полный набор цифр.",
-    "После деления на десятичную дробь. В СР № 4 проверьте перенос запятой и порядок действий. В КР № 5 дайте по баллу за расчёт стоимости и сдачи.",
+    "Проводите работу после изучения деления на десятичную дробь. В СР № 7 по баллу за исправление и объяснение. В КР № 5 по баллу за расчёт стоимости и сдачи.",
     "В СР № 2 засчитайте пары без перестановок. В КР № 5 дайте 1 балл за отбор кратных 10 и 1 за исключение кратных 3.",
     "В СР № 3 примите решение через неизвестное вычитаемое. В КР № 5 дайте 1 балл за выражение и 1 за верную подстановку и расчёт.",
     "После сложения и вычитания дробей с разными знаменателями. В КР № 5 дайте по баллу за вторую часть пути и остаток. Примите равные смешанные числа.",
@@ -113,12 +113,24 @@ def apply(bank):
             digits(range(lo,up))+".", f"Чтобы получить {a}, цифра десятых должна быть {'не меньше 5' if a>n else 'меньше 5'}. С учётом границ подходят цифры от {lo} до {up-1}.")
 
         s, k = work(4)
-        x, price = 42+4*j, 235+20*j
+        # Addends are selected to require a carry from hundredths and
+        # tenths in all four variants. Keep both borrows in the story too.
+        a, b = (1683,1674,1665,1656)[j], (530,540,560,570)[j]
+        put(k, 1, f"Вычислите {dec(a)} + {dec(b)[:-1]} + 0,08.", dec(a+b+8),
+            f"Совместим запятые. {dec(a)} + {dec(b)} = {dec(a+b)}. Затем {dec(a+b)} + 0,08 = {dec(a+b+8)}.")
+        x, price = [(44,295),(46,345),(52,265),(58,255)][j]
         spent = 134
         cost = price*x//10
         assert price*x%10 == 0
         put(k, 2, f"За ленту по {dec(price)} руб. за метр и пакет за 1,34 руб. заплатили {dec(cost+spent)} руб. Сколько метров ленты купили?",
-            f"{dec(x*10)} м", f"Лента стоит {dec(cost+spent)} − 1,34 = {dec(cost)} руб. Её длина равна {dec(cost)} : {dec(price)} = {dec(x*10)} м.")
+            f"{dec(x*10)[:-1]} м", f"Лента стоит {dec(cost+spent)} − 1,34 = {dec(cost)} руб. Её длина равна {dec(cost)} : {dec(price)} = {dec(x*10)[:-1]} м.")
+
+        # One decimal place in the quotient, two in the product, with
+        # another carry in the final sum. No dividend ends in a spare zero.
+        b = (54,56,64,66)[j]
+        t = dec(10*b)[:-1]
+        put(k, 4, f"Вычислите {dec(6*b)} : 0,6 + {t} · 0,3.", dec(13*b),
+            f"Частное {t}, произведение {dec(3*b)}. Сумма {t} + {dec(3*b)} = {dec(13*b)}.")
 
         s, k = work(5)
         n = (54, 55, 88, 77)[j]
@@ -239,8 +251,14 @@ def apply(bank):
             f"{count} шт. и {rem} см.", f"{total} = {length} · {count} + {rem}. Остаток меньше {length} см, ещё один кусок не получится.")
         length,count,rem = 46+j, 172+9*j, 13+5*j
         total = count*length+rem
-        put(k, 3, f"Из шнура нарезали {count} отрезков по {length} см. Осталось {rem} см. Какой длины был шнур? Сколько сантиметров не хватило ещё на один отрезок?",
+        put(k, 3, f"Из шнура нарезали {count} {('отрезок' if count%10==1 else 'отрезка' if count%10==2 else 'отрезков')} по {length} см. Осталось {rem} см. Какой длины был шнур? Сколько сантиметров не хватило ещё на один отрезок?",
             f"{total} см и {length-rem} см.", f"Длина шнура {count} · {length} + {rem} = {total} см. Не хватило {length} − {rem} = {length-rem} см.")
+
+        count, rest = (37, 42, 39, 45)[j], (11, 13, 15, 17)[j]
+        total = count*18+rest
+        trips, remainder = divmod(total,36)
+        put(k, 5, f"Нужно перевезти {count} {'партии' if count == 42 else 'партий'} по 18 кг и ещё {rest} кг. За рейс можно перевезти до 36 кг. Груз делим. Какое минимальное число рейсов нужно?",
+            trips+1, f"Всего {total} кг. Полных рейсов будет {trips}, останется {remainder} кг. Для остатка нужен ещё один рейс.")
 
         s,k = work(16)
         n = 5+j
@@ -326,6 +344,17 @@ def apply(bank):
         put(k, 2, f"Число рейсов с понедельника по среду равно {total}. На диаграмме одна клетка означает {d} {'рейса' if d<5 else 'рейсов'}. Высоты столбцов в клетках по порядку — {a}, ?, {c}. Найдите высоту за вторник.",
             f"{b} клеток.", f"Сумма высот в клетках равна {total} : {d} = {a+b+c}. На вторник приходится {a+b+c} − {a} − {c} = {b} клеток.")
 
+        morning,day,night = [(7,8,16),(8,7,14),(9,6,18),(10,5,16)][j]
+        put(k, 1, f"Билеты по сеансам. Утро — {morning}, день — {day}, вечер — {night}. На сколько максимум больше минимума?",
+            night-min(morning,day), f"Больше всего вечером. Разность максимума и минимума равна {night} − {min(morning,day)} = {night-min(morning,day)}.")
+        ht, scale, other = [(7,7,8),(8,8,9),(9,7,6),(6,8,5)][j]
+        result = scale*other
+        def books(number):
+            return f"{number} " + ("книги" if number%10 in (2,3,4) else "книг")
+        put(k, 4, f"Столбец высотой в {ht} клеток обозначает {books(ht*scale)}. Сколько книг обозначает столбец высотой в {other} клеток?",
+            books(result),
+            f"Цена одной клетки {ht*scale} : {ht} = {scale}. Во втором столбце {scale} · {other} = {result}.")
+
         s,k = work(24)
         for group,n in ((s,9+2*j),(k,15+2*j)):
             lo=j+1
@@ -369,6 +398,8 @@ def verify(bank):
         assert len(bank[i]['guide'])<=160
         for v in bank[i]['variants']:
             for kind,marks in (('sr',[1,1,2,2]), ('kr',[2]*5)):
+                if i == 4 and kind == 'sr':
+                    marks = [1,1,1,1,2,2,2]
                 assert [t['points'] for t in v[kind]]==marks
                 for t in v[kind]:
                     assert t['q'] not in questions, t['q']
@@ -457,6 +488,12 @@ def verify(bank):
         assert s==2*t*v==2*u*r
         (p,lead,b),[d]=vals(14,5)
         assert F(d,p)==F(d,b)+lead
+        (lots,mass,extra,capacity),[trips]=vals(15,5)
+        assert (trips-1)*capacity < lots*mass+extra < trips*capacity
+        sessions,[difference]=vals(23,1)
+        assert max(sessions)-min(sessions)==difference
+        (height,books,other),[result]=vals(23,4)
+        assert books*other == result*height
         (x,y),[prod]=vals(15,1)
         assert x*y==prod and y%10 and y//10
         (x,y),[v]=vals(15,2,'sr')

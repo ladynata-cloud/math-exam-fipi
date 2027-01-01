@@ -7,7 +7,8 @@
       ['embed', 'embedded', 'print', 'board'].some(key => /^(1|true)$/.test(params.get(key)))) return;
 
   function mount() {
-    if (!document.body || document.getElementById('mx-site-return')) return;
+    if (!document.body || document.documentElement.dataset.viewMode === 'class' ||
+        document.getElementById('mx-site-return')) return;
     const cabinet = location.pathname.startsWith('/learning/');
     const section = location.pathname.split('/')[1];
     const hubs = ['books', 'courses', 'ege-baza', 'ege-profil', 'equations', 'exam-lab',

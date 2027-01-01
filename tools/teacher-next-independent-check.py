@@ -190,7 +190,7 @@ def school_algebra(pid, i, q, ans, sol):
         eq(s.expand_trig(expression(q.removeprefix('Упростите '))),expression(ans))
     elif pid=='trig-addition' and 'точно sin' in q:
         theta,=ints(q)
-        assert re.fullmatch(r'\(√\d+ [−+] √\d+\)/\d+',ans)
+        assert re.fullmatch(r'−?\(√\d+ [−+] √\d+\)/\d+',ans)
         eq(s.sin(s.pi*theta/180),expression(re.sub(r'√(\d+)',r'sqrt(\1)',ans)))
     elif pid=='area-between-graphs' and q.startswith('На отрезке'):
         lo,hi,area,bound=ints(q); coeff,=ints(ans)
@@ -366,7 +366,8 @@ def main():
     check_bank(builder.load_packs(school=False))
     bank = json.loads((ROOT/'pedagogam/raboty/bank.json').read_text(encoding='utf-8'))
     assert bank == builder.load_packs(), 'Published school bank differs from builder'
-    check_bank(bank)
+    from school_edition.required_steps import verified_main_questions
+    check_bank(verified_main_questions(bank))
     # Additional coverage of the complete published bank. Each test reads
     # the actual wording. The probability checks overlap six legacy topics.
     import subprocess

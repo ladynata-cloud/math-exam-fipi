@@ -11,7 +11,9 @@
 @media(max-width:650px){.course-tools{grid-template-columns:1fr}.course-tools button{justify-self:start}.jump,.map-links{gap:0 .7rem}.course-count{margin:.35rem 0}}
 @media print{.course-tools,.course-count,.map-links,.jump,#course-empty{display:none!important}.course-grid{display:block}.course{break-inside:avoid;border:0;padding:.4rem 0}}
 .jump .start-now{background:#145b4c;color:white;border-radius:.45rem;padding:.55rem .9rem;text-decoration:none}.jump{align-items:center}.jump a{min-height:44px}header nav a{padding:.35rem 0}header nav{column-gap:.8rem;row-gap:0}@media(max-width:650px){header{padding-top:.25rem;padding-bottom:.25rem}h1{margin-top:.5rem}.course-tools{margin-top:.6rem}}
-</style></head><body><header><nav aria-label="Навигация"><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="../index.html">Школа задач</a><a href="../help.html#errors">Разобрать ошибку</a></nav></header><main>
+</style><script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
+</head><body><header><nav aria-label="Навигация" data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="../index.html">Школа задач</a><a href="../help.html#errors">Разобрать ошибку</a></nav></header><main>
 <h1>Энциклопедия математических идей</h1>
 <nav class="jump" aria-label="Разделы энциклопедии"><a class="start-now" href="./construction.html">Начать с построения</a><a href="#strategies">Десять стратегий</a></nav>
 <section aria-labelledby="courses"><h2 class="subheading" id="courses">Выберите практикум</h2>
@@ -90,7 +92,7 @@
 <article class="method" id="gap" data-bucket="proof"><p class="name">Оценка и достижимость</p>
 <h2><a href="../strategies.html?method=gap&amp;phase=lesson" data-phase="lesson">Как доказать, что больше зрителей посадить невозможно?</a></h2><p>Требуется наибольшее или наименьшее. Нужны общая граница и допустимый пример на этой границе.</p><details><summary>Условие и повторение</summary>
 <p>Выберите кресла от 1 до 10 так, чтобы между занятыми оставалось свободное.</p><div class="stages"><a href="../strategies.html?method=gap&amp;phase=transfer" data-phase="transfer">Новая задача</a><a href="../strategies.html?method=gap&amp;phase=week" data-phase="week">Через неделю</a></div></details></article></div>
-</main><footer><nav aria-label="Материалы"><a href="/trainers/ege-methods.html">Атлас методов ЕГЭ</a><a href="/downloads/exam-lab/MathExam_10_Strategies.zip" download>Скачать комплект для занятий без интернета</a></nav></footer>
+</main><footer data-class-hide><nav aria-label="Материалы"><a href="/trainers/ege-methods.html">Атлас методов ЕГЭ</a><a href="/downloads/exam-lab/MathExam_10_Strategies.zip" download>Скачать комплект для занятий без интернета</a></nav></footer>
 <script>
 'use strict';
 const pick=document.getElementById('need'), cards=Array.from(document.querySelectorAll('.method'));

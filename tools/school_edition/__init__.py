@@ -229,10 +229,13 @@ def _for_print(packs):
 
 
 def apply(bank):
-    """Revise the original packs in place. Does not read or write any files."""
+    """Revise each pack, loading the validated decimal cards as a single source."""
+    from . import equivalence, required_steps
     packs = ordered(bank)
     for subject in SUBJECTS:
         subject.apply(packs)
+    equivalence.decimal_sheet(packs[4])
+    required_steps.augment(packs)
     _roots(packs[88])
     _diagrams(packs[35])
     for pack in packs:
@@ -241,10 +244,13 @@ def apply(bank):
                 if 'check' not in task:
                     task['check'] = {'kind': 'manual', 'reason': task['solution']}
     _for_print(packs)
+    equivalence.check(packs)
 
 
 def verify(bank):
     """Run subject-specific checks against the final tasks, including keys."""
-    packs = ordered(bank)
+    from . import equivalence, required_steps
+    equivalence.check(bank)
+    packs = ordered(required_steps.verified_main_questions(bank))
     for subject in SUBJECTS:
         subject.verify(packs)

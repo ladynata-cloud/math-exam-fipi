@@ -8,8 +8,10 @@
 </style>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
-<body><header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="./tutor.html#observed">Журнал наблюдений</a>
+<body><header data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="./tutor.html#observed">Журнал наблюдений</a>
 </header><main>
 <h1>Самостоятельная проба</h1><div id="controls" class="controls screen" hidden>
 <label>Задание<select id="line"><option value="13">№13</option><option value="14">№14</option><option value="15">№15</option><option value="16">№16</option><option value="17">№17</option><option value="18">№18</option><option value="19">№19</option>
@@ -143,7 +145,7 @@
 <p class="write"><strong>Мой первый ход</strong>
 </p><p class="write argument"><strong>Решение и обоснование</strong>
 </p></article>
-<details id="teacher">
+<details id="teacher" data-role="teacher-only">
 <summary class="screen">Преподавателю · ключ и проведение пробы</summary>
 <p class="protocol screen">Выдайте один вариант до занятия, второй — без подсказки после разбора похожей задачи или через неделю. Запишите первый ход, число подсказок и достаточность доказательства в <a href="./tutor.html#observed">журнал наблюдений</a>. Меняйте порядок А и Б между учениками. Пары подобраны по математической структуре. Сопоставимость трудности на реальных учениках предстоит проверить.</p>
 <p class="tools screen"><button type="button" id="print-key" hidden>Распечатать ключ этого варианта</button>
@@ -241,4 +243,18 @@ document.getElementById('print').addEventListener('click',()=>{document.body.cla
 printKey.addEventListener('click',()=>{document.body.classList.add('key-print');window.print();});
 window.addEventListener('afterprint',()=>document.body.classList.remove('key-print'));
 show();
+const firstQuestions={
+  13:'Что нужно проверить, прежде чем делить уравнение на синус?',
+  14:'Какие два луча будут перпендикулярны ребру двугранного угла?',
+  15:'Какие точки нельзя включать в ответ даже после сокращения дроби?',
+  16:'На какую сумму начисляются проценты в начале каждого года?',
+  17:'Какие углы равны благодаря биссектрисе и параллельным прямым?',
+  18:'На каком промежутке сумма расстояний не меняется? Как учесть выколотую точку?',
+  19:'Как получить все большие суммы, если уже удалось собрать пять последовательных сумм?'
+};
+window.MathExamProjection={
+  get trap(){return firstQuestions[line.value];},
+  // Keep fractions and their accessible names. Omit the following marking guide.
+  get solution(){return teacher.querySelector('.key:not([hidden]) p').cloneNode(true);}
+};
 </script></body></html>

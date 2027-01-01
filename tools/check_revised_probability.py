@@ -59,9 +59,14 @@ def expected(pid, i, q):
         assert 0 <= both <= min(a,b) <= max(a,b) <= 1 and a+b-both <= 1
         return "Да." if a*b == both else "Нет."
     if pid == "conditional" and i == 3 and "выпало" in q:
+        if 'на гранях' in q:
+            lo, hi, target = z
+            dice = product(range(lo, hi+1), repeat=2)
+        else:
+            target, = z  # Original source uses a standard six-sided die.
         comparison = re.search(r'выпало ((?:не )?(?:больше|меньше)) очков',q)[1]
         return ratio({"не меньше":b>=a, "не больше":b<=a, "меньше":b<a, "больше":b>a}[comparison]
-                     for a,b in dice if a+b == z[0])
+                     for a,b in dice if a+b == target)
     if pid == "binomial" and i == 1 and "двух промахов" in q:
         (miss_both,) = z
         p = 1-F(isqrt(miss_both.numerator),isqrt(miss_both.denominator))
@@ -352,4 +357,5 @@ if __name__ == '__main__':
     source = Path(__file__).resolve().parents[1] / 'pedagogam/raboty/bank.json'
     published = json.loads(source.read_text(encoding='utf-8'))
     assert published == builder.load_packs(), 'Published school bank differs from builder'
-    main(published)
+    from school_edition.required_steps import verified_main_questions
+    main(verified_main_questions(published))
