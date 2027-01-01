@@ -22,6 +22,7 @@ export function mount(host, {id,key,variant,title,pos}) {
   const progress=window.EgeProgress;
   const previous=progress.read()[id];
   let helped=previous?.usedHint===true, consulted=previous?.usedRefSheet===true;
+  let corrected=previous?.corrected===true || previous?.status==='needs_review';
   const local=selector=>host.querySelector(selector);
   const next='#drill-'+key+'-'+((variant+1)%3);
   host.innerHTML=`
@@ -55,9 +56,11 @@ export function mount(host, {id,key,variant,title,pos}) {
     const old=progress.read()[id];
     helped ||= old?.usedHint===true;
     consulted ||= old?.usedRefSheet===true;
-    if (data.status==='solved_independent' && helped) data.status='solved_with_hint';
-    if (old?.status==='solved_independent') data.status='solved_independent';
-    return progress.record(id,{title:labels.history(title,variant+1),pos,usedHint:helped,usedRefSheet:consulted,...data});
+    // A numerical error leads to worked feedback. Revisiting the same URL
+    // cannot turn a correction into an independent first answer.
+    corrected ||= data.status==='needs_review' || old?.corrected===true || old?.status==='needs_review';
+    if (data.status==='solved_independent' && (helped || corrected)) data.status='solved_with_hint';
+    return progress.record(id,{corrected,title:labels.history(title,variant+1),pos,usedHint:helped,usedRefSheet:consulted,...data});
   };
   const reveal=()=>{
     if (key!=='train') picture.innerHTML=diagram(task,title,true);
@@ -103,7 +106,7 @@ export function mount(host, {id,key,variant,title,pos}) {
       return;
     }
     const saved=save({answer:raw,status:ok?'solved_independent':'needs_review'});
-    head.textContent=ok?(helped?labels.assisted:labels.clean):labels.retry;
+    head.textContent=ok?(helped?labels.assisted:corrected?labels.corrected:labels.clean):labels.retry;
     small.textContent=!progress.personal?labels.demo:saved?labels.saved:labels.unavailable;
     message.textContent=feedback(task,x,ok);
     comparison(local('.drill-compare'),task,x);

@@ -228,6 +228,17 @@
  function rootBackup(){return globalThis.EgeBazaBackupUI.html(first.id);}
  function moduleChoices(page){return '<nav class="chip-list module-choices" aria-label="Выбор модуля">'+allProgress.modules.map(id=>{const m=registry.modules.find(x=>x.id===id);return '<a href="#'+page+'?module='+id+'" '+(id===first.id?'aria-current="true"':'')+'>'+esc(m.number+' · '+m.title)+'</a>';}).join('')+'</nav>';}
  function missing(){return '<h1>Раздел не найден</h1><p class="page-intro">Выберите нужный модуль на карте курса.</p><div class="actions">'+link('К карте курса','#map')+'</div>';}
+ function updateNavigation(r,j,drill){
+  const pos=drill?.pos || (['task','foundation'].includes(r.page)&&j&&/^(?:[1-9]|1[0-9]|2[01])$/.test(r.query.get('pos')) ? r.query.get('pos') : null);
+  const current=drill||r.page==='task'?'map':['module','line'].includes(r.page)?'lines':r.page==='backup'?'progress':r.page;
+  document.querySelectorAll('[data-nav]').forEach(a=>{
+   const section=a.dataset.nav;
+   if(section==='foundation')a.href=pos?foundationHref(pos,r.query):'#foundation';
+   if(['today','progress'].includes(section))a.href=j?'#'+section:'#'+section+'?module='+first.id;
+   if(section===current)a.setAttribute('aria-current','page');
+   else a.removeAttribute('aria-current');
+  });
+ }
  function render(focus=false){
   disposePage();disposePage=()=>{};
   const s=readState(),r=route(),j=snapshot();
@@ -239,6 +250,7 @@
    host.className='base-drill';
    host.textContent='Загружаем задание…';
    main.replaceChildren(host);
+   updateNavigation(r,j,drill);
    document.title=drill.title+' · ЕГЭ база · MathExam';
    if(focus){main.focus({preventScroll:true});main.scrollIntoView({block:'start'});}
    import('./drills/lesson.mjs').then(({mount})=>{
@@ -268,8 +280,7 @@
     main.querySelector('h1')?.insertAdjacentHTML('afterend',`<div class="actions"><a class="btn" href="discovery/1/?mode=class">На проектор · №1</a><button type="button" class="btn secondary" data-class-qr>Выдать классу / QR</button></div>`);
     main.querySelector('[data-class-qr]').onclick=()=>EgeClassroom.share('/ege-baza/?mode=class');
   }
-  const numberedFoundation=['task','foundation'].includes(r.page)&&j&&/^(?:[1-9]|1[0-9]|2[01])$/.test(r.query.get('pos'));
-  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav==='foundation')a.href=numberedFoundation?foundationHref(r.query.get('pos'),r.query):'#foundation';if(['today','progress'].includes(a.dataset.nav))a.href=j?'#'+a.dataset.nav:'#'+a.dataset.nav+'?module='+first.id;if(a.dataset.nav===(r.page==='task'?'map':['module','line'].includes(r.page)?'lines':r.page==='backup'?'progress':r.page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  updateNavigation(r,j);
   if(classView)globalThis.EgeClassroom.prepare(main);
   if(r.target){document.getElementById(r.target)?.scrollIntoView();return;}
   if(focus){main.focus({preventScroll:true});main.scrollIntoView({block:'start'});if(r.page==='task'&&r.query.get('skills')==='1'){const skill=main.querySelector('[data-ege-skill-map]');skill?.querySelector('summary')?.focus({preventScroll:true});skill?.scrollIntoView({block:'start'});}}

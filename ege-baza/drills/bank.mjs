@@ -47,8 +47,11 @@ export const families = {
     return { a, b, answer: a*b/2, target: a*b, trial: x => x*2 };
   }],
   sines: [12, i => {
-    const side = [7, 11, 14][i];
-    return { side, answer: side, target: side, trial: x => 2*x*0.5 };
+    const side = [7, 10, 12][i], angle = [30, 45, 60][i];
+    // 4 sin² α is an integer. The first problem asks for 2R, the others for R².
+    const factor = [1,2,3][i];
+    return { side, angle, answer: i===0 ? side*2 : side*side/factor,
+      target: i===0 ? side : side*side, trial: x => i===0 ? x/2 : factor*x };
   }],
   cosines: [12, i => {
     const a = [3, 5, 9][i], b = [4, 8, 11][i];

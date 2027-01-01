@@ -270,15 +270,30 @@
     const clear = element('button', 'Очистить чат', { type: 'button', class: 'clear' });
     footer.append(element('small', 'История только на этой странице.'), clear);
     shadow.append(stylesheet, panel, launcher);
-    const courseSlot = /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
+    // A floating launcher can cover the next exercise or the answer keypad.
+    // Both headers survive route changes inside their courses.
+    const courseHeaders = {
+      '/geometry-course/': 'header.geometry-home',
+      '/ege-baza/': 'header.top'
+    };
+    const courseHeader = courseHeaders[root.location.pathname.replace(/index\.html$/, '')];
+    const courseSlot = courseHeader ? document.querySelector(courseHeader)
+      : /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
       ? document.querySelector('[data-geometry-navigation]')
       : /^(?:\/route\/fractions|\/privacy|\/pedagogam\/konstruktor)\/(?:index\.html)?$/.test(root.location.pathname)
         ? document.querySelector('header [data-school-navigator]') : null;
     if (courseSlot) {
       const local = document.createElement('style');
       local.textContent = '.launcher{position:static;display:flex;min-height:44px;width:44px;height:44px;padding:6px;justify-content:center;border-radius:50%;box-shadow:none}.launcher-label{display:none}';
+      if (courseHeader) {
+        local.textContent += ':host{display:block;flex:none}';
+        if (courseSlot.matches('.geometry-home')) {
+          local.textContent += ':host{margin-left:auto}@media(min-width:761px){:host{order:1;margin-left:0}}';
+        }
+      }
       shadow.append(local);
-      courseSlot.append(host);
+      const gradeNav = courseSlot.querySelector(':scope.geometry-home > nav');
+      courseSlot.insertBefore(host, gradeNav);
     } else document.body.append(host);
 
     function addMessage(text, visitor) {

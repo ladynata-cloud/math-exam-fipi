@@ -33,6 +33,21 @@ const shots=process.env.ENTRY_SHOTS;
   assert.equal((await state())['drill-meter-0'].status,'solved_independent');
   await p.goto(home+'#map');
   await p.locator('a.resume-course[href="#drill-meter-0"]').waitFor();
+  await load('#drill-meter-0');
+  await fill('222');
+  assert.equal((await state())['drill-meter-0'].status,'needs_review');
+  await p.reload();
+  await el('form input').waitFor();
+  await fill('561');
+  assert.equal((await state())['drill-meter-0'].status,'solved_with_hint');
+  assert.match(await el('[role=status] strong').innerText(),/после исправления/);
+  assert.equal((await state())['drill-meter-0'].usedHint,false);
+  await p.goto(home+'#progress');
+  await p.locator('.base-history').waitFor();
+  await load('#drill-sines-0');
+  assert.equal(await p.locator('header [data-nav=progress]').getAttribute('aria-current'),null);
+  assert.equal(await p.locator('header [data-nav=map]').getAttribute('aria-current'),'page');
+  assert.equal(await p.locator('[data-nav=foundation]').first().getAttribute('href'),'#foundation?pos=12');
   for (const key of Object.keys(families)) {
    for (let i=0;i<3;i++) {
     const id='drill-'+key+'-'+i, t=exercise(key,i);
@@ -65,7 +80,6 @@ const shots=process.env.ENTRY_SHOTS;
     await fill(String(t.answer).replace('.',','));
     await el('[data-verdict=correct]').waitFor();
     await fit();
-    if(key==='meter' && !i)continue;
     assert.equal((await state())[id].status,'solved_with_hint',id);
    }
   }

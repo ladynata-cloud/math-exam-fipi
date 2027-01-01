@@ -443,6 +443,7 @@
       finish();
       showSolution();
     } else {
+      rememberHelp();
       const missing=(task.fields||[]).filter(f=>!check.ok[f.id]).map(f=>f.label);
       const missText = missing.length ? ' Перепроверьте поля «'+missing.join('», «')+'». ' : ' ';
       tell('Пока неверно. '+check.message+missText+credited+' Можно исправить с опорой.','bad');
@@ -453,6 +454,7 @@
   $('show-model').onclick = () => {
     if (!attempt.done) {
       attempt.assisted=true;
+      rememberHelp();
       if (!attempt.tries) record({isCorrect:false,score:0});
       finish();
     }
