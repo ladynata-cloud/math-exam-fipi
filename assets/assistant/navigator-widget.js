@@ -85,7 +85,10 @@
   const map = pathname === plots + 'practice-1-5-map.html';
   const signs = pathname === '/trainers/oge-basics/negative-add-subtract.html';
   const params = new URLSearchParams(search);
-  const explicit = params.get('wl') === '1' || params.get('mode') === 'class';
+  const notebook = pathname.startsWith('/trainers/oge-basics/') &&
+    (params.get('mode') === 'projector' ||
+      (params.get('mode') === 'class' && params.get('view') === 'notebook'));
+  const explicit = notebook || params.get('wl') === '1' || params.get('mode') === 'class';
   // Extra practice from the teacher's collection, only for a direct class link.
   const workshop = explicit && (
     /^\/trainers\/oge-basics\/(?:(?:multiplication-division|percentages)\/)?[a-z0-9-]+\.html$/.test(pathname) ||
@@ -110,7 +113,7 @@
     }
   }
   if (['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))) return;
-  const lesson = params.get('wl') === '1' || params.get('mode') === 'class';
+  const lesson = explicit;
   if (!lesson && !map && !signs) return;
   if (lesson) {
     document.documentElement.dataset.viewMode = 'class';
@@ -131,9 +134,9 @@
   }
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = '/learning/classroom.css';
+  style.href = notebook ? '/shared/classroom-mode.css' : '/learning/classroom.css';
   const script = document.createElement('script');
-  script.src = '/learning/classroom.js';
+  script.src = notebook ? '/shared/classroom-mode.js' : '/learning/classroom.js';
   style.onload = () => {
     if (document.querySelector('.mx-classbar')) document.getElementById('mx-class-pending')?.remove();
   };

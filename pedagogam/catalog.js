@@ -234,6 +234,43 @@
     return r.json();
   }).then(data => { bank = data; render(); }).catch(() => { $('#catalog-warning').hidden = false; });
 
+  const practice = $('#class-practice');
+  let loaded=false;
+  practice.addEventListener('toggle', async () => {
+    if (!practice.open || loaded) return;
+    loaded=true;
+    const list=$('#series-choices');
+    list.textContent='Загрузка…';
+    const base='/pedagogam/praktikum/';
+    try {
+      const response=await fetch(base+'catalog.json');
+      if (!response.ok) throw new Error('catalog');
+      const works=await response.json();
+      list.replaceChildren();
+      for (const work of works) {
+        const row=document.createElement('div');
+        row.className='series-row';
+        const title=document.createElement('strong');
+        title.textContent=work.title+' · '+work.grade+' · '+work.minutes;
+        const task=base+'?work='+encodeURIComponent(work.id);
+        const pupil=task+'&mode=class';
+        const files=base+work.id+'/';
+        const print=button('Печать А4',()=>{
+          show(work.title);
+          body.append(link('Компактно',files+'compact.pdf'), link('С местом для решения',files+'work.pdf'),
+            link('Ответы и критерии',files+'keys.pdf'), button('Закрыть',()=>dialog.close()));
+        });
+        print.setAttribute('aria-haspopup','dialog');
+        row.append(title,link('На проектор',task+'&mode=projector'),print,
+          button('Для ЭЖД',()=>copy(work.diaryPrompt+'\n'+new URL(pupil,location.href))));
+        list.append(row);
+      }
+    } catch {
+      list.textContent='Не удалось загрузить список. Откройте архив или попробуйте ещё раз.';
+      loaded=false;
+    }
+  });
+
   const picker = $('#exam-picker');
   const pair = $('#exam-pair');
   function selectExam(item, control) {

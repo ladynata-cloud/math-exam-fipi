@@ -217,3 +217,8 @@ assert len(prompts) == 50
 for prompt in prompts:
     assert catalog in prompt.read_text().split('## Запрос', 1)[1], prompt
 print(f'PEDAGOGAM_MATERIALS_OK: {checks} recomputed numeric tasks; SSA counterexample; {link_count} local links; exact ZIP contents.')
+
+if __name__ == '__main__':
+    import subprocess
+    import sys
+    subprocess.run([sys.executable, str(ROOT/'tools/teacher-series/build.py'), '--check'], check=True)
