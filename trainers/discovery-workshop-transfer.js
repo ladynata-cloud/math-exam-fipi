@@ -4,6 +4,14 @@
 function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>{},focusPair,watchField}){
  const tasks=MathExamTransfer.tasks[topic];
  if(!tasks)return null;
+ const resultText={
+  first:"В этой задаче число верно с первой попытки без подсказки.",
+  corrected:"Ты исправил ответ без подсказки. Теперь число верно.",
+  explained:"Ты исправил ответ после пояснения к ошибке. Теперь число верно.",
+  hint:"Число верно после подсказки.",
+  review:"Число верно после возврата к материалу.",
+  previous:"В предыдущих заданиях были пояснения."
+ };
  const el=(tag,text,cls)=>{
   const node=document.createElement(tag);
   if(text)node.textContent=text;
@@ -73,13 +81,15 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
   host.append(panel);
   let first="",helped=false,reviewed=false,seen=false,done=false;
   // Track earlier support without penalising an unseen task.
-  let priorSupport=false,firstHint="";
+  let priorSupport=false,firstHint="",explained=false;
+  const history=el("p",resultText.previous,"route-history");
+  history.hidden=true;
+  follow.append(history);
   function record(){
    status.textContent=[
     first?"Первый ответ — "+first+(first.endsWith(".")?"":"."):"",
     firstHint,
-    reviewed?"Был переход к материалам темы.":"",
-    priorSupport&&done?"До открытия этой задачи уже было пояснение к другой задаче.":""
+    reviewed?"Был переход к материалам темы.":""
    ].filter(Boolean).join(" ");
   }
   let supportVisible=false;
@@ -99,7 +109,10 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
   details.addEventListener("toggle",revealSolution);
   function notify(text,kind,hasSupport=false){
    supportVisible=hasSupport;
-   if(hasSupport)supportFor(i);
+   if(hasSupport){
+    if(kind==="error")explained=true;
+    supportFor(i);
+   }
    message.className="feedback "+kind;
    message.textContent=text;
    if(text&&kind!=="ok")focusPair(input,input,message,question);
@@ -129,11 +142,10 @@ function MathExamTransfer({topic,host,matchesExact,parse,quantity,onSupport=()=>
    }
    done=true;record();
    why.after(status);
-   const result=helped?"Число верно после подсказки.":reviewed?"Число верно после возврата к материалу.":
-    retry?"Ты исправил ответ. Теперь число верно.":
-    priorSupport?"Ранее было пояснение. В этой задаче верно с первой попытки.":
-    "В этой задаче число верно с первой попытки без подсказки.";
-   notify(result,"ok");
+   const outcome=helped?"hint":reviewed?"review":explained?"explained":retry?"corrected":"first";
+   message.dataset.outcome=outcome;
+   history.hidden=!priorSupport;
+   notify(resultText[outcome],"ok");
    input.readOnly=true;submit.disabled=true;help.hidden=true;follow.hidden=false;
    why.tabIndex=-1;focusPair(why,message,why);
   };

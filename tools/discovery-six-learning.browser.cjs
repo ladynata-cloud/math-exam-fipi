@@ -217,7 +217,9 @@ async function run(browser,width,height) {
     assert.doesNotMatch(await $('#transfer-0 .note').innerText(),/переход к материалам/);
   }
   await enter($('#result-0'),'960');
-  assert.match(await $('#transfer-message-0').innerText(),/^Ранее было пояснение/);
+  assert.equal(await $('#transfer-message-0').innerText(),'В этой задаче число верно с первой попытки без подсказки.');
+  assert.equal(await $('#transfer-0 .route-history').innerText(),'В предыдущих заданиях были пояснения.');
+  assert(await $('#transfer-0 .route-history').isVisible());
   await $('.task-switch button').nth(1).press('Enter');
   await click('#choose-practice');await click('#hint');await click('#choose-transfer');
   await enter($('#result-1'),'420');
@@ -234,8 +236,9 @@ async function run(browser,width,height) {
     await click('#choose-transfer');await click('#transfer-2 .try-change');
     await enter($('#result-3'),'266');
     const prior=action==='hint';
-    assert.match(await $('#transfer-message-3').innerText(),prior?/^Ранее было пояснение/:/без подсказки/);
-    assert.equal((await $('#transfer-3 .note').innerText()).includes('До открытия'),prior);
+    assert.equal(await $('#transfer-message-3').innerText(),'В этой задаче число верно с первой попытки без подсказки.');
+    assert.equal(await $('#transfer-3 .route-history').isVisible(),prior);
+    assert.equal(await $('#transfer-message-3').getAttribute('data-outcome'),'first');
   }
   // The answers used to coincide (900); keep testing the same boundary
   // with distinct numbers. Switching alone provides no help. Viewing the
@@ -390,13 +393,15 @@ async function run(browser,width,height) {
     assert.match(await $('#transfer-message-2').innerText(),/единицу/);
     assert(await $('#transfer-2 .result').isHidden());
     await $('.task-switch button').first().press('Enter');
-    await $('.task-switch button').last().press('Enter');
+    await $('.task-switch button[aria-controls="transfer-2"]').press('Enter');
+    assert(await $('#transfer-2').isVisible());
     assert.equal(await $('#result-2').inputValue(),wrongUnit);
     await enter($('#result-2'),newKey);
     assert.match(await $('#transfer-message-2').innerText(),/исправил/);
     await open(id);
     await click('#choose-transfer');
-    await $('.task-switch button').last().press('Enter');
+    await $('.task-switch button[aria-controls="transfer-2"]').press('Enter');
+    assert(await $('#transfer-2').isVisible());
     await $('#transfer-2 button.secondary').first().press('Enter');
     await enter($('#result-2'),newKey);
     assert.match(await $('#transfer-message-2').innerText(),/после подсказки/);
@@ -493,13 +498,14 @@ async function run(browser,width,height) {
     await $('.task-switch button').nth(1).press('Enter');
     assert.equal(await $('#transfer-1 .note').innerText(),'');
     await enter($('#result-1'),'15 шаров');
-    assert.match(await $('#transfer-message-1').innerText(),/^Ранее было пояснение[.] В этой задаче верно с первой попытки[.]$/);
-    assert.match(await $('#transfer-1 .note').innerText(),/До открытия этой задачи/);
+    assert.equal(await $('#transfer-message-1').innerText(),'В этой задаче число верно с первой попытки без подсказки.');
+    assert(await $('#transfer-1 .route-history').isVisible());
+    assert.equal(await $('#transfer-1 .route-history').innerText(),'В предыдущих заданиях были пояснения.');
     // Task one was already open when assistance was provided in task three.
     await $('.task-switch button').first().press('Enter');
     await enter($('#result-0'),'90/2 процентов');
     assert.match(await $('#transfer-message-0').innerText(),/после возврата/);
-    assert.doesNotMatch(await $('#transfer-0 .note').innerText(),/До открытия/);
+    assert(await $('#transfer-0 .route-history').isHidden());
     await fits();
   }
   // A review must count even if the next click beats the toggle event.

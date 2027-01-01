@@ -12,6 +12,11 @@ function core(){
   return a.some((x,axis)=>Math.abs(x-1)<1e-8 && Math.abs(b[axis]-1)<1e-8);
  }
  const st=(q,a,h,why,wrong={})=>({q,a,h,why,wrong});
+ const derivativeText={
+  problem:({a,h})=>`На графике f(x) = x² абсциссы A и B равны a = ${a} и a + h. Найди наклон секущей при h = ${h}, затем производную f′(${a}).`,
+  limit:({a,left,right})=>`При h ≠ 0 наклон секущей равен 2a + h. Для a = ${a} получаем ${left} при h = −0,01 и ${right} при h = 0,01. К какому числу стремится наклон при h → 0?`,
+  fixed:({h,k})=>`${k} — наклон секущей при h = ${h}. Сравни наклоны слева и справа от A. К какому значению они приближаются?`
+ };
  const sectionExamples={
   diagonal:{label:"По диагонали", equation:"x = y", points:[[0,0,0],[1,1,0],[1,1,1],[0,0,1]], note:"Прямоугольник. Две его стороны идут по вертикальным рёбрам куба."},
   parallel:{label:"Параллельно грани", equation:"x = 0,5", points:[[.5,0,0],[.5,1,0],[.5,1,1],[.5,0,1]], note:"Квадрат. Его стороны параллельны сторонам грани."}
@@ -78,7 +83,7 @@ function core(){
    g===o?"Оба цвета представлены поровну, шансы одинаковы.":"Шар может быть только одного из двух цветов. Вероятности этих событий в сумме равны 1.",
    g===o?{}:{[g/(g+o)]:"Это доля зелёных шаров. Какая часть приходится на оставшиеся шары?"})]},
  derivative:{title:"От секущей к касательной",level:"10–11 класс",intro:"Приближай вторую точку к первой. Наблюдай, к чему стремится наклон секущей.",link:"/ege-profil/trainers/derivative-t8.html",linkLabel:"Производная, ЕГЭ профиль",cases:[[1,1],[1.5,-.5],[-1,.5],[-2,-.5],[0,-1],[3,-1],[-3,1.5],[2,-.5],[-1.5,-.5]],
- problem:([a,h])=>`Функция f(x) = x². У точки A абсцисса a = ${fmt(a)}, у B она равна a + h, где h = ${fmt(h)}. Найди f′(${fmt(a)}).`,
+ problem:([a,h])=>derivativeText.problem({a:fmt(a),h:fmt(h)}),
  steps:([a,h])=>{
   const x=a+h,ya=a*a,yb=x*x,k=2*a+h,dy=yb-ya;
   const n=u=>u<0?`(${fmt(u)})`:fmt(u);
@@ -93,10 +98,10 @@ function core(){
     {...(dy===k?{}:{[dy]:"Это изменение y. На сколько изменился x при переходе от A к B?"}),
      ...(dy===-k?{}:{[-k]:"Проверь знак. Вычитай обе координаты в одном порядке, от A к B."}),
      [2*a]:"Это наклон касательной в A. Точки A и B пока разные."}),
-   st("B приближается к A. К чему стремится наклон секущей? Это значение производной в A.",2*a,
+   st(derivativeText.limit({a:fmt(a),left:fmt(2*a-.01),right:fmt(2*a+.01)}),2*a,
     `Для h ≠ 0 наклон равен 2a + h. Что останется при h → 0, если a = ${fmt(a)}?`,
     `В исходной дроби при h = 0 получилось бы 0/0. При h ≠ 0 можно сократить h. С обеих сторон 2a + h стремится к ${fmt(2*a)}. Таков наклон касательной в A.`,
-    {[k]:`Это наклон секущей при h = ${fmt(h)}. Что произойдёт при сближении точек?`,
+    {[k]:derivativeText.fixed({h:fmt(h),k:fmt(k)}),
      ...(ya===2*a?{}:{[ya]:"Это высота A. Как быстро меняется функция в этой точке?"})})
   ];
  }},
@@ -433,10 +438,10 @@ function app(){
   if(topic==="percent" && state.pct===discount)priceExperiment(panel,price,discount);
   if(topic==="pythagoras" && state.move)areaProof(panel);
   if(topic==="probability")chanceResults(panel);
-  if(topic==="section"){
+  if(topic==="section"&&state.plane==="slanted"){
    const note=elem("details"),summary=elem("summary","","Почему не больше шести сторон?");
    note.open=!!state.maxOpen;
-   note.ontoggle=()=>{state.maxOpen=note.open};
+   note.ontoggle=()=>{if(note.isConnected)state.maxOpen=note.open};
    note.append(summary,elem("p","","Если плоскость совпадает с гранью, сечение — квадрат. Иначе на каждой грани она может дать не более одного отрезка. У куба шесть граней. При t = 1,5 плоскость даёт по стороне на каждой из шести граней."));
    panel.append(note);
   }
@@ -582,7 +587,7 @@ function app(){
      "stroke-dasharray":visibleCubeSegment(...edge)?"none":"9 5"});
    }
    pts.forEach((point,i)=>drawSegment(point,pts[(i+1)%pts.length],"#a24627",2.7));
-   for(const z of pts){const [x,y]=project(z);add(p,"circle",{cx:x,cy:y,r:[.35,.4,2.6,2.65].includes(t)?3:4,fill:"#934322"})}
+   for(const z of pts){const [x,y]=project(z);add(p,"circle",{cx:x,cy:y,r:!example&&[.35,.4,2.6,2.65].includes(t)?3:4,fill:"#934322"})}
    legend(`Плоскость ${equation}.`);
    if(markEdge)legend(`Выделено ребро ${edgeText}.`);
    if(discover){
@@ -634,9 +639,34 @@ function app(){
    },"secondary"));
   }
   if(topic==="section"){
-   range("Параметр плоскости t =",.25,2.75,.05,state.t,n=>{state.t=n;state.plane="slanted";draw()});
-   for(const [key,example] of Object.entries(sectionExamples))controls.append(button(example.label,()=>{state.plane=key;draw()},"secondary"));
-   controls.append(button("Вернуть наклонную плоскость",()=>{state.plane="slanted";draw()},"secondary"));
+   const text={
+    goal:"Поймай шестиугольник.",
+    diagonal:"Какие стороны прямоугольника совпадают с рёбрами куба?",
+    parallel:"Равна ли площадь сечения площади грани?",
+    compare:"Сравни срезы. Чтобы снова менять t, верни наклонную плоскость.",
+    slider:"Параметр плоскости t =",back:"Вернуть наклонную плоскость"
+   };
+   const slider=range(text.slider,.25,2.75,.05,state.t,n=>{state.t=n;draw()});
+   const presets=Object.entries(sectionExamples).map(([key,example])=>{
+    const control=button(example.label,()=>changePlane(key),"secondary");
+    controls.append(control);
+    return [key,control];
+   });
+   const back=button(text.back,()=>changePlane("slanted"),"secondary");
+   controls.append(back);
+   function syncPlane(){
+    const tilted=state.plane==="slanted";
+    slider.disabled=!tilted;
+    if(slider.parentElement)slider.parentElement.hidden=!tilted;
+    $("goal").textContent=tilted?text.goal:text[state.plane];
+    $("intro").textContent=tilted?cfg.intro:text.compare;
+    for(const [key,control] of presets)control.setAttribute("aria-pressed",String(key===state.plane));
+   }
+   function changePlane(key){
+    state.plane=key;state.maxOpen=false;syncPlane();draw();
+    if(key==="slanted")focusVisible(slider);
+   }
+   syncPlane();
   }
   controls.append(button(paused?"Повторить только опыт":"Заново",()=>{resetState();buildControls();draw();controls.querySelector("input,button").focus()},"secondary"));
  }
@@ -675,7 +705,7 @@ function app(){
   select("discovery");
   stage.textContent="1. Открытие";
   $("to-practice").textContent=paused?"Вернуться к решению →":"Теперь решим по шагам →";
- $("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Вытяни шар. Дважды запусти серию из 20 опытов и сравни результаты.",derivative:"Приблизь B к A с разных сторон. К чему стремится наклон?",section:"Поймай шестиугольник и сравни его с другими срезами."}[topic];
+  if(topic!=="section")$("goal").textContent={percent:`Установи скидку ${first()[1]}%.`,graph:`Получи ${eq(...first())}.`,pythagoras:"Сравни площади квадратов.",probability:"Вытяни шар. Дважды запусти серию из 20 опытов и сравни результаты.",derivative:"Двигай B к A слева и справа. Сравни наклоны."}[topic];
   buildControls();draw();
   if(paused)$("to-practice").disabled=false;
  }

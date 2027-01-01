@@ -145,6 +145,10 @@ async function checkScene(page, scene, width) {
     assert.equal(await view.locator('#answer').inputValue(),'17,25');
     assert.equal(await page.locator('#home-view-link').evaluate(a=>a.href),practiceURL);
     await activate(page.locator('#home-view-back'));
+    // The viewer closes on hashchange. Sending Enter to the hidden gallery
+    // before focus returns can activate the back link a second time.
+    await card.waitFor();
+    await page.waitForFunction(id=>document.activeElement.id===id,'mx-practice-'+topic);
     await activate(explore);
     await checkMode(view,topic,'discovery');
     if(width===320){
