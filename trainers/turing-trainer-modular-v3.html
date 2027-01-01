@@ -117,7 +117,7 @@
   }
 
   .tab-panel { display: none; gap: 20px; }
-  .tab-panel.active { display: grid; }
+  .tab-panel.active { display: grid; grid-template-columns: minmax(0, 1fr); }
 
   .card {
     background: var(--card);
@@ -186,6 +186,8 @@
     margin: 10px 0;
   }
   label { display: inline-flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--text-soft); }
+  .form-row > label { min-width: 0; max-width: 100%; }
+  .form-row select { max-width: 100%; }
   label > span { font-weight: 500; }
   input[type="number"], input[type="text"], select {
     font-family: var(--sans);
@@ -386,7 +388,7 @@
   .guide-panel { background: var(--card-warm); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 16px; }
   .guide-panel h3 { margin-top: 4px; }
 
-  .library-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .library-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
   .library-card {
     background: var(--card-warm);
     border: 1px solid var(--border);
@@ -399,7 +401,7 @@
   .library-card.active { border-color: var(--accent); background: #fff; box-shadow: 0 2px 12px rgba(31,58,95,0.1); }
   .library-card .lib-id { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
   .library-card .lib-title { font-weight: 600; margin: 4px 0; }
-  .library-card .lib-meta { font-size: 13px; color: var(--text-soft); }
+  .library-card .lib-meta { font-size: 13px; color: var(--text-soft); overflow-wrap: anywhere; }
 
   .library-detail {
     margin-top: 16px;
@@ -491,13 +493,13 @@
   .library-grid {
     display: grid;
     gap: 10px;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     margin-top: 8px;
   }
   .uni-program-list {
     display: grid;
     gap: 8px;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
     margin-top: 8px;
   }
   button.library-card {
