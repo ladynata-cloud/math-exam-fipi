@@ -20,7 +20,7 @@ function core(){
  percent:{title:"Цена со скидкой",level:"6–9 класс",intro:"Закрась нужный процент цены. Различай скидку и сумму, которую платишь.",link:"/trainers/oge-basics/percentages/percent-of-number-and-whole.html",linkLabel:"Три типа задач на проценты",cases:[[2000,25],[800,15],[1500,40],[2400,35],[1640,65],[970,50],[600,10],[1250,12],[3600,30],[450,20],[2500,8],[1800,45]],problem:([p,d])=>`Товар стоит ${p} ₽. Скидка ${d}%. Сколько заплатим?`,steps:([p,d])=>{
   const saved=p*d/100,paid=p*(100-d)/100;
   return [
-   st("Сколько рублей составляет 1% первоначальной цены?",p/100,`Раздели ${p} на 100.`,"Одна клетка — сотая часть всей цены."),
+   st("Сколько рублей составляет 1% первоначальной цены?",p/100,`Вся цена ${p} ₽ — это 100 равных долей. Каким действием найти одну долю?`,"Одна клетка — сотая часть всей цены."),
    st(`Сколько рублей составляет скидка ${d}%?`,saved,`Умножь стоимость одной клетки на ${d}.`,"Это стоимость оранжевой части.",
     d===50?{}:{[paid]:"Какая доля цены приходится на экономию? Проверь, сколько рублей составляют именно эти проценты."}),
    st("Сколько процентов первоначальной цены мы платим?",100-d,`Вычти ${d} из 100.`,"Зелёная часть — то, что осталось после скидки.",
@@ -100,7 +100,7 @@ function core(){
      ...(ya===2*a?{}:{[ya]:"Это высота A. Как быстро меняется функция в этой точке?"})})
   ];
  }},
- section:{title:"Сечения куба",level:"10–11 класс",intro:"Перемещай плоскость x + y + z = t. Следи за тем, какие рёбра она пересекает.",link:"/stereo-course/sections/",linkLabel:"Курс построения сечений",cases:[[1.5],[0.5],[2.5],[1.25],[2.75],[0.25],[1.75],[2],[1]],
+ section:{title:"Сечения куба",level:"10–11 класс",intro:"Координатный опыт: перемещай плоскость от одной вершины куба к противоположной. Следи, какие рёбра она пересекает. Для построения по точкам есть отдельный курс.",link:"/stereo-course/sections/",linkLabel:"От формы сечения к построению по точкам (отдельный курс)",cases:[[1.5],[0.5],[2.5],[1.25],[2.75],[0.25],[1.75],[2],[1]],
  problem:([t])=>`Единичный куб 0 ≤ x, y, z ≤ 1. Секущая плоскость x + y + z = ${fmt(t)}.`,
  steps:([t])=>{
   const count=section(t).length,throughCorners=t===1||t===2;
@@ -766,11 +766,11 @@ function app(){
   if(showModel)draw();else viz.replaceChildren();
   (passed?$("next-step"):input).focus({preventScroll:true});
  }
- function visitTransfer(){
+ function visitTransfer(startDirect=false){
   if(mode==="transfer")return;
   pauseStep();mode="transfer";select("transfer");
   stage.textContent="Самостоятельная задача";
-  independent.show();
+  if(startDirect===true&&independent.showDirect)independent.showDirect();else independent.show();
  }
  // An explanation shown before a transfer task is different from a
  // return to teaching material while that task is still in progress.
@@ -860,7 +860,9 @@ function app(){
  };
  if(independent){
   $("choose-transfer").hidden=$("transfer-after").hidden=false;
-  $("choose-transfer").onclick=$("transfer-after").onclick=visitTransfer;
+  $("choose-transfer").onclick=()=>visitTransfer();
+  $("transfer-after").onclick=()=>visitTransfer(topic==="percent");
+  if(topic==="percent")$("transfer-after").textContent="Сначала простой пример без шагов →";
  }
  const resetPrompt=$("reset-prompt");
  function resetSteps(){
