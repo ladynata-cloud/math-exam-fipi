@@ -23,6 +23,12 @@ def load_tool(name, path):
     return module
 
 
+class CatalogRouteTests(unittest.TestCase):
+    def test_every_sitemap_page_has_an_html_route_from_home(self):
+        routes = load_tool("seo_catalog_routes", GENERATOR.with_name("seo-catalog-routes.test.py"))
+        routes.main()
+
+
 class CanonicalSignalTests(unittest.TestCase):
     """Cover declarations on pages intentionally omitted from the sitemap."""
 
