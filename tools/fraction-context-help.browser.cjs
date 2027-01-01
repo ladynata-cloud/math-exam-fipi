@@ -113,7 +113,17 @@ async function check(browser,width,height){
       }
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       if(!i)await typeAnswer();
-      else await submit(a*d+c*b,b*d);
+      else {
+        const top=a*d+c*b,bottom=b*d;
+        await submit(top,bottom);
+        let factor=1;
+        for(let k=2;k<=top;k++)if(top%k===0 && bottom%k===0)factor=k;
+        if(factor>1){
+          assert.equal(await el('#next').count(),0);
+          assert.match(await el('#task').innerText(),/Сократи дробь/);
+          await submit(top/factor,bottom/factor);
+        }
+      }
       assert.equal(await note.locator('.comparison').count(),0);
       await press('#next');
     }
