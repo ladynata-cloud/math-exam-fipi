@@ -60,7 +60,9 @@ test('the published 194 source records, revisions, order and A–D bytes are imm
   );
   const newOgeIds = new Set([11, 15, 16, 17, 18, 19].map(number => 'oge-public:' + number));
   assert.deepEqual(catalog.items.filter(row => row.trainerId === 'oge-public').map(row => row.id), [...newOgeIds]);
-  const old = catalog.items.filter(row => row.trainerId !== 'vilenkin6-textbook' && !newEgeIds.has(row.id) && !newOgeIds.has(row.id));
+  const liveMathItems = catalog.items.filter(row => row.trainerId === 'live-math-proportions');
+  assert.deepEqual(liveMathItems, [{id:'live-math-proportions:expedition-15',trainerId:'live-math-proportions',contentId:'expedition-15',title:'6 класс · Далёкая планета — пропорции и проценты',contentVersion:1,position:null,topicId:'foundation',family:'live-math-proportions',grade6:true,trainingOnly:true,taskCount:15,url:'/trainers/live-math-proportions-managed/index.html'}]);
+  const old = catalog.items.filter(row => row.trainerId !== 'vilenkin6-textbook' && !newEgeIds.has(row.id) && !newOgeIds.has(row.id) && row.id !== liveMathItems[0].id);
   assert.equal(old.length, 378);
   assert.equal(sha256(JSON.stringify(old)), '86c3504c2d170b3afb208b96c4dc0a0fa689290fe646935683ab8c29691bf439');
 });

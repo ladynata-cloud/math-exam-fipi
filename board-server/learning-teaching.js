@@ -173,7 +173,7 @@ function createTeachingRouter(learning) {
       requireValue(attempt.version === req.body.expectedVersion, 'LEARNING_STATE_CONFLICT', 409);
       requireValue(attempt.controller === 'student', 'LEARNING_CONTROL_REQUIRED', 409);
       const context = submissionContext(attempt.id);
-      requireValue(attempt.trainer_id==='oge-public' || !context.assignment || context.photoIds.length > 0, 'LEARNING_SOLUTION_PHOTO_REQUIRED', 409);
+      requireValue(['oge-public','live-math-proportions'].includes(attempt.trainer_id) || !context.assignment || context.photoIds.length > 0, 'LEARNING_SOLUTION_PHOTO_REQUIRED', 409);
       const at = store.clock();
       store.run(`INSERT INTO learning_submissions VALUES(?,?,?,?,?,?,?,1) ON CONFLICT(attempt_id) DO UPDATE SET
         attempt_version=excluded.attempt_version,submitted_at=excluded.submitted_at,assignment_id=excluded.assignment_id,
@@ -224,7 +224,7 @@ function createTeachingRouter(learning) {
     res.json(store.operation(auth, { ...req.body, operation: 'publish-homework', assignmentId: row.id }, () => {
       requireValue(row.status === 'draft', 'LEARNING_HOMEWORK_ALREADY_PUBLISHED', 409);
       const attempt = store.attemptRow(auth, row.attempt_id); requireValue(attempt.archived_at == null, 'LEARNING_ATTEMPT_ARCHIVED', 409);
-      requireValue(attempt.trainer_id==='oge-public' || hasPaper(store, row.id) || store.row("SELECT COUNT(*) AS n FROM learning_photos WHERE assignment_id=? AND kind='task'", row.id).n > 0, 'LEARNING_HOMEWORK_NEEDS_PHOTO', 409);
+      requireValue(['oge-public','live-math-proportions'].includes(attempt.trainer_id) || hasPaper(store, row.id) || store.row("SELECT COUNT(*) AS n FROM learning_photos WHERE assignment_id=? AND kind='task'", row.id).n > 0, 'LEARNING_HOMEWORK_NEEDS_PHOTO', 409);
       store.run("UPDATE assignments SET status='published' WHERE id=?", row.id);
       return { assignment: { id: row.id, status: 'published' } };
     }));

@@ -252,7 +252,7 @@
       if (!active()) return;
       const assignment = result.assignment, attempt = result.attempt || assignment.attempt;
       const photos = result.photos || [], feedback = result.feedback || [], paper = result.paper || null;
-      const online=attempt?.trainerId==='oge-public';
+      const online=['oge-public','live-math-proportions'].includes(attempt?.trainerId);
       const submission = attempt?.submission || null;
       const workStatus = assignment.status === 'draft' ? 'Черновик' : assignment.status === 'archived' ? 'В архиве' : submission?.stale ? 'Есть изменения после отправки' : ({ submitted: 'Отправлено', reviewed: 'Проверено', revise: 'Нужно исправить', accepted: 'Проверено' }[submission?.status] || 'Выдано');
       const taskPhotos = photos.filter(photo => photo.kind === 'task'), solutionPhotos = photos.filter(photo => photo.kind === 'solution');
