@@ -37,6 +37,7 @@ async function checkSearchEntries(page, origin, js) {
   const trainer = '/trainers/oge-basics/fraction-common-denominator.html';
   const topic = '/topics/obyknovennye-drobi/';
   const route = '/route/fractions/';
+  const previousSize = page.viewportSize();
   await page.setViewportSize({width: 320, height: 640});
   for (const [url, heading] of [
     ['/', 'Тренажёры по математике'],
@@ -69,11 +70,16 @@ async function checkSearchEntries(page, origin, js) {
     await page.goto(origin + from);
     const target = base + (from.endsWith('/') ? 'multiplication-mixed.html' : '#multiplication-table');
     assert.equal(await page.locator('a[href="/trainers/multiplication-table/"]').count(), 0, from);
+    if (from === '/mcko/') await page.locator('a[href="#class4"]').click();
+    if (from === '/trainers/tablica-umnozheniya-trainer.html') {
+      await page.getByText('Как связаны три примера', {exact:true}).click();
+    }
     const link = page.locator('a[href="' + target + '"]').first();
     await link.click();
     await page.waitForURL(origin + target);
     if (target.includes('#')) assert.match(await page.locator(':target h2').innerText(), /таблицу умножения/);
   }
+  await page.setViewportSize(previousSize);
   console.log('SEARCH_ENTRIES_OK: headings, fractions, multiplication, JS', js);
 }
 
