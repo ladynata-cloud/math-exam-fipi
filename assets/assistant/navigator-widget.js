@@ -981,6 +981,11 @@
     }
     if (path.endsWith('/textbook/')) {
       add(document.querySelector('nav.course-nav'), '');
+      // The extra return row must leave room for the full figure on a phone.
+      if (track === 's') {
+        document.head.append(element('style',
+          '@media(max-width:430px){body>#mx-site-return~#textbook-app.textbook-reading .textbook-lesson-header{margin-block:2px}}'));
+      }
     } else if (track === 'p') {
       add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
     } else {
