@@ -103,6 +103,11 @@
         const render = () => {
           const variant = pack.variants[variants.selectedIndex];
           list.replaceChildren();
+          if (work.bankId === 'alg-roots') {
+            const template = document.getElementById('roots-' + work.kind + '-' + variant.name);
+            list.append(template.content.cloneNode(true));
+            return;
+          }
           for (const task of word ? variant.tasks : variant[work.kind]) {
             const item = document.createElement('li');
             item.textContent = word ? task.prompt.replace(/\[\[|\]\]/g, '') : task.q;
@@ -291,6 +296,11 @@
       number = Number(found[1]);
       query = query.replace(found[0], '');
     } else {
+      const type = query.match(/(?:^|\s)(самостоятельная(?:\s+работа)?|контрольная(?:\s+работа)?|ср|кр)(?=\s|$)/iu);
+      if (type) {
+        kind = /^(?:кр|контрольная)/iu.test(type[1]) ? 'kr' : 'sr';
+        query = query.replace(type[0], ' ');
+      }
       const numeric = query.match(/№\s*(\d+)\b/u);
       if (numeric) { number = Number(numeric[1]); query = query.replace(numeric[0], ''); }
     }
@@ -432,7 +442,8 @@
       const kicker = card.querySelector('.kicker');
       if (kicker && grades.length) kicker.textContent = grades.join(', ')
         + (grades.length === 1 ? ' класс' : ' классы') + ' · ' + card.dataset.subject;
-      const haystack = norm(card.dataset.search + ' ' + contexts.map(item => `${item.grade} класс`).join(' '));
+      const alias = card.id === 'alg-roots' ? 'квадратные корни' : '';
+      const haystack = norm(card.dataset.search + ' ' + alias + ' ' + contexts.map(item => `${item.grade} класс`).join(' '));
       card.hidden = !eligible.length || !query.tokens.every(token => haystack.includes(token));
       if (!card.hidden) {
         count++;
@@ -472,8 +483,24 @@
     note.textContent = `${heading}. Самостоятельных: ${totals.sr}. Контрольных: ${totals.kr}.`;
     const filtered = grade.value || book.value || subject.value || kindFilter.value || search.value.trim();
     document.querySelector('.all-works').hidden = Boolean(filtered);
-    const extra = document.querySelector('a[href="/pedagogam/materialy/procenty/zadaniya.pdf"]')?.closest('details');
-    if (extra) extra.hidden = Boolean(filtered);
+    // This supplement has no textbook or number. Include it in text searches
+    // without changing the permanent numbers or the numbered download set.
+    const extra = document.getElementById('procenty');
+    if (extra) {
+      const level = selection().grade;
+      const text = norm(extra.querySelector('summary').textContent + ' математика 6 7 8 9 класс');
+      extra.hidden = Boolean(book.value || (level && (level < 6 || level > 9))
+        || (subject.value && subject.value !== 'Математика') || kindFilter.value === 'kr'
+        || query.kind === 'kr' || query.number !== null
+        || !query.tokens.every(token => text.includes(token)));
+      if (!extra.hidden && query.tokens.length) {
+        extra.open = true;
+        document.getElementById('empty').hidden = true;
+        document.getElementById('count').textContent = count
+          ? 'Комплектов: ' + count + '. Также найдена дополнительная работа «Проценты и целое».'
+          : 'Найдена дополнительная работа «Проценты и целое» без номера подборки.';
+      }
+    }
     updateContents();
     if (updateAddress) updateURL();
   }

@@ -241,8 +241,8 @@
           const top = page.getHeight() * (1 - half / 2);
           const title = heading(work, contexts) + ' · Вариант ' + (2 * index + half + 1);
           page.drawRectangle({ x: 40, y: top - 47, width: 515, height: 32, color: lib.rgb(1, 1, 1) });
-          page.drawText(brand, { x: 43, y: top - 23, size: brandSize, font: regularFont, color: ink });
-          page.drawText(title, { x: 43, y: top - 41, size: 13, font: boldFont, color: ink });
+          page.drawText(brand, { x: 43, y: top - 35, size: brandSize, font: regularFont, color: ink });
+          page.drawText(title, { x: 43, y: top - 46, size: 10, font: boldFont, color: ink });
         }
         continue;
       }
@@ -250,9 +250,9 @@
       // They never cover exercise text, answer text, graphs or writing space.
       page.drawRectangle({ x: 40, y: 751, width: 515, height: 34, color: lib.rgb(1, 1, 1) });
       page.drawRectangle({ x: 40, y: 789, width: 515, height: 39, color: lib.rgb(1, 1, 1) });
-      page.drawText(brand, { x: 43, y: 817, size: brandSize, font: regularFont, color: ink });
+      page.drawText(brand, { x: 43, y: 806, size: brandSize, font: regularFont, color: ink });
       for (const [line, value] of bookLines.lines.entries()) {
-        page.drawText(value, { x: 43, y: 804 - line * 10, size: bookLines.size, font: regularFont, color: ink });
+        page.drawText(value, { x: 43, y: 794 - line * 10, size: bookLines.size, font: regularFont, color: ink });
       }
       const title = heading(work, contexts) + ' · Вариант ' + (index + 1);
       const titleSize = fittedLine(title, boldFont, 15.5, 12.5, 509);
