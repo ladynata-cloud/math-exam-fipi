@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseSha": "5cf152d0d009ea0d87202ac63c8a51e7cbae2115",
+  "baseSha": "77cfac4e7b315a790051d7ee4ea7eaa077608f63",
   "purpose": "Add only the existing local navigator includes to reachable public documents. Historical teaching bytes and review receipts remain unchanged.",
   "snippet": "\n<script defer src=\"/assets/assistant/navigator-data.js?v=20261105-site1\"></script>\n<script defer src=\"/assets/assistant/navigator-widget.js?v=20261105-site1\"></script>\n",
   "sitemap": {
@@ -2531,10 +2531,10 @@
       "sourceSha": "1ad1ab4a32cb90199d36326e182451b7613600eb"
     },
     "school/makarychev8/index.html": {
-      "beforeSha256": "1688ae6a1c9316c7717b854a8193dae07c01dd3658216162a42766e3faf3f31a",
-      "afterSha256": "bb495a6c4063a35ab863ef8424fde1b71eda1f74a865ff4cb2e80c06c1b52ffc",
+      "beforeSha256": "85dafbb519d62be5db41f4e7680a2effc3d0fe92957ddbd502a48a827601c4c8",
+      "afterSha256": "3fed8ff7d53374534ecbc1327ab1df5a125cd0d543e02a588a541e96f298ad2e",
       "placement": "before-head-close",
-      "sourceSha": "a3ca5b3b85154bf7878fbbe4ab4f34ece756f861"
+      "sourceSha": "77cfac4e7b315a790051d7ee4ea7eaa077608f63"
     },
     "school/makarychev8/topics/diskriminant-korni/index.html": {
       "beforeSha256": "a472cd301cdcf3970c8f5fa3f283720f04afb7f1166b316f3a26786cef2fcb75",
@@ -17343,6 +17343,15 @@
         }
       },
       "reason": "Metadata changes only for 317 remaining bound pages. Preserve all approved atlas descriptions and prior bindings from the new base. Each row retains its exact verified source commit."
+    },
+    {
+      "previousBaseSha": "5cf152d0d009ea0d87202ac63c8a51e7cbae2115",
+      "sourceBaseSha": "77cfac4e7b315a790051d7ee4ea7eaa077608f63",
+      "task": "docs/tasks/CI_MAKARYCHEV8_TABLET_20270101.md",
+      "changedPaths": [
+        "school/makarychev8/index.html"
+      ],
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [
