@@ -128,6 +128,7 @@ def extra(page, path):
         else:
             get('#modules .module').nth(n-1).click()
     task = get('#task-text').inner_html()
+    previous = {14: task}
     get('#written-solution').fill('Запись 14')
     get('#hint').click()
     jump(19)
@@ -145,6 +146,7 @@ def extra(page, path):
     get('[data-mode="variant"]').click()
     expect(get('#difficulty')).to_have_value('exam')
     expect(get('#difficulty')).to_be_disabled()
+    previous[1] = get('#task-text').inner_html()
     answer(page, 1)
     get('#next').click()
     expect(get('#variant-score')).to_have_text('1 из 32 первичных баллов')
@@ -161,7 +163,13 @@ def extra(page, path):
         if n in (3, 13):
             get('#show-model').click()
         else:
-            answer(page,n)
+            # Seed 0 was already solved in №1 and revealed in №14. The new
+            # variant must select different conditions even after a stats reset.
+            expected_seed = {1: 3, 14: 1}.get(n, 0)
+            if n in previous:
+                assert get('#task-text').inner_html() != previous[n]
+            expect(get('#task-text')).to_have_attribute('data-seed',str(expected_seed))
+            answer(page,n,expected_seed)
             expect(get('#feedback')).to_contain_text('Верно.')
         if n in (1, 2, 3, 13):
             expect(get('#feedback')).to_contain_text('В зачёт 0')
