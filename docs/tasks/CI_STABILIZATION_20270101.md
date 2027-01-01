@@ -32,3 +32,7 @@ The 1 January notification wave mixed stale runs, test fixture drift, browser sy
 CI trigger expansion increases runs only when selected shared assets change. This is intentional to catch cross-course regressions before release. No learner data or production assets are edited. A scoped revert of this test-only commit is possible; do not revert by disabling the checks.
 
 External provider review: not requested or performed. Full CI for the exact candidate is required.
+
+## Base movement and revalidation
+
+While the draft was opened, main advanced to `eca92490e4eaa1949a50b33d5c05b0aeb837eeec` via the approved SEO PR #1440. That release already contains the OGE runtime allowlist, local video resource allowlist (exact request-URL variant) and profile host-detachment fixes. Preserve those new main versions unchanged, including the stricter request URL predicate, and do not copy earlier equivalents over them. The new delta relative to main is exactly four trigger-list expansions, the Vilenkin browser synchronization test, and this task document. Original repair commit `f39073fd2a65691c4fa2f587736ca6be2dee14a3` is retained in history. Re-run the original gates on the composed candidate; no stale approval or completed check is carried to the new head.

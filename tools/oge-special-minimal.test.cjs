@@ -15,8 +15,7 @@ const externalScripts={
  lesson:['assets/oge-wayfinding.js',...navigatorScripts,'trainers/task19-textbook-data.js','trainers/task19-reference.js','trainers/oge-course-reference.js','trainers/oge-course-geometry.js'],
  variant:['assets/oge-wayfinding.js',...navigatorScripts]
 };
-// The navigator loads the masthead first, then the school menu and
-// (on trainer pages only) the optional phone keyboard at DOMContentLoaded.
+// The navigator requests the masthead before the school menu and trainer keyboard.
 const runtimeScripts=key=>[...externalScripts[key],'learning/site-return.js','assets/atlas.js',
   ...(key==='lesson'?[]:['assets/atlas-keys.js'])];
 function scriptFiles(key){return [...source(key).matchAll(/<script\b([^>]*)>[\s\S]*?<\/script>/gi)].flatMap(([,attrs])=>{const match=attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i);if(!match)return[];const url=new URL(match[1],'https://mathexam.space/'+routes[key]);assert.equal(url.origin,'https://mathexam.space','Only local script resources are allowed');assert.equal(url.hash,'');const exact=url.pathname.slice(1)+url.search;if(!navigatorScripts.includes(exact))assert.equal(url.search,'');return[exact];});}

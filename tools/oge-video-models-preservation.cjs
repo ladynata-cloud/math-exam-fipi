@@ -1,4 +1,5 @@
 'use strict';
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 const {restoreLitresEdits} = require('./oge-litres-preservation.cjs');
 // Invert only the nine reviewed, additive lesson includes. The historical
 // candidate/engine hashes remain the authority for every other byte.
@@ -50,7 +51,7 @@ function restoreSchoolLesson(file, source) {
   return previous.replace(full, shorter);
 }
 function restoreVideoModels(file, source) {
-  const original = String(source);
+  const original = restoreSeoDescription(file, String(source));
   const row = Object.entries(entries).find(([, name]) => name === file);
   if (!row) return original;
   const marker = /OGE video-model investigations|oge-video-(?:models|graphs|geometry)|oge-task15-model\.js/;

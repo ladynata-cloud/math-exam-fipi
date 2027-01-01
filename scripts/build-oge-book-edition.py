@@ -26,6 +26,10 @@ LITRES_MODULE = ROOT / "tools/oge_litres_edits.py"
 _litres_spec = importlib.util.spec_from_file_location("oge_litres_edits", LITRES_MODULE)
 litres = importlib.util.module_from_spec(_litres_spec)
 _litres_spec.loader.exec_module(litres)
+SEO_MODULE = ROOT / "tools/oge_seo_preservation.py"
+_seo_spec = importlib.util.spec_from_file_location("oge_seo_preservation", SEO_MODULE)
+seo = importlib.util.module_from_spec(_seo_spec)
+_seo_spec.loader.exec_module(seo)
 
 LEGACY_BASE = "139b944a70f2e8ba4d340d152d08807fad03e5da"
 PUBLISHED_V1 = "4a90592077934d9a6d8a617b4afa50938798efb2"
@@ -1147,6 +1151,8 @@ def strip_live_practice(source, text):
 
 def restore_online_school(source, text):
     """Undo only the reviewed online edits before older input restorations."""
+    if source in seo.PAGES:
+        text = seo.restore_seo_description(source, text.encode()).decode()
     page = ONLINE_SCHOOL["pages"].get(source)
     if page is None:
         return text
@@ -1507,7 +1513,8 @@ def build(edition=Edition()):
         "sourceFiles": [{"path": p, "sha256": sha(info["raw"]), "dependencies": dependencies[p], **({"canonical": info["canonical"]} if info["canonical"] else {})} for p, info in sorted(files.items())],
         "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())}
                             for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json",
-                                      ONLINE_SCHOOL_FILE, DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE]],
+                                      ONLINE_SCHOOL_FILE, DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE,
+                                      SEO_MODULE, seo.FIXTURE]],
         "files": [{"path": p, "bytes": len(data), "sha256": sha(data)} for p, data in sorted(output.items())],
         "verificationLimit": "Hashes and closure do not establish learner completion; see the separate per-page audit registry."
     }

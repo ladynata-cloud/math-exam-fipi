@@ -117,6 +117,21 @@ for (const [file, edit] of Object.entries(review.files)) {
   assert.notEqual(edit.beforeSHA256, edit.afterSHA256, 'unchanged file in amendment: ' + file);
 }
 appendAmendments(review);
+// The search descriptions are the only permitted changes to the 70 legacy pages.
+// Pin both versions and also prove that removing one tag restores the prior bytes.
+const descriptions = require('./preservation-supplement-descriptions.json');
+assert.equal(descriptions.schemaVersion, 1);
+assert.equal(descriptions.base, baseline.base);
+assert.equal(descriptions.sourceCommit, '83900fb2a19f97d1666976603b907612cf3a2bed');
+assert.equal(descriptions.task, 'SEO_DESCRIPTIONS_20270101');
+assert.deepEqual(Object.keys(descriptions.files).sort(), legacy.map(item => 'geometry-course/' + item.href).sort());
+for (const [file, edit] of Object.entries(descriptions.files)) {
+  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  const restored = html.replace(/<\/title>\n<meta name="description" content="[^"<>\n]+">\n(?=<link rel="canonical")/, '</title>\n');
+  assert.notEqual(restored, html, 'missing description: ' + file);
+  assert.equal(hash(restored), edit.beforeSHA256, 'restore exact pre-description file: ' + file);
+}
+appendAmendments(descriptions);
 assert.deepEqual(baseline.groups.map(group => group.group), ['geometry_textbook', 'first_steps', 'legacy_trainers', 'stereo_textbook', 'literacy', 'ege_bridge']);
 function filesAt(relative) {
   const name = path.join(root, relative);

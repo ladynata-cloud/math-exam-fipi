@@ -673,7 +673,14 @@ test('H02 preserves H01 parsing, START persistence and the existing exam bank', 
   const previous15 = {};
   for (const [file, {current, edits}] of Object.entries(source15)) {
     const name = 'ege-profil/exam/' + file;
-    const source = fs.readFileSync(path.join(root, name), 'utf8');
+    let source = fs.readFileSync(path.join(root, name), 'utf8');
+    // Verify the single new SEO line before replaying the unchanged task 15 snapshot.
+    if (file === 'variant.html') {
+      assert.equal(hash15(source), 'd8d12cf701699c5dca1ae2b0944594184ca5ed7798ce2447ed99cf981d2c981d');
+      const line = '<meta name="description" content="Пройдите тренировочный вариант профильного ЕГЭ по математике. В первой части проверьте ответы, во второй сравните ход решения с образцом.">\n';
+      assert.equal(source.split('\n')[6] + '\n', line);
+      source = source.replace(line, '');
+    }
     assert.equal(hash15(source), current, name + ' current version');
     const lines = source.split(/(?<=\n)/);
     let at = 0, prior = '';

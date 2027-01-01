@@ -4,6 +4,7 @@ import json
 import pathlib
 import re
 
+from oge_seo_preservation import restore_seo_description
 from oge_litres_edits import LITRES, restore_litres_edits
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -34,6 +35,7 @@ def sha(raw):
 
 def restore_book_school(file, raw):
     """Check the complete live page, each byte range and the preceding page."""
+    raw = restore_seo_description(file, raw)
     page = SCHOOL_PAGES.get(file)
     if not page or sha(raw) != page['after'] or not page['changes']:
         return raw
@@ -103,6 +105,7 @@ def restore_display_fragments(file, raw, rule):
 def without_download_controls(file, raw):
     # Only the historical comparison uses the inverse. The receipt and
     # resource checks in both callers keep the actual bytes that were served.
+    raw = restore_seo_description(file, raw)
     if file == 'trainers/oge-task16-circle.html':
         raw = restore_book_school(file, raw)
     raw = restore_independent_lesson(file, restore_litres_edits(file, raw))
