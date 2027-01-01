@@ -1,6 +1,13 @@
 /* The catalogue shares the original lesson links with the no-script map. */
-.base-home .shell { display: block; max-width: 1260px; }
-.base-home .sidebar, .base-home .exam-books { display: none; }
+/* Keep the complete course menu below the map, including older book routes. */
+.base-home .shell { display: grid; grid-template-columns: minmax(0,1fr); max-width: 1260px; }
+.base-home .sidebar { order: 1; padding: 12px 0; border-top: 1px solid #d6e0d9; }
+.base-home .sidebar > :not(nav), .base-home .exam-books { display: none; }
+.base-home .sidebar nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.base-home .sidebar nav > a { align-items: center; }
+.base-home .sidebar .course-more { width: auto; }
+.base-home .sidebar .course-more[open] { width: 100%; }
+.base-home .sidebar .course-more[open] a { display: inline-flex; }
 .base-home .top { max-width: 1260px; }
 .base-home .exam-heading .exam-intro { gap: clamp(24px,4vw,62px); margin-bottom: 36px; }
 .base-home .exam-copy h1 { max-width: 17ch; }
