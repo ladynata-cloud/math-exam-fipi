@@ -21,6 +21,7 @@ async function run(browser,width){
  const base=origin+'/ege-profil/masterskaya/';
  const page=await browser.newPage({viewport:{width,height:840},hasTouch:width<760,reducedMotion:'reduce',serviceWorkers:'block'});
  page.setDefaultTimeout(8000);
+ await page.clock.install();
  const errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  page.on('response',r=>{if(r.status()>=400)errors.push(r.status()+' '+r.url());});
@@ -51,6 +52,7 @@ async function run(browser,width){
  async function exercise(n,i){
    const {task,question}=pairPrompts(n,i),key=hash(n,i),values=answers[n][i];
    await ready(n,i);
+  await page.locator('.draft-consent input').check();
    assert.deepEqual(await read(),['','',''],key);
    assert.equal(await more.count(),0);
    assert.equal(await root.locator('.ab-proof[open]').count(),0);
@@ -68,6 +70,10 @@ async function run(browser,width){
        assert.equal(await fields[j].getAttribute('aria-invalid'),'true',key+' '+wrong);
        assert((await feedback.innerText()).endsWith(message),key+' '+wrong);
        assert.equal(await fields[j].evaluate(el=>el===document.activeElement),true,key+' focus '+wrong);
+       if(await root.locator('.ab-check').isDisabled()){
+         assert.match(await root.locator('.boundary-pause').innerText(),/граничное значение/);
+         await page.clock.fastForward(12500);
+       }
        mistakes++;
      }
      assert.equal(await more.count(),0,key+' stale hints');
@@ -132,26 +138,27 @@ async function run(browser,width){
      assert.equal(await saved.locator('b').count(),0);
      assert.match(await saved.locator('small').textContent(),/подсказка.*доказательство/);
    }
-   // A notebook copy does not opt the pupil into restoring form fields in this tab.
-   const copies=()=>page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('mathexam:proof:')).sort());
-   assert.deepEqual(await copies(),[]);
-   const optIn=root.locator('.pq-save button');
+   // Autosave is separate from the notebook and from the isolated tab copies.
+   assert.deepEqual(await page.evaluate(()=>Object.keys(sessionStorage).filter(k=>k.startsWith('mathexam:proof:'))),[]);
+   const copies=()=>page.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('mathExam.studio.1.draft.18:pair-')).sort());
+   const remove=async()=>{
+     page.once('dialog',d=>d.accept());
+     await root.locator('.draft-state button').click();
+   };
    for(const i of [0,1]){
      await page.goto(base+hash(18,i));
      await ready(18,i);
      assert.equal(await root.locator('.ab-back').getAttribute('href'),'#lesson/18/try');
-     assert.deepEqual(await read(),['','','']);
-     await optIn.click();
-     for(const j of [0,1])await fields[j].fill(answers[18][i][j]);
-     await note.fill(draft(18,i));
+     assert.deepEqual(await read(),[...answers[18][i],draft(18,i)]);
+     await note.fill(draft(18,i)+' · дополнение');
    }
-   assert.deepEqual(await copies(),['mathexam:proof:v1:studio:18:pair-a','mathexam:proof:v1:studio:18:pair-b']);
+   assert.deepEqual(await copies(),['mathExam.studio.1.draft.18:pair-a','mathExam.studio.1.draft.18:pair-b']);
    await page.reload();
    for(const i of [1,0]){
      if(!i)await root.locator('.ab-next').click();
      await ready(18,i);
-     assert.deepEqual(await read(),[...answers[18][i],draft(18,i)]);
-     await optIn.click();
+     assert.deepEqual(await read(),[...answers[18][i],draft(18,i)+' · дополнение']);
+     await remove();
    }
    assert.deepEqual(await copies(),[]);
    await page.reload();
@@ -172,7 +179,7 @@ async function run(browser,width){
    assert.match(await version.first().innerText(),/\(3;7\]/);
 
    await page.goto(base+hash(19,0));
-   await optIn.click();
+   await remove();await page.reload();await ready(19,0);
    await fields[0].fill('6');await fields[1].fill('25');
    await note.fill('Разобью на пары.');
    await root.locator('.ab-check').click();
@@ -189,7 +196,7 @@ async function run(browser,width){
    assert.match(await version.last().innerText(),/доказательство/);
    // A legacy session knows whether a check occurred but has no initial writing.
    await page.evaluate(()=>{
-     const k='mathexam:proof:v1:studio:19:pair-a',record=JSON.parse(sessionStorage.getItem(k));
+     const k='mathexam:proof:v1:studio:19:pair-a',record=JSON.parse(localStorage.getItem('mathExam.studio.1.draft.19:pair-a'));
      delete record.initial;sessionStorage.setItem(k,JSON.stringify(record));
    });
    await page.reload();
@@ -198,7 +205,7 @@ async function run(browser,width){
    assert.match(await version.first().innerText(),/нет первой записи/);
    assert.match(await version.last().innerText(),/вне пар/);
    assert.deepEqual(errors,[]);
-   console.log('PASS',width,'px, 8 tasks,',mistakes,'diagnoses,',hints,'hints, proofs, return routes, 8 notebook copies and opt-in tab drafts');
+   console.log('PASS',width,'px, 8 tasks,',mistakes,'diagnoses,',hints,'hints, proofs, return routes, 8 notebook copies and automatic drafts and legacy tab copies');
  }finally{await page.close();}
 }
 

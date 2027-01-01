@@ -1,3 +1,4 @@
+import {trackForm} from './progress.js';
 import {createPair} from '../../assets/profile-workshops/pair/view.js?v=20261231-studio';
 import {tasks} from '../../assets/profile-workshops/pair/content.js';
 import {savePanel,drawingArea} from './notebook.js';
@@ -44,6 +45,8 @@ export function makePair(n,stage,url){
       first,before,draft:text(draft.value,inputs.map(el=>el.value)),sketch:drawing.snapshot(),help:q('.ab-used').textContent,
       status:[q('.ab-history').textContent,q('.ab-feedback').textContent].filter(Boolean).join(' ')};
  });
+ trackForm(panel,form,{n,id:'lesson/'+n+'/'+stage,stage:i?'transfer':'solo',task:{...t.fields[1],mistakes:{}},
+   field:inputs[1],success:()=>q('.ab-feedback').classList.contains('ab-match'),help:q('.ab-used')});
  form.addEventListener('submit',clear);
  form.addEventListener('input',clear);
  panel.addEventListener('sketchchange',clear);

@@ -93,8 +93,24 @@
     const number = numberValue(value);
     return number == null ? null : all.find(item => item.legacyPartTwo === number) || null;
   };
-  const forLesson = id => typeof id === 'string' ? all.find(item => item.lessonIds.includes(id)) ||
-    all.find(item => item.preparationIds.includes(id)) || null : null;
+  // A public lesson number can change without changing a draft or a printed QR code.
+  // The written finance course already has a separate bank from its prerequisites.
+  const writtenFinance=['h12-monthly-balance','h12-two-stage-balance','h12-equal-annual-payments'];
+  const pairs=entries.filter(entry=>entry.part===2).flatMap(entry=>{
+    const ids=entry.number===16?writtenFinance:entry.lessonIds;
+    return ids.map(id=>[id,'t'+entry.number+'-'+id.replace(/^(?:p14|p2-15|p16|h12|p2-18|param|numbers)-/,'')]);
+  });
+  const LEGACY_HASH_REDIRECTS=Object.freeze(Object.fromEntries(
+    pairs.map(([id,alias])=>['#lesson/'+id,'#lesson/'+alias])));
+  const storedIds=new Map(pairs.map(([id,alias])=>[alias,id]));
+  const lessonId=id=>storedIds.get(id)||id;
+  const forLesson = id => typeof id==='string' ?
+    (writtenFinance.includes(lessonId(id))?get(16):all.find(item=>item.lessonIds.includes(lessonId(id))) ||
+    all.find(item=>item.preparationIds.includes(id)) || null) : null;
+  function writtenHref(id) {
+    const hash=LEGACY_HASH_REDIRECTS['#lesson/'+lessonId(id)];
+    return hash?'/ege-profil/part-two/'+hash:null;
+  }
   const label = value => { const item = resolve(value); return item ? item.number == null ? 'Дополнительная тема' : '№ ' + item.number : ''; };
   const hash = value => {
     const item = resolve(value);
@@ -104,5 +120,5 @@
     const item = resolve(value);
     return item ? '/ege-profil/' + item.source + '/' + hash(item) : '';
   };
-  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href});
+  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href, LEGACY_HASH_REDIRECTS, lessonId, writtenHref});
 });

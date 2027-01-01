@@ -1,3 +1,4 @@
+import {menu} from './experiments.js';
 import {icon} from './icons.js';
 import {mountCover,miniature} from './cover.js';
 export const topics={
@@ -33,6 +34,7 @@ export function home(main) {
        <div class="between"><span class="tag">№ ${n}</span>${icon('go')}</div>${miniature(i)}
        <h3>${topics[n].title}</h3><p>${topics[n].note}</p>
      </a>`).join('')}</div>
+     ${menu()}
    </section>
    <section class="more" aria-label="Другие способы работы">
      <a class="more-link" href="#lab">${icon('angle',32)}<div><h3>Лаборатория</h3><p>Меняй условие и сравнивай результаты опытов.</p></div>${icon('arrow')}</a>

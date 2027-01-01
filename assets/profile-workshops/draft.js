@@ -1,5 +1,10 @@
+// The standalone workshop provides its own joint text and drawing draft.
+let studioDraft;
+export function installStudioDraft(adapter){studioDraft=adapter;}
+
 // Opt in separately for each exercise. Do not store open models, ticks or grades.
 export function mountDraft(form, key, read, restore) {
+  if (studioDraft && key.startsWith('studio:')) return studioDraft(form,key,read,restore);
   const box = form.querySelector('.pq-save');
   const button = box.querySelector('button');
   const note = box.querySelector('small');

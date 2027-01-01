@@ -5,7 +5,15 @@ const http = require('node:http');
 const {chromium} = require('playwright');
 const server = http.createServer(require('./preview.cjs').handler);
 const prefix = 'mathexam:proof:v1:';
-const studio = prefix+'studio:';
+const studio = 'mathExam.studio.1.draft.';
+const draftCopy = (p,k)=>p.waitForFunction(k=>localStorage.getItem(k)!==null,k);
+const eraseDraft = async p=>{
+  const box=p.locator('.draft-state');
+  if(!await box.isVisible())await p.locator('.pq-note summary').click();
+  p.once('dialog',d=>d.accept());
+  await box.locator('button').click();
+  await box.locator('small').filter({hasText:'удалена'}).waitFor();
+};
 const tasks = [
   {n:14, step:'15', wrongStep:'17', answer:'8/17', wrong:'15/17', tip:/катет/},
   {n:17, step:'6/15', wrongStep:'5/2', answer:'4', wrong:'1,6', tip:/подобных треугольников/},
@@ -50,6 +58,7 @@ async function open(p, base, n) {
 async function exercise(p, base, task) {
   const {n,step,wrongStep,wrong,tip} = task;
   await open(p,base,n);
+  await p.locator('.draft-consent input').check();
   const field = p.locator('.pq-step'), draft = p.locator('form textarea');
   const feedback = p.locator('form + .pw-feedback'), help = p.locator('.pw-assisted');
   const first = p.locator('.pw-first .pw-draft');
@@ -68,10 +77,14 @@ async function exercise(p, base, task) {
   await check(true,/Шаг и ответ совпали/);
   assert.doesNotMatch(await feedback.innerText(),/была помощь/);
   await p.reload();
+  assert.equal(await field.inputValue(),step);
+  await eraseDraft(p);
+  await p.reload();
   assert.equal(await field.inputValue(),'');
   await field.fill(step);
   await check(false,/Первый шаг совпал/);
   assert.match(await help.innerText(),/Помощь/);
+  await eraseDraft(p);
   await p.reload();
 
   const initial = '<b>Первая проба '+n+'</b>', revised = 'Исправление '+n;
@@ -87,12 +100,14 @@ async function exercise(p, base, task) {
   assert.match(await p.locator('.pw-before').innerText(),/не открывалась/);
   assert.match(await help.innerText(),/разбор ошибки/);
   assert.equal((await session(p))[key],undefined);
-  await p.locator('.pq-save button').click();
-  assert.ok((await session(p))[key]);
+  await draftCopy(p,key);
+  assert.equal((await session(p))[prefix+'studio:'+n+':quick'],undefined);
   await field.fill(step);
   await answer(p,wrong);
   await check(false,tip);
   if (n===18) {
+    assert.equal(await p.locator('form [type=submit]').isDisabled(),true);
+    await p.clock.fastForward(12500);
     await answer(p,'a = [2;6)');
     await check(false,/множество.*∈/);
     await answer(p,'2,1 ≤ a < 6,0');
@@ -111,8 +126,7 @@ async function exercise(p, base, task) {
   assert.equal(await draft.inputValue(),'');
   if (n===14) {
     await draft.fill('Отдельная запись для самостоятельной задачи');
-    await p.locator('.pq-save button').click();
-    assert.ok((await session(p))[studio+'14:solve']);
+    await draftCopy(p,studio+'14:solve');
   }
   await p.locator('.pq-link').click();
   await p.locator('[data-stage=quick]').waitFor();
@@ -148,6 +162,7 @@ async function run(browser,base) {
   const p = await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce',serviceWorkers:'block'});
   const errors = [];
   p.setDefaultTimeout(8000);
+  await p.clock.install();
   p.on('pageerror',e=>errors.push(e.message));
   p.on('response',r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url());});
   await p.route('**/*',r=>{
@@ -172,7 +187,7 @@ async function run(browser,base) {
   await p.locator('.notebook').click();
   await p.locator('.entry').first().waitFor();
   assert.equal(await p.locator('.entry').count(),4);
-  const saved = await session(p);
+  const saved = {...await session(p),...await p.evaluate(()=>({...localStorage}))};
   for (const [k,v] of Object.entries(keep)) assert.equal(saved[k],v);
   for (const {n} of tasks) assert.ok(saved[studio+n+':quick']);
   assert.ok(saved[studio+'14:solve']);
@@ -183,6 +198,7 @@ async function run(browser,base) {
   assert.deepEqual(await session(p),keep);
   assert.equal(await p.evaluate(()=>localStorage.getItem('unrelated')),'intact');
   assert.equal(await notes(p),0);
+  assert.equal(await p.evaluate(k=>Object.keys(localStorage).some(x=>x.startsWith(k)),studio),false);
   for (const {n} of tasks) {
     await open(p,base,n);
     assert.equal(await p.locator('.pq-step').inputValue(),'');
