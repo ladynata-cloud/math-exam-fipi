@@ -33,7 +33,7 @@ EXTRA = {
          ('Землекопы', 'work-rate/index.html')],
     18: [('Промежутки · найди четыре пары', 'kim/?task=18'), ('Неравенства и промежутки', 'inequality-match/')],
     19: [('Число и его перевёртыш', '/exam-lab/base21.html')],
-    20: [('Скорость по часам', '/books/ege/base-20.html'), ('Землекопы', 'work-rate/index.html'),
+    20: [('Скорость по часам', '/books/ege/base-20.html'), ('Землекопы: работа без уравнений', 'work-rate/index.html'),
          ('Кто сколько сделает?', 'proportions/?pair=3')],
     21: [('Задачи на рассуждение', 'reasoning/index.html')],
 }
@@ -97,6 +97,6 @@ def course_entry(items, titles, topics, discovery):
 <div class="ce-links base-sections">
 {chr(10).join(sections)}
 </div>
-<section class="more-practice"><h2>Опыты и практика</h2>{''.join(next_steps)}</section>
+<nav class="more-practice" aria-label="Опыты и практика"><h2>Опыты и практика</h2>{''.join(next_steps)}</nav>
 <noscript>Все темы и примеры перечислены выше. Для интерактивных заданий и сохранения результатов включи JavaScript.</noscript>
 </div>''', '<script type="application/ld+json">' + json.dumps(schema, ensure_ascii=False) + '</script>'
