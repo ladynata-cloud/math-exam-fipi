@@ -82,6 +82,9 @@ body[data-lesson-workspace=triangle] #main input[inputmode="none"] + #mx-atlas-k
 }
 /* Geometry */
 body[data-lesson-workspace=triangle] #main {padding:16px 22px 20px}
+body[data-lesson-workspace=triangle] .app .tabs:has([data-oge-reader-path]) {align-items:center;overflow:visible}
+body[data-lesson-workspace=triangle] .tabs [data-oge-reader-path] {width:425px;max-width:100%;margin:-5px 0 -6px auto}
+body[data-lesson-workspace=triangle].mx-testing .tabs [data-oge-reader-path] {display:none!important}
 body[data-lesson-workspace=triangle] .head .stats {display:flex; gap:12px}
 body[data-lesson-workspace=triangle] .head .stat {display:flex;align-items:baseline;gap:4px;min-width:0;padding:0}
 body[data-lesson-workspace=triangle] .head .stat .n {color:var(--mx-leaf);font-size:16px}
@@ -176,6 +179,7 @@ body[data-lesson-workspace].mx-projecting .mx-notebook {--cell:clamp(30px,3.6vw,
 @media (max-width:970px) {
   body[data-lesson-workspace] {--mx-grid:minmax(0,40%) minmax(0,1fr)}
   body[data-lesson-workspace=triangle] .head .stats {display:none}
+  body[data-lesson-workspace=triangle] .tabs [data-oge-reader-path] {width:calc(100% + 20px);max-width:none;margin:-4px -10px -6px;grid-column:1/-1}
   body[data-lesson-workspace] :is(.head,#main .lesson-head) {padding-inline:14px}
   body[data-lesson-workspace] .tabs {padding-inline:14px}
   body[data-lesson-workspace=division] #main .v5q-workspace,body[data-lesson-workspace=triangle] #main {padding:14px}
@@ -193,6 +197,7 @@ body[data-lesson-workspace].mx-projecting .mx-notebook {--cell:clamp(30px,3.6vw,
   body[data-lesson-workspace=division] #main .lesson-head > a {font-size:14px}
   body[data-lesson-workspace=division] #main .lesson-head .v5q-source {font-size:13px}
   body[data-lesson-workspace=triangle] .head h1 .h1tail {display:inline}
+  body[data-lesson-workspace=triangle] .app:has([data-oge-reader-path]) .head .h1tail {display:none}
   body[data-lesson-workspace=division] .top .mx-home {font-size:13px}
   body[data-lesson-workspace] :is(.head,#main .lesson-head) h1 {font-size:20px}
   body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools :is(a,button) {padding:5px 8px;min-height:40px;font-size:14px}
@@ -230,7 +235,7 @@ body[data-lesson-workspace].mx-projecting .mx-notebook {--cell:clamp(30px,3.6vw,
 @media(max-width:369px) {
   body[data-lesson-workspace=triangle] .app .tabs {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}
   body[data-lesson-workspace=triangle] .app .head h1 {font-size:17px}
-  body[data-lesson-workspace=triangle] .diagram svg {max-height:148px}
+  body[data-lesson-workspace=triangle] .diagram svg {max-height:128px}
   body[data-lesson-workspace=triangle] #main .grid {gap:7px}
   body[data-lesson-workspace=triangle] #main .grid .task {font-size:17px}
   body[data-lesson-workspace=triangle] #main .grid .diagram {padding:2px}

@@ -50,6 +50,16 @@ async function screens(p,name,field) {
     console.log(name,vp.width,'answer y/bottom',Math.round(box.y),Math.round(box.y+box.height));
     assert.ok(box.y>0 && box.y+box.height<=vp.height);
     assert.equal(await p.evaluate(()=>scrollY),0);
+    if(name==='oge') {
+      const book=p.locator('[data-oge-reader-path="02"]');
+      const course=await book.locator('a.full').boundingBox();
+      assert(course && course.y>=0 && course.y+course.height<=740 && course.height>=44);
+      await book.locator('button').press('Enter');
+      assert(await book.locator('a[href="/books/oge-practice/?edition=75&t=02&p=49"]').isVisible());
+      assert((await layout(p))<=1);
+      await book.locator('button').press('Escape');
+      assert.equal(await book.locator('button').getAttribute('aria-expanded'),'false');
+    }
     if(vp===mobile||vp===desktop) await shot(p,name+'-'+vp.width);
   }
   await p.setViewportSize(desktop);

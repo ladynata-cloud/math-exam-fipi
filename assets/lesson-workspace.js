@@ -260,11 +260,17 @@
     supplement.id = 'mx-reading';
     supplement.append(el('h2','',t('related')));
     app.after(supplement);
-    const extras = '[data-oge-reader-path],[data-oge-collection],[data-trainer-entry-links],'+
+    const tabs = app.querySelector('.tabs');
+    const extras = '[data-oge-collection],[data-trainer-entry-links],'+
       '[data-trainer-entry-examples],[data-oge-school]';
     function collect() {
       for (const node of [...body.children]) {
-        if (node.matches(extras)) supplement.append(node);
+        if (node.matches('[data-oge-reader-path]')) {
+          // Keep the complete book control, live edition and keyboard
+          // handlers. Its course return must be visible on the first screen.
+          tabs.append(node);
+          app.querySelector('.mx-tools a[href="#mx-reading"]')?.remove();
+        } else if (node.matches(extras)) supplement.append(node);
       }
     }
     collect();
@@ -274,7 +280,6 @@
     const route = link(t('related'),'#mx-reading');
     const stats = head.querySelector('.stats');
     if (location.hash === '#download') toolsOpen = true;
-    const tabs = app.querySelector('.tabs');
     let screen;
     function refresh() {
       const mode = activeMode();
@@ -287,8 +292,8 @@
         board.target = '_blank';
         board.rel = 'noopener';
         const tools = controls(head,board,mode === 'train');
-        if (mode !== 'quiz') tools.prepend(route);
-        else toolsOpen = false;
+        if (mode === 'quiz') toolsOpen = false;
+        else if (!tabs.querySelector('[data-oge-reader-path]')) tools.prepend(route);
         body.classList.toggle('mx-testing',mode === 'quiz');
         if (mode === 'quiz') {
           tools.hidden = true;
