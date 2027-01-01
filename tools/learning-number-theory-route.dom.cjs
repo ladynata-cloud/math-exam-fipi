@@ -136,7 +136,7 @@ test('learner home, route and course contain exactly the pair; navigation preser
     assert(f.main.textContent.includes(COMMENT));
     assert.equal(f.main.querySelectorAll('b,img,[onerror]').length, 0, 'comment is text');
     assert.equal(f.main.querySelector('[data-attached-prior-work]'), null);
-    assert.deepEqual([...f.window.document.querySelectorAll('#navigation a')].map(a => a.dataset.nav), ['home', 'assignments', 'history', 'lessons']);
+    assert.deepEqual([...f.window.document.querySelectorAll('#navigation a')].map(a => a.dataset.nav), ['home', 'assignments', 'history', 'lessons', 'notebook']);
     assert.equal(f.window.document.querySelector('.site-link').hidden, true);
     assert.equal(f.profile.course, 'vilenkin6');
     assert.equal(f.retained(), f.before);

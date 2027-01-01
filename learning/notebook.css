@@ -1,0 +1,43 @@
+.learner-notebook { min-width: 0; }
+.learner-notebook [hidden] { display: none !important; }
+.notebook-heading, .notebook-management, .notebook-toolbar, .notebook-management form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .6rem .8rem;
+}
+.notebook-heading { align-items: center; padding-bottom: .65rem; border-bottom: 1px solid var(--line); }
+.notebook-heading > div { flex: 1 1 15rem; }
+.notebook-heading h1, .notebook-heading p, .notebook-toolbar h2, .notebook-material h2 { margin: 0; }
+.notebook-heading p, .notebook-toolbar span, [data-nb-status] { color: var(--muted); font-size: .91rem; }
+.notebook-management { margin-block: .9rem .3rem; }
+.notebook-management label { margin: 0; }
+.notebook-management select, .notebook-management input { margin-top: .2rem; max-width: 100%; }
+[data-nb-pages-wrap] { min-width: min(100%, 16rem); }
+[data-nb-status], [data-nb-message] { margin: .35rem 0; overflow-wrap: anywhere; }
+[data-nb-message] { color: var(--red); }
+.notebook-work { display: grid; align-items: start; gap: .8rem; margin-top: .65rem; }
+.notebook-work:has(.notebook-material:not([hidden])) { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
+.notebook-sheet, .notebook-material { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow: hidden; }
+.notebook-toolbar { align-items: center; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+.notebook-toolbar h2 { font-size: 1.06rem; overflow-wrap: anywhere; }
+.notebook-toolbar span { margin-right: auto; }
+.notebook-toolbar button { min-height: 36px; padding: .28rem .65rem; }
+.notebook-toolbar button[aria-pressed=true]:enabled { background: var(--green-light); border-color: var(--green); }
+.notebook-paper { padding: .55rem; background: #f3f5f2; }
+[data-nb-drawing] {
+  position: relative; width: min(100%, 900px); aspect-ratio: 4 / 3; margin: auto;
+  border: 1px solid var(--line); background-color: #fff;
+  background-image: linear-gradient(to right, #dce5e0 1px, transparent 1px), linear-gradient(to bottom, #dce5e0 1px, transparent 1px);
+  background-size: 3.125% 4.1667%;
+}
+[data-nb-drawing] canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+.notebook-material { padding: .7rem .75rem; }
+[data-nb-attachment] > a { display: block; margin-block: .45rem; overflow-wrap: anywhere; }
+.notebook-trainer-host { position: relative; height: min(68vh, 590px); min-height: 280px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+[data-nb-material-picker] { margin-top: .75rem; }
+[data-nb-material-picker] summary { cursor: pointer; color: var(--green-dark); font-weight: 650; }
+@media (max-width: 1050px) {
+  .notebook-work:has(.notebook-material:not([hidden])) { grid-template-columns: minmax(0, 1fr); }
+  .notebook-sheet { grid-row: 1; }
+}
