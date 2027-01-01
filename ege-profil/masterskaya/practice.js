@@ -1,3 +1,4 @@
+import {trackForm} from './progress.js';
 import {challenges} from './counterexamples.js';
 import {drawingArea} from './notebook.js';
 import {icon} from './icons.js';
@@ -38,7 +39,25 @@ export function attempt(host) {
    return {first:first?.text||'',before:[empty,mark,hints].filter(Boolean).join(' '),
      atOpening,draft:field.value,oral:paper.checked};
  }
- return {field,paper,capture,read,opening};
+ const state=()=>({first,atOpening});
+ function restore(row) {
+   const initial=row?.first,opened=row?.atOpening;
+   if(initial&&typeof initial.text==='string'&&Array.isArray(initial.sources)&&initial.sources.every(x=>typeof x==='string'))first=initial;
+   if(opened&&typeof opened.label==='string'&&typeof opened.blank==='boolean')atOpening=opened;
+ }
+ return {field,paper,capture,read,opening,state,restore};
+}
+
+export function draftHistory(root,main,follow,sources) {
+ root.addEventListener('studio-draft',e=>{
+   e.detail.history={main:main.state(),follow:follow.state(),sources:[...sources]};
+ });
+ root.addEventListener('studio-restored',e=>{
+   const row=e.detail.history;
+   if(!row||!Array.isArray(row.sources)||!row.sources.every(x=>typeof x==='string'))return;
+   main.restore(row.main);follow.restore(row.follow);
+   row.sources.forEach(item=>sources.add(item));
+ });
 }
 
 export function makeReview(n,step){
@@ -87,7 +106,16 @@ export function makeReview(n,step){
  const feedback=select(root,'.response'),verify=select(root,'.verify-opinion');
  const opts=[...root.querySelectorAll('.choices button')];
  const sources=new Set();
+ draftHistory(root,main,follow,sources);
  const opinions={count:0,first:'',last:''};
+ root.addEventListener('studio-draft',e=>e.detail.review={opinions,opened});
+ root.addEventListener('studio-restored',e=>{
+   const row=e.detail.review;
+   if(!row)return;
+   opened=row.opened===true;
+   if(Number.isSafeInteger(row.opinions?.count)&&typeof row.opinions.first==='string'&&typeof row.opinions.last==='string')
+     for(const k of Object.keys(opinions))opinions[k]=row.opinions[k];
+ });
  let selected=null,checked=false,opened=false;
  const solution='решение новой задачи',example='разбор с чертежом';
  const aids=new Map([['options','три мнения'],['model','основной разбор'],
@@ -99,6 +127,7 @@ export function makeReview(n,step){
    main.capture(sources);
    follow.capture(sources);
    sources.add(label);
+   root.dispatchEvent(new Event('studio-assist'));
    clear();
  }
  function openedDetail(el){
@@ -292,6 +321,21 @@ export function makeCard(task){
  const fields=count?[count,answer]:[answer];
  const written=()=>count?fields.map((field,i)=>field.value.trim()?(i?task.label:task.count.label)+' — '+field.value:'').filter(Boolean).join('\n'):answer.value;
  let status='',checksCount=0;
+ root.addEventListener('studio-draft',e=>{
+    e.detail.card={text:select(first,'div').textContent,before:select(first,'p').textContent,help:[...help],checksCount};
+ });
+ root.addEventListener('studio-restored',e=>{
+   const row=e.detail.card;
+   if(!row||typeof row.text!=='string'||typeof row.before!=='string'||!Array.isArray(row.help)||!row.help.every(x=>typeof x==='string'))return;
+   if(row.text){
+     select(first,'div').textContent=row.text;
+     select(first,'p').textContent=row.before;
+     first.hidden=false;fix.hidden=true;
+   }
+   row.help.forEach(label=>help.add(label));
+   if(help.size)assisted.textContent='При работе использованы материалы — '+[...help].join(', ')+'.';
+   if(Number.isSafeInteger(row.checksCount))checksCount=row.checksCount;
+ });
  function freeze(){
    if(!first.hidden)return;
    if(!draft.value.trim()&&!written().trim())return;
@@ -301,13 +345,14 @@ export function makeCard(task){
  }
  function assist(label) {
     freeze();help.add(label);
+    root.dispatchEvent(new Event('studio-assist'));
     assisted.textContent='При работе использованы материалы — '+[...help].join(', ')+'.';
  }
  observeHelp(select(root,'.help'),el=>{assist(select(el,'summary').textContent);clear();});
  fix.onclick=()=>{
    freeze();
    if(first.hidden){draft.focus();message('Сначала запиши хотя бы одну мысль.');}
-   else {first.open=true;select(first,'summary').focus();message('Первая запись останется до перезагрузки.');}
+   else {first.open=true;select(first,'summary').focus();root.dispatchEvent(new Event('studio-reset'));message('Первая запись зафиксирована.');}
  };
  checks.forEach(b=>b.onchange=()=>{
     summary.textContent=checks.every(c=>c.checked)?'Ты отметил все пункты. Попробуй воспроизвести доказательство без образца.':'Какая строка решения нужна для оставшегося пункта?';
@@ -354,13 +399,15 @@ export function makeCard(task){
     clear();checks.forEach(c=>c.checked=false);summary.textContent='';
     if(fields.includes(this)){status='';feedback.textContent='';feedback.classList.remove('success');fields.forEach(el=>el.removeAttribute('aria-invalid'));}
  }
+ trackForm(root,select(root,'form'),{n,id:'repeat/'+code.slice(2),stage:due?.code===code?'revisit':'transfer',task,
+    field:answer,success:()=>feedback.classList.contains('success'),help:assisted,familiar:!!prior||early});
  draft.oninput=edit;fields.forEach(el=>el.oninput=edit);note.oninput=clear;
  root.addEventListener('sketchchange',edit);
  select(root,'.again').onclick=()=>{
     if((draft.value||written()||note.value||sketch.snapshot())&&!confirm('Очистить текущий ввод? Первая зафиксированная запись и отметки о помощи останутся.'))return;
     freeze();
     root.querySelectorAll('details').forEach(d=>d.open=false);
-    sketch.clear();fields.forEach(el=>el.value='');draft.value=note.value='';edit.call(answer);draft.focus();
+    sketch.clear();fields.forEach(el=>el.value='');draft.value=note.value='';edit.call(answer);root.dispatchEvent(new Event('studio-reset'));draft.focus();
  };
  return root;
 }

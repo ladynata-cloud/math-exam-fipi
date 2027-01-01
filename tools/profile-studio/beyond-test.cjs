@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
 const {handler}=require('./preview.cjs');
 const {beyond}=require('../../ege-profil/masterskaya/beyond.js');
 const server=http.createServer(handler),errors=[];
-const numbers=[17,19,14,18];
+const numbers=[14,17,18,19];
 const link=n=>'a[href="#beyond/'+n+'"]';
 const text=s=>s.replace(/\s+/g,' ').trim();
 function includesAll(actual,...expected){
@@ -39,8 +39,9 @@ async function fresh(p,n){
  assert.equal(await p.locator('.work details[open],details.transfer[open]').count(),0);
  const visible=await p.locator('#main').innerText();
  hidden(visible,t.key,...t.solution,t.ask,t.why);
- // No topic number or cue for the method on the problem sheet.
- assert.doesNotMatch(visible,/№\s*(14|17|18|19)\b|подоби[еяю]|перпендикуляр|по остаткам|цепочк|выдели[^ ]* (полный )?квадрат/i);
+ // A printed exam number is visible. Keep the method hidden.
+ assert(visible.includes('№'+n));
+ assert.doesNotMatch(visible,/подоби[еяю]|перпендикуляр|по остаткам|цепочк|выдели[^ ]* (полный )?квадрат/i);
  await fits(p);
 }
 const notes=(p,n)=>p.evaluate(n=>Object.keys(localStorage)
@@ -63,7 +64,9 @@ async function versions(browser,base){
      await p.goto(base+'#lab');
      await p.locator('.beyond-hub').waitFor();
      const hub=p.locator('.beyond-hub');
-     assert.equal(await hub.locator('a[href^="#beyond/"]').count(),4);
+     assert.deepEqual(await hub.locator('.numbered-tasks > div > a:first-child').evaluateAll(links=>links.map(a=>a.hash)),
+       [13,14,15,16,17,18,19].map(i=>'#beyond/'+i));
+     assert.equal(await hub.locator('.story').count(),8);
      hidden(await hub.innerText(),t.key,t.ask,t.why);
      await fits(p);
      await hub.locator(link(n)).click();
@@ -104,7 +107,7 @@ async function versions(browser,base){
      assert.deepEqual(await notes(p,n),[row]);
      await p.locator('a.notebook').click();
      await p.locator('.entry '+link(n)).waitFor();
-     // A route change keeps the live draft. A reload retains only the saved copy.
+     // A route change and a reload keep the live draft separate from the saved copy.
      await p.locator('.entry '+link(n)).click();
      assert.equal(await follow.inputValue(),unsaved);
      await p.locator('a.notebook').click();
@@ -120,7 +123,10 @@ async function versions(browser,base){
      includesAll(txt,t.question,a,b,row.help,t.ask,x,y,f.help);
      hidden(txt,unsaved,t.key,t.why);
      await entry.locator(link(n)).click();
-     await fresh(p,n);
+     assert.equal(await main.inputValue(),b);
+     assert.equal(await follow.inputValue(),unsaved);
+     assert.deepEqual(await notes(p,n),[row]);
+     assert.equal(await p.locator('.model[open]').count(),0);
    }
    console.log('PASS 4 tasks at 320px, disclosures, two drafts per question, notebook, TXT and return.');
  }finally{await p.close();}
@@ -173,14 +179,20 @@ async function solo(browser,base){
  const p=await reader(browser,base,320);
  try{
    await p.goto(base+'#beyond/17');
-   for(const [index,n] of numbers.entries()){
+   const cycle=[17,18,19,13,14,15,16];
+   for(const [index,n] of cycle.entries()){
+     if(!beyond[n]){
+        await p.locator('.work textarea').fill('Моя новая задача '+n);
+        await p.locator('.next '+link(cycle[(index+1)%cycle.length])).click();
+        continue;
+     }
      await fresh(p,n);
      const idea='Моё решение '+beyond[n].code;
      await p.locator('.work textarea').fill(idea);
      const row=await save(p,n);
      assert.deepEqual([row.first,row.draft,row.atOpening,row.follow],[idea,idea,null,null]);
      assert.match(row.help,/не открывались/);
-     await p.locator('.next '+link(numbers[(index+1)%numbers.length])).click();
+     await p.locator('.next '+link(cycle[(index+1)%cycle.length])).click();
    }
    assert.equal(await p.locator('.work textarea').inputValue(),'Моё решение '+beyond[17].code);
    console.log('PASS complete unaided cycle with a separate draft and record for each task.');

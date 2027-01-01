@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const root=path.resolve(__dirname,'../books/ege/repeat');
-const src=file=>fs.readFileSync(path.join(root,file),'utf8');
+const src=file=>fs.readFileSync(path.join(file.startsWith('/')?path.resolve(__dirname,'..'):root,file),'utf8');
 const S=require(root+'/schedule');
 const B=require(root+'/bank');
 for (const file of ['base-a','base-b','profile-a','profile-geo','profile-b','routes','profile-transfer-data']) require(root+'/'+file);
@@ -132,9 +132,11 @@ function page(search,prepared){
   const nodes={}, storage={getItem(){accessed++;return prepared?JSON.stringify(prepared):null},setItem(){throw Error('unexpected save')}};
   function node(id){return nodes[id]||=( {dataset:{},innerHTML:'',addEventListener(){},querySelectorAll(){return []},
     querySelector(){return node('select')},focus(){},scrollIntoView(){}} )}
-  const ctx=vm.createContext({URLSearchParams,location:{protocol:'https:',search,hash:''},innerWidth:390,
+  // Deferred scripts see the site's root-relative URLs before DOMContentLoaded.
+  const ctx=vm.createContext({URLSearchParams,location:{protocol:'https:',pathname:'/books/ege/repeat/',search,hash:''},innerWidth:390,
     window:{scrollTo(){},localStorage:storage,sessionStorage:storage},addEventListener(){},
-    document:{body:node('body'),getElementById:id=>['app','catalog','swap','course','storage','warning'].includes(id)?node(id):null,addEventListener(){}}});
+    document:{readyState:'loading',body:node('body'),getElementById:id=>['app','catalog','swap','course','storage','warning'].includes(id)?node(id):null,addEventListener(){}}});
+  ctx.self=ctx.top=ctx.window;
   for (const [,name] of src('index.html').matchAll(/<script defer src="([^"]+)"/g))
     vm.runInContext(src(name),ctx,{filename:name});
   return {html:node('app').innerHTML,accessed};
