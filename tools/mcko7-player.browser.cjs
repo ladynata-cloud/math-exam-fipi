@@ -31,6 +31,9 @@ const out = process.env.MCKO_SHOTS;
     const stats = ()=>p.locator('.stats b').allTextContents();
     await p.goto(path);
     await snap('start');
+    await p.locator('.site #maxexam-public-assistant .launcher').click();
+    await p.locator('#maxexam-public-assistant .panel:visible').waitFor();
+    await p.keyboard.press('Escape');
     for (const width of [1280,768,390,320]) {
       await p.setViewportSize({width,height:800});
       for (let i=1;i<=10;i++) {

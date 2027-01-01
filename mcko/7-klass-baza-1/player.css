@@ -19,6 +19,7 @@
   .site a:hover { text-decoration:underline }
   .brand { font-size:1.22rem; font-weight:800; letter-spacing:-.03em }
   .brand span { display:inline-grid; place-items:center; width:33px; height:33px; background:var(--pine); color:white; border-radius:9px; font-family:Georgia,serif; vertical-align:middle }
+  #tools:empty { display:none }
   #tools { margin-left:auto; gap:6px }
   button,input,textarea { border-radius:10px; border:1px solid #bbcec2; color:inherit; background:white; font:inherit; min-width:0; max-width:100% }
   button { line-height:1.3; padding:10px 15px; cursor:pointer; font-weight:650; min-height:42px; overflow-wrap:anywhere }
@@ -222,6 +223,7 @@
   .board .math-box { min-height:140px }
 }
 @media screen and (max-width:365px) {
+  .back span { display:none }
   .strip { grid-template-columns:repeat(5,1fr); gap:6px }
   .stats { grid-template-columns:1fr }
   .stats div { display:flex; align-items:center; gap:12px; font-size:.95rem }

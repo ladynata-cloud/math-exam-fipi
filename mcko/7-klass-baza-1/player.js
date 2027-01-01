@@ -515,6 +515,23 @@
     }
   });
 
+  // Keep the shared navigator away from the answer, timer and next button.
+  window.addEventListener('DOMContentLoaded', () => {
+    const host = $('#maxexam-public-assistant');
+    if (!host?.shadowRoot) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      .launcher {position:static;min-height:42px;border-radius:10px;box-shadow:none;padding:7px 12px}
+      .launcher-label span,.launcher-mark {display:none}
+      @media(max-width:880px) {
+        .launcher {width:42px;height:42px;padding:6px;justify-content:center}
+        .launcher-mark {display:grid;width:28px;height:28px;font-size:19px}
+        .launcher-label {display:none}
+      }`;
+    host.shadowRoot.append(style);
+    $('#tools').before(host);
+  });
+
   document.body.classList.toggle('board', board);
   restore();
   tasks = buildVariant(seed);
