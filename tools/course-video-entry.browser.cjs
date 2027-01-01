@@ -65,6 +65,9 @@ async function main() {
       if (!['GET', 'HEAD'].includes(req.method)) { report.writes.push(req.method + ' ' + pathname); res.writeHead(405); return res.end(); }
       if (pathname === '/favicon.ico') { res.writeHead(204); return res.end(); }
       const allowed = ['/grade7/', '/assets/', '/video-lessons/', '/ege-baza/', '/trainers/oge-basics/', '/geometry-course/trainers/'].some(prefix => pathname.startsWith(prefix)) ||
+        // The masthead, classroom controls and geometry session are local dependencies.
+        ['/learning/site-return.js', '/learning/classroom.css', '/learning/classroom.js', '/learning/qr.js',
+          '/geometry-course/assets/legacy-session.css', '/geometry-course/assets/legacy-session.js'].includes(req.url) ||
         // The practice page /ege-baza/path/ loads these public scripts via the navigator.
         ['/stereo-course/guide/paths.js', '/stereo-course/guide/bridge.js'].includes(pathname) ||
         ['/learning/grade7-route.css', '/learning/grade7-route-map.js', '/learning/catalog.js', '/learning/topic-guides.js', '/learning/practice-entry.js', '/learning/geometry-object-labels.js', '/trainers/learning-bridge.js', '/geometry-course/board/native-session.js', '/geometry-course/board/native.css', '/geometry-course/board/learning-support.js'].includes(pathname);

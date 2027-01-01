@@ -2,6 +2,7 @@ name: Vilenkin 5 full course and shared board
 on:
   pull_request:
     paths:
+      - 'assets/assistant/widget.css'
       - 'school/**'
       - 'courses/vilenkin-5/**'
       - 'courses/vilenkin-5-part-1/**'
@@ -13,10 +14,16 @@ on:
       - 'tools/vilenkin5-board-picker.test.cjs'
       - 'tools/build-vilenkin5-animations.py'
       - 'tools/public-page-script.cjs'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'learning/site-return.js'
+      - 'assets/atlas.js'
+      - 'assets/atlas-keys.js'
       - '.github/workflows/vilenkin5-course-quality.yml'
   push:
     branches: [main]
     paths:
+      - 'assets/assistant/widget.css'
       - 'school/**'
       - 'courses/vilenkin-5/**'
       - 'courses/vilenkin-5-part-1/**'
@@ -27,6 +34,11 @@ on:
       - 'tools/vilenkin5-media.test.cjs'
       - 'tools/vilenkin5-board-picker.test.cjs'
       - 'tools/build-vilenkin5-animations.py'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'learning/site-return.js'
+      - 'assets/atlas.js'
+      - 'assets/atlas-keys.js'
       - '.github/workflows/vilenkin5-course-quality.yml'
 permissions:
   contents: read

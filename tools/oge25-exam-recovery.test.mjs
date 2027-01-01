@@ -5,10 +5,11 @@ import test from 'node:test';
 import {loadTrainer,readTrainer} from './oge-geometry-contract.lib.mjs';
 
 const require=createRequire(import.meta.url);
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 const {restoreIndependentLesson}=require('./oge-independent-preservation.cjs');
 const rules=require('./fixtures/oge25-exam-recovery.json');
 const file='trainers/oge-task25-geometry.html';
-const current=readTrainer(file);
+const current=restoreSeoDescription(file,readTrainer(file));
 const original=restoreIndependentLesson(file,current);
 const sha=data=>createHash('sha256').update(data).digest('hex');
 

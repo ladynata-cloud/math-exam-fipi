@@ -82,6 +82,7 @@ async function run() {
       await teacher.goto(base+'?utm_source=diary#lesson-board');
       await teacher.locator('[data-panel=class]:visible').waitFor();
       await teacher.goto(base);
+      await teacher.locator('#library-tools > summary').click();
       await teacher.locator('.work-map a[href="#lesson-board"]').click();
       await teacher.locator('[data-panel=class]:visible').waitFor();
       await teacher.reload();

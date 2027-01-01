@@ -68,7 +68,6 @@ body {background:#f8f7f0}
 .ce-catalog .base-sections li {padding:5px 0}
 .base-mobile {display:none!important}
 @media(max-width:1000px) {
- .top .top-links {gap:12px}
  .exam-heading .exam-intro {grid-template-columns:1fr}
  .exam-intro>* {width:100%;max-width:600px;margin:auto}
  .exam-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -78,6 +77,7 @@ body {background:#f8f7f0}
  .top .base-home {border:none;padding:0}
  .top .base-home span,.base-desktop {display:none!important}
  .base-mobile {display:block!important}
+ .top .top-links {gap:12px}
  .shell {padding:0 16px 24px}
  .quick-ideas,.base-support,.exam-cards {grid-template-columns:minmax(0,1fr);gap:10px}
  .exam-heading .exam-intro {margin:22px 0;gap:22px}
@@ -91,24 +91,28 @@ body {background:#f8f7f0}
  .catalogue-tools input {width:100%}
  .catalogue-tools button {font-size:13px;padding:8px 12px}
 }
-@media(max-width:650px) {
- .top {flex-wrap:wrap;row-gap:0}
- .top .top-links {order:1;width:100%;justify-content:space-between;gap:0 6px;font-size:14px}
- .top #maxexam-public-assistant {margin-left:auto}
-}
 @media(max-width:520px) {
- .top .base-home {font-size:13px;white-space:nowrap}
+ .top .top-links,.top .base-home {font-size:13px;white-space:nowrap}
  .top .brand {font-size:15px;gap:5px}
  .top .brand span {width:24px;height:24px}
 }
 @media(max-width:374px) {
  .top {padding-inline:10px;gap:7px}
  .top .brand span {display:none}
- .top .base-home {font-size:12px}
+ .top .top-links {gap:7px}
+ .top .top-links,.top .base-home {font-size:12px}
 }
 .workspace {display:flex;flex-direction:column;min-width:0}
 .workspace>#planimetry {order:1}
 .workspace>.base-support,.workspace>.base-teachers,.workspace>footer {order:2}
+.workspace {container-type:inline-size}
+@container (max-width:255px) {
+  #content,.base-support,.base-footer {overflow-wrap:anywhere}
+  .exam-heading .exam-intro,.exam-copy .exam-actions,.exam-card .actions {grid-template-columns:minmax(0,1fr)}
+  .exam-card .card-top,.exam-card .actions {flex-wrap:wrap}
+  .exam-heading .exam-intro *,.exam-card .btn {min-width:0;max-width:100%;white-space:normal}
+  .exam-card,.quick-ideas a {padding-inline:6px}
+}
 .top .top-links {max-width:none}
 .top .top-links a:nth-child(2) {display:inline-flex}
 .exam-actions a {text-wrap:balance}
@@ -157,3 +161,6 @@ body {background:#f8f7f0}
  .drill-picture svg {height:auto;max-height:145px}
  .drill-top,.drill-tools {font-size:14px}
 }
+
+.base-book-links {display:flex;flex-wrap:wrap;gap:8px 24px;margin-block:18px}
+.base-book-links a {padding-block:8px;min-width:0;overflow-wrap:anywhere;text-underline-offset:3px}

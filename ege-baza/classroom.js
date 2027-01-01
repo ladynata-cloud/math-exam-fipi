@@ -2,9 +2,12 @@
 (() => {
   const url = new URL(location.href);
   const active = window.self === window.top && (url.searchParams.get('mode') === 'class' || url.searchParams.get('clean') === '1');
+  // Previously issued /path/index.html?mode=class QR codes open the original
+  // experiment. New class links use the directory URL for the ordinary lesson.
+  const classPath = path => path === '/ege-baza/path/index.html' ? '/ege-baza/path/' : path;
   function link(target) {
     const page = new URL(target || location.href, location.href);
-    const clean = new URL(page.pathname, 'https://mathexam.space');
+    const clean = new URL(classPath(page.pathname), 'https://mathexam.space');
     clean.searchParams.set('mode', 'class');
     if (page.pathname === "/ege-baza/proportions/") {
       const mode=page.searchParams.get("exercise"), pair=page.searchParams.get("pair");
@@ -38,6 +41,7 @@
       if (target.origin!==location.origin || a.getAttribute('href').startsWith('#')) continue;
       if (!/^\/ege-baza\/(discovery|diagnostics|contrast-7|proportions|kim|path)\//.test(target.pathname)) continue;
       if (target.searchParams.get('mode')==='match') target.searchParams.set('exercise','match');
+      target.pathname = classPath(target.pathname);
       target.searchParams.set('mode','class');
       a.href=target.href;
     }

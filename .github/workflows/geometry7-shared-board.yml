@@ -16,6 +16,12 @@ on:
       - 'tools/geometry7-shared-board*'
       - 'tools/geometry7-control-*'
       - 'tools/build-geometry7-control-gifs.py'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
+      - 'learning/site-return.js'
+      - 'assets/assistant/home-link.js'
+      - 'geometry-course/assets/geometry.js'
       - '.github/workflows/geometry7-shared-board.yml'
   push:
     branches: [main]
@@ -31,6 +37,12 @@ on:
       - 'tools/geometry7-shared-board*'
       - 'tools/geometry7-control-*'
       - 'tools/build-geometry7-control-gifs.py'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
+      - 'learning/site-return.js'
+      - 'assets/assistant/home-link.js'
+      - 'geometry-course/assets/geometry.js'
       - '.github/workflows/geometry7-shared-board.yml'
 permissions:
   contents: read

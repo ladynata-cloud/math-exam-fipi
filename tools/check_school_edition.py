@@ -54,8 +54,39 @@ def check_scores(pack):
             extra = variant['kr'][5]
             assert extra['q'].startswith('Дополнительно, вне отметки. ')
             assert extra['rubric'].startswith('Вне отметки. ')
+        elif pack['id'] == 'arith-decimals':
+            assert sr == [1,1,1,1,2,2,2] and kr == [2]*5
         else:
             assert sr == [1, 1, 2, 2] and kr == [2]*5, pack['id']
+
+
+def check_variant_regressions(packs):
+    """A correct printed result alone does not establish equal difficulty."""
+    from school_edition import equivalence
+
+    for variant in packs[137]['variants']:
+        t = variant['kr'][4]
+        direction = 'Увеличилась' if 'радиус увеличили' in t['q'] else 'Уменьшилась'
+        factor = int(re.search(r'в (\d+) раз', t['q'])[1])
+        assert t['a'].endswith(f'{direction} в {factor**2} раз.'), t
+
+    for topic, kind, pos, mutation in (
+        (4, 'sr', 1, dict(q='Вычислите: 2,3 + 0,42.', a='2,72')),  # no carry
+        (4, 'sr', 2, dict(q='Вычислите: 8,0 − 1,25.', a='6,75')),
+        (4, 'sr', 4, dict(q='Вычислите: 0,62 · 0,3.', a='0,186')),
+        (4, 'sr', 5, dict(q='Вычислите: 1,2 : 3.', a='0,4')),  # no appended zero
+        (4, 'kr', 1, dict(q='Вычислите 16,23 + 5,3 + 0,08.', a='21,61')),
+        (30, 'sr', 3, dict(q='Решите 4(x + 5) = 5x − 14.', a='x = 34')),
+        (41, 'sr', 1, dict(q='Вычислите −28 : 1 · (−3).', a='84')),
+        (15, 'sr', 2, dict(a=packs[15]['variants'][1]['sr'][1]['a'])),
+    ):
+        pack = deepcopy(packs[topic])
+        pack['variants'][0][kind][pos-1].update(mutation)
+        try:
+            equivalence.check([pack])
+        except ValueError:
+            continue
+        raise AssertionError(('Undetected difficulty regression', pack['id'], kind, pos))
 
 
 def check(source, generated, published):
@@ -90,27 +121,51 @@ def check(source, generated, published):
                 assert variant['sr'][0].get('pie')
                 assert variant['sr'][3].get('template_circle') and variant['kr'][4].get('template_circle')
             for kind in ('sr', 'kr'):
-                assert len(variant[kind]) == len(base[kind]), key
-                for n, (item, prev) in enumerate(zip(variant[kind], base[kind]), 1):
+                decimal = key == 'arith-decimals' and kind == 'sr'
+                original = base[kind]
+                assert len(variant[kind]) == (7 if decimal else len(original)), key
+                for n, item in enumerate(variant[kind], 1):
+                    prev = original[n-1] if n <= len(original) else {}
                     identity = (key, variant['name'], kind, n)
                     counts['tasks'] += 1
-                    assert item['points'] == prev['points'], identity
+                    if not decimal:  # The 7-task scale is verified in check_scores.
+                        assert item['points'] == prev['points'], identity
                     assert item['q'] not in questions, ('Duplicate prompt', identity)
                     questions.add(item['q'])
                     for field in ('q', 'a', 'solution'):
                         assert isinstance(item[field], str) and item[field].strip(), (identity, field)
-                        counts[field] += item[field] != prev[field]
-                    if item['q'] != prev['q']:
+                        counts[field] += item[field] != prev.get(field)
+                    if item['q'] != prev.get('q'):
                         changed.add(f'{i}{kind[0]}')
                         # Never leave a numerical self-check referring to the old task.
                         assert item['check'] == {'kind': 'manual', 'reason': item['solution']}, identity
-    assert len(questions) == counts['tasks'] == 5224
+    assert len(questions) == counts['tasks'] == 5236
     assert PRIORITY <= changed, ('Missing priority corrections', PRIORITY - changed)
     school_edition.verify(published)
-    return dict(topics=len(new), tasks=counts['tasks'], changed_work=len(changed),
+    check_variant_regressions(new)
+    return dict(topics=len(new), tasks=counts['tasks'], distinct_answer_sets=counts['tasks']//4,
+                changed_work=len(changed),
                 changed_questions=counts['q'], changed_answers=counts['a'],
                 changed_solutions=counts['solution'], priority=len(PRIORITY),
                 repeated_before=95, repeated_after=0, subject_checks=len(school_edition.SUBJECTS))
+
+
+def check_supplements():
+    """The three extra editable worksheets live outside the textbook bank."""
+    from school_edition import equivalence
+    source = json.loads((BANK.parent / 'word-packs.json').read_text(encoding='utf-8'))
+    supplements = []
+    for pack in source['packs']:
+        variants = []
+        for v in pack['variants']:
+            tasks = [dict(q=t['prompt'], a=t['answer'].replace('[[','').replace(']]',''),
+                          points=t['points'], solution=' '.join(t['solution'])) for t in v['tasks']]
+            assert len(tasks) == 4
+            variants.append(dict(sr=tasks))
+        supplements.append(dict(id=pack['id'], variants=variants))
+    assert len(supplements) == 3
+    equivalence.check(supplements, kinds=('sr',))
+    return sum(len(v['sr']) for p in supplements for v in p['variants'])
 
 
 def main():
@@ -120,7 +175,9 @@ def main():
     source = builder.load_packs(school=False)
     generated = builder.load_packs(school=True)
     published = json.loads(BANK.read_text(encoding='utf-8'))
-    print(json.dumps(check(source, generated, published), ensure_ascii=False))
+    result = check(source, generated, published)
+    result["supplemental_tasks"] = check_supplements()
+    print(json.dumps(result, ensure_ascii=False))
 
 
 if __name__ == '__main__':

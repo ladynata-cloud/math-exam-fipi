@@ -60,3 +60,10 @@ output {font-size:1.7em; font-weight:600; min-height:40px}
   .class h1 {font-size:36px}
   .class .board svg {height:285px}
 }
+:host {container-type:inline-size}
+@container (max-width:240px) {
+  nav,.options,.pair {grid-template-columns:minmax(0,1fr)}
+  .pad {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pad button {padding-inline:2px}
+  .classroom {flex-wrap:wrap}
+}

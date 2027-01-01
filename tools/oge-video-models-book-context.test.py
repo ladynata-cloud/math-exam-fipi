@@ -4,6 +4,7 @@ import importlib.util
 import json
 import subprocess
 import unittest
+from oge_seo_preservation import restore_seo_description
 from oge_video_models_book_context import INDEPENDENT, restore_independent_lesson
 from oge_video_models_book_context import LITRES, restore_litres_edits, restore_book_school, SCHOOL_PAGES
 from unittest.mock import patch
@@ -21,7 +22,7 @@ class ContextTests(unittest.TestCase):
                 live = (ROOT / file).read_bytes()
                 raw = restore_book_school(file, live)
                 if file in SCHOOL_PAGES:
-                    self.assertEqual(sha(live), SCHOOL_PAGES[file]['after'])
+                    self.assertEqual(sha(restore_seo_description(file, live)), SCHOOL_PAGES[file]['after'])
                     self.assertEqual(restore_book_school(file, live + b'!'), live + b'!')
                     self.assertNotEqual(live, raw)
                 self.assertEqual(sha(raw), rule['afterSha256'])
@@ -44,7 +45,7 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(set(INDEPENDENT), {'trainers/oge-task11-graphs-trainer.html',
                                             'trainers/oge-task24-proofs.html'})
         for name, rule in INDEPENDENT.items():
-            raw = (ROOT / name).read_bytes()
+            raw = restore_seo_description(name, (ROOT / name).read_bytes())
             self.assertEqual(sha(raw), rule['afterSha256'])
             restored = restore_independent_lesson(name, raw)
             self.assertEqual(sha(restored), rule['beforeSha256'])
@@ -169,7 +170,7 @@ class ContextTests(unittest.TestCase):
         # The historical intersection controls operate on the preceding
         # complete revision. Also reject changes to the currently served one.
         served = target.read_bytes()
-        raw = restore_litres_edits(file, served)
+        raw = restore_litres_edits(file, restore_seo_description(file, served))
         self.assertEqual(sha(raw), LITRES[file]['beforeSha256'])
         self.assertNotEqual(restore_graph_intersections(file, raw), raw)
         self.assertEqual(restore_graph_intersections('unrelated.html', raw), raw)

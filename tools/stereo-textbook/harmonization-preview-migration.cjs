@@ -9,7 +9,8 @@ const BEFORE = '91ef00cd15e0e831fa835c089116e5150813ce0bd6554280d3e9f76a5c547f64
 const AFTER = '7681c481f3ee217a06e6714e01b113873494cb1e28ed712bec7bcbba5d7c3cea';
 const AFTER_RIGHT_ANGLES = '2571e7958fde3156d768fdcd53d1f5242d48f95ecb37256aec8f46ec47265fe6';
 const AFTER_INCIDENT_EDGES = 'c9938e754ddb0b7e7a2a43e3a820ffdc2312a7f4dfebe712dd504c4aa7e9f5ec';
-const AFTER_PROOF_LABELS = 'dbf5d316e6a550dbbb8809a79a03da29636c6579acdae2f5cf13e65c7050a751';
+const AFTER_PROOF_LABELS = '4280f3dc61c5b07b1f8fe2b873e566c6cf1ba0d4aef955b7d9a10806cdcb1859';
+const AFTER_GENERATED_LABEL_SCOPE = 'b470d401ac2b59f3e50cf0ddd74a9ad7a4c945d2a49e2ffbdbbf06173be27a78';
 const STYLE = 'stereo-course/assets/task-scenes.css';
 const BEFORE_PROOF_LAYOUT = '1100ff4d47f419db531fc8f08d923e910c297413de4ccc572abe340a18fe972d';
 const AFTER_PROOF_LAYOUT = '2a573156d2fda93ab87159e609fcdefb8bcff58142787cd77801e7d2113bd1ea';
@@ -32,13 +33,20 @@ function beforeProofPresentation(file, bytes) {
     return restored;
   }
   if (file !== FILE) return bytes;
-  assert.equal(hash(bytes), AFTER_PROOF_LABELS, 'exact reviewed visibility migration / authored labels: ' + file);
-  const predicate = `      const visible = [...new Set([...data.baseNames, ...focused])].filter(name =>
-        // Task meshes opt into authored labels. In textbooks labelNames only
-        // describes the initial view, so later steps may introduce new points.
+  assert.equal(hash(bytes), AFTER_GENERATED_LABEL_SCOPE, 'exact reviewed visibility migration / generated labels: ' + file);
+  // Only generated meshes opt into the exhaustive label map. Reconstruct
+  // the intermediate predicate for its own receipt, never as a live input.
+  const scoped = `      const visible = [...new Set([...data.baseNames, ...focused])].filter(name =>
+        // Generated meshes opt into an exhaustive label map. Textbook maps
+        // only override names, including points revealed by a construction.
         source.explicitLabelsOnly ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);`;
+  const predicate = `      const visible = [...new Set([...data.baseNames, ...focused])].filter(name =>
+        // Focus changes line and face emphasis, never the author's decision
+        // to leave mesh vertices and auxiliary intersections unlabelled.
+        source.labelNames ? !!source.labels?.[name] : !name.startsWith('_') || source.labels?.[name]);`;
   const previous = "      const visible = [...new Set([...data.baseNames, ...focused])].filter(name => !name.startsWith('_') || source.labels?.[name]);";
-  const source = bytes.toString('utf8');
+  const source = bytes.toString('utf8').replace(scoped, predicate);
+  assert.equal(hash(source), AFTER_PROOF_LABELS, 'restore the exact first label amendment');
   assert.equal(source.split(predicate).length, 2, 'one authored-label predicate');
   const restored = Buffer.from(source.replace(predicate, previous));
   assert.equal(hash(restored), AFTER_INCIDENT_EDGES, 'incident-edge correction and every preceding renderer byte restored');
@@ -51,7 +59,7 @@ function beforeCurrentPreview(file, bytes) {
 }
 function beforeCompactPreview(file, bytes) {
   if (file !== FILE) return bytes;
-  if (hash(bytes) === AFTER_PROOF_LABELS) bytes = beforeProofPresentation(file, bytes);
+  if (hash(bytes) === AFTER_GENERATED_LABEL_SCOPE) bytes = beforeProofPresentation(file, bytes);
   if (hash(bytes) === AFTER_INCIDENT_EDGES) {
     // Reconstruct the exact preceding renderer for the frozen preview checks.
     const source = bytes.toString('utf8');

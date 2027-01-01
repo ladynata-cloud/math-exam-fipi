@@ -2,6 +2,11 @@ name: OGE book — reader journey
 on:
   pull_request:
     paths:
+      - 'learning/site-return.js'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/atlas.js'
+      - 'assets/atlas-keys.js'
+      - 'assets/atlas-family.js'
       - 'oge/index.html'
       - 'books/oge-links.html'
       - 'books/oge-practice/index.html'

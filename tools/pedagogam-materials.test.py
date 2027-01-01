@@ -7,6 +7,7 @@ import html
 from io import BytesIO
 from docx import Document
 from teacher_percent_word import render_percent_word
+from teacher_four import verify_kits
 from fractions import Fraction as F
 from html.parser import HTMLParser
 import json
@@ -18,6 +19,7 @@ from urllib.parse import urlsplit
 import zipfile
 from public_navigator_preservation import restore_public_navigator
 
+verify_kits()
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'pedagogam/materialy'
 packs=json.loads((OUT/'materials.json').read_text())
@@ -215,3 +217,8 @@ assert len(prompts) == 50
 for prompt in prompts:
     assert catalog in prompt.read_text().split('## Запрос', 1)[1], prompt
 print(f'PEDAGOGAM_MATERIALS_OK: {checks} recomputed numeric tasks; SSA counterexample; {link_count} local links; exact ZIP contents.')
+
+if __name__ == '__main__':
+    import subprocess
+    import sys
+    subprocess.run([sys.executable, str(ROOT/'tools/teacher-series/build.py'), '--check'], check=True)

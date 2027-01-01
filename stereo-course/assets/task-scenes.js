@@ -6,7 +6,7 @@ const number=s=>Number(String(s).replace('−','-').replace(',','.'));
 const nums=q=>(q.match(/[−-]?\d+(?:[.,]\d+)?/g)||[]).map(number);
 const take=(q,re)=>{const m=q.match(re);if(!m)throw Error('Condition does not match supported scene: '+q);return m.slice(1).map(number);};
 const mid=(a,b)=>S.lerp(a,b,.5),point=(a,b,t)=>S.lerp(a,b,t),rad=a=>a*PI/180;
-function model(){return {points:{},edges:[],faces:[],arrows:[],explicitLabelsOnly:true,labelNames:[],labels:{},views:{neutral:{label:'Посмотри на данные условия. Найди на модели величину, которую нужно определить.',segments:[],polygon:[],points:[]}}};}
+function model(){return {points:{},edges:[],faces:[],arrows:[],labelNames:[],labels:{},explicitLabelsOnly:true,views:{neutral:{label:'Посмотри на данные условия. Найди на модели величину, которую нужно определить.',segments:[],polygon:[],points:[]}}};}
 function add(m,name,p,label=name){m.points[name]=p.slice();if(label){m.labels[name]=label;if(!m.labelNames.includes(name))m.labelNames.push(name);}return name;}
 function line(m,a,b){m.edges.push([a,b]);}
 function mark(m,a,b,text){const id='_d'+Object.keys(m.labels).length;add(m,id,mid(m.points[a],m.points[b]),text);return id;}

@@ -301,7 +301,28 @@
       pupilPage.textContent='Ссылка на задание неполная или неверная. Попроси учителя прислать её ещё раз.';
       return;
     }
+    document.documentElement.dataset.viewMode='class';
     const endOnly=hints==='0';
+    if(params.get('mode')==='projector'){
+      // Keep the original two-question page completely local. The common
+      // projector controls are only fetched for a deliberate classroom display.
+      const styles=document.createElement('link');
+      styles.rel='stylesheet';styles.href='/learning/classroom.css';
+      const classroom=document.createElement('script');
+      classroom.src='/learning/classroom.js';
+      document.getElementById('class-topic').textContent=topic.name;
+      document.getElementById('class-mode').textContent='Запишите первый ход к каждой задаче в тетради.';
+      document.querySelector('.class-privacy').hidden=true;
+      const pair=key=>topic.problems.map((p,i)=>(i+1)+'. '+p[key]).join('\n\n');
+      pupilPage.textContent=pair('q');
+      window.MathExamProjection={
+        trap:pair('hint'),
+        solution:pair('explain'),
+        diary:topic.instruct+' Ответьте в тетради на вопрос «Что общего у решений этих двух задач?»'
+      };
+      document.head.append(styles,classroom);
+      return;
+    }
     const style=document.createElement('style');
     style.textContent=cardCSS;
     document.head.append(style);
@@ -543,7 +564,7 @@
   desk.setAttribute('aria-labelledby','md-title');
   desk.innerHTML=layout;
   hero.id='teacher-start';
-  const map=hero.querySelector('.work-map');
+  const map=document.querySelector('.work-map');
   const author=document.createElement('div');
   author.className='md-feature';
   author.innerHTML='<div><span>Педагогический веб-кодинг</span><strong>Попробуйте редактор на пяти готовых темах</strong><p>Выберите тему, напишите подсказку и проверьте её в роли ученика. Готовый тренажёр можно скачать.</p></div><div><a href="#materialy-webcoding">Открыть редактор →</a><a href="#school-title">Перейти к курсу</a></div>';

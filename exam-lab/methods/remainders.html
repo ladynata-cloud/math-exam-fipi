@@ -210,10 +210,10 @@ function check(id,v,at){
 const key='mx-methods-remainder-language-v1';
 let progress={};
 try{
- const saved=JSON.parse(localStorage.getItem(key)||'{}');
+ const saved=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(key)||'{}');
  if(saved&&typeof saved==='object'&&!Array.isArray(saved))progress=saved;
 }catch{}
-function save(){try{localStorage.setItem(key,JSON.stringify(progress));}catch{}}
+function save(){try{(window.MathExamLessonStorage || localStorage).setItem(key,JSON.stringify(progress));}catch{}}
 let task,state;
 function repairFor(t,values){
  if(t.id==='lab'&&single(values[0])===2n)return ['Прибавьте 9 к нечётному числу 1. Какой остаток даст результат при делении на 2?','0'];
@@ -343,4 +343,11 @@ byId('next').onclick=()=>{
  if(next){location.hash=next.id;window.scrollTo(0,0);byId('stage').focus();}
 };
 render();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return task.hint; },
+    get solution() { return task.key; }
+  };
+}
 </script></body></html>

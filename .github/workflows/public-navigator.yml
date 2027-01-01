@@ -2,6 +2,10 @@ name: Public navigator visibility
 on:
   pull_request:
     paths:
+      - 'learning/site-return.js'
+      - 'assets/atlas.js'
+      - 'assets/atlas-keys.js'
+      - 'assets/atlas-family.js'
       - 'assets/assistant/**'
       - 'tools/public-navigator*'
       - 'tools/division-dialogue*'

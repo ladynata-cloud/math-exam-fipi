@@ -4,7 +4,14 @@
  let progress=allProgress;
  const entry=globalThis.BaseEntrance;
  const classView=globalThis.EgeClassroom?.active;
- const snapshot=()=>globalThis.EgeBazaJourney?.snapshot(classView?{getItem:()=>null}:undefined);
+ const query=new URLSearchParams(location.search);
+ const challenge=query.get('challenge')==='1';
+ const isolated=classView||challenge;
+ const snapshot=()=>globalThis.EgeBazaJourney?.snapshot(isolated?{getItem:()=>null}:undefined);
+ // The module-only navigator and backup reader run without extra exercises.
+ const attempts=globalThis.EgeProgress;
+ const attemptRows=tasks=>attempts?.overview(tasks) || [];
+ const attemptsSignature=()=>attempts ? JSON.stringify([attemptRows([]),attempts.legacyDrafts()]) : '';
  const main=document.getElementById('content'), notice=document.getElementById('storage-notice');
  const titles={today:'Сегодня',line:'Учебная линия',lines:'Учебные линии',task:'Задание ЕГЭ',map:'Все задания №1–21',foundation:'Вспомнить основу',progress:'Мой прогресс',teacher:'Преподавателю',backup:'Резервная копия'};
  const levels=['Начать знакомство','Тренируюсь','Решаю самостоятельно','Проверка пройдена','Подтверждено повторением'];
@@ -24,7 +31,7 @@
   progress=allProgress.forModule(route().query.get('module')||'m01')||allProgress;
   first=registry.modules.find(m=>m.id===progress.meta.id);
   let raw=null,blocked=false;
-  try{if(!classView)raw=localStorage.getItem(progress.KEY);}catch(e){blocked=true;}
+  try{if(!isolated)raw=localStorage.getItem(progress.KEY);}catch(e){blocked=true;}
   const s=progress.snapshot(raw);if(blocked)s.status='blocked';
   lastRaw=raw;lastStatus=s.status;
   notice.hidden=!['unreadable','blocked'].includes(s.status);
@@ -147,14 +154,20 @@
   };
 }
  function journeyMap(j){
-  const tasks=examCatalog(j),rows=globalThis.EgeProgress.overview(tasks);
+  const tasks=examCatalog(j),rows=attemptRows(tasks);
   return `<section class="exam-heading">
     <div class="exam-intro">${entry.hero(rows,j)}${document.getElementById('base-experiment')?.innerHTML || ''}</div>
+    ${classView?'<p><a class="btn secondary" href="?workshop=lessons&amp;mode=class">Все опыты для класса</a></p>':''}
     ${entry.examples}
     ${entry.tools()}
     ${examJump(tasks)}
     <div data-bridges></div>
-  </section>${examCards(j,rows)}${examVisualMarkup(tasks)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
+  </section>${examCards(j,rows)}
+  <nav class="base-book-links" aria-label="Занятия по книге">
+    <a href="/books/ege/base.html">Задания по страницам книги</a>
+    <a href="/books/ege/base-20.html">№20 · Средняя скорость · с. 72</a>
+  </nav>
+  ${examVisualMarkup(tasks)}<details class="course-more journey-key"><summary>Что входит в курс</summary><p>Доступны задания №1–21. Внутри каждого номера — доступные темы и варианты задач; банк продолжаем дополнять подтипами. Отметка о самостоятельном решении относится к конкретной теме, а не ко всему номеру экзамена.</p><a href="sources/index.html">Источники и структура экзамена</a></details>${secondaryLines(j)}`;
  }
  function percentPrimer(from,query){
   if(globalThis.self!==globalThis.top||!/^https?:$/.test(location.protocol))return null;
@@ -229,21 +242,20 @@
  function moduleChoices(page){return '<nav class="chip-list module-choices" aria-label="Выбор модуля">'+allProgress.modules.map(id=>{const m=registry.modules.find(x=>x.id===id);return '<a href="#'+page+'?module='+id+'" '+(id===first.id?'aria-current="true"':'')+'>'+esc(m.number+' · '+m.title)+'</a>';}).join('')+'</nav>';}
  function missing(){return '<h1>Раздел не найден</h1><p class="page-intro">Выберите нужный модуль на карте курса.</p><div class="actions">'+link('К карте курса','#map')+'</div>';}
  function updateNavigation(r,j,drill){
-  const pos=drill?.pos || (['task','foundation'].includes(r.page)&&j&&/^(?:[1-9]|1[0-9]|2[01])$/.test(r.query.get('pos')) ? r.query.get('pos') : null);
-  const current=drill||r.page==='task'?'map':['module','line'].includes(r.page)?'lines':r.page==='backup'?'progress':r.page;
-  document.querySelectorAll('[data-nav]').forEach(a=>{
-   const section=a.dataset.nav;
-   if(section==='foundation')a.href=pos?foundationHref(pos,r.query):'#foundation';
-   if(['today','progress'].includes(section))a.href=j?'#'+section:'#'+section+'?module='+first.id;
-   if(section===current)a.setAttribute('aria-current','page');
-   else a.removeAttribute('aria-current');
-  });
+  const numberedFoundation=drill || ['task','foundation'].includes(r.page)&&j&&/^(?:[1-9]|1[0-9]|2[01])$/.test(r.query.get('pos'));
+  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav==='foundation')a.href=numberedFoundation?foundationHref(drill?.pos || r.query.get('pos'),r.query):'#foundation';if(['today','progress'].includes(a.dataset.nav))a.href=j?'#'+a.dataset.nav:'#'+a.dataset.nav+'?module='+first.id;if(a.dataset.nav===((drill||r.page==='task')?'map':['module','line'].includes(r.page)?'lines':r.page==='backup'?'progress':r.page))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  // On the teacher page, replace the self-link with the classroom shortcut.
+  const cabinet=document.querySelector('.top-links [data-cabinet]');
+  if(cabinet){
+    cabinet.hidden=r.page!=='teacher';
+    document.querySelector('.top-links [data-nav="teacher"]').hidden=!cabinet.hidden;
+  }
  }
  function render(focus=false){
   disposePage();disposePage=()=>{};
   const s=readState(),r=route(),j=snapshot();
   lastJourneySignature=j?JSON.stringify(j):null;
-  lastAttempts=JSON.stringify(globalThis.EgeProgress?.read());
+  lastAttempts=attemptsSignature();
   const drill = entry?.drillRoute(r.page);
   if (drill) {
    const host=document.createElement('article');
@@ -275,7 +287,7 @@
     disposePage=mountExamVisual(examCatalog(j));entry.mount(main);
     document.title='ЕГЭ база 2027 · Курс подготовки по заданиям №1–21 | MathExam';
   }
-  if(r.page==='progress'&&unified)main.querySelector('h1')?.insertAdjacentHTML('afterend',entry.summary(globalThis.EgeProgress.overview(examCatalog(j))));
+  if(r.page==='progress'&&unified)main.querySelector('h1')?.insertAdjacentHTML('afterend',entry.summary(attemptRows(examCatalog(j))));
   if(r.page==='teacher'){
     main.querySelector('h1')?.insertAdjacentHTML('afterend',`<div class="actions"><a class="btn" href="discovery/1/?mode=class">На проектор · №1</a><button type="button" class="btn secondary" data-class-qr>Выдать классу / QR</button></div>`);
     main.querySelector('[data-class-qr]').onclick=()=>EgeClassroom.share('/ege-baza/?mode=class');
@@ -288,17 +300,48 @@
  // Refresh only after a change; do not discard a selection while reading a line.
  function refreshIfChanged(){
   if(route().page==='backup'||entry?.drillRoute(route().page))return;
-  if(globalThis.EgeBazaJourney){if(JSON.stringify(snapshot())!==lastJourneySignature||JSON.stringify(globalThis.EgeProgress?.read())!==lastAttempts)render();return;}
-  let raw;try{if(!classView)raw=localStorage.getItem(progress.KEY);}catch(e){if(lastStatus!=='blocked')render();return;}
+  if(globalThis.EgeBazaJourney){if(JSON.stringify(snapshot())!==lastJourneySignature||attemptsSignature()!==lastAttempts)render();return;}
+  let raw;try{if(!isolated)raw=localStorage.getItem(progress.KEY);}catch(e){if(lastStatus!=='blocked')render();return;}
   if(raw!==lastRaw||lastStatus==='blocked'||route().page==='today')render();
+ }
+ // Keep previously shared QR codes and returns from arithmetic practice working.
+ // Ordinary course visits, including the current class map, need none of these assets.
+ async function openSavedWorkshop(){
+  const id=query.get('diagnostic')||query.get('workshop');
+  const activities=['diagnostic','basic','advanced','lessons','match','graphs','ratios','sheet',
+    'budget','signs','tickets','tangent','height','water','midpoint','cone','decimal','percent','log','root','axis','speed','cuts'];
+  const lesson=query.get('experience')==='1'||challenge||(classView&&location.hash.startsWith('#lesson='));
+  if(!(id ? activities.includes(id) : lesson))return;
+  if(self!==top||query.get('mode')==='exam'||['board','learning','embed','embedded','room','groupLesson','practice','exam'].some(k=>query.has(k)))return;
+  try{
+   const styles=['workshop','diagnostic','contrast'].map(name=>new Promise((resolve,reject)=>{
+    const link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href='/ege-baza/'+name+'.css';
+    link.onload=resolve;
+    link.onerror=reject;
+    document.head.append(link);
+   }));
+   await Promise.all([...styles,import('./reference/exam-data.js'),import('./quick-lessons.js'),
+    import('./quick-labs.js'),import('./diagnostic.js'),import('./contrast.js')]);
+   await import('./workshop.js');
+   addEventListener('base-practice-close',refreshIfChanged);
+  }catch{
+   notice.hidden=false;
+   notice.textContent='Материал по сохранённой ссылке не загрузился. Обновите страницу или выберите задание на карте.';
+  }
  }
  document.addEventListener('click',event=>{
   const a=event.target.closest('a');if(a?.getAttribute('href')==='#content'){event.preventDefault();main.focus();return;}
   if(event.target.closest('[data-refresh]')){render();main.querySelector('[data-refresh]')?.focus();document.getElementById('refresh-status').textContent='Результаты обновлены.';}
  });
  addEventListener('hashchange',()=>render(true));
- addEventListener('storage',event=>{if(event.key===globalThis.EgeProgress?.key){if(!entry?.drillRoute(route().page))render();return;}if(event.key==='mathexam.ege-baza.path.v1'||allProgress.modules.some(id=>event.key===allProgress.forModule(id).KEY)||event.key===null)refreshIfChanged();});
+ addEventListener('storage',event=>{
+  const keys=[attempts?.key,attempts?.legacyKey,'mathexam_base_diagnostic_v1_basic','mathexam_base_diagnostic_v1_advanced','mathexam.ege-baza.path.v1',null];
+  if(keys.includes(event.key)||allProgress.modules.some(id=>event.key===allProgress.forModule(id).KEY))refreshIfChanged();
+ });
  addEventListener('pageshow',refreshIfChanged);addEventListener('focus',refreshIfChanged);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshIfChanged();});
  render();
+ openSavedWorkshop();
 })();

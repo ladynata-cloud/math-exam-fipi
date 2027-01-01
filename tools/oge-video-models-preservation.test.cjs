@@ -1,4 +1,5 @@
 'use strict';
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 const {restoreBookSchool}=require('./oge-school-preservation.cjs');
 const {restoreLitresEdits} = require('./oge-litres-preservation.cjs');
 const test = require('node:test');
@@ -12,6 +13,26 @@ const graphIntersections = require('./fixtures/oge22-intersections-display.json'
 const ROOT = path.resolve(__dirname, '..');
 const updates = require('./fixtures/oge-worked-steps-native-bytes.json');
 const BASE = '89ee66bfe5068f16364d61d091fcbf1a1cbd6287';
+test('only the exact SEO insertion restores each historical OGE page', () => {
+  const {pages} = require('./fixtures/oge-seo-descriptions.json');
+  const sha = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
+  assert.equal(Object.keys(pages).length, 31);
+  for (const [file, rule] of Object.entries(pages)) {
+    const bytes = fs.readFileSync(path.join(ROOT, file));
+    const source = bytes.toString('utf8');
+    const tag = bytes.subarray(rule.offset, rule.offset + rule.length).toString('utf8');
+    assert.equal(sha(bytes), rule.after, file);
+    const prior = restoreSeoDescription(file, source);
+    assert.equal(sha(prior), rule.before, file);
+    assert.equal(prior, source.replace(tag, ''), file);
+    assert.equal(restoreSeoDescription('wrong.html', source), source);
+    for (const edited of [prior, source + '!', source.replace(tag, tag.repeat(2)), source.replace(tag, tag.slice(1))]) {
+      assert.notEqual(edited, source);
+      assert.equal(restoreSeoDescription(file, edited), edited, file);
+    }
+  }
+});
+
 test('independent lessons preserve the exact preceding HTML and reject partial revisions', () => {
   const rules = require('./fixtures/oge-independent-lessons.json');
   const {restoreIndependentLesson} = require('./oge-independent-preservation.cjs');
@@ -24,7 +45,7 @@ test('independent lessons preserve the exact preceding HTML and reject partial r
   const sha = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
   assert.deepEqual(Object.keys(rules).sort(), [entries[11], entries[24]]);
   for (const [file, rule] of Object.entries(rules)) {
-    const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const source = restoreSeoDescription(file, fs.readFileSync(path.join(ROOT, file), 'utf8'));
     const prior = restoreIndependentLesson(file, source);
     const objectId = execFileSync('git', ['hash-object', '--stdin'], {cwd:ROOT, input:prior, encoding:'utf8'}).trim();
     assert.equal(objectId, previousBlobs[file], file + ' exact original Git blob');

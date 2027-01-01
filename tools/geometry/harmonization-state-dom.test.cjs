@@ -76,6 +76,21 @@ test('current angle notation survives harmonization with classified answers and 
  }finally{f.close();}
 });
 
+test('every atlas lesson has one distinct description in its original HTML',()=>{
+ const entries=require('./lesson_search.json'), descriptions=require('./lesson_descriptions.json');
+ const seen=new Set();
+ for(const {id} of C.units){
+  const html=fs.readFileSync(ROOT+'/geometry-course/atlas/'+id+'.html','utf8');
+  const head=JSDOM.fragment(html.slice(0,html.indexOf('</head>')));
+  const tags=head.querySelectorAll('meta[name="description"]');
+  assert.equal(tags.length,1,id);
+  const content=tags[0].content.trim();
+  assert.equal(content,entries[id]?.description ?? descriptions[id],id);
+  assert(content && !seen.has(content),id);
+  seen.add(content);
+ }
+});
+
 test('searchable lessons keep their title, example and lesson links after startup',()=>{
  const entries=require('./lesson_search.json');
  const catalog=new JSDOM(fs.readFileSync(ROOT+'/geometry-course/index.html','utf8'));

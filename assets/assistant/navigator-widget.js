@@ -85,7 +85,10 @@
   const map = pathname === plots + 'practice-1-5-map.html';
   const signs = pathname === '/trainers/oge-basics/negative-add-subtract.html';
   const params = new URLSearchParams(search);
-  const explicit = params.get('wl') === '1' || params.get('mode') === 'class';
+  const notebook = pathname.startsWith('/trainers/oge-basics/') &&
+    (params.get('mode') === 'projector' ||
+      (params.get('mode') === 'class' && params.get('view') === 'notebook'));
+  const explicit = notebook || params.get('wl') === '1' || params.get('mode') === 'class';
   // Extra practice from the teacher's collection, only for a direct class link.
   const workshop = explicit && (
     /^\/trainers\/oge-basics\/(?:(?:multiplication-division|percentages)\/)?[a-z0-9-]+\.html$/.test(pathname) ||
@@ -110,7 +113,7 @@
     }
   }
   if (['board','learning','embed','embedded','groupLesson','room','exam','teacher'].some(k => params.has(k))) return;
-  const lesson = params.get('wl') === '1' || params.get('mode') === 'class';
+  const lesson = explicit;
   if (!lesson && !map && !signs) return;
   if (lesson) {
     document.documentElement.dataset.viewMode = 'class';
@@ -131,9 +134,9 @@
   }
   const style = document.createElement('link');
   style.rel = 'stylesheet';
-  style.href = '/learning/classroom.css';
+  style.href = notebook ? '/shared/classroom-mode.css' : '/learning/classroom.css';
   const script = document.createElement('script');
-  script.src = '/learning/classroom.js';
+  script.src = notebook ? '/shared/classroom-mode.js' : '/learning/classroom.js';
   style.onload = () => {
     if (document.querySelector('.mx-classbar')) document.getElementById('mx-class-pending')?.remove();
   };
@@ -282,38 +285,15 @@
     const clear = element('button', 'Очистить чат', { type: 'button', class: 'clear' });
     footer.append(element('small', 'История только на этой странице.'), clear);
     shadow.append(stylesheet, panel, launcher);
-    // A floating launcher can cover the next exercise or the answer keypad.
-    // Both headers survive route changes inside their courses.
-    const courseHeaders = {
-      '/geometry-course/': 'header.geometry-home',
-      '/ege-baza/': 'header.top'
-    };
-    const courseHeader = courseHeaders[root.location.pathname.replace(/index\.html$/, '')];
-    const courseSlot = courseHeader ? document.querySelector(courseHeader)
-      : /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
+    const courseSlot = /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
       ? document.querySelector('[data-geometry-navigation]')
       : /^(?:\/route\/fractions|\/privacy|\/pedagogam\/konstruktor)\/(?:index\.html)?$/.test(root.location.pathname)
         ? document.querySelector('header [data-school-navigator]') : null;
     if (courseSlot) {
       const local = document.createElement('style');
       local.textContent = '.launcher{position:static;display:flex;min-height:44px;width:44px;height:44px;padding:6px;justify-content:center;border-radius:50%;box-shadow:none}.launcher-label{display:none}';
-      if (courseHeader) {
-        // Keep the accessible name at every width. A full label fits beside
-        // the course links on wider screens.
-        local.textContent += `
-          :host{display:block;flex:none}
-          .launcher-label{display:grid}
-          .launcher-label>span{display:none}
-          @media(max-width:939px){.launcher-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
-          @media(min-width:940px){.launcher{width:auto;gap:6px;padding:6px 12px;border-radius:24px}}
-        `;
-        if (courseSlot.matches('.geometry-home')) {
-          local.textContent += ':host{margin-left:auto}@media(min-width:761px){:host{order:1;margin-left:0}}';
-        }
-      }
       shadow.append(local);
-      const gradeNav = courseSlot.querySelector(':scope.geometry-home > nav');
-      courseSlot.insertBefore(host, gradeNav);
+      courseSlot.append(host);
     } else document.body.append(host);
 
     function addMessage(text, visitor) {
@@ -1004,10 +984,19 @@
     }
     if (path.endsWith('/textbook/')) {
       add(document.querySelector('nav.course-nav'), '');
+      // The extra return row must leave room for the full figure on a phone.
+      if (track === 's') {
+        document.head.append(element('style', `
+          @media (max-width:430px) {
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-lesson-header { margin-block:2px }
+          }
+          @media (max-width:360px) {
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-condition { line-height:1.28; margin-bottom:5px }
+            #mx-site-return ~ #textbook-app.textbook-reading .textbook-goal { line-height:1.28; margin-block:5px }
+          }`));
+      }
     } else if (track === 'p') {
-      const topics = document.querySelector('.hero #all-topics');
-      if (topics) add(topics.closest('nav'), '');
-      else add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
+      add(document.querySelector('.hero a[href="#course"]'), 'button', 'afterend');
     } else {
       const app = document.getElementById('app');
       if (!app) return;
@@ -1030,11 +1019,11 @@
     const direct = document.querySelector('[data-oge-book-entry]:not([hidden])') &&
       ['/trainers/oge-task9-equations.html','/trainers/oge-basics/multiplication-division/quotient-estimate.html'].includes(root.location.pathname);
     if (!geometry && !direct && !lesson) return;
-    // Printed geometry links now lead to a lesson with the book at the end.
-    // Keep its navigator at the start, in the row containing the lesson links.
-    const row = geometry
-      ? document.querySelector('.atlas-strip, .app > .head > div:has(> a.back[data-lesson])')
-      : document.querySelector('nav.oge-wayfinding:not([hidden])');
+    // The exam and edition links now follow the exercise. Keep the small
+    // launcher in the lesson controls so it never covers a choice or diagram.
+    const controls = geometry?.closest('.exam-links') &&
+      document.querySelector('.atlas-strip, .app > .head > div:last-child');
+    const row = controls || geometry || document.querySelector('nav.oge-wayfinding:not([hidden])');
     if (!row) return;
     const narrow = root.matchMedia('(max-width:600px)');
     const styles = element('style', `
@@ -1043,8 +1032,7 @@
       @media(max-width:350px){
         #maxexam-public-assistant[data-oge-inline] + nav.oge-wayfinding:has(>a:nth-of-type(3)) > a:not([href="/"]){font-size:14px!important;line-height:1.04!important}
       }
-      #maxexam-public-assistant[data-oge-inline="geometry"]{display:flex;flex:0 0 44px;align-items:center}
-      .atlas-strip:has(>#maxexam-public-assistant[data-oge-inline="geometry"]){padding-right:4px}
+      #oge-book-step+.bk-course .bk-return:has(>#maxexam-public-assistant[data-oge-inline]) a{width:auto}
     `);
     const update = () => {
       if (!narrow.matches && !host.hasAttribute('data-oge-inline')) return;

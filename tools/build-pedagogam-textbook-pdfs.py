@@ -387,7 +387,7 @@ def page_html(packs):
                      f'<details class="books"><summary>Учебники: {len(p["books"])}</summary><ul>'+''.join(f'<li>{esc(b)}</li>' for b in p['books'])+'</ul></details>'
                      f'<div class="numbering-reference" hidden></div>{links}<details><summary>Темы учебника и оценивание</summary>'
                      f'<p>{esc(p["scope_note"])}</p><p>Выберите учебник в фильтре: над работами появятся подтверждённые темы и разделы именно этого издания.</p>'
-                     f'<p>Самостоятельная: {counts["sr"][0]} задания, {counts["sr"][1]} баллов, {timing}{p["sr_minutes"]} минут. '
+                     f'<p>Самостоятельная: {counts["sr"][0]} {"задания" if counts["sr"][0] == 4 else "заданий"}, {counts["sr"][1]} баллов, {timing}{p["sr_minutes"]} минут. '
                      f'{test_info} '
                      'Четыре варианта одинаковы по структуре и баллам. '
                      'Критерии есть в файлах с ответами. Время и шкалу отметок можно изменить.</p>'

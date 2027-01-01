@@ -6,14 +6,19 @@
   const query = new URLSearchParams(location.search);
   const file = location.protocol === 'file:';
   const base = file ? document.querySelector('link[rel="canonical"]')?.href : location.href;
-  if (!base || window.self !== window.top) return;
+  const mode = query.get('mode');
+  const presentation = mode === 'projector';
+  const projector = presentation || query.get('projector') === '1';
+  const explicit = projector || mode === 'class' ||
+    ['wl', 'class', 'student', 'clean', 'embed'].some(key => query.get(key) === '1');
+  if (!base || (!explicit && window.self !== window.top)) return;
   const path = new URL(base).pathname;
-  const explicit = query.get('wl') === '1' || query.get('mode') === 'class';
-  const projector = query.get('projector') === '1';
+  const courseCard = path === '/pedagogam/task.html';
+  const sharedRoute = path === '/exam-lab/tutor.html' && new URLSearchParams(location.hash.slice(1)).has('route');
   const isTeacher = path.startsWith('/pedagogam/');
   const noHints = query.get('hints') === '0';
   const qrSource = new URL('qr.js', document.currentScript?.src || new URL('/learning/classroom.js',base)).href;
-  let active = explicit;
+  let active = explicit || sharedRoute || (courseCard && !!location.search && mode !== 'teacher');
   // Preserve a same-tab lesson through redirects, never on a fresh visit from
   // search or in the teacher's own window. Direct links also work without storage.
   try {
@@ -28,6 +33,16 @@
     root.dataset.viewMode = 'class';
     root.dataset.hints = noHints ? 'off' : 'on';
     if (projector) root.dataset.projector = 'on';
+    if (presentation) root.dataset.presentation = 'on';
+    if (/^\/(?:docs\/)?exam-lab\//.test(path)) {
+      root.dataset.lessonLab = 'on';
+      // A projector must neither reveal old drafts nor update personal records.
+      // Class work can resume in the same tab, isolated from the regular course.
+      window.MathExamLessonStorage = {
+        getItem(key) { return projector ? null : sessionStorage.getItem('class.' + key); },
+        setItem(key, value) { if (!projector) sessionStorage.setItem('class.' + key, value); }
+      };
+    }
   }
 
   const checks = ['/trainers/oge-basics/negative-add-subtract.html', '/ege-profil/trainers/part2-recon.html'];
@@ -39,16 +54,29 @@
       source.hash = location.hash;
     }
     const url = new URL(source.pathname, base);
-    url.searchParams.set('wl','1');
+    if (presentation) url.searchParams.set('mode','class');
+    else url.searchParams.set('wl','1');
+    if (courseCard && /^[a-zA-Z0-9_-]{1,80}$/.test(source.searchParams.get('id') || '')) {
+      url.searchParams.set('id', source.searchParams.get('id'));
+      return url;
+    }
     for (const key of settings) {
       const value = source.searchParams.get(key);
       if (value && /^[a-zA-Z0-9._,-]{1,64}$/.test(value)) url.searchParams.set(key, value);
+    }
+    if (source.pathname.startsWith('/exam-lab/')) {
+      for (const key of ['method','phase','view','version']) {
+        const value = source.searchParams.get(key);
+        if (value && /^[a-z0-9-]{1,40}$/i.test(value)) url.searchParams.set(key,value);
+      }
+      if (source.pathname === '/exam-lab/tutor.html' && /^#v=1&route=[a-z0-9%,-]{1,400}$/i.test(source.hash)) url.hash = source.hash;
     }
     if (source.pathname.startsWith('/trainers/vilenkin6-percent/') && source.searchParams.get('lesson') === 'chocolate') {
       url.searchParams.set('lesson', 'chocolate');
       if (source.searchParams.get('all') === '1') url.searchParams.set('all', '1');
     }
     if (source.searchParams.get('mode') === 'week-check') url.searchParams.set('mode','week-check');
+    if (source.pathname.startsWith('/exam-lab/') && /^#[a-zA-Z0-9-]{1,70}$/.test(source.hash)) url.hash = source.hash;
     if (/^#(?:step-(?:10|[1-9])|number-\d{1,2}|fipi\/2027\/\d{1,2}|exam|calm|course-catalog|[a-z-]+(?:\/[a-z-]+)?)$/.test(source.hash)) url.hash = source.hash;
     return url;
   }
@@ -153,7 +181,9 @@
       /^\/ege-profil\/(?:index\.html|(?:start|part-two|azbuka-metodov)\/(?:index\.html)?|trainers\/(?:part2-recon|contrast-pairs|parameters-visual-start|geometry-bridges|expert-eye)\.html)?$/.test(u.pathname) ||
       /^\/likbez\/(?:index\.html|oge\.html|rentgen-scheta\.html)?$/.test(u.pathname) ||
       /^\/trainers\/oge-1-5-trainers\/(?:practice-1-5-[a-z0-9-]+|percent-table-trainer)\.html$/.test(u.pathname) ||
-      /^\/exam-lab\/(?:first-move|profile1[347]|methods\/(?:parameters|sign-changes|remainders|profile-diagnosis))\.html$/.test(u.pathname) ||
+      /^\/exam-lab\/(?:methods\/)?(?:[a-z0-9-]+\.html)?$/.test(u.pathname) ||
+      u.pathname === '/school-discovery/grid-area.html' ||
+      u.pathname === '/docs/exam-lab/profile16-repayment-plans.html' ||
       /^\/trainers\/(?:delenie-ugolkom|umnozhenie-stolbikom|obyknovennye-drobi|otricatelnye-chisla|tablica-umnozheniya)-trainer\.html$/.test(u.pathname) ||
       checks.includes(u.pathname)
     );
@@ -173,9 +203,10 @@
     a.toggleAttribute('data-class-out', !allowed);
     if (!allowed || file) return;
     u.searchParams.delete('c');
+    if (!u.searchParams.has('mode') && (mode === 'class' || presentation)) u.searchParams.set('mode', mode);
     u.searchParams.set('wl','1');
     if (noHints) u.searchParams.set('hints','0');
-    if (projector) u.searchParams.set('projector','1');
+    if (projector && u.searchParams.get('mode') !== 'projector') u.searchParams.set('projector','1');
     if (u.href !== a.href) a.href = u.href;
   }
   function mount() {
@@ -208,8 +239,31 @@
     const title = document.createElement('span');
     title.textContent = document.title.split(/ [|·—] /)[0];
     strip.append(title);
-    document.body.prepend(strip);
-    if (projector) {
+    if (!projector && !courseCard && path !== '/pedagogam/class.html') {
+      const answer = () => Array.from(document.querySelectorAll(
+        'main textarea:not([readonly]),main input:not([type=hidden],[readonly]),main select'
+      )).find(field => !field.disabled && field.getClientRects().length);
+      if (answer()) {
+        const jump = document.createElement('button');
+        jump.type = 'button';
+        jump.textContent = 'К заданию';
+        jump.onclick = () => answer()?.focus();
+        strip.append(jump);
+      }
+    }
+    if (!courseCard && path !== '/pedagogam/class.html') document.body.prepend(strip);
+    if (presentation) {
+      if (courseCard && !window.MathExamProjection) return;
+      const lessonUrl = () => {
+        const url = shareUrl();
+        if (noHints) url.searchParams.set('hints','0');
+        return url.href;
+      };
+      const script = document.createElement('script');
+      script.src = new URL('projector.js',qrSource).href;
+      script.onload = () => window.MathExamProjector.mount(lessonUrl,draw);
+      document.head.append(script);
+    } else if (projector) {
       const code = document.createElement('details');
       code.className = 'mx-projection';
       code.setAttribute('data-nosnippet','');

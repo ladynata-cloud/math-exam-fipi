@@ -158,7 +158,7 @@ function condition(t){const [a,b,c,m]=t.n,s=t.u+t.v;
 const storage='mathexam.profile17.chords.v1';
 const blank=()=>({moves:0,tries:0,hints:0,key:false,usedHint:false,initialMove:null,first:'',last:'',proof:'',oral:false,numbers:[],solved:false,lastCheck:'',replays:0,construction:null,own:'',grade:'',outcome:''});
 function readSaved(){
- try{return JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{return {}}
+ try{return JSON.parse((window.MathExamLessonStorage || localStorage).getItem(storage)||'{}')||{}}catch{return {}}
 }
 let saved=readSaved();
 let task,s,tool,sel=[],coords;let arcAnim=0;
@@ -169,7 +169,7 @@ function persist(){
  if(prior?.key)s.key=true;
  if(prior?.usedHint)s.usedHint=true;
  saved={...saved,...latest,[task.id]:s};
- try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
+ try{(window.MathExamLessonStorage || localStorage).setItem(storage,JSON.stringify(saved))}catch{}
 }
 function syncCurrent(){
  const latest=readSaved()[task.id];
@@ -263,7 +263,7 @@ function saveTransfer(patch){
  const latest=readSaved();
  Object.assign(transfer,latest.angleTransfer,patch);
  saved={...saved,...latest,angleTransfer:transfer};
- try{localStorage.setItem(storage,JSON.stringify(saved))}catch{}
+ try{(window.MathExamLessonStorage || localStorage).setItem(storage,JSON.stringify(saved))}catch{}
 }
 function transferSummary(){
  by('transferResult').textContent=transfer.result;
@@ -309,4 +309,14 @@ by('transferCheck').onclick=()=>{
 renderAngle();transferSummary();
 window.addEventListener('hashchange',()=>{arcAnim++;load()});load();
 window.mxLabReview?.(saved.transfer?.checkedAt);
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return hints()[0]; },
+    get solution() { return (task.reverse ? task.n[3]+task.n[2]+' = '+(task.u+task.v)+' − '+task.u+' = '+task.v
+     : task.n[3]+task.n[0]+' = '+task.u+' + '+task.v+' = '+(task.u+task.v))
+    + '. По теореме косинусов '+task.n[1]+task.n[2]+'² = '+task.u+'² + '+task.v+'² + '+task.u+' · '+task.v
+    + ', откуда '+task.n[1]+task.n[2]+' = '+Math.sqrt(task.u**2+task.v**2+task.u*task.v)+'.'; }
+  };
+}
 </script></body></html>

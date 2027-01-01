@@ -1,4 +1,5 @@
 'use strict';
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {readFileSync} = require('node:fs');
@@ -25,7 +26,7 @@ const published = {
 for (const task of [15, 23]) {
   const file = entries[task];
   test(file + ': only a complete school revision can restore the preceding page', () => {
-    const raw = read(file);
+    const raw = Buffer.from(restoreSeoDescription(file, read(file).toString('utf8')));
     const current = raw.toString('utf8');
     const prior = restoreBookSchool(file, current);
     const nativeHash = source => hash(restoreVideoModels(file, source));

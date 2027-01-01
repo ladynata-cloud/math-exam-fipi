@@ -3,6 +3,9 @@ name: Cabinet school course navigation
 on:
   pull_request:
     paths:
+      - 'learning/site-return.js'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
       - 'learning/app.js'
       - 'learning/index.html'
       - 'learning/route.js'

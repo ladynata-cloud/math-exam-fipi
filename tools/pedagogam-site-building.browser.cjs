@@ -48,6 +48,7 @@ async function verifyTeacherSiteBuilding(browser,artifactDir){
     check(external.length===0,'No external requests in course');
     check(errors.length===0,'No page errors: '+errors.join(','));
     await page.goto(origin+'/pedagogam/');
+    await page.locator('#library-creator > summary').click();
     const entry=page.locator('a[href="'+route+'"]').first();check(await entry.isVisible(),'Visible teacher entry');
     await entry.click();await page.waitForURL(origin+route);check(await page.locator('h1').isVisible(),'Entry opens course');
     const offline=await browser.newContext({offline:true});

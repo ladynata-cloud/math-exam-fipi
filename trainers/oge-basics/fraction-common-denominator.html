@@ -44,6 +44,21 @@ button,input{font:inherit}button{touch-action:manipulation}a{color:inherit}[hidd
 <script defer src="/assets/oge-fractions-return.js?v=20261118-drafts"></script>
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<style>
+  /* The strip lesson moves the course navigation below the task. Its launcher
+     can then sit beside the book row instead of the original navigation. */
+  @media (max-width:600px){
+    .fs-show-entry #maxexam-public-assistant[data-oge-inline="bar"] + [data-oge-reader-path]{padding-inline-end:48px}
+  }
+</style>
+<noscript><style>
+  .topbar,.hero-art,.hero-copy .actions,.route-grid,.dashboard,.footer-note{display:none}
+  .hero{display:block;max-width:760px;margin:auto}
+  .hero-copy{overflow-wrap:anywhere}
+  .hero-copy .link{display:block;padding:10px 0}
+  .hero-copy summary{cursor:pointer;font-weight:700;padding:10px 0}
+  .hero-copy math{font-size:1.25em;margin:14px 0}
+</style></noscript>
 
 </head>
 <body>
@@ -52,7 +67,29 @@ button,input{font:inherit}button{touch-action:manipulation}a{color:inherit}[hidd
 <header class="topbar"><div class="topbar-in"><a class="brand" id="mapBack"><span class="mark">∑</span><span class="brand-copy"><b>MathExam</b><span>математический ликбез</span></span></a><div class="nav-scroll"><nav class="nav"><button data-route="home">Старт</button><button data-route="learn">Разобраться</button><button data-route="practice">Практика</button><button data-route="check">Проверка</button></nav></div></div></header>
 <main class="wrap">
 <section class="view" id="view-home">
-  <div class="hero"><div class="card hero-copy"><span class="eyebrow" id="topicEyebrow"></span><h1 id="pageTitle"></h1><p class="lead" id="pageLead"></p><div class="actions"><button class="btn primary" data-route="learn">Начать с объяснения</button><button class="btn secondary" data-route="check">Сразу проверить себя</button></div></div><div class="card hero-art"><div class="big-symbol"><span id="heroSymbol"></span><small id="heroSmall"></small></div></div></div>
+  <div class="hero">
+    <div class="card hero-copy">
+      <span class="eyebrow" id="topicEyebrow">Дроби · один навык</span>
+      <h1 id="pageTitle">Дроби: общий знаменатель, сложение и вычитание</h1>
+      <p class="lead" id="pageLead">Приведите дроби к общему знаменателю, сложите или вычтите их и сократите ответ.</p>
+      <div class="actions"><button class="btn primary" data-route="learn">Начать с объяснения</button><button class="btn secondary" data-route="check">Сразу проверить себя</button></div>
+      <noscript>
+        <p>Длина первой ленты — половина метра, второй — пятая часть метра. Разделите метр на 10 равных частей. Первая лента займёт пять таких частей, а вторая — две. Вместе получится семь десятых метра.</p>
+        <p><math><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><mo>=</mo><mfrac><mn>5</mn><mn>10</mn></mfrac><mo>+</mo><mfrac><mn>2</mn><mn>10</mn></mfrac><mo>=</mo><mfrac><mn>7</mn><mn>10</mn></mfrac></math></p>
+        <p>На сколько сантиметров первая лента длиннее второй?</p>
+        <details>
+          <summary>Проверить разность</summary>
+          <p>Из пяти десятых вычтите две десятых. Размер доли тот же, поэтому знаменатель остаётся равным 10. Разность равна трём десятым метра, или 30 см.</p>
+        </details>
+        <p class="lead">Для автоматической проверки ответов включите JavaScript.</p>
+      </noscript>
+      <nav aria-label="Ещё о дробях" style="margin-top:16px">
+        <p><a class="link" href="/topics/obyknovennye-drobi/">Правило и разобранные примеры</a></p>
+        <p><a class="link" href="/route/fractions/">Проверить сложение дробей на полосках</a></p>
+      </nav>
+    </div>
+    <div class="card hero-art"><div class="big-symbol"><span id="heroSymbol"></span><small id="heroSmall"></small></div></div>
+  </div>
   <div class="route-grid"><button class="route learn" data-route="learn"><span class="route-icon">🧭</span><h3>Разобраться</h3><p>Короткие шаги, один пример вместе и первая самостоятельная попытка.</p><div class="route-meta"><span id="routeLearnMeta"></span><span>→</span></div></button><button class="route practice" data-route="practice"><span class="route-icon">✍️</span><h3>Потренироваться</h3><p>Новые примеры, две мягкие подсказки и честный зачёт самостоятельных решений.</p><div class="route-meta"><span id="routePracticeMeta"></span><span>→</span></div></button><button class="route check" data-route="check"><span class="route-icon">🎯</span><h3>Проверить себя</h3><p>Пять коротких заданий без подсказок и понятная рекомендация по результату.</p><div class="route-meta"><span id="routeCheckMeta"></span><span>→</span></div></button></div>
   <div class="card dashboard"><div class="dash-main"><div class="ring" id="homeRing"><div class="ring-in"><b id="homePct">—</b><span>последний зачёт</span></div></div><div class="dash-copy"><h3>Ваш маршрут</h3><p id="homeRec"></p></div></div><div class="stats"><div class="stat"><b id="statLearn">0/0</b><span>шагов обучения</span></div><div class="stat"><b id="statIndependent">0</b><span>самостоятельно</span></div><div class="stat"><b id="statBest">—</b><span>лучший зачёт</span></div></div></div>
 </section>

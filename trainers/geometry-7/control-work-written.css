@@ -358,10 +358,15 @@ body[data-control-room] .trainer-links {
 }
 
 @media (max-width: 410px) {
+  .written-mode-active .banner .shell,
+  .written-mode-active .toolbar {
+    padding-block: 5px;
+  }
+
   .mode:has(#written-mode:not([hidden])) {
     display: grid;
     width: 100%;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 
   .mode:has(#written-mode:not([hidden])) button {

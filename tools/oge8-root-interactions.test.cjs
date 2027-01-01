@@ -1,4 +1,5 @@
 'use strict';
+const {restoreSeoDescription} = require('./oge-seo-preservation.cjs');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -112,7 +113,7 @@ test('acceptance normalization restores the immutable PR485 page byte for byte',
   const expected=require('./fixtures/oge-litres-native-edits.json')[file];
   const previous=restoreLitresEdits(file,source);
   const digest=text=>crypto.createHash('sha256').update(text).digest('hex');
-  assert.equal(digest(source), expected.afterSha256);
+  assert.equal(digest(restoreSeoDescription(file,source)), expected.afterSha256);
   assert.equal(digest(previous), expected.beforeSha256);
   assert.notEqual(source, previous);
   assert.equal(restoreLitresEdits(file,source+'!'),source+'!');

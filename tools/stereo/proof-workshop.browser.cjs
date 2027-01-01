@@ -5,6 +5,17 @@ const root=path.resolve(__dirname,'../..'),course=require(root+'/stereo-course/d
 const output=process.env.STEREO_ARTIFACTS;
 const base='http://localhost/stereo-course/';
 const formula={cylinder:'20*pi',cone:'60*pi',sphere:'64*pi','prism-volume':'12*pi','sphere-volume':'32*pi/3'};
+async function checkNavigator(page,lesson){
+ const host=page.locator('#maxexam-public-assistant');
+ assert.equal(await host.count(),1,'one online course navigator');
+ const control=await host.evaluate(el=>{
+  const button=el.shadowRoot.querySelector('.launcher'),box=button.getBoundingClientRect(),header=el.closest('.topbar').getBoundingClientRect();
+  return {position:getComputedStyle(button).position,inline:box.top>=header.top&&box.bottom<=header.bottom,
+   accessible:box.width>=44&&box.height>=44&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)===el,
+   book:el.hasAttribute('data-oge-inline')};
+ });
+ assert.deepEqual(control,{position:lesson?'static':'fixed',inline:lesson,accessible:true,book:false},'mobile map and lesson share a tappable navigator');
+}
 async function checkScene(page,key){
  const result=await page.evaluate(()=>{
   const labels=[...document.querySelectorAll('#app svg .am-label')].map(e=>({text:e.textContent,b:e.getBoundingClientRect().toJSON()}));
@@ -36,11 +47,11 @@ async function checkScene(page,key){
   });
   if(output)fs.mkdirSync(output,{recursive:true});
   await page.goto(base);
-  const launcher=page.locator('#maxexam-public-assistant');
-  if(await launcher.count())assert(await launcher.evaluate(e=>!!e.closest('.topbar')),'mobile navigator in header');
+  await checkNavigator(page,false);
   for(const {id} of course.units){
    await page.evaluate(id=>document.querySelector('[data-unit="'+id+'"]').click(),id);
    await page.locator('[data-investigation-model] svg').waitFor();
+   if(id===course.units[0].id)await checkNavigator(page,true);
    await checkScene(page,id+'/predict');
    if(output&&['sphere','cylinder'].includes(id))await page.screenshot({path:path.join(output,id+'-predict.png'),fullPage:true});
    await page.evaluate(()=>document.querySelector('[data-stage="2"]').click());
@@ -55,6 +66,7 @@ async function checkScene(page,key){
    }
    await page.evaluate(()=>document.querySelector('[data-action="home"]').click());
   }
+  await checkNavigator(page,false);
   for(const [id,input] of Object.entries(formula)){
    const actual=await page.evaluate(({id,input})=>{
     const u=STEREO_COURSE.units.find(u=>u.id===id),answer=StereoTasks.make(u.task,0,2,id).a;

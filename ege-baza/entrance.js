@@ -51,6 +51,7 @@
   function destination(row) {
     const {id,pos} = row;
     if (drillRoute(id)) return '#' + id;
+    if (row.legacy && id.startsWith('v1.')) return row.href;
     if (/^path-[a-z0-9-]+$/.test(id)) return 'path/index.html#lesson=' + id.slice(5);
     if (id.startsWith('discovery-')) return 'discovery/' + pos + '/?resume=1';
     if (id.startsWith('diag_')) return 'diagnostics/?resume=1&focus=' + encodeURIComponent(id);
@@ -65,19 +66,31 @@
     if (!tried.length) return '';
     return '<section class="base-history"><h2>Последние результаты по темам</h2><p>Здесь видны отдельные попытки. Один верный ответ ещё не означает, что освоен весь номер.</p><ul>' +
       tried.map(row => '<li><a href="' + esc(destination(row)) + '">№' + row.pos + ' · ' +
-        esc(row.title || 'Открыть задание') + '</a><span>' + status[row.status] + '</span></li>').join('') + '</ul></section>';
+        esc(row.title || 'Открыть задание') + '</a><span>' + status[row.status] +
+        (row.legacy && row.review && row.status === 'solved_independent' ? ' · стоит повторить' : '') +
+        '</span></li>').join('') + '</ul></section>';
   }
   function hero(rows, j) {
     const intro = source.querySelector('.exam-copy').cloneNode(true);
-    const last = rows.find(r => r.lastAttemptAt);
+    const last = rows.find(r => r.lastAttemptAt) || rows.find(r => r.legacy && r.id.startsWith('v1.'));
     const next = j.recommendation;
     const saved = j.lines.some(line => line.items.some(i => i.independent || i.status === 'completed' || i.resume || i.status === 'guided'));
+    const links = window.EgeProgress?.legacyDrafts() || [];
     if (last || saved) {
+      const href = last ? destination(last) : '#today';
+      // An unfinished diagnostic opens at the saved question, not a stale
+      // report from the previous run of the same diagnostic.
+      if (!links.some(link => href.startsWith(link.href+'&focus='))) {
+        links.unshift({href, title:last?.title || (last ? '№' + last.pos : next.title)});
+      }
+    }
+    const actions = intro.querySelector('.exam-actions');
+    for (const link of links.reverse()) {
       const a = document.createElement('a');
       a.className = 'resume-course';
-      a.href = last ? destination(last) : '#today';
-      a.textContent = 'Продолжить · ' + (last?.title || (last ? '№' + last.pos : next.title));
-      intro.querySelector('.exam-actions').after(a);
+      a.href = link.href;
+      a.textContent = 'Продолжить · ' + link.title;
+      actions.after(a);
     }
     return intro.outerHTML;
   }
@@ -91,7 +104,8 @@
   function details(pos, rows) {
     const attempts = rows.filter(row => row.pos === pos);
     const total = type => attempts.filter(r => r.status === type).length;
-    const review = total('needs_review') + total('solved_with_hint');
+    const review = attempts.filter(row => row.status === 'needs_review' || row.status === 'solved_with_hint' ||
+      (row.legacy && row.review)).length;
     return '<div class="topic-summary" data-review="'+review+'">' +
       '<span>'+([2,7,18].includes(pos)?'Соответствие':pos===8?'Выбор утверждений':'Краткий ответ')+'</span>'+
       (formulas.includes(pos)?'<button type="button" data-kim="'+pos+'">Формулы КИМ</button>':'')+
@@ -110,6 +124,7 @@
     if (window.EgeClassroom.active) {
       for(const a of modal.querySelectorAll('a')) {
         const url = new URL(a.href);
+        if (url.pathname === '/ege-baza/path/index.html') url.pathname = '/ege-baza/path/';
         if(url.searchParams.has('mode'))url.searchParams.set('set',url.searchParams.get('mode'));
         url.searchParams.set('mode','class');
         a.href=url.href;
@@ -166,5 +181,5 @@
       document.getElementById('catalogue')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
     }
   });
-  window.BaseEntrance = {extraTopics,drillRoute,hero, tools, details, more, mount, summary, examples:copy('.quick-ideas')};
+  window.BaseEntrance = {extraTopics, drillRoute, hero, tools, details, more, mount, summary, examples:copy('.quick-ideas')};
 })();

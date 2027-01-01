@@ -1,0 +1,106 @@
+name: Four courses — review, independent attempts and print
+on:
+  pull_request:
+    paths:
+      - 'mcko/**'
+      - 'tools/mcko*.cjs'
+      - 'learning/qr.js'
+      - 'geometry-memory/**'
+      - 'tools/geometry-memory/**'
+      - 'geometry-course/data/course.json'
+      - 'ege-baza/drills/**'
+      - 'ege-baza/app.js'
+      - 'ege-baza/entrance.*'
+      - 'ege-baza/progress.js'
+      - 'ege-baza/index.html'
+      - 'ege-baza/classroom.js'
+      - 'tools/ege-baza-drills*'
+      - 'tools/ege-baza-entry*'
+      - 'books/ege/profile-extra.html'
+      - 'ege-profil/exam/2027/bank.js'
+      - 'ege-profil/shared/profile-store.js'
+      - 'tools/ege-books-1028/**'
+      - 'scripts/verify-ege-profil.mjs'
+      - 'scripts/verify-profile-bank.mjs'
+      - '.github/workflows/four-course-review.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'mcko/**'
+      - 'tools/mcko*.cjs'
+      - 'learning/qr.js'
+      - 'geometry-memory/**'
+      - 'tools/geometry-memory/**'
+      - 'geometry-course/data/course.json'
+      - 'ege-baza/drills/**'
+      - 'ege-baza/app.js'
+      - 'ege-baza/entrance.*'
+      - 'ege-baza/progress.js'
+      - 'ege-baza/index.html'
+      - 'ege-baza/classroom.js'
+      - 'tools/ege-baza-drills*'
+      - 'tools/ege-baza-entry*'
+      - 'books/ege/profile-extra.html'
+      - 'ege-profil/exam/2027/bank.js'
+      - 'ege-profil/shared/profile-store.js'
+      - 'tools/ege-books-1028/**'
+      - 'scripts/verify-ege-profil.mjs'
+      - 'scripts/verify-profile-bank.mjs'
+      - '.github/workflows/four-course-review.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.21.0'
+      - name: Browser, DOM and PDF tools
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright@1.62.1 jsdom@26.1.0
+          npx playwright install --with-deps chromium
+          if ! command -v pdftotext; then
+            sudo apt-get update
+            sudo apt-get install -y poppler-utils
+          fi
+          python3 -m venv "$RUNNER_TEMP/course-tests"
+          "$RUNNER_TEMP/course-tests/bin/pip" install playwright==1.62.0
+          echo "CHROMIUM=$(node -p 'require("playwright").chromium.executablePath()')" >> "$GITHUB_ENV"
+      - name: Geometry recall and reproducible course page
+        run: |
+          node tools/geometry-memory/build.mjs --check
+          node tools/geometry-memory/repeat.test.mjs
+          node tools/geometry-memory/spatial-test.cjs
+          node tools/geometry-memory/test.cjs
+      - name: MCKO exercises, printed keys, QR and separate practice
+        env:
+          MCKO_ORIGIN: http://127.0.0.1:8183
+        run: |
+          python3 -m http.server 8183 --bind 127.0.0.1 >"$RUNNER_TEMP/mcko.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 6 --retry-connrefused "$MCKO_ORIGIN/mcko/" >/dev/null
+          for test in tools/mcko*.test.cjs tools/mcko*browser.cjs; do node "$test"; done
+      - name: Basic EGE lesson access, drills, corrections and saved work
+        run: |
+          python3 -m http.server 3777 --bind 127.0.0.1 >"$RUNNER_TEMP/base.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 6 --retry-connrefused http://127.0.0.1:3777/ege-baza/ >/dev/null
+          node tools/ege-baza-entry.test.mjs
+          node tools/ege-baza-entry.browser.cjs
+          node tools/ege-baza-drills.test.mjs
+          node tools/ege-baza-drills.browser.cjs
+      - name: Profile bank, independent answers and book journeys at both widths
+        run: |
+          node scripts/verify-ege-profil.mjs
+          node tools/ege-books-1028/generator.cjs
+          "$RUNNER_TEMP/course-tests/bin/python" tools/ege-books-1028/draft_modes.py
+          "$RUNNER_TEMP/course-tests/bin/python" tools/ege-books-1028/roundtrip.py
+          git diff --check

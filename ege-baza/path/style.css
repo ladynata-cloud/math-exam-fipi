@@ -199,3 +199,11 @@ header.study-head{display:flex;align-items:baseline;justify-content:space-betwee
  .study-desk .task-first-help-actions button,.study-desk .task-first-help-actions a{padding:9px 12px;font-size:1rem}
  .study-desk .task-first-help-actions{gap:8px}
 }
+
+/* For narrow lesson panes at increased text scale, put the course link
+   beneath the site mark instead of squeezing the two links into one row. */
+header {container-type:inline-size}
+@container (max-width:255px) {
+  header .reader-parent {flex-wrap:wrap!important}
+}
+[data-ege-book] a {overflow-wrap:anywhere}

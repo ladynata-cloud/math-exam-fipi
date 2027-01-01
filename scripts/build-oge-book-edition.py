@@ -26,6 +26,10 @@ LITRES_MODULE = ROOT / "tools/oge_litres_edits.py"
 _litres_spec = importlib.util.spec_from_file_location("oge_litres_edits", LITRES_MODULE)
 litres = importlib.util.module_from_spec(_litres_spec)
 _litres_spec.loader.exec_module(litres)
+SEO_MODULE = ROOT / "tools/oge_seo_preservation.py"
+_seo_spec = importlib.util.spec_from_file_location("oge_seo_preservation", SEO_MODULE)
+seo = importlib.util.module_from_spec(_seo_spec)
+_seo_spec.loader.exec_module(seo)
 
 LEGACY_BASE = "139b944a70f2e8ba4d340d152d08807fad03e5da"
 PUBLISHED_V1 = "4a90592077934d9a6d8a617b4afa50938798efb2"
@@ -656,6 +660,25 @@ PUBLIC_DISCOVERY_HOME_SHA = "863d1116f2aecbec352563052a2b60a7a62aa6fe8d484bdd0be
 PUBLIC_TEACHER_HOME_SHA = "91ef840e668dd2fc205c51651e087c7688d5e05f33e87aadca315e2cbb22e8e3"
 
 PUBLIC_MCKO_HOME_SHA = "9e51707c54c4b0f1c8122436b0579232c2ecb9fcdaf558df6c1cd5ecb8ff4933"
+PUBLIC_SEARCH_HOME_SHA = "287e0cb435963db57ae3064507e1c1a446550d752734b4ecf231f648847eb50c"
+
+
+def _undo_home_search(text):
+    # The visible page heading, picker label and stylesheet form one revision.
+    if sha(text.encode()) != PUBLIC_SEARCH_HOME_SHA:
+        return text
+    previous = text.replace("atlas-entrance.css?v=20270101search", "atlas-entrance.css?v=20270101teacher", 1)
+    previous = previous.replace(
+        'aria-labelledby="home-heading">\n      <h1 id="home-heading">Тренажёры по математике</h1>',
+        'aria-labelledby="home-title">', 1)
+    previous = previous.replace(
+        '<p class="picker-kicker">5–11 классы · Бесплатно</p>\n'
+        '          <h2 id="home-title" tabindex="-1">Что сейчас трудно?</h2>',
+        '<p class="picker-kicker">Тренажёры по математике · 5–11 классы · Бесплатно</p>\n'
+        '          <h1 id="home-title" tabindex="-1">Что сейчас трудно?</h1>', 1)
+    if sha(previous.encode()) != PUBLIC_MCKO_HOME_SHA:
+        raise ValueError("Public school journey changed; search did not restore the reviewed home")
+    return previous
 
 
 def _undo_home_mcko(text):
@@ -757,6 +780,7 @@ def _undo_home_proof(text):
 
 
 def _undo_home_lesson(text):
+    text = _undo_home_search(text)
     text = _undo_home_mcko(text)
     text = _undo_home_teacher(text)
     text = _undo_home_discovery(text)
@@ -1032,7 +1056,7 @@ PRE_SCHOOL_GRAPH_WAYFINDING = PERCENT_GRAPH_WAYFINDING + PUBLIC_LESSON_ENTRY
 
 # Online-only teaching changes. Pin the reversal data as well as the exact
 # inputs and outputs, independently of the live files being packaged.
-ONLINE_SCHOOL_SHA256 = "d88117a389fd76914cd0be3b1ce53c621c33338a9a72ff58038665a38c17cf44"
+ONLINE_SCHOOL_SHA256 = "884edf1a7d4430ca1871f7883aec7e4d6488a2d5ce181ebef9ef517ec5c57629"
 ONLINE_SCHOOL_FILE = DATA / "online-school.json"
 online_data = ONLINE_SCHOOL_FILE.read_bytes()
 if sha(online_data) != ONLINE_SCHOOL_SHA256:
@@ -1127,6 +1151,8 @@ def strip_live_practice(source, text):
 
 def restore_online_school(source, text):
     """Undo only the reviewed online edits before older input restorations."""
+    if source in seo.PAGES:
+        text = seo.restore_seo_description(source, text.encode()).decode()
     page = ONLINE_SCHOOL["pages"].get(source)
     if page is None:
         return text
@@ -1487,7 +1513,8 @@ def build(edition=Edition()):
         "sourceFiles": [{"path": p, "sha256": sha(info["raw"]), "dependencies": dependencies[p], **({"canonical": info["canonical"]} if info["canonical"] else {})} for p, info in sorted(files.items())],
         "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())}
                             for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json",
-                                      ONLINE_SCHOOL_FILE, DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE]],
+                                      ONLINE_SCHOOL_FILE, DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE,
+                                      SEO_MODULE, seo.FIXTURE]],
         "files": [{"path": p, "bytes": len(data), "sha256": sha(data)} for p, data in sorted(output.items())],
         "verificationLimit": "Hashes and closure do not establish learner completion; see the separate per-page audit registry."
     }

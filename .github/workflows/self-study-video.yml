@@ -3,6 +3,7 @@ name: Self-study video — local contracts and browser
 on:
   pull_request:
     paths:
+      - 'assets/assistant/widget.css'
       - 'video-worker/**'
       - 'video-lessons/**'
       - 'trainers/dvi/math-18-20*.html'
@@ -10,6 +11,19 @@ on:
       - 'tools/self-study-export.browser.cjs'
       - 'tools/self-study-video-check.mjs'
       - 'tools/course-video-entry.browser.cjs'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'learning/site-return.js'
+      - 'assets/atlas.js'
+      - 'assets/atlas-keys.js'
+      - 'learning/classroom.css'
+      - 'learning/classroom.js'
+      - 'learning/qr.js'
+      - 'learning/catalog.js'
+      - 'learning/grade7-route.css'
+      - 'learning/grade7-route-map.js'
+      - 'geometry-course/assets/legacy-session.css'
+      - 'geometry-course/assets/legacy-session.js'
       - 'tools/grade7-*'
       - 'tools/makarychev7-start.test.cjs'
       - 'school/**'

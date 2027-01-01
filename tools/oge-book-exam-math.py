@@ -7,6 +7,7 @@ Only explicitly reviewed prompt+geometry fixtures may receive a PASS.
 import argparse, datetime, hashlib, json, math, pathlib, re, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
+from oge_seo_preservation import PAGES as SEO_PAGES, restore_seo_description
 from oge_litres_edits import LITRES, restore_litres_edits
 from oge_video_models_book_context import restore_book_school, verified_context
 from oge_worked_steps_book_context import matches_worked_steps_ui
@@ -52,7 +53,9 @@ TRAINER_ENTRY_PREFIXES = {
 # collection links and first tasks at 320, 390 and 1280 px.
 # #1401 also mounts the widget in the constructor header. The three OGE
 # routes still use their original placement. Accept only the served version.
-COLLECTION_WIDGET_SHA = '58b65075d5ebd2fb7c9a923b4bfbe8853acffb5ac909af4f6965368fb76e83d4'
+# #1437 and #1432 changed classroom and geometry navigation. Rechecked
+# collection captions, trainer links and exercises 58, 59, 67 at all three widths.
+COLLECTION_WIDGET_SHA = 'e348b2a87222f27ccf4ce6ed4d969ae4922991bb159ce7c2530ba69951db3666'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -84,14 +87,16 @@ def percent_entry_receipt(record):
     file = PERCENT_ROUTE[1:]
     raw = (ROOT / file).read_bytes()
     live = digest(raw)
+    prior = restore_seo_description(file, raw)
     page = record.get('resources', {}).get(PERCENT_ROUTE, {})
     navigation = record.get('publicWayfinding') or {}
     return (isinstance(page, dict) and page.get('status') == 200 and
             page.get('sha256') == navigation.get('servedHtmlSha256') == live and
             record.get('sha256') == record.get('finalHtmlSha256') == live and
             navigation.get('originalHtmlSha256') == PERCENT_WITHOUT_NAV_SHA and
-            live == LITRES[file]['afterSha256'] and live != PERCENT_REVIEWED_SHA and
-            digest(restore_litres_edits(file, raw)) == PERCENT_REVIEWED_SHA)
+            live == SEO_PAGES[file]['after'] and live != PERCENT_REVIEWED_SHA and
+            digest(prior) == LITRES[file]['afterSha256'] and
+            digest(restore_litres_edits(file, prior)) == PERCENT_REVIEWED_SHA)
 
 
 def without_trainer_entry(record, text):
@@ -112,8 +117,14 @@ def without_trainer_entry(record, text):
         if record['id'] == '58':
             html_sha = digest(raw)
             historical = restore_book_school(file, raw)
+        elif record['id'] == '59':
+            html_sha = SEO_PAGES[file]['after']
+            prior = restore_seo_description(file, raw)
+            if digest(prior) != LITRES[file]['afterSha256']:
+                raise ValueError('Unreviewed quadrilateral lesson')
+            historical = restore_litres_edits(file, prior)
         else:
-            html_sha = LITRES[file]['afterSha256'] if record['id'] == '59' else reviewed_sha
+            html_sha = reviewed_sha
             historical = restore_litres_edits(file, raw)
         page = record['resources'].get(route, {})
         prefix = label + ' ' + labels + ' '
@@ -456,6 +467,10 @@ def collection_context_selftest():
             stale['resources'][route]['sha256'] = reviewed_sha
             assert not accepted(stale, visible)
         stale_widget = copy.deepcopy(record)
+        stale_widget['resources'][widget]['sha256'] = '6243cf114c85b9e191562937acfcd6075b3159ad03eb9cb53ff2935453e16a5c'
+        assert not accepted(stale_widget, visible), 'Reject the widget before the geometry navigation update'
+        stale_widget['resources'][widget]['sha256'] = '58b65075d5ebd2fb7c9a923b4bfbe8853acffb5ac909af4f6965368fb76e83d4'
+        assert not accepted(stale_widget, visible), 'Reject the widget before the classroom update'
         stale_widget['resources'][widget]['sha256'] = '835299938d884e41abd340e6be62727a49f540f9efe05e600ff4526f3311cd26'
         assert not accepted(stale_widget, visible), 'Reject the widget before the teacher constructor'
         stale_widget['resources'][widget]['sha256'] = 'a938d552f5d30b92b58cfae19a7ad3a1dc81492b19af6c7077f0e3c64bc2665d'

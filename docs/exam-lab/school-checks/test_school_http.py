@@ -159,6 +159,7 @@ def test_in_browser(origin, binary):
                     page.go_back(wait_until='domcontentloaded')
                 if file == 'strategies.html':
                     page.locator('a[href="./methods/"]').click()
+                    page.wait_for_load_state('domcontentloaded')
                     check(page.locator('.method').count()==10, 'Ten strategies from the original course')
                     check(page.locator('a[download]').is_visible(), 'Strategy ZIP offered at the hub')
                     all_links.add(page.locator('a[download]').evaluate('(a)=>a.href'))
@@ -171,6 +172,8 @@ def test_in_browser(origin, binary):
                     page.go_back(wait_until='domcontentloaded')
                 back = './index.html?exam=oge' if file == 'oge25.html' else './index.html'
                 page.locator('a[href="'+back+'"]').first.click()
+                # A committed navigation can precede the catalogue markup and its filter setup.
+                page.wait_for_load_state('domcontentloaded')
                 check(page.locator('#routes').is_visible(),'Return to map from '+file)
                 if file == 'oge25.html':
                     check(parse_qs(urlparse(page.url).query)=={'exam':['oge']},'Return with the OGE filter')

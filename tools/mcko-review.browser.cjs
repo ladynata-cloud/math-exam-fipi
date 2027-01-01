@@ -16,6 +16,9 @@ const shots=process.env.MCKO_SHOTS;
     await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
     page.setDefaultTimeout(5000);
     await page.goto(origin+'/mcko/');
+    // Retain the current direct destination after the catalogue update.
+    assert.equal(await page.locator('a[href="/trainers/oge-basics/multiplication-division/multiplication-mixed.html"]').count(),1);
+    assert.equal(await page.locator('a[href="/trainers/multiplication-table/"]').count(),0);
     const {urls,trainers,count}=await page.evaluate(()=>{
       const links=[...document.querySelectorAll('.run')];
       const trainers=new Set();

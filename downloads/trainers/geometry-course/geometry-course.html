@@ -60,8 +60,9 @@ h1,h2,h3{overflow-wrap:anywhere;min-width:0}input[type=file]{max-width:100%;min-
 .home-tools details{border:none;padding:0;margin:0;background:none;color:var(--ink)}
 .home-tools details[open]{flex-basis:100%}
 .home-tools strong{font-weight:800;color:var(--teal)}
-.destination{display:none;padding:22px 0 34px}
-.destination:target{display:block}
+.hero .recall{display:inline-flex;align-items:center;min-height:44px;margin-top:5px;font-weight:600}
+.destination{padding:22px 0 34px}
+.destination:target h2{color:var(--teal)}
 .destination,.filters,.home-tools details{scroll-margin-top:12px}
 .map-entry p{max-width:78ch;margin:0 0 8px}
 .map-entry h2{margin-bottom:7px}
@@ -84,7 +85,6 @@ h1,h2,h3{overflow-wrap:anywhere;min-width:0}input[type=file]{max-width:100%;min-
  .filters button{font-size:15px;min-height:44px;padding:6px 8px}
  .filters input,.filters .row{grid-column:1/-1;min-width:0;width:100%}
 }
-@media print{.destination{display:block}}
 </style></head><body><header class="topbar geometry-home">
  <a class="brand" href="https://mathexam.space/">MathExam <span class="muted">/ Геометрия</span></a>
  <nav aria-label="Ступень обучения"><span aria-current="page">7–9 классы</span><a href="https://mathexam.space/stereo-course/index.html">Стереометрия 10–11</a></nav>
@@ -101,6 +101,7 @@ h1,h2,h3{overflow-wrap:anywhere;min-width:0}input[type=file]{max-width:100%;min-
     <a href="#practice">Задачник Атанасяна и контрольные</a>
     <a href="#classroom">Учителю и классу</a>
    </nav>
+   <a class="recall" data-geometry-memory href="https://mathexam.space/geometry-memory/?track=p">Повторить по памяти</a>
   </div>
   <div class="hero-art"><svg viewBox="0 0 500 340" aria-hidden="true"><defs><pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff25"/></pattern></defs><rect width="500" height="340" fill="url(#dots)"/><path d="M85 270 L420 270 L240 55 Z" fill="#77bd9f25" stroke="#e8f1db" stroke-width="2.5"/><path d="M167.5 162.5L330 162.5" stroke="#f4bc70" stroke-width="2.5" stroke-dasharray="7 7"/><circle cx="240" cy="55" r="11" fill="#f3ba70"/><circle cx="85" cy="270" r="8" fill="#91cdbb"/><circle cx="420" cy="270" r="8" fill="#91cdbb"/><circle cx="167.5" cy="162.5" r="7" fill="#91cdbb"/><circle cx="330" cy="162.5" r="7" fill="#91cdbb"/><g fill="#fff9ea" font-family="system-ui" font-size="20"><text x="62" y="298">A</text><text x="426" y="298">B</text><text x="250" y="42">C</text><text x="139" y="158">M</text><text x="341" y="158">N</text></g><text x="245" y="322" text-anchor="middle" fill="#b8d5d1" font-size="14" font-family="system-ui">Как связаны MN и AB?</text></svg></div>
  </section>
@@ -132,7 +133,7 @@ h1,h2,h3{overflow-wrap:anywhere;min-width:0}input[type=file]{max-width:100%;min-
   <h2>Карта тем</h2>
   <p>В каждом уроке шесть шагов. Исследуй чертёж, объясни наблюдение и собери доказательство. Реши задачу с опорой, затем самостоятельно. В конце запиши доказательство своими словами.</p>
   <p>Через день реши новую задачу без подсказки. Через неделю измени чертёж и объясни решение без карточек.</p>
-  <a href="https://mathexam.space/geometry-course/atlas/segments.html">Начать с основ</a> · <a data-geometry-memory href="https://mathexam.space/geometry-memory/?track=p">Повторить по памяти</a>
+  <a href="https://mathexam.space/geometry-course/atlas/segments.html">Начать с основ</a>
  </section>
  <div class="filters" id="course">
   <button class="on" data-grade="all">Все классы</button><button data-grade="7">7 класс</button><button data-grade="8">8 класс</button><button data-grade="9">9 класс</button>

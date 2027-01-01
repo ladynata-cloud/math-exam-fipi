@@ -1,0 +1,599 @@
+#!/usr/bin/env node
+import { senior, evaluateSenior } from "./senior.mjs";
+
+import { WORKSHEETS_8_9 } from "./templates-8-9.mjs";
+import { evaluateVariant8_9 } from "./evaluators-8-9.mjs";
+import { WORKSHEETS_5_7 } from "./templates-5-7.mjs";
+
+// ===========================================================================
+// ТОЧНАЯ РАЦИОНАЛЬНАЯ И ДЕСЯТИЧНАЯ АРИФМЕТИКА НА BIGINT
+// ===========================================================================
+
+export const ALL_WORKSHEETS = [...WORKSHEETS_5_7, ...WORKSHEETS_8_9, senior];
+function gcd(a, b) {
+  a = a < 0n ? -a : a;
+  b = b < 0n ? -b : b;
+  while (b !== 0n) {
+    const t = a % b;
+    a = b;
+    b = t;
+  }
+  return a;
+}
+
+class Frac {
+  constructor(num, den = 1n) {
+    let n = BigInt(num);
+    let d = BigInt(den);
+    if (d === 0n) throw new Error("Деление на ноль в рациональной дроби");
+    if (d < 0n) {
+      n = -n;
+      d = -d;
+    }
+    const g = gcd(n, d);
+    this.n = n / g;
+    this.d = d / g;
+  }
+  add(o) { return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+  sub(o) { return new Frac(this.n * o.d - o.n * this.d, this.d * o.d); }
+  mul(o) { return new Frac(this.n * o.n, this.d * o.d); }
+  div(o) { return new Frac(this.n * o.d, this.d * o.n); }
+  eq(o)  { return this.n === o.n && this.d === o.d; }
+  lt(o)  { return this.n * o.d < o.n * this.d; }
+  gt(o)  { return this.n * o.d > o.n * this.d; }
+  isInt() { return this.d === 1n; }
+}
+
+function normMinus(str) {
+  return String(str).trim().replace(/[−–—]/g, "-").replace(/\s+/g, " ");
+}
+
+function parseDecimal(raw) {
+  const s = normMinus(raw);
+  if (!/^-?\d+(?:,\d+)?$/.test(s)) {
+    throw new Error(`Некорректная запись десятичной дроби: "${raw}"`);
+  }
+  const hasFakeTrailingZero = s.includes(",") && s.endsWith("0");
+  const neg = s.startsWith("-");
+  const clean = neg ? s.slice(1) : s;
+  const [intStr, fracStr = ""] = clean.split(",");
+  const places = fracStr.length;
+  const absScaled = BigInt(intStr + fracStr);
+  const scaled = neg ? -absScaled : absScaled;
+  const scalePow = 10n ** BigInt(places);
+  return {
+    raw,
+    neg,
+    intPart: BigInt(intStr),
+    fracStr,
+    places,
+    absScaled,
+    scaled,
+    hasFakeTrailingZero,
+    frac: new Frac(scaled, scalePow)
+  };
+}
+
+function formatAsAnswer(frac, answerType) {
+  if (answerType === "integer") {
+    if (!frac.isInt()) throw new Error(`Ожидался целый ответ, получено ${frac.n}/${frac.d}`);
+    return frac.n < 0n ? `−${-frac.n}` : `${frac.n}`;
+  }
+
+  if (answerType === "decimal") {
+    if (frac.isInt()) {
+      throw new Error(`Вырождение десятичного ответа в целое число: ${frac.n}`);
+    }
+    let d = frac.d;
+    let c2 = 0n;
+    let c5 = 0n;
+    while (d % 2n === 0n) { d /= 2n; c2++; }
+    while (d % 5n === 0n) { d /= 5n; c5++; }
+    if (d !== 1n) {
+      throw new Error(`Дробь ${frac.n}/${frac.d} не представима конечной десятичной дробью`);
+    }
+    const places = Number(c2 > c5 ? c2 : c5);
+    const factor = (2n ** (BigInt(places) - c2)) * (5n ** (BigInt(places) - c5));
+    const neg = frac.n < 0n;
+    const absScaled = (neg ? -frac.n : frac.n) * factor;
+    const padded = absScaled.toString().padStart(places + 1, "0");
+    const intPart = padded.slice(0, padded.length - places);
+    const fracPart = padded.slice(padded.length - places);
+    return `${neg ? "−" : ""}${intPart},${fracPart}`;
+  }
+
+  if (answerType === "mixed_fraction") {
+    if (frac.isInt() || frac.n < frac.d) {
+      throw new Error(`Ожидалось смешанное число > 1, получено ${frac.n}/${frac.d}`);
+    }
+    const whole = frac.n / frac.d;
+    const rem = frac.n % frac.d;
+    return `${whole} ${rem}/${frac.d}`;
+  }
+
+  throw new Error(`Неизвестный answerType для рационального форматирования: ${answerType}`);
+}
+
+function extractPromptNumberTokens(promptText) {
+  const norm = normMinus(promptText).replace(/(\d)\s+(\d{3})\b/g, "$1$2");
+  return norm.match(/-?\d+(?:,\d+)?/g) || [];
+}
+
+// ===========================================================================
+// РЕШАТЕЛИ И ДИДАКТИЧЕСКИЕ ПРЕДИКАТЫ ПО ТИПАМ ЗАДАНИЙ
+// ===========================================================================
+
+function evaluateVariant(slot, v) {
+  const preds = {};
+  const operandWarnings = [];
+  let computedAnswer = "";
+
+  const checkDecOperand = (str, label) => {
+    const p = parseDecimal(str);
+    if (p.hasFakeTrailingZero) {
+      operandWarnings.push(`фиктивный ноль на конце десятичного операнда ${label}="${str}"`);
+    }
+    return p;
+  };
+
+  switch (slot.kind) {
+    case "dec_add": {
+      const pa = checkDecOperand(v.a, "a");
+      const pb = checkDecOperand(v.b, "b");
+      const res = pa.frac.add(pb.frac);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.diffDecimalLengths = pa.places !== pb.places && pa.places >= 1 && pb.places >= 1;
+      preds.carryInTenths = Number(pa.fracStr[0] || 0) + Number(pb.fracStr[0] || 0) >= 10;
+      break;
+    }
+
+    case "dec_sub": {
+      const pa = checkDecOperand(v.a, "a");
+      const pb = checkDecOperand(v.b, "b");
+      const res = pa.frac.sub(pb.frac);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      const fracA = pa.frac.sub(new Frac(pa.intPart));
+      const fracB = pb.frac.sub(new Frac(pb.intPart));
+      preds.diffDecimalLengths = pa.places !== pb.places && pa.places >= 1 && pb.places >= 1;
+      preds.borrowFromInteger = fracA.lt(fracB) && pa.intPart > pb.intPart;
+      break;
+    }
+
+    case "dec_mul_leading_zero": {
+      const pa = checkDecOperand(v.a, "a");
+      const pb = checkDecOperand(v.b, "b");
+      const res = pa.frac.mul(pb.frac);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.leadingZeroAfterComma = res.gt(new Frac(0)) && res.lt(new Frac(1, 10));
+      preds.noTrailingZeroCollapse = (pa.absScaled * pb.absScaled) % 10n !== 0n;
+      preds.carryInUnits = Number(pa.absScaled % 10n) * Number(pb.absScaled % 10n) >= 10;
+      break;
+    }
+
+    case "dec_div_int_append_zero": {
+      const pa = checkDecOperand(v.a, "a");
+      const n = BigInt(v.n);
+      if (n <= 1n) operandWarnings.push(`вырожденный делитель n=${v.n}`);
+      const res = pa.frac.div(new Frac(n));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.quotientLessThanOne = pa.frac.lt(new Frac(n));
+      preds.requiresZeroAppend = pa.absScaled % n !== 0n && (pa.absScaled * 10n) % n === 0n;
+      break;
+    }
+
+    case "dec_div_shift_append": {
+      const pa = checkDecOperand(v.a, "a");
+      const pb = checkDecOperand(v.b, "b");
+      const res = pa.frac.div(pb.frac);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.shiftAppendsZero = pb.places > pa.places;
+      preds.nonTableDigits = pa.absScaled % pb.absScaled !== 0n;
+      break;
+    }
+
+    case "dec_order_trap": {
+      const pa = checkDecOperand(v.a, "a");
+      const pb = checkDecOperand(v.b, "b");
+      const pc = checkDecOperand(v.c, "c");
+      const res = pa.frac.sub(pb.frac.mul(pc.frac));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.temptingIntegerDiff = pa.frac.sub(pb.frac).isInt() && pa.frac.gt(pb.frac);
+      preds.borrowInFinalSub =
+        pa.places < pb.places + pc.places && (pb.absScaled * pc.absScaled) % 10n !== 0n;
+      break;
+    }
+
+    case "dec_error_align": {
+      const pa = checkDecOperand(v.a, "a");
+      const pb = checkDecOperand(v.b, "b");
+      const res = pa.frac.add(pb.frac);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      const maxPlaces = Math.max(pa.places, pb.places);
+      const fakeSum = (pa.absScaled + pb.absScaled).toString().padStart(maxPlaces + 1, "0");
+      const expectedFake =
+        fakeSum.slice(0, fakeSum.length - maxPlaces) + "," + fakeSum.slice(fakeSum.length - maxPlaces);
+      preds.fakeMatchesMisalignedSum = expectedFake === v.fake;
+      break;
+    }
+
+    case "nat_order_trap": {
+      const res = new Frac(BigInt(v.a) + BigInt(v.b) * BigInt(v.c));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.roundSumTrap = (v.a + v.b) % 10 === 0 && v.c > 1;
+      break;
+    }
+
+    case "nat_sub_across_zeros": {
+      const res = new Frac(BigInt(v.a) - BigInt(v.b));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.doubleZeroMiddleAndUnitBorrow =
+        String(v.a).includes("00") && (v.a % 10) < (v.b % 10) && v.a > v.b;
+      break;
+    }
+
+    case "nat_div_mid_zero": {
+      const res = new Frac(BigInt(v.a), BigInt(v.b));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.zeroInMiddleOfQuotient =
+        computedAnswer.length === 3 && computedAnswer[1] === "0" && computedAnswer[2] !== "0";
+      break;
+    }
+
+    case "nat_div_ceil_word": {
+      const rem = v.total % v.cap;
+      const ans = Math.ceil(v.total / v.cap);
+      computedAnswer = formatAsAnswer(new Frac(ans), slot.answerType);
+      preds.remainderUnderHalfCapacity = rem > 0 && rem * 2 < v.cap;
+      break;
+    }
+
+    case "int_minus_mixed": {
+      const res = new Frac(v.whole).sub(new Frac(v.mWhole * v.den + v.num, v.den));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.properIrreduciblePart =
+        v.num > 0 && v.num < v.den && gcd(BigInt(v.num), BigInt(v.den)) === 1n;
+      break;
+    }
+
+    case "frac_ray_cells": {
+      const res = new Frac(v.unitCells).mul(new Frac(v.num, v.den));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.nonUnitProperFraction =
+        v.num > 1 &&
+        v.num < v.den &&
+        gcd(BigInt(v.num), BigInt(v.den)) === 1n &&
+        v.unitCells % v.den === 0 &&
+        v.unitCells !== v.den;
+      break;
+    }
+
+    case "frac_order_three": {
+      const mapped = v.items.map(([n, d]) => ({ label: `${n}/${d}`, n, d, f: new Frac(n, d) }));
+      const givenStr = mapped.map(x => x.label).join("; ");
+      const sorted = [...mapped].sort((a, b) => (a.f.lt(b.f) ? -1 : a.f.gt(b.f) ? 1 : 0));
+      const revStr = [...sorted].reverse().map(x => x.label).join("; ");
+      const byDenomStr = [...mapped].sort((a, b) => a.d - b.d).map(x => x.label).join("; ");
+      computedAnswer = sorted.map(x => x.label).join("; ");
+      preds.notAlreadySortedOrReversed = givenStr !== computedAnswer && givenStr !== revStr;
+      preds.digitOrderDeceptive = byDenomStr !== computedAnswer;
+      break;
+    }
+
+    case "frac_add_noncoprime": {
+      const res = new Frac(v.n1, v.d1).add(new Frac(v.n2, v.d2));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.nonCoprimeDenoms =
+        gcd(BigInt(v.d1), BigInt(v.d2)) > 1n && v.d1 % v.d2 !== 0 && v.d2 % v.d1 !== 0;
+      preds.crossesOne = res.gt(new Frac(1)) && res.lt(new Frac(2)) && !res.isInt();
+      break;
+    }
+
+    case "mixed_sub_borrow": {
+      const f1 = new Frac(v.w1 * v.d1 + v.n1, v.d1);
+      const f2 = new Frac(v.w2 * v.d2 + v.n2, v.d2);
+      const res = f1.sub(f2);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.nonCoprimeDenoms =
+        gcd(BigInt(v.d1), BigInt(v.d2)) > 1n && v.d1 % v.d2 !== 0 && v.d2 % v.d1 !== 0;
+      preds.mandatoryBorrow = new Frac(v.n1, v.d1).lt(new Frac(v.n2, v.d2));
+      break;
+    }
+
+    case "frac_whole_from_rem": {
+      const res = new Frac(v.remVal).div(new Frac(v.den - v.num, v.den));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.asymmetricParts = v.num !== v.den - v.num;
+      preds.wrongDivByPrintedFracIsInteger = (v.remVal * v.den) % v.num === 0;
+      break;
+    }
+
+    case "frac_mediant_error": {
+      const res = new Frac(v.n1, v.d1).add(new Frac(v.n2, v.d2));
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.bothSummandsOverHalf = 2 * v.n1 > v.d1 && 2 * v.n2 > v.d2;
+      break;
+    }
+
+    case "pct_part_of_whole": {
+      const res = new Frac(v.pct * v.base, 100);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.nonTrivialPercent = ![10, 20, 25, 50, 75, 100].includes(v.pct);
+      break;
+    }
+
+    case "pct_restore_before_discount": {
+      const res = new Frac(v.newPrice * 100, 100 - v.discountPct);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.wrongAddPctIsInteger = (v.newPrice * (100 + v.discountPct)) % 100 === 0;
+      break;
+    }
+
+    case "pct_growth_rate": {
+      const res = new Frac((v.newPrice - v.oldPrice) * 100, v.oldPrice);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      break;
+    }
+
+    case "pct_two_step_sym": {
+      const res = new Frac(BigInt(v.price) * BigInt(100 + v.pct) * BigInt(100 - v.pct), 10000n);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.strictDropBelowInitial = res.isInt() && res.lt(new Frac(v.price));
+      break;
+    }
+
+    case "pct_two_step_compound": {
+      const res = new Frac((100 + v.p1) * (100 + v.p2) - 10000, 100);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.differsFromNaiveSum = res.isInt() && res.gt(new Frac(v.p1 + v.p2));
+      break;
+    }
+
+    case "eq_subtrahend_neg": {
+      const res = new Frac(v.a - v.b, v.k);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.negativeRootNonUnitCoeff = v.k >= 2 && v.a < v.b && res.isInt();
+      break;
+    }
+
+    case "eq_minus_parens": {
+      const coeff = v.p - v.k * v.m;
+      const res = new Frac(v.r - v.k * v.n, coeff);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.nonUnitCoeff = Math.abs(coeff) >= 2;
+      preds.signErrorGivesIntegerRoot = (v.r + v.k * v.n) % coeff === 0;
+      break;
+    }
+
+    case "eq_both_sides_dec": {
+      const coeff = v.a - v.c;
+      const res = new Frac(v.b + v.d, coeff);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.nonUnitCoeff = Math.abs(coeff) >= 2;
+      preds.nonIntegerFiniteDecimal = !res.isInt();
+      break;
+    }
+
+    case "eq_parens_neg_transfer": {
+      const leftCoeff = v.a - v.c;
+      const res = new Frac(-v.a * v.b - v.c * v.d, leftCoeff);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.negativeLeftCoeff = leftCoeff <= -2;
+      break;
+    }
+
+    case "eq_fractions_rhs": {
+      // (5x + a)/6 − (x − b)/2 = k  =>  2x + a + 3b = 6k
+      const res = new Frac(6 * v.k - v.a - 3 * v.b, 2);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.forgotScaleRhsIsInteger = (v.k - v.a - 3 * v.b) % 2 === 0;
+      preds.forgotSignFlipIsInteger = (6 * v.k - v.a + 3 * v.b) % 2 === 0;
+      break;
+    }
+
+    case "eq_word_transfer": {
+      const denom = v.ratio - 1;
+      const res = new Frac(2 * v.moved, denom);
+      computedAnswer = formatAsAnswer(res, slot.answerType);
+      preds.oneSideForgotAddGivesInteger = v.ratio >= 4 && v.moved % denom === 0;
+      break;
+    }
+
+    case "tg_vertex_map": {
+      const letters1 = v.tri1.split("");
+      const letters2 = v.tri2.split("");
+      const givenEntries = Object.entries(v.given);
+      const sumGiven = givenEntries.reduce((acc, [, val]) => acc + val, 0);
+      const thirdLetter = letters1.find(ch => !(ch in v.given));
+      const angles1 = { ...v.given, [thirdLetter]: 180 - sumGiven };
+      const angles2 = {};
+      letters2.forEach((ch, idx) => {
+        angles2[ch] = angles1[letters1[idx]];
+      });
+      const ans = angles2[v.askMinuend] - angles2[v.askSubtrahend];
+      computedAnswer = formatAsAnswer(new Frac(ans), slot.answerType);
+      const vals = Object.values(angles1);
+      preds.allThreeAnglesDistinct = new Set(vals).size === 3 && vals.every(x => x > 0);
+      // При любой другой паре вершин второго треугольника разность отличается
+      const otherDiffs = [];
+      for (const p of letters2) {
+        for (const q of letters2) {
+          if (p !== q && !(p === v.askMinuend && q === v.askSubtrahend)) {
+            otherDiffs.push(angles2[p] - angles2[q]);
+          }
+        }
+      }
+      preds.permutationChangesAnswer = !otherDiffs.includes(ans);
+      break;
+    }
+
+    case "tg_sas_angle": {
+      const [s1a, s1b] = v.pair1;
+      const [s2a, s2b] = v.pair2;
+      const common1 = [...s1a].find(ch => s2a.includes(ch));
+      const common2 = [...s1b].find(ch => s2b.includes(ch));
+      computedAnswer = `∠${common1} = ∠${common2}`;
+      preds.angleStrictlyBetweenSides = Boolean(common1 && common2);
+      break;
+    }
+
+    case "tg_asa_perimeter": {
+      const ob = v.AB / 2;
+      const od = v.P - ob - v.BD;
+      computedAnswer = formatAsAnswer(new Frac(od), slot.answerType);
+      preds.validTriangleInequality =
+        v.AB % 2 === 0 &&
+        ob + v.BD > od &&
+        ob + od > v.BD &&
+        v.BD + od > ob;
+      preds.distinctTriangleSides = new Set([ob, v.BD, od]).size === 3;
+      break;
+    }
+
+    case "tg_sss_kite": {
+      const ans = 180 - v.alpha - v.gamma;
+      computedAnswer = formatAsAnswer(new Frac(ans), slot.answerType);
+      preds.allThreeAnglesDistinct =
+        ans > 0 && new Set([v.alpha, v.gamma, ans]).size === 3;
+      break;
+    }
+
+    default: {
+      const ext = evaluateSenior(slot, v) ?? evaluateVariant8_9(slot, v, { Frac, gcd, parseDecimal, formatAsAnswer });
+      if (!ext) throw new Error(`Неизвестный тип задания slot.kind="${slot.kind}"`);
+      computedAnswer = ext.computedAnswer;
+      Object.assign(preds, ext.preds);
+      operandWarnings.push(...ext.operandWarnings);
+      break;
+    }
+  }
+
+  if (slot.invariants.includes("answerNotInPrompt")) {
+    const promptNums = extractPromptNumberTokens(v.prompt);
+    const normAns = normMinus(computedAnswer);
+    preds.answerNotInPrompt = !promptNums.includes(normAns);
+  }
+
+  return { computedAnswer, preds, operandWarnings };
+}
+
+// ===========================================================================
+// ЗАПУСК АУДИТА ВСЕХ КОМПЛЕКТОВ
+// ===========================================================================
+
+export function validateAllWorksheets(worksheets = ALL_WORKSHEETS) {
+  const errors = [];
+  const reportRows = [];
+
+  for (const ws of worksheets) {
+    if (!ws.diaryPrompt || ws.diaryPrompt.length < 20) {
+      errors.push(`[${ws.id}] Отсутствует контрольная формулировка для ЭЖД (diaryPrompt).`);
+    }
+
+    if (!ws.slots.length || ws.slots.some((slot, i) => slot.num !== i+1 || !slot.invariants?.length ||
+        !Number.isInteger(slot.points) || slot.points < 1)) errors.push(ws.id + ": пропущено задание, критерий или балл");
+    for (const slot of ws.slots) {
+      const prefix = `[${ws.id} · №${slot.num}]`;
+
+      if (!Array.isArray(slot.variants) || slot.variants.length !== 4) {
+        errors.push(`${prefix} Ожидалось строго 4 варианта, найдено: ${slot.variants?.length ?? 0}`);
+        continue;
+      }
+      if (!slot.teacherTrap) {
+        errors.push(`${prefix} Не заполнено описание ловушки для учителя (teacherTrap).`);
+      }
+
+      const normAnswers = [];
+      const displayAnswers = [];
+
+      slot.variants.forEach((v, idx) => {
+        const vTag = `${prefix} В${idx + 1}`;
+        try {
+          const { computedAnswer, preds, operandWarnings } = evaluateVariant(slot, v);
+
+          for (const w of operandWarnings) {
+            errors.push(`${vTag}: Вырожденный операнд — ${w}`);
+          }
+
+          if (normMinus(computedAnswer) !== normMinus(v.answer)) {
+            errors.push(
+              `${vTag}: Расхождение ключа! В шаблоне "${v.answer}", точный расчёт дал "${computedAnswer}".`
+            );
+          }
+
+          if (slot.answerType === "decimal" && normMinus(v.answer).endsWith("0") && v.answer.includes(",")) {
+            errors.push(`${vTag}: Фиктивный хвостовой ноль в десятичном ответе "${v.answer}".`);
+          }
+
+          for (const inv of slot.invariants) {
+            if (preds[inv] !== true) {
+              errors.push(`${vTag}: Нарушен дидактический инвариант "${inv}" (значение: ${preds[inv]}).`);
+            }
+          }
+
+          normAnswers.push(normMinus(v.answer));
+          displayAnswers.push(v.answer);
+        } catch (err) {
+          errors.push(`${vTag}: Ошибка вычисления — ${err.message}`);
+          displayAnswers.push("ERR");
+        }
+      });
+
+      // Проверка попарного различия всех 4 ответов в одном номере
+      if (new Set(normAnswers).size !== 4) {
+        errors.push(
+          `${prefix} Коллизия ответов между вариантами (нарушена защита от списывания): [${displayAnswers.join(" | ")}]`
+        );
+      }
+
+      reportRows.push({
+        wsId: ws.id,
+        num: slot.num,
+        invariants: slot.invariants.join(", "),
+        answers: displayAnswers
+      });
+    }
+  }
+
+  return { ok: errors.length === 0, errors, reportRows };
+}
+
+// CLI-вывод при прямом запуске
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { ok, errors, reportRows } = validateAllWorksheets();
+
+  console.log("АУДИТ ДИДАКТИЧЕСКИХ ИНВАРИАНТОВ (5–11 КЛАССЫ, 4 ВАРИАНТА)\n");
+  console.log(
+    "Комплект".padEnd(22) +
+    "№".padEnd(4) +
+    "В1".padEnd(16) +
+    "В2".padEnd(16) +
+    "В3".padEnd(16) +
+    "В4".padEnd(16) +
+    "Инварианты"
+  );
+  console.log("-".repeat(120));
+
+  for (const r of reportRows) {
+    console.log(
+      r.wsId.padEnd(22) +
+      String(r.num).padEnd(4) +
+      String(r.answers[0]).padEnd(16) +
+      String(r.answers[1]).padEnd(16) +
+      String(r.answers[2]).padEnd(16) +
+      String(r.answers[3]).padEnd(16) +
+      r.invariants
+    );
+  }
+
+  console.log("-".repeat(120));
+  if (!ok) {
+    console.error(`\nСБОРКА ОСТАНОВЛЕНА: найдено ошибок — ${errors.length}:`);
+    for (const e of errors) console.error("  ✕ " + e);
+    process.exit(1);
+  } else {
+    console.log(
+      `\nПРОВЕРКА ПРОЙДЕНА: ${ALL_WORKSHEETS.length} комплектов, ` +
+      `${reportRows.length} позиций (${reportRows.length * 4} заданий), нарушений инвариантов — 0.`
+    );
+  }
+}

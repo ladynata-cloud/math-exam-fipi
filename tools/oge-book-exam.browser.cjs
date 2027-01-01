@@ -5,6 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),crypto=require('node:crypto');
 const {chromium}=require('playwright');
 const {restorePublicNavigator,snippet:navigatorSnippet}=require('./public-navigator-preservation.cjs');
+const {restoreSeoDescription}=require('./oge-seo-preservation.cjs');
 const {restoreBookSchool}=require('./oge-school-preservation.cjs');
 const {pages:schoolPages}=require('../scripts/oge-book-edition/online-school.json');
 const {restoreTrainerDownload}=require('./trainer-download-preservation.cjs');
@@ -75,6 +76,13 @@ async function captureInitialVisibleText(page,report){
  const raw=fs.readFileSync(file,'utf8');
  const relative=path.relative(ROOT,file).split(path.sep).join('/');
  let beforeNavigator=restorePublicNavigator(file,raw).toString('utf8');
+ const previous=restoreSeoDescription(relative,raw);
+ if(previous!==raw){
+  assert.equal(raw.split(navigatorSnippet).length,2);
+  assert.equal(beforeNavigator,raw.replace(navigatorSnippet,''),'verified live navigator');
+  assert.equal(previous.split(navigatorSnippet).length,2);
+  beforeNavigator=previous.replace(navigatorSnippet,'');
+ }
  if(relative.startsWith('trainers/oge-1-5-trainers/practice-1-5-') && Object.hasOwn(schoolPages,relative)){
   // Prove both whole-page receipts before separating the public reading
   // note. Keep the delivered payload and original visible screen as evidence.

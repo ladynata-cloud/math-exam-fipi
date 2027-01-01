@@ -1,4 +1,6 @@
 *.pdf
+!/pedagogam/ponimanie/*.pdf
+!/pedagogam/materialy/*/4-varianta/*.pdf
 !/books/ponimanie/teacher.pdf
 !/books/ponimanie/pupils.pdf
 !/books/ponimanie/exam/*-pupils.pdf
@@ -73,3 +75,5 @@ artifacts/book-external-review.json
 !/downloads/profile-studio/MathExam-8-Cards.pdf
 !/downloads/profile-studio/MathExam-12-Reasoning.pdf
 !/downloads/profile-studio/MathExam-Beyond.pdf
+
+!/pedagogam/praktikum/*/*.pdf

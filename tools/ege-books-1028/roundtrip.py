@@ -24,9 +24,9 @@ def run(browser, host, width):
         guide=prefix+'.html'
         page.goto(host+'/'+folder+'/')
         for dest in [guide,prefix+'-'+str(lab)+'.html']:
-            expect(page.locator('a[href="'+dest+'"]').first).to_be_visible()
+            expect(page.locator('a[href="'+dest+'"]:visible').first).to_be_visible()
         fits()
-        page.locator('a[href="'+guide+'"]').first.click()
+        page.locator('a[href="'+guide+'"]:visible').first.click()
         expect(page.locator('article')).to_have_count(total)
         rows=json.loads(page.locator('#chapter-questions').text_content())
         page.locator('a[href="#division"]').click()

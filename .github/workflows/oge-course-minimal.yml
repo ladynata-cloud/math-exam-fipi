@@ -2,6 +2,8 @@ name: OGE course minimal interface
 on:
   pull_request:
     paths:
+      - 'assets/assistant/widget.css'
+      - 'assets/atlas-family.js'
       - 'trainers/oge-task*.html'
       - 'trainers/oge13-inequalities-series.html'
       - 'trainers/oge-2027-analogue-1.html'
@@ -14,6 +16,12 @@ on:
       - 'oge/index.html'
       - 'oge/geometry/task-15-external-angle.html'
       - 'tools/oge-*-minimal*'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'learning/site-return.js'
+      - 'assets/atlas.js'
+      - 'assets/atlas-keys.js'
+      - 'assets/oge-wayfinding.js'
       - 'tools/oge18-steps-pan.browser.cjs'
       - 'tools/oge-course-external-review.py'
       - 'tools/oge-course-review.test.py'

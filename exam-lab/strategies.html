@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Мастерская математических стратегий · MathExam</title>
+<meta name="description" content="Исследуйте математическую задачу, запишите первый ход и обоснуйте ответ. Проверьте, сможете ли вы применить тот же приём в новой ситуации через неделю.">
 <style>
 :root{color-scheme:light;--ink:#162b35;--muted:#435b65;--paper:#faf9f5;--green:#175d50;--line:#cbd5d0;--light:#e5f2ea;--gold:#fff2cf;--wine:#773716}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.48 system-ui,sans-serif}main,header{max-width:880px;margin:auto;padding:14px clamp(12px,4vw,40px)}header{display:flex;gap:1em;flex-wrap:wrap;align-items:center;font-size:.9rem}a{color:var(--green)}h1,h2,h3,p{margin:0 0 .55em}h1{font-size:clamp(1.8rem,6vw,3.2rem);line-height:1.06;letter-spacing:-.035em}h2{font-size:clamp(1.35rem,4.5vw,2.1rem);line-height:1.15}h3{font-size:1.12rem}.nav,.row{display:flex;gap:.55em;flex-wrap:wrap;align-items:center}.nav{margin:14px 0}.card,details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(13px,3vw,26px);margin:14px 0}.nav button{background:#fff;color:var(--ink);border-color:var(--line)}.nav button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}button,select,input,textarea{font:inherit}button,select{padding:.47em .73em;border:1px solid var(--green);border-radius:9px}button{background:var(--green);color:#fff;cursor:pointer}button.secondary{background:#fff;color:var(--green)}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #d58100;outline-offset:3px}label{display:block;margin:10px 0 4px}select,input,textarea{max-width:100%;background:#fff;color:var(--ink)}input,textarea{padding:8px 10px;border:1px solid #7f9593;border-radius:7px;width:100%}textarea{min-height:60px;resize:vertical}.answers input{max-width:15em}.visual{background:var(--light);padding:14px;border-radius:12px;margin:12px 0}.visual .quantity{display:block;font-weight:720;letter-spacing:-.03em;font-size:clamp(1.8rem,5.5vw,2.5rem);line-height:1.16;margin:0 0 .3em;overflow-wrap:anywhere}.visual .row{margin:8px 0}.notice{background:var(--gold);color:#543b07;border-radius:8px;padding:8px 12px;margin:10px 0}.notice:empty{display:none}.small{color:var(--muted);font-size:.91em}.chip{border:1px solid #99b1a7;background:white;border-radius:20px;display:inline-block;padding:.12em .62em;overflow-wrap:anywhere}.trail{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:.5em 0}.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:5px;margin:.65em 0}.board button{padding:.42em .15em;background:white;color:var(--green);font-variant-numeric:tabular-nums}.board button[aria-pressed=true]{background:var(--green);color:white}.board button.conflict{outline:2px solid #933d11}.prompt{font-size:1.2em}.answerbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:.65em}summary{font-weight:650;cursor:pointer}.visually{clip-path:inset(50%);width:1px;height:1px;overflow:hidden;position:absolute}#premise{padding-bottom:.3em}#hintmsg,#msg,#boardStatus{white-space:pre-line}.grade{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}.grade select{width:100%;max-width:28em}.frac{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.05;margin:0 .08em}.frac>span:first-child{border-bottom:1.5px solid;padding:0 .15em .06em}.frac>span:last-child{padding:.06em .15em 0}[hidden]{display:none!important}@media print{body{background:white}header,.nav,#stageNav,.controls,#practice,#teacher,h1,#how,#realm{display:none!important}#boardCard{display:block!important}#boardCard p{font-size:14pt}.card{border:0}}
@@ -12,9 +13,11 @@
 
 <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
 <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+<script src="/learning/classroom.js"></script>
+<link rel="stylesheet" href="/learning/classroom.css">
 </head>
 <body>
-<header><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="./methods/">Карта десяти стратегий</a><a href="/trainers/ege-methods.html">Атлас методов ЕГЭ</a></header>
+<header data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="./methods/">Карта десяти стратегий</a><a href="/trainers/ege-methods.html">Атлас методов ЕГЭ</a></header>
 <main>
 <h1>Мастерская математических стратегий</h1>
 <nav class="nav" id="methods" aria-label="Выбор метода"></nav>
@@ -32,12 +35,12 @@
 <div class="row controls"><button id="check">Проверить ответ</button><button class="secondary" id="next" hidden>Следующее занятие</button></div>
 <div id="msg" class="notice" aria-live="polite"></div><p class="small" id="record" aria-live="polite"></p>
 </section>
-<details id="teacher"><summary>Преподавателю · занятие, ключ и оценка</summary>
+<details id="teacher" data-role="teacher-only"><summary>Преподавателю · занятие, ключ и оценка</summary>
 <p id="scenario"></p><p id="proof"></p>
 <div class="grade"><label for="rating">Оценка обоснования преподавателем</label><select id="rating"><option value="">Предстоит оценить</option><option>Есть пример, общего довода пока нет</option><option>Идея верна, один переход требует пояснения</option><option>Довод полный, пример или проверка приведены</option></select></div>
 <p class="small">Для сравнения дайте одному ученику сначала исследование с предметной моделью, другому — то же условие на чистой доске. На новой задаче обоим дайте одинаковое время без помощи. Через неделю запишите первый ход, помощь, числовой результат и качество довода по той же рубрике. Ответы сохраняются в этом браузере, если доступно локальное хранилище.</p>
 </details>
-<details id="boardCard"><summary>Карточка для совместной доски</summary><h3 id="boardTitle"></h3><p id="boardText"></p><p>Мой первый ход __________________________</p><p>Проверка или доказательство __________________________</p><div class="row controls"><button id="copy" class="secondary">Скопировать условие</button><button id="print" class="secondary">Распечатать карточку</button></div><p class="small" aria-live="polite" id="boardStatus"></p></details>
+<details id="boardCard" data-role="teacher-only"><summary>Карточка для совместной доски</summary><h3 id="boardTitle"></h3><p id="boardText"></p><p>Мой первый ход __________________________</p><p>Проверка или доказательство __________________________</p><div class="row controls"><button id="copy" class="secondary">Скопировать условие</button><button id="print" class="secondary">Распечатать карточку</button></div><p class="small" aria-live="polite" id="boardStatus"></p></details>
 </main>
 <script>
 'use strict';
@@ -70,8 +73,8 @@ let phase = Math.max(0, phases.indexOf(params.get('phase') || location.hash.slic
 const dbKey='mathexam.strategy-workshop.v1';
 let db={};
 let storageOK=true;
-try{const saved=JSON.parse(localStorage.getItem(dbKey)||'{}'); if(saved && typeof saved==='object' && !Array.isArray(saved))db=saved;}catch{storageOK=false;}
-function save(){try{localStorage.setItem(dbKey, JSON.stringify(db));}catch{storageOK=false;}}
+try{const saved=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(dbKey)||'{}'); if(saved && typeof saved==='object' && !Array.isArray(saved))db=saved;}catch{storageOK=false;}
+function save(){try{(window.MathExamLessonStorage || localStorage).setItem(dbKey, JSON.stringify(db));}catch{storageOK=false;}}
 let c,t,s;
 function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
 function text(id,value){$(id).textContent=value;}
@@ -189,5 +192,12 @@ $('rating').addEventListener('change',()=>{s.rating=$('rating').value;save();rec
 $('copy').addEventListener('click',async()=>{const str=t.title+'\n'+t.statement+'\n'+question()+'\nМой первый ход:\nОбоснование:';try{await navigator.clipboard.writeText(str);text('boardStatus','Условие скопировано.');}catch{text('boardStatus','Можно выделить условие выше и скопировать его вручную.');}});
 $('print').addEventListener('click',()=>window.print());
 openTask();
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return t.hints[0]; },
+    get solution() { return t.proof; }
+  };
+}
 </script>
 </body></html>

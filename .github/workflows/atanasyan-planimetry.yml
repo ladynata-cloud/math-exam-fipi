@@ -11,6 +11,10 @@ on:
       - 'tools/geometry-textbook/**'
       - 'tools/geometry/check_textbook_preparation.py'
       - 'tools/geometry/build_site.py'
+      - 'assets/assistant/navigator-data.js'
+      - 'assets/assistant/navigator-widget.js'
+      - 'assets/assistant/widget.css'
+      - 'learning/site-return.js'
       - '.github/workflows/atanasyan-planimetry.yml'
 permissions:
   contents: read

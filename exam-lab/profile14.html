@@ -128,10 +128,10 @@ const tasks = [
   ask:'Найдите косинус угла между плоскостью QLM и основанием. Обоснуйте положение сечения, в котором измеряете угол.',value:'Косинус угла',calc:'Пусть LT = x. Из PT² = 13² − x² = 15² − (14 − x)² получаем x = 5. Тогда PT = 12, QT = 20. Косинус равен '+frac(12,20)+' = '+frac(3,5)+'.',foot:'Запишите квадрат расстояния от P до ребра двумя способами через LT и TM. Основание здесь косоугольное.',numeric:'Косинус равен отношению горизонтального катета PT к наклонной QT.'}
 ];
 const key='mx-exam14-hinge-v1';
-let records={};try{const raw=JSON.parse(localStorage.getItem(key)||'{}');if(raw && typeof raw==='object')records=raw}catch{}
+let records={};try{const raw=JSON.parse((window.MathExamLessonStorage || localStorage).getItem(key)||'{}');if(raw && typeof raw==='object')records=raw}catch{}
 let task, rec, topView=false;
 const fresh = () => ({x:null,rays:[],tries:0,hints:0,numTries:0,built:false,done:false,teacher:false,proof:'',answer:'',feedback:'',numeric:'',first:null});
-function save(){try{localStorage.setItem(key,JSON.stringify(records))}catch{}}
+function save(){try{(window.MathExamLessonStorage || localStorage).setItem(key,JSON.stringify(records))}catch{}}
 
 function openTask(){
  task=tasks.find(t=>t.id===location.hash.slice(1))||tasks[0];rec=Object.assign(fresh(),records[task.id]);records[task.id]=rec;topView=false;
@@ -225,5 +225,15 @@ $('reveal').onclick=()=>{const [a,b,c,s]=task.names;if(!rec.done)rec.teacher=tru
 $('copy').onclick=async()=>{try{const el=$('boardText').cloneNode(true);el.querySelectorAll('.frac').forEach(f=>f.replaceWith(f.children[0].textContent+'/'+f.children[1].textContent));await navigator.clipboard.writeText(el.textContent);$('copied').textContent=' Условие скопировано.'}catch{$('copied').textContent=' Выделите и скопируйте условие выше.'}};
 let previousView=false;window.addEventListener('beforeprint',()=>{previousView=topView;topView=false;draw(true)});window.addEventListener('afterprint',()=>{topView=previousView;draw()});$('print').onclick=()=>window.print();window.addEventListener('hashchange',openTask);openTask();
 window.mxLabReview?.(records.transfer?.checkedAt);
+
+if (document.documentElement.dataset.presentation === 'on') {
+  window.MathExamProjection = {
+    get trap() { return 'Как должны идти лучи линейного угла относительно ребра '+task.names[0]+task.names[2]+'?'; },
+    get solution() {
+      const [n,d] = task.ans;
+      return task.value + ' = ' + (d === 1 ? n : n + '/' + d) + '.';
+    }
+  };
+}
 </script>
 </body></html>

@@ -21,6 +21,12 @@ const shots=process.env.ENTRY_SHOTS;
     await fit();
   };
   await p.goto(home);
+  for(const dest of ['base.html','base-20.html']) {
+    const link=p.locator('.base-book-links a[href="/books/ege/'+dest+'"]');
+    await link.waitFor({state:'visible'});
+    assert(await link.isVisible());
+  }
+  await fit();
   await p.locator('[type=search]').first().fill('счётчика');
   await p.locator('.topic-fold a[href="#drill-meter-0"]').click();
   await el('form input').waitFor();
