@@ -8,6 +8,8 @@ const {proofs}=require('../../ege-profil/masterskaya/proofs.js');
 const {beyond}=require('../../ege-profil/masterskaya/beyond.js');
 const server=http.createServer(handler);
 const routes=Object.values(transfer).flat().map(c=>'repeat/'+c.code.slice(2));
+const {variations}=require('../../ege-profil/masterskaya/variations.js');
+routes.push(...Object.keys(variations).map(key=>'beyond/'+key));
 for(const n of [14,17,18,19]){
  for(const key of ['solve','again','quick','pair-a','pair-b',...n>=18?['bridge']:[]])routes.push('lesson/'+n+'/'+key);
  routes.push('beyond/'+n);
@@ -41,7 +43,11 @@ async function run(page,url,hash){
    return {expected,privateText};
  },forbidden);
  assert(expected.length,hash);
- if(section==='beyond'){
+ const added=variations[hash.slice('beyond/'.length)];
+ if(section==='beyond'&&added){
+   for(const line of added.problem)assert(expected.includes(line),hash+' missing source: '+line);
+   for(const line of added.solution)assert(privateText.includes(line),hash+' missing answer: '+line);
+ }else if(section==='beyond'){
    const t=beyond[n];
    assert(expected.includes(t.question));
    for(const line of [t.key,...t.solution,t.ask,t.why])assert(privateText.includes(line),hash+' missing answer in the test setup: '+line);

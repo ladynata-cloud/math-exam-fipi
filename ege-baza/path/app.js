@@ -1,8 +1,9 @@
-(function(){'use strict';if(new URLSearchParams(location.search).get('learning')==='1')return;const D=PathData,$=s=>document.querySelector(s),root=$('#main'),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let writable=true,state={version:1,serial:11,lessons:{},seen:{},runs:[],active:null};
-// Presentation links must neither load the student's draft nor save on pagehide.
-const projection=window.BaseWorkshop?.isolated;
-if(projection && (window.BaseWorkshop.lessons[location.hash.slice(8)] || !location.hash))return;
+(async function(){'use strict';if(new URLSearchParams(location.search).get('learning')==='1')return;const D=PathData,$=s=>document.querySelector(s),root=$('#main'),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let writable=true,state={version:1,serial:11,lessons:{},seen:{},runs:[],active:null};
+// A classroom or challenge shared by the original workshop owns its page.
+// Do not attach the personal lesson or its save-on-pagehide handler there.
+if(window.EgeLessonExtras?.workshop && await window.EgeLessonExtras.workshop)return;
 const separatePractice=new URLSearchParams(location.search).get('practice')==='recovery';
+const isolated=window.EgeClassroom?.active||new URLSearchParams(location.search).get('challenge')==='1';
 const courseKey='mathexam.ege-baza.path.v1';
 const KEY=separatePractice?courseKey+'.separate':courseKey;
 let lastSeparateSave=null;
@@ -16,7 +17,7 @@ function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof 
 
 function readProgress(raw){const value=JSON.parse(raw);return D.practice?.expandTask21Progress?.(value)??value;}
 function writeProgress(value){return D.practice?.packTask21Progress?.(value)??value;}
-try{let raw=localStorage.getItem(KEY);if(projection)raw=null;if(separatePractice)lastSeparateSave=raw;if(raw){let x=readProgress(raw);if(!valid(x))throw Error();state=x;}}catch(e){writable=false;notice('Сохранение недоступно или повреждено. Исходные данные оставлены без изменений. Текущую работу можно скачать.');}
+try{let raw=isolated?null:localStorage.getItem(KEY);if(separatePractice)lastSeparateSave=raw;if(raw){let x=readProgress(raw);if(!valid(x))throw Error();state=x;}}catch(e){writable=false;notice('Сохранение недоступно или повреждено. Исходные данные оставлены без изменений. Текущую работу можно скачать.');}
 function notice(t){$('#storage').hidden=false;$('#storage').textContent=t;}
 if(separatePractice){
  const banner=document.createElement('p');
@@ -25,7 +26,7 @@ if(separatePractice){
  $('#storage').before(banner);
 }
 function save(){
- if(projection||!writable)return;
+ if(isolated||!writable)return;
  try{
   if(separatePractice&&localStorage.getItem(KEY)!==lastSeparateSave){
    writable=false;notice('Эту тренировку изменили в другой вкладке. Текущие ответы можно скачать в отчёте.');return;
@@ -161,6 +162,8 @@ function fresh(id,stage=3){
  if(id==='practice-right-ratio'&&typeof D.rightRatioPractice==='function'){
   l.ratioVersion=2;
   l.seed=nextRatioSeed(previous,l.seed);
+ }else if((id==='practice-logic-all'||id==='practice-logic-order')&&D.nextLogicSeed){
+  l.seed=D.nextLogicSeed(previous,l.seed,seen);
  }else if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
   let candidate=personalTask(id,l);
@@ -273,7 +276,7 @@ function showPhotoProof(id,t,l){
 function nextLesson(id){const list=D.practice.foundation;if(list.includes(id)&&list.indexOf(id)<list.length-1)return list[list.indexOf(id)+1];const rebuild=D.meta.find(m=>m.id===id)?.geometryRebuild===true,photo=id.startsWith('grade7-r-photo-proof-');if(photo){const photos=['grade7-r-photo-proof-1','grade7-r-photo-proof-3','grade7-r-photo-proof-2'];return photos[photos.indexOf(id)+1]||null;}const course=D.meta.filter(m=>(m.geometryRebuild===true)===rebuild&&!m.id.startsWith('grade7-r-photo-proof-'));if(rebuild)course.sort((a,b)=>a.section-b.section);const next=course.findIndex(m=>m.id===id)+1;return rebuild?(course[next]?.id||null):course[next%course.length].id;}
 function answerForm(t,seed=t?.seed){return PathPracticeView.answerForm(t,10000,seed);}
 function examPool(pos){return PathExamPool.select(D.meta,pos);}
-function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>${kind==='diagnostic' && window.BaseWorkshop?'<div class="bw-links">'+BaseWorkshop.entry('basic','Проверить основу · 10 задач')+BaseWorkshop.entry('advanced','Разведка на 5 · 8 задач')+'</div>':''}`;$('#start').onclick=()=>{state.active={kind,bankVersion:2,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=savedTask(id,r.seed+r.i,r);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
+function startRun(kind){if(state.active&&state.active.kind!==kind){root.innerHTML='<h1>Есть незавершённая проверка</h1><p>Сначала завершите её или сохраните как прерванную.</p><button id="resume">Продолжить</button> <button id="finish">Завершить с текущими ответами</button>';$('#resume').onclick=()=>setHash(state.active.kind);$('#finish').onclick=()=>finishRun(true);return;}if(!state.active){root.innerHTML=`<h1>${kind==='exam'?'Пробная работа':'Найдём точку старта'}</h1><p>21 авторская задача, по одной на позицию. Можно пропускать. Ответы и разбор появятся после завершения. Эта выборка не охватывает все подтипы экзамена.</p><p>${kind==='exam'?'Ориентир — 180 минут. Часы не отправляют работу автоматически.':'Время не ограничено. Диагностика нужна для выбора темы, а не для отметки.'}</p><button id="start" class="primary">Начать</button>`;$('#start').onclick=()=>{state.active={kind,bankVersion:2,seed:state.serial++,ids:Array.from({length:21},(_,i)=>examPool(i+1)[state.serial%examPool(i+1).length].id),i:0,answers:[],start:Date.now(),assisted:false};save();render();};return;}const r=state.active;if(r.i>=21)return finishRun(false);let id=r.ids[r.i],t=savedTask(id,r.seed+r.i,r);root.innerHTML=`<p class="eyebrow">${r.kind==='exam'?'Пробная работа':'Диагностика'} · ${r.i+1}/21</p><div class="meter"><span style="width:${r.i/21*100}%"></span></div><section class="panel"><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" role="status"></p><div class="actions"><button id="skip">Пока не знаю</button><button id="finish">Завершить сейчас</button></div><p class="muted">Прошло ${Math.floor((Date.now()-r.start)/60000)} мин. Открытие обучения во время проверки будет отмечено как помощь.</p></section>`;$('#answer').value=r.draft||'';$('#answer').oninput=e=>{r.draft=e.target.value.slice(0,10000);save();};const next=skip=>{let v=skip?'':$('#answer').value;if(!skip&&!v.trim())return feedback('Введите ответ или выберите «Пока не знаю».',true);r.answers.push({id,seed:r.seed+r.i,value:v,correct:!skip&&D.correct(t,v),previouslySeen:seen(t)});expose(t);r.draft='';r.i++;save();render();};$('#answerForm').onsubmit=e=>{e.preventDefault();next(false);};$('#skip').onclick=()=>next(true);$('#finish').onclick=()=>finishRun(true);}
 function finishRun(interrupted){let r=state.active;if(!r)return;while(r.answers.length<21){let i=r.answers.length;r.answers.push({id:r.ids[i],seed:r.seed+i,value:'',correct:false,skipped:true});}r.finished=Date.now();r.interrupted=interrupted;state.runs.push(r);state.runs=state.runs.slice(-200);state.active=null;save();setHash('report');}
 // Revisiting the exact task is a correction, not another independent point.
 function reviewHint(t,raw){
@@ -360,5 +363,10 @@ function openSeparateLesson(hash){
  if(row&&(!row.done||missingBank)){render();return;}
  fresh(id);
 }
-function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
+function render(){window.EgeLessonExtras?.clear();let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam'){
+  startRun(h);
+  if(h==='diagnostic'&&!isolated&&state.active?.i===0&&!state.active.draft){
+   root.insertAdjacentHTML('beforeend','<p><a href="../diagnostics/">Выбрать короткую диагностику · 10 или 8 задач</a></p>');
+  }
+ }else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
 window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:true});});window.addEventListener('pagehide',save);window.PathCourse={state:()=>state,valid,KEY};render();})();

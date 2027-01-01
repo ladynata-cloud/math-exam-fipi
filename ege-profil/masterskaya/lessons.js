@@ -1,3 +1,6 @@
+import {trackForm} from './progress.js';
+import {shelf} from './extra-experiments.js';
+import {menu} from './experiments.js';
 import {beyondHub} from './independent.js';
 import {drawingArea} from './notebook.js';
 import {compareLab} from './compare.js';
@@ -60,6 +63,9 @@ function written(container,n,stage){
    if(input.value.trim()&&!query('form + .pw-feedback').classList.contains('pw-right'))feedbackSeen=true;
    clear();
  });
+ const answer=short?query('.pq-answer')||input:input;
+ trackForm(container,query('form'),{n,id:'lesson/'+n+'/'+stage,stage:stage==='again'?'transfer':'solo',
+   task,field:answer,success:()=>query('form + .pw-feedback').classList.contains('pw-right'),help:query('.pw-assisted')});
  const schedule=document.createElement('div');schedule.className='poster';
  container.append(schedule);
 }
@@ -118,7 +124,8 @@ export function lessonPage(main,n,stage){
 export function labIndex(main){
  main.innerHTML=selectTopic('lab','Математические опыты','Сначала предположи, что изменится. Проверь догадку, меняя по одному условию.',
    n=>`<a class="activity" href="#lab/${n}">${icon('angle')}${topics[n].lab} ${icon('arrow')}</a>`);
- main.querySelector('.page').insertAdjacentHTML('beforeend',beyondHub());
+ main.querySelector('.library').insertAdjacentHTML('beforebegin',menu());
+ main.querySelector('.page').insertAdjacentHTML('beforeend',shelf()+beyondHub());
 }
 export function makeLab(n){
  const root=document.createElement('div');root.className='wrap study lab';

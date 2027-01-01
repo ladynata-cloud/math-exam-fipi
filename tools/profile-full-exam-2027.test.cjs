@@ -176,3 +176,7 @@ test('2027 timed variant, 32 primary marks and independent 2026 history', { time
     });
   }
 });
+
+test('Profile book, 2027 bank, math input, progress and printed routes', {timeout:120000}, async()=>{
+  await import('../scripts/verify-ege-profil.mjs');
+});

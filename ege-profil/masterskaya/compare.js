@@ -114,7 +114,7 @@ export function compareLab(parent,n) {
  };
  pin.onclick=()=>{lock();reasoning.focus({preventScroll:true});};
  q('.save-before').onclick=()=>{
-   const save=q('.deposit button');
+   const save=q('.save-panel button');
    save.click();
    save.focus({preventScroll:true});
    save.scrollIntoView({block:'center'});
@@ -170,6 +170,26 @@ export function compareLab(parent,n) {
    later.clear();showHelp();
    frozen=second=null;single=false;oral.checked=false;reasoning.value=start.value='';clear();render();start.focus();
  };
+ // Restore a written comparison with its pinned evidence, never with a fresh default model.
+ parent.addEventListener('studio-draft',e=>{
+   e.detail.compare={frozen,second,single,early:[...early],later:[...later]};
+ });
+ parent.addEventListener('studio-restored',e=>{
+   const row=e.detail.compare;
+   if(!row||!row.frozen||!evidence(n,row.frozen)||row.second&&!evidence(n,row.second))return;
+   frozen=row.frozen;
+   second=row.second||null;
+   single=n===19&&row.single===true;
+   const safe=new Set([...labels.values(),'обоснование угла','разбор трапеции']);
+   for(const key of ['early','later'])if(Array.isArray(row[key]))for(const label of row[key]){
+      if(safe.has(label))(key==='early'?early:later).add(label);
+   }
+   showHelp();
+   render();
+ });
+ host.addEventListener('click',e=>{
+   if(e.target.closest('.capture,.cancel-pair,.single-case,.replace-second,.pin-second'))parent.dispatchEvent(new Event('studio-reset'));
+ });
  // Unrelated changes such as rotating the camera don't replace the mathematical data.
  host.addEventListener('toggle',()=>{if(host.open)render();});
  return values=>{

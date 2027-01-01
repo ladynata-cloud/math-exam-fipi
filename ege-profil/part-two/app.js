@@ -1566,7 +1566,9 @@ function addVisualPractice(route){
   box.append(' ',link);
  }
 }
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');
+ if(route[0]==='lesson'&&examMap?.lessonId)route[1]=examMap.lessonId(route[1]);
+ if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
  const view=route[1]==='first'?root.Profile19First:route[1]==='bridge'?root.Profile19Route:null;
  (view||root.Profile19Workshop).render(main,route.slice(1));
 }else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
@@ -1578,7 +1580,7 @@ async function render(){const version=++routeVersion;await store.flush();if(vers
 }
 root.addEventListener('hashchange',async()=>{
  const hash=root.location.hash,[page,id]=hash.slice(1).split('/');
- const lessonId=(page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?id:'')||'';
+ const lessonId=(page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?(examMap?.lessonId?.(id)||id):'')||'';
  await render();
  if(root.location.hash===hash&&(lessonId.startsWith('p16-')||hash==='#fipi/2027/15'||hash==='#fipi/2027/17'||lessonId.startsWith('p2-18-')||page==='work19'||(page==='exam'&&id==='20')||hash==='#fipi/2027/19'||lessonId.startsWith('numbers-')||(page==='exam'&&id==='19')||(page==='fipi'&&hash==='#fipi/2027/18')||Object.hasOwn(parameterGraphs,lessonId)))root.scrollTo(0,0);
 });

@@ -34,6 +34,26 @@ try{
    }
    if(hash==='book')assert(await p.locator('.entry').count());
  }
+ for (let n=13;n<=19;n++){
+   await p.goto(base+'#experiment/'+n);
+   await p.locator('.experiment .explore summary').click();
+   await p.locator('.experiment .diagram svg').waitFor();
+   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }
+ for(const n of [13,15,16]){
+   await p.goto(base+'#lab/'+n);
+   const knobs=p.locator('.experiment input[type=range]');
+   await knobs.first().press('End');
+   assert.equal(await knobs.count(),2);
+   await p.locator('.experiment .next a').click();
+   await p.locator('.challenge-page').waitFor();
+   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),true);
+ }
+ await p.goto(base+'#beyond/18/circle');
+ await p.locator('input[name=tangent]').fill('1/√3');
+ await p.locator('input[name=two]').fill('(-√3/3;√3/3)');
+ await p.locator('.challenge-page button[type=submit]').click();
+ await p.locator('.response.success').waitFor();
  await p.goto(base+'#lesson/19/quick');
  await p.locator('.pq-step').fill('5');
  for(const k of [1,2,7,8])await p.locator('[data-card="'+k+'"]').click();

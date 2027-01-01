@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Число и его перевёртыш · ЕГЭ база №21 · MathExam</title>
+<title>Число и его перевёртыш · ЕГЭ база №19 · MathExam</title>
 <style>
 :root{color-scheme:light;--ink:#1f263c;--accent:#32458c;--paper:#f6f6f3;--line:#c9cdd8;--cream:#fff2ce}
 *{box-sizing:border-box}
@@ -46,7 +46,7 @@ textarea,input{width:100%}textarea{min-height:55px;resize:vertical}select{font:i
 <body>
 <header data-class-hide><a href="/" target="_self" data-mathexam-home-link>На главную</a><a href="./index.html">Школа сложных задач</a><a href="/ege-baza/">ЕГЭ база</a></header>
 <main>
-<p id="topic" class="small">ЕГЭ база №21 · разрядная запись</p>
+<p id="topic" class="small">ЕГЭ база №19 · разрядная запись</p>
 <h1 id="pageTitle">Число и его перевёртыш</h1>
 <nav aria-label="Занятия"><a href="#lesson">На уроке</a><a href="#transfer">Перенос</a><a href="#later">Через 1–3 дня</a><a href="#week">Через неделю</a><a href="#rotation">Новая операция</a><a href="#two-starts">Задача со звёздочкой</a></nav>
 <article>
@@ -357,7 +357,7 @@ function openPhase() {
   restoreAudit();
   for(const [id,str] of [['title',task.title],['boardTitle',task.title],['problem',task.problem],['boardText',task.problem],['solution',task.solution],['inputLabel',task.field],['witness',task.witness||''],['feedback',state.msg],['hmsg',state.hints?task.hints[state.hints-1]:''],['copyMsg','']])setText(id,str);
   const rotation = task.operation === 'rotation';
-  setText('topic',rotation ? (task.id==='rotation' ? 'ЕГЭ база №21 · самостоятельная проба' : 'Профиль №19 · исследовательская задача') : 'ЕГЭ база №21 · разрядная запись');
+  setText('topic',rotation ? (task.id==='rotation' ? 'ЕГЭ база №19 · самостоятельная проба' : 'Профиль №19 · исследовательская задача') : 'ЕГЭ база №19 · разрядная запись');
   setText('pageTitle',rotation ? 'Что произошло с числом?' : 'Число и его перевёртыш');
   get('rotationGuide').hidden = !rotation;
   get('rotationModel').hidden = !rotation;

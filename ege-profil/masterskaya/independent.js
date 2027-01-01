@@ -1,14 +1,16 @@
 import {workedFigure} from './figures.js';
 import {beyond} from './beyond.js';
 import {drawingArea,escape,paragraphs,savePanel} from './notebook.js';
-import {back,attempt,observeHelp} from './practice.js';
+import {back,attempt,observeHelp,draftHistory} from './practice.js';
 import {icon} from './icons.js';
 
-const order=[17,19,14,18];
+import {names,order,variations} from './variations.js';
 export function beyondHub(){
  return `<section class="beyond-hub"><div><h2>А теперь без ползунка</h2>
-   <p>Выбери букву. Здесь условия выходят за пределы опыта. Какие из твоих выводов пригодятся?</p></div>
-   <div class="letters">${order.map(n=>`<a href="#beyond/${n}" aria-label="Задача ${beyond[n].code}">${beyond[n].code}</a>`).join('')}</div></section>`;
+   <p>Открой задачу и попробуй применить свой вывод в новом условии.</p></div>
+   <div class="numbered-tasks">${order.map(n=>`<div><a href="#beyond/${n}">№${n} · ${names[n]}</a>
+   ${Object.entries(variations).filter(([key])=>key.startsWith(n+'/')).map(([key,t])=>
+      `<a class="story" href="#beyond/${key}">${escape(t.title)}</a>`).join('')}</div>`).join('')}</div></section>`;
 }
 export function independent(n){
  const t=beyond[n],next=order[(order.indexOf(n)+1)%order.length];
@@ -17,7 +19,7 @@ export function independent(n){
  const q=s=>root.querySelector(s);
  const paper='<label class="paper-choice"><input type="checkbox" class="on-paper"> Отвечаю устно или на бумаге</label>';
  root.innerHTML=`${back('lab','Все опыты и задачи')}
-  <div class="between"><div class="eyebrow">Без ползунка · Задача ${t.code}</div>
+  <div class="between"><div class="eyebrow">Без ползунка · №${n} · ${names[n]}</div>
     <button class="text-link print">${icon('print')}Печать условия</button></div>
   <h1>${escape(t.title)}</h1>
   <div class="columns">
@@ -42,11 +44,12 @@ export function independent(n){
   </details>
   <div class="deposit review-save"></div>
   <div class="between next"><a class="text-link" href="#lab/${n}">Открыть похожий опыт</a>
-    <a class="primary" href="#beyond/${next}">Задача ${beyond[next].code} ${icon('arrow')}</a></div>`;
+    <a class="primary" href="#beyond/${next}">Задача №${next} ${icon('arrow')}</a></div>`;
  q('.print').onclick=()=>window.print();
  const sketch=drawingArea(q('.source'));
  const main=attempt(q('.work')),follow=attempt(q('.transfer'));
  const sources=new Set();
+ draftHistory(root,main,follow,sources);
  const answer='решение задачи',extra='ответ на дополнительный вопрос',question='дополнительный вопрос';
  const followSources=()=>new Set([...sources].filter(x=>x!==question));
  function opened(el){
@@ -60,6 +63,7 @@ export function independent(n){
      follow.capture(followSources());
    }
    sources.add(label);
+   root.dispatchEvent(new Event('studio-assist'));
    clear();
  }
  const observer=observeHelp(root,opened);
@@ -68,7 +72,7 @@ export function independent(n){
  }
  const clear=savePanel(q('.deposit'),()=>{
    sync();
-   return {id:'beyond/'+n,title:'Без ползунка · '+t.code+' · '+t.title,problem:[t.question],
+   return {id:'beyond/'+n,title:'Без ползунка · №'+n+' · '+t.title,problem:[t.question],
      sketch:sketch.snapshot(),...main.read(sources),
      help:sources.size?'На странице открывались материалы — '+[...sources].join(', ')+'.':'На странице материалы для сверки не открывались.',
      status:'Решение проверяет сам автор записи.',

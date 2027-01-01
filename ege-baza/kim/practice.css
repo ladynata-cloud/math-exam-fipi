@@ -1,0 +1,118 @@
+:root{--ink:#143c3a;--green:#126552;--soft:#e4f2e9;--line:#c7d9d0;--gold:#f8cb6b;--muted:#4c665f;color:var(--ink);background:#f6f4ec;font:16px/1.35 system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;padding:0 16px 32px;max-width:790px;overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:4px}
+header,footer,.modes,.variant,.actions,.digits,.slots,.points,nav,.brand{display:flex;align-items:center;gap:8px}
+header,footer,.variant{justify-content:space-between}
+header,footer{padding:18px 0;flex-wrap:wrap;font-size:.92rem}
+.brand{font-size:1.1rem;text-decoration:none;color:var(--ink);font-weight:800}
+.brand b{display:grid;place-items:center;background:var(--ink);color:var(--gold);width:32px;height:32px;border-radius:9px}
+h1{font:600 clamp(1.65rem,4vw,2.4rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:12px 0 18px}
+p,h2{margin:0}
+button,nav a,summary{font:600 .94rem/1.25 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;color:var(--ink)}
+button,nav a{border:1px solid var(--line);border-radius:11px;background:white;min-height:44px;padding:8px 12px;min-width:0;overflow-wrap:anywhere}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid #ad6213;outline-offset:2px}
+button:not([disabled]):hover,nav a:hover{border-color:var(--green)}
+nav{align-items:stretch;margin-bottom:12px}
+nav a{display:grid;place-items:center;text-align:center;text-decoration:none;background:transparent;flex:1;padding-inline:3px}
+nav a[aria-current],.modes button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#practice{background:#fffef9;border:1px solid #d3ded5;box-shadow:0 6px 24px #173e3c09;border-radius:20px;padding:clamp(12px,3vw,24px)}
+#practice>*+*{margin-top:12px}
+.variant{font-size:.95rem;color:var(--muted)}
+.variant button{font-size:.94rem;padding:3px 8px;min-height:38px;flex-shrink:0}
+.variant b{color:var(--green)}
+.modes button{flex:1}
+.prompt{font-size:1.17rem;font-weight:600}
+.notice{color:var(--muted);font-size:.92rem}
+.graph{line-height:0;background:#fcfffd;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.graph svg{display:block;width:100%}
+[data-point]{cursor:pointer}
+[data-point]:focus-visible{outline:none}
+[data-point]:focus-visible circle:last-child{stroke:#944400;stroke-width:1.5;stroke-dasharray:3 3}
+.pairs{display:grid;gap:6px}
+.pair{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.pair>button:first-child{flex:1;text-align:left;background:transparent;color:var(--green);border-color:transparent;padding:5px}
+.pair.active>button:first-child{border-color:#67a38f;background:var(--soft)}
+.points{gap:5px;flex:auto}
+.points button,.slots button,.digits button,.actions button{flex:1;padding-inline:4px}
+.points button[aria-pressed=true],.options button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
+#practice .columns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.columns>div,.options{display:grid;gap:5px}
+.columns>div{align-content:start}
+.columns button,.options button{display:flex;align-items:center;gap:6px;text-align:left;font-weight:500;padding:7px 10px}
+.columns button b,.options button b{display:inline-grid;place-items:center;border-radius:6px;background:var(--soft);color:var(--green);min-width:24px;height:24px;flex-shrink:0;font-size:.92rem}
+.columns button[aria-pressed=true],.slots button[aria-pressed=true]{border-color:var(--green);background:var(--soft);box-shadow:inset 0 0 0 1px var(--green)}
+.options button.used{border-style:dashed;color:var(--muted)}
+.graph-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.graph-options.numbers{grid-template-columns:repeat(5,1fr)}
+.graph-options.numbers button{display:grid;justify-items:center;padding-inline:2px}
+.slots button{font-size:1.04rem}
+.slots button b{font-size:.85rem;color:var(--muted);margin-right:6px}
+.digits button{font-size:1.08rem;background:#f5f6f2}
+.actions button{min-height:48px}
+.actions button.primary,.primary{background:var(--green);color:white;border-color:var(--green);font-weight:700}
+.actions button.help{background:#fff2ce;border-color:#eacd8e}
+.actions button.help[aria-pressed=true]{background:var(--gold);box-shadow:inset 0 0 0 1px #845410}
+.reply{border-radius:10px;padding:12px;background:#fff1d1;color:#704108;line-height:1.42}
+.reply:empty{display:none}
+.reply.ok,.anchor{background:var(--soft);color:var(--ink)}
+.anchor h2,.reply h2{font-size:1.04rem;margin:0 0 8px}
+.reply button{margin-top:9px;width:100%}
+.reply ol{padding-left:22px;margin:7px 0}
+.secondary-controls{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.secondary-controls button{background:transparent;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--green);padding:0;font-size:.92rem}
+footer details{width:100%}
+footer summary{color:var(--green)}
+footer figure{margin:10px 0}
+footer svg{max-width:220px;display:block}
+.classroom{max-width:1080px}
+.classroom header{display:none}
+.classroom main{font-size:1.3em}
+.classroom :is(button,nav a,.prompt,.variant,.notice){font-size:1.05em}
+@media(max-width:570px){
+  body{padding-inline:10px}
+  header,footer{padding:9px 2px;font-size:.85rem}
+  .brand{font-size:1rem}
+  .brand b{width:27px;height:27px}
+  h1{font-size:clamp(1.28rem,5.6vw,1.61rem);margin:3px 0 10px}
+  #practice{padding:11px;border-radius:15px}
+  nav,.modes,.slots,.digits,.actions{gap:5px}
+  button,nav a,.variant button{font-size:.86rem;padding:5px 6px}
+  nav{margin-bottom:8px}
+  nav a{font-size:.83rem;padding-inline:2px;min-height:38px}
+  #practice>*+*{margin-top:8px}
+  #practice.matrix>*+*{margin-top:5px}
+  #practice.matrix .variant button{min-height:33px}
+  .variant,.notice{font-size:.84rem}
+  .prompt{font-size:1rem}
+  .pair{display:grid;grid-template-columns:1fr}
+  .pair>button:first-child{min-height:30px;padding-block:3px}
+  .points button,.slots button,.digits button,.modes button{min-height:40px}
+  .columns button,.options button{padding:6px;font-size:.91rem;min-height:40px}
+  .columns button b,.options button b{min-width:21px;height:22px;font-size:.84rem}
+  #practice .columns{gap:6px}
+  .actions button{padding-inline:4px;min-height:45px}
+  .graph-options:not(.numbers){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .graph-options:not(.numbers) button{font-size:.83rem}
+}
+@media(max-width:360px){
+  body:not(.classroom) nav a{font-size:.78rem;flex:1 1 auto;word-break:normal;overflow-wrap:normal}
+  .actions button{font-size:.82rem;padding-inline:2px}
+  .actions button.primary{flex:1.13}
+}
+/* Fit both return links above the graph on common phone widths. */
+@media(min-width:370px) and (max-width:759px){
+  header .mx-return-brand-group{flex-direction:row;align-items:center;gap:12px;flex-wrap:wrap}
+}
+main{container-type:inline-size}
+@container (max-width:255px){
+  main nav,.variant,.modes,.actions{flex-direction:column;align-items:stretch}
+  body:not(.classroom) main nav a{overflow-wrap:anywhere}
+  .points,.digits,.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slots,.graph-options.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #practice .columns,.graph-options:not(.numbers){grid-template-columns:minmax(0,1fr)}
+  .digits button{padding-inline:1px}
+}
+footer svg{max-width:min(100%,220px);height:auto}

@@ -196,7 +196,13 @@ async function run(browser,url,collapsed){
   await page.goto(url+'#lab/18');
   const roots=el('[name=roots]');
   await roots.fill('1 3 7 9');await roots.press('Enter');
-  await toggle();await click('.capture');await click('[data-mode="1"]');
+  await toggle();
+  assert.equal(await prediction.inputValue(),'Проверю второй случай № 18');
+  assert.equal(await draft.inputValue(),'Пример после замены № 18');
+  assert.equal(await figures.count(),2);
+  page.once('dialog',dialog=>dialog.accept());
+  await click('.cancel-pair');
+  await click('.capture');await click('[data-mode="1"]');
   if(collapsed)await click('.pin-second');
   else await el('.oral-lab input').check();
   const pinned=await figures.allInnerTexts();
