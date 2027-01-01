@@ -42,7 +42,7 @@ for t in DATA:
  outputs[url(t).strip('/')+'/index.html']=body.replace('</head>', json.loads((ROOT/'assets/assistant/page-rollout.json').read_text())['snippet']+'</head>')+'\n'
 outputs['assets/course-examples-data.js']='/* Authored source: content/course-entrances/topics.json. Generated. */\nwindow.MathExamCourseExampleData = '+json.dumps(DATA,ensure_ascii=False,separators=(',',':'))+';\n'
 # Read native catalogues rather than maintain a second topic registry.
-node="global.window=global;require('./school/peterson6/data.js');require('./school/makarychev8/data.js');global.PathData=require('./ege-baza/path/data.js');require('./ege-baza/path/practice.js');require('./ege-baza/path/equation-practice.js');require('./ege-baza/exam-map.js');console.log(JSON.stringify({titles:EgeBazaExamMap.catalog().map(t=>t.title),discovery:require('./ege-baza/discovery/catalog.mjs').routes,peterson6:PetersonCourse.lessons.map(l=>({id:l.id,title:l.title})),makarychev8:MakarychevCourse.lessons.map(l=>({id:l.id,title:l.title})), 'ege-baza':PathData.meta.filter(l=>l.pos&&!l.grade7&&!l.pre7).map(l=>({id:l.id,title:l.title,pos:l.pos}))}));"
+node="global.window=global;require('./school/peterson6/data.js');require('./school/makarychev8/data.js');global.PathData=require('./ege-baza/path/data.js');require('./ege-baza/path/practice.js');require('./ege-baza/path/equation-practice.js');require('./ege-baza/exam-map.js');console.log(JSON.stringify({reader:require('./tools/build-base-catalog.cjs').reader(),titles:EgeBazaExamMap.catalog().map(t=>t.title),discovery:Object.fromEntries(Object.entries(require('./ege-baza/discovery/lessons.mjs').lessons).map(([n,l])=>[n,{title:l.title,idea:l.idea}])),peterson6:PetersonCourse.lessons.map(l=>({id:l.id,title:l.title})),makarychev8:MakarychevCourse.lessons.map(l=>({id:l.id,title:l.title})), 'ege-baza':PathData.meta.filter(l=>l.pos&&!l.grade7&&!l.pre7).map(l=>({id:l.id,title:l.title,pos:l.pos}))}));"
 catalogues=json.loads(subprocess.check_output(['node','-e',node],cwd=ROOT,text=True))
 for key,c in COURSES.items():
  path=c['path'].strip('/')+'/index.html';s=(ROOT/path).read_text();topics=[t for t in DATA if t['course']==key]
@@ -50,6 +50,8 @@ for key,c in COURSES.items():
  catalog=f'''<section class="ce-catalog"><h1>{e(c['title'])}</h1><p class="ce-lead">{e(c['desc'])}</p><h2>Начать с наглядного примера</h2>{cards(topics)}<h2>Все темы курса</h2><ul class="ce-links">{links}</ul><p>Попробуй решить задачу сам, затем при необходимости открой подсказку. После разбора переходи к новому условию. Курс сохраняет работу в этом браузере и отдельно показывает самостоятельные ответы и решения с помощью.</p><noscript><p>Краткие разборы доступны по ссылкам выше. Для интерактивных заданий и сохранения результатов включите JavaScript.</p></noscript></section>'''
  if key=='ege-baza':
   catalog,schema=course_entry(catalogues[key],catalogues['titles'],topics,catalogues['discovery'])
+  old_urls=set(re.findall(r'/ege-baza/path/index.html#lesson=[\w-]+',s))
+  assert old_urls.issubset(set(re.findall(r'/ege-baza/path/index.html#lesson=[\w-]+',catalog))), 'Unmapped legacy URL'
   s=re.sub(r'<script type="application/ld\+json">.*?</script>\n?', '',s,flags=re.S)
   s=s.replace('</head>',schema+'\n</head>')
  id='content' if key=='ege-baza' else 'main'
@@ -106,7 +108,14 @@ def makarychev7_entry():
 
 outputs.update(makarychev7_entry())
 outputs.update(grade5_entries(ROOT))
-args=argparse.ArgumentParser();args.add_argument('--check',action='store_true');check=args.parse_args().check
+outputs['ege-baza/path/index.html']=catalogues['reader']
+args=argparse.ArgumentParser()
+args.add_argument('--check',action='store_true')
+args.add_argument('--base-only',action='store_true')
+options=args.parse_args()
+check=options.check
+if options.base_only:
+ outputs={p:outputs[p] for p in ('ege-baza/index.html','ege-baza/path/index.html')}
 changed=[]
 for name,content in outputs.items():
  p=ROOT/name

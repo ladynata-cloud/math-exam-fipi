@@ -20,6 +20,32 @@
     }
   };
   const params = new URLSearchParams(location.search);
+  // Old projector QR codes and invitations include index.html and one flag.
+  // The current classroom uses /path/ and regular practice loads no workshop.
+  const publishedLink = window.self===window.top && location.pathname==='/ege-baza/path/index.html' &&
+    ['?experience=1','?mode=class','?challenge=1'].includes(location.search) &&
+    /^#lesson=[a-z0-9-]+$/.test(location.hash);
+  async function openWorkshop() {
+    for (const name of ['workshop','contrast']) {
+      const css=document.createElement('link');
+      css.rel='stylesheet';
+      css.href='../'+name+'.css';
+      document.head.append(css);
+    }
+    await Promise.all([
+      import('../quick-lessons.js'),import('../quick-labs.js'),
+      import('../reference/exam-data.js'),import('../contrast.js')
+    ]);
+    await import('../workshop.js');
+    const {isolated,lessons}=window.BaseWorkshop;
+    return isolated && Object.hasOwn(lessons,location.hash.slice(8));
+  }
+  const workshop = publishedLink ? openWorkshop().catch(()=>{
+    const notice=document.querySelector('#storage');
+    notice.textContent='Не удалось загрузить опыт. Открыто задание курса.';
+    notice.hidden=false;
+    return false;
+  }) : null;
   const challenge = window.self===window.top && params.get('challenge')==='1' &&
     !['learning','board','embed','room','exam','practice'].some(key=>params.has(key));
   let dismiss;
@@ -90,5 +116,5 @@
       host.querySelector('.task-first-options').before(a);
     }
   }
-  window.EgeLessonExtras={add,clear};
+  window.EgeLessonExtras={add,clear,workshop};
 })();

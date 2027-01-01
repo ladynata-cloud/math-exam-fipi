@@ -1,4 +1,7 @@
-(function(){'use strict';if(new URLSearchParams(location.search).get('learning')==='1')return;const D=PathData,$=s=>document.querySelector(s),root=$('#main'),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let writable=true,state={version:1,serial:11,lessons:{},seen:{},runs:[],active:null};
+(async function(){'use strict';if(new URLSearchParams(location.search).get('learning')==='1')return;const D=PathData,$=s=>document.querySelector(s),root=$('#main'),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let writable=true,state={version:1,serial:11,lessons:{},seen:{},runs:[],active:null};
+// A classroom or challenge shared by the original workshop owns its page.
+// Do not attach the personal lesson or its save-on-pagehide handler there.
+if(window.EgeLessonExtras?.workshop && await window.EgeLessonExtras.workshop)return;
 const separatePractice=new URLSearchParams(location.search).get('practice')==='recovery';
 const isolated=window.EgeClassroom?.active||new URLSearchParams(location.search).get('challenge')==='1';
 const courseKey='mathexam.ege-baza.path.v1';

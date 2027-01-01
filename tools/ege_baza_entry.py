@@ -70,6 +70,11 @@ def course_entry(items, titles, topics, discovery):
         {'@type': 'BreadcrumbList', 'itemListElement': [
             {'@type': 'ListItem', 'position': 1, 'name': 'MathExam', 'item': 'https://mathexam.space/'},
             {'@type': 'ListItem', 'position': 2, 'name': TITLE, 'item': base}]}]}
+    assert len(discovery) == 15
+    schema['@graph'].extend({
+        '@type': 'LearningResource', 'name': data['title'], 'description': data['idea'],
+        'url': f'{base}discovery/{n}/', 'inLanguage': 'ru', 'learningResourceType': 'Интерактивная задача'
+    } for n, data in discovery.items())
     examples = ''.join(f'<a href="{t["url"]}">{EXAMPLES[t["lesson"]]}</a>' for t in topics)
     next_steps = []
     for n in range(1, 22):

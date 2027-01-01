@@ -67,7 +67,9 @@ const save=process.env.ENTRY_SHOTS;
   await go('proportions/?mode=class&exercise=pairs&pair=3');
   await p.setViewportSize({width:320,height:700});await el('#classTools button').first().click();await fit();
   await el('#classTools button').last().click();await el('dialog svg').waitFor();await fit();
-  await go('path/index.html?mode=class#lesson=round');await el('#answer').fill('22');await el('#answer').press('Enter');
+  assert.equal(await p.evaluate(()=>EgeClassroom.link('/ege-baza/path/index.html#lesson=round')),
+    'https://mathexam.space/ege-baza/path/?mode=class#lesson=round');
+  await go('path/?mode=class#lesson=round');await el('#answer').fill('22');await el('#answer').press('Enter');
   await go('');await el('.resume-course').waitFor();
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
   for(const [width,height,mode] of [[320,568,'base'],[360,640,'grade5']]) {

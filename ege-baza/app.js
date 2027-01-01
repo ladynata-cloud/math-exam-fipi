@@ -4,7 +4,11 @@
  let progress=allProgress;
  const entry=globalThis.BaseEntrance;
  const classView=globalThis.EgeClassroom?.active;
- const snapshot=()=>globalThis.EgeBazaJourney?.snapshot(classView?{getItem:()=>null}:undefined);
+ const query=new URLSearchParams(location.search);
+ const challenge=query.get('challenge')==='1';
+ const isolated=classView||challenge;
+ const snapshot=()=>globalThis.EgeBazaJourney?.snapshot(isolated?{getItem:()=>null}:undefined);
+ const attemptsSignature=()=>JSON.stringify([globalThis.EgeProgress.overview([]),globalThis.EgeProgress.legacyDrafts()]);
  const main=document.getElementById('content'), notice=document.getElementById('storage-notice');
  const titles={today:'Сегодня',line:'Учебная линия',lines:'Учебные линии',task:'Задание ЕГЭ',map:'Все задания №1–21',foundation:'Вспомнить основу',progress:'Мой прогресс',teacher:'Преподавателю',backup:'Резервная копия'};
  const levels=['Начать знакомство','Тренируюсь','Решаю самостоятельно','Проверка пройдена','Подтверждено повторением'];
@@ -24,7 +28,7 @@
   progress=allProgress.forModule(route().query.get('module')||'m01')||allProgress;
   first=registry.modules.find(m=>m.id===progress.meta.id);
   let raw=null,blocked=false;
-  try{if(!classView)raw=localStorage.getItem(progress.KEY);}catch(e){blocked=true;}
+  try{if(!isolated)raw=localStorage.getItem(progress.KEY);}catch(e){blocked=true;}
   const s=progress.snapshot(raw);if(blocked)s.status='blocked';
   lastRaw=raw;lastStatus=s.status;
   notice.hidden=!['unreadable','blocked'].includes(s.status);
@@ -150,6 +154,7 @@
   const tasks=examCatalog(j),rows=globalThis.EgeProgress.overview(tasks);
   return `<section class="exam-heading">
     <div class="exam-intro">${entry.hero(rows,j)}${document.getElementById('base-experiment')?.innerHTML || ''}</div>
+    ${classView?'<p><a class="btn secondary" href="?workshop=lessons&amp;mode=class">Все опыты для класса</a></p>':''}
     ${entry.examples}
     ${entry.tools()}
     ${examJump(tasks)}
@@ -232,7 +237,7 @@
   disposePage();disposePage=()=>{};
   const s=readState(),r=route(),j=snapshot();
   lastJourneySignature=j?JSON.stringify(j):null;
-  lastAttempts=JSON.stringify(globalThis.EgeProgress?.read());
+  lastAttempts=attemptsSignature();
   if(['today','progress','backup'].includes(r.page)&&r.query.has('module')&&!allProgress.forModule(r.query.get('module')))r.page='missing';
   const unified=j&&(['map','line','lines','task'].includes(r.page)||['today','progress'].includes(r.page)&&!r.query.has('module'));
   if(unified){
@@ -262,17 +267,49 @@
  // Refresh only after a change; do not discard a selection while reading a line.
  function refreshIfChanged(){
   if(route().page==='backup')return;
-  if(globalThis.EgeBazaJourney){if(JSON.stringify(snapshot())!==lastJourneySignature||JSON.stringify(globalThis.EgeProgress?.read())!==lastAttempts)render();return;}
-  let raw;try{if(!classView)raw=localStorage.getItem(progress.KEY);}catch(e){if(lastStatus!=='blocked')render();return;}
+  if(globalThis.EgeBazaJourney){if(JSON.stringify(snapshot())!==lastJourneySignature||attemptsSignature()!==lastAttempts)render();return;}
+  let raw;try{if(!isolated)raw=localStorage.getItem(progress.KEY);}catch(e){if(lastStatus!=='blocked')render();return;}
   if(raw!==lastRaw||lastStatus==='blocked'||route().page==='today')render();
+ }
+ // Keep previously shared QR codes and returns from arithmetic practice working.
+ // Ordinary course visits, including the current class map, need none of these assets.
+ async function openSavedWorkshop(){
+  const id=query.get('diagnostic')||query.get('workshop');
+  const activities=['diagnostic','basic','advanced','lessons','match','graphs','ratios','sheet',
+    'budget','signs','tickets','tangent','height','water','midpoint','cone','decimal','percent','log','root','axis','speed','cuts'];
+  const lesson=query.get('experience')==='1'||challenge||(classView&&location.hash.startsWith('#lesson='));
+  if(!(id ? activities.includes(id) : lesson))return;
+  if(self!==top||query.get('mode')==='exam'||['board','learning','embed','embedded','room','groupLesson','practice','exam'].some(k=>query.has(k)))return;
+  try{
+   const styles=['workshop','diagnostic','contrast'].map(name=>new Promise((resolve,reject)=>{
+    const link=document.createElement('link');
+    link.rel='stylesheet';
+    link.href='/ege-baza/'+name+'.css';
+    link.onload=resolve;
+    link.onerror=reject;
+    document.head.append(link);
+   }));
+   await Promise.all([...styles,import('./reference/exam-data.js'),import('./quick-lessons.js'),
+    import('./quick-labs.js'),import('./diagnostic.js'),import('./contrast.js')]);
+   await import('./workshop.js');
+   addEventListener('base-practice-close',refreshIfChanged);
+  }catch{
+   notice.hidden=false;
+   notice.textContent='Материал по сохранённой ссылке не загрузился. Обновите страницу или выберите задание на карте.';
+  }
  }
  document.addEventListener('click',event=>{
   const a=event.target.closest('a');if(a?.getAttribute('href')==='#content'){event.preventDefault();main.focus();return;}
   if(event.target.closest('[data-refresh]')){render();main.querySelector('[data-refresh]')?.focus();document.getElementById('refresh-status').textContent='Результаты обновлены.';}
  });
  addEventListener('hashchange',()=>render(true));
- addEventListener('storage',event=>{if(event.key===globalThis.EgeProgress?.key){render();return;}if(event.key==='mathexam.ege-baza.path.v1'||allProgress.modules.some(id=>event.key===allProgress.forModule(id).KEY)||event.key===null)refreshIfChanged();});
+ addEventListener('storage',event=>{
+  const attempts=globalThis.EgeProgress;
+  const keys=[attempts.key,attempts.legacyKey,'mathexam_base_diagnostic_v1_basic','mathexam_base_diagnostic_v1_advanced','mathexam.ege-baza.path.v1',null];
+  if(keys.includes(event.key)||allProgress.modules.some(id=>event.key===allProgress.forModule(id).KEY))refreshIfChanged();
+ });
  addEventListener('pageshow',refreshIfChanged);addEventListener('focus',refreshIfChanged);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshIfChanged();});
  render();
+ openSavedWorkshop();
 })();

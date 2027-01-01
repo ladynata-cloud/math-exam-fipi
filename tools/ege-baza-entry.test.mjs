@@ -43,6 +43,26 @@ assert.equal(all('h1').length,1);
 assert.equal(JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'][1].itemListElement.length,21);
 w.eval(readFileSync('ege-baza/progress.js','utf8'));
 const {EgeProgress:db,localStorage:storage}=w;
+assert.equal(db.key,'mathexam_ege_baza_progress_v2');
+const oldStore='mathexam_ege_baza_progress_v1';
+const progress={attemptsCount:1, status:'solved_independent',review:true,updatedAt:'2026-12-25T14:00:00Z'};
+const previous=JSON.stringify({
+  'lesson.percent':{...progress,source:'lesson',number:15,href:'https://example.org/'},
+  'diagnostic.diag_g18_axis':{...progress,source:'diagnostic',number:18},
+  'contrast.ratios-3':{...progress,source:'contrast',number:20},
+  'lesson.budget':{...progress,source:'lesson',number:1,attemptsCount:0},
+  'lesson.unknown':{...progress,source:'lesson',number:1},
+  'lesson.axis':{...progress,source:'lesson',number:2},
+});
+storage.setItem(oldStore,previous);
+storage.setItem('mathexam_base_diagnostic_v1_basic',JSON.stringify({stage:'question',answers:{diag_b01_buses:'7'}}));
+const earlier=db.overview([]);
+assert.equal(earlier.length,3);
+assert(earlier.every(row=>row.legacy&&row.review&&row.lastAttemptAt));
+assert.equal(earlier[0].href,'/ege-baza/path/index.html?experience=1#lesson=practice-percent-chain');
+assert.equal(earlier[1].href,'/ege-baza/?diagnostic=advanced&resume=1&focus=diag_g18_axis');
+assert.equal(earlier[2].href,'/ege-baza/?workshop=ratios&number=20');
+assert.equal(db.legacyDrafts()[0].href,'/ege-baza/?diagnostic=basic&resume=1');
 const id='sample',view={pos:2,status:'viewed'};
 db.record(id,view);
 assert.equal(db.read()[id].attemptsCount,0);
@@ -60,5 +80,6 @@ for(const raw of ['{','false','[]','null']){
   assert(!db.record('safe',view));
   assert.equal(storage.getItem(db.key),raw);
 }
+assert.equal(storage.getItem(oldStore),previous);
 w.close();
 console.log('Base entrance · 113 links, 21 groups, 40 problems, 24 drafts and safe progress OK');
