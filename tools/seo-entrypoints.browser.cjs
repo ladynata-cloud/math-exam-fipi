@@ -79,8 +79,12 @@ async function checkSearchEntries(page, origin, js) {
     await page.locator('header #mx-site-return').waitFor({state:'visible'});
     for (const [width, height] of [[320, 640], [1280, 768]]) {
       await page.setViewportSize({width, height});
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
       const box = await page.locator('#atlas-part-5-6 article .at-main').boundingBox();
-      assert(box && box.y + box.height <= height, 'Return visit at ' + width);
+      assert(box && box.y + box.height <= height, 'Return visit at ' + width + '×' + height + ' ' + JSON.stringify(box));
     }
     await page.setViewportSize({width: 320, height: 640});
   }
