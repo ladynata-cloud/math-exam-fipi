@@ -1,0 +1,122 @@
+name: CheapDev audit connection preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "catalog: check authenticated model list; probe: additionally make one bounded paid request"
+        type: choice
+        options:
+          - catalog
+          - probe
+        default: catalog
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: cheapdev-audit-preflight
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    if: github.repository == 'ladynata-cloud/math-exam-fipi' && github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && github.run_attempt == '1'
+    environment: cheapdev-audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate access without exposing credentials
+        env:
+          FABLE_API_KEY: ${{ secrets.FABLE_API_KEY }}
+          PREFLIGHT_MODE: ${{ inputs.mode }}
+          PYTHONUNBUFFERED: "1"
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.request
+
+          BASE = "https://cheapdev.store/v1"
+          PREFERRED = ("claude-fable-5-2", "claude-opus-5-5", "claude-fable-5-1", "claude-sonnet-5-5", "claude-sonnet-5")
+          LIMIT = 1_048_576
+          key = os.environ.get("FABLE_API_KEY", "").strip()
+          mode = os.environ.get("PREFLIGHT_MODE", "")
+          if not key:
+              sys.exit("BLOCKED: environment secret FABLE_API_KEY is missing.")
+          if mode not in ("catalog", "probe"):
+              sys.exit("BLOCKED: invalid mode.")
+
+          # Never follow redirects carrying the authorization header.
+          # Default TLS certificate validation remains enabled.
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
+          def request(endpoint, payload=None, timeout=30):
+              if endpoint not in ("/models", "/chat/completions"):
+                  sys.exit("BLOCKED: unapproved endpoint.")
+              headers = {"Authorization": "Bearer " + key, "Accept": "application/json"}
+              body = None
+              if payload is not None:
+                  headers["Content-Type"] = "application/json"
+                  headers["Idempotency-Key"] = "mathexam-preflight-" + os.environ["GITHUB_RUN_ID"]
+                  body = json.dumps(payload).encode("utf-8")
+              req = urllib.request.Request(BASE + endpoint, data=body, headers=headers,
+                                           method="GET" if body is None else "POST")
+              try:
+                  with opener.open(req, timeout=timeout) as resp:
+                      raw = resp.read(LIMIT + 1)
+                      if len(raw) > LIMIT:
+                          sys.exit("BLOCKED: oversized response; no automatic retry.")
+                      return json.loads(raw)
+              except urllib.error.HTTPError as exc:
+                  sys.exit(f"BLOCKED: HTTP {exc.code}; no automatic retry; check provider history for any POST.")
+              except (OSError, ValueError):
+                  sys.exit("BLOCKED: transport or response error; no automatic retry; check provider history for any POST.")
+
+          result = request("/models")
+          entries = result.get("data") if isinstance(result, dict) else None
+          if not isinstance(entries, list):
+              sys.exit("BLOCKED: unrecognized model catalog schema.")
+          models = {item.get("id") for item in entries
+                    if isinstance(item, dict) and isinstance(item.get("id"), str)}
+          candidates = [name for name in PREFERRED if name in models]
+          print("Authenticated catalog received.")
+          print("Approved Claude IDs present: " + (", ".join(candidates) or "none"))
+          if not candidates:
+              sys.exit("BLOCKED: none of the approved model IDs is available.")
+          chosen = candidates[0]
+          print("Selected model: " + chosen)
+          if mode == "catalog":
+              print("CATALOG_OK; no generation request sent; balance not verified.")
+              sys.exit(0)
+
+          print("Sending one bounded generation request. No automatic retry.")
+          reply = request("/chat/completions", {
+              "model": chosen,
+              "messages": [{"role": "user", "content": "Reply with the single word OK."}],
+              "max_tokens": 32,
+              "stream": False,
+          }, timeout=120)
+          if not isinstance(reply, dict):
+              sys.exit("BLOCKED: invalid generation response; do not retry automatically.")
+          choices = reply.get("choices")
+          first = choices[0] if isinstance(choices, list) and choices else None
+          message = first.get("message") if isinstance(first, dict) else None
+          content = message.get("content") if isinstance(message, dict) else None
+          if not isinstance(content, str) or not content.strip():
+              sys.exit("BLOCKED: empty or invalid generation response; do not retry automatically.")
+          reported = reply.get("model")
+          if reported != chosen:
+              sys.exit("BLOCKED: provider-reported model differs or is absent; check provider history before retry.")
+          usage = reply.get("usage")
+          counts = {name: usage[name] for name in ("prompt_tokens", "completion_tokens", "total_tokens")
+                    if isinstance(usage, dict) and type(usage.get(name)) is int and usage[name] >= 0}
+          print("Provider-reported usage: " + json.dumps(counts))
+          print("PROBE_OK; authenticated generation response for " + chosen)
+          print("This verifies connectivity, not the upstream model identity or remaining prepaid balance.")
+          PY
