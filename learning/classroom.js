@@ -18,7 +18,7 @@
   const isTeacher = path.startsWith('/pedagogam/');
   const noHints = query.get('hints') === '0';
   const qrSource = new URL('qr.js', document.currentScript?.src || new URL('/learning/classroom.js',base)).href;
-  let active = explicit || sharedRoute || (courseCard && mode !== 'teacher');
+  let active = explicit || sharedRoute || (courseCard && !!location.search && mode !== 'teacher');
   // Preserve a same-tab lesson through redirects, never on a fresh visit from
   // search or in the teacher's own window. Direct links also work without storage.
   try {

@@ -71,6 +71,10 @@ async function run() {
     const errors = [];
     page.on('pageerror',e => errors.push(page.url()+' '+e.message));
     await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:undefined}));
+    await page.goto(origin + '/pedagogam/task.html');
+    const home = page.locator('a[data-mathexam-home-link][href="/"]');
+    assert.ok((await home.boundingBox()).height >= 44);
+    await home.click({trial:true});
     await page.goto(card('grid','class'));
     const catalog = await page.evaluate(() => window.MathExamCatalog);
     assert.ok(catalog.length >= 20);
@@ -78,7 +82,7 @@ async function run() {
       await page.goto(card(item.id,'class'));
       await clean(page);
       assert.equal(await page.locator('.task-problem p').innerText(),item.prompt);
-      assert.equal(await page.locator('.task-notes, .mx-projector-panel').count(),0);
+      assert.equal(await page.locator('.task-notes, .mx-projector-panel, a[data-mathexam-home-link]').count(),0);
       const body = await page.locator('body').textContent();
       assert.ok(!body.includes(item.solution) && !body.includes(item.trap),item.id);
       const draft = page.locator('#draft');
@@ -95,6 +99,7 @@ async function run() {
     assert.equal(await page.locator('#draft').inputValue(),'');
     for (const item of catalog.filter(t => t.followUp)) {
       await page.goto(card(item.id,'teacher'));
+      assert.ok(await page.locator('a[data-mathexam-home-link][href="/"]').isVisible());
       const notes = await page.locator('.task-notes').innerText();
       assert.ok(notes.includes(item.solution) && notes.includes(catalog.find(t => t.id === item.followUp).solution));
       assert.equal(await page.locator('.task-notes a').getAttribute('href'),card(item.followUp,'class'));

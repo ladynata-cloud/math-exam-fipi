@@ -2,7 +2,7 @@
 html[data-view-mode="class"] :is([data-class-hide],[data-class-share],[data-class-out],.profile-shell,
   .profile-role,#teacher-kit,#jan-ege-2027,.oge-wayfinding,.download-panel,.site-header,.atlas-header,
   .study-qr,.study-nav,.az-header,.footer-note,.mx-school-nav,.mx-school-return,[data-oge-reader-path],[data-oge-school],
-  #mathexam-home-navigation,#maxexam-public-assistant,[data-mathexam-home-link],.profile-clock,
+  #mathexam-home-navigation,#mx-site-return,#maxexam-public-assistant,[data-mathexam-home-link],.profile-clock,
   a[href="/"],a[href^="/lessons/"],a[href^="/pedagogam/"],a[href*="trainer-board.html"],
   a[href*="mathexam-board-"],a[href^="mailto:"],a[href^="https://t.me/"]),
 html[data-view-mode="class"] body > :is(header.bar,header.topbar,header:has(> .brand)),

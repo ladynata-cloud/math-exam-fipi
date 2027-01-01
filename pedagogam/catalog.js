@@ -178,7 +178,11 @@
       const text = normalize([item.title,item.subject,item.info].filter(Boolean).join(' '));
       return tokens.every(token => text.includes(token));
     }
-    const chosen = lessons.filter(matches);
+    // Use the same textbook assignments as the numbered collection for shared topics.
+    const chosen = lessons.map(item => {
+      const work = item.bank && bank.find(t => t.bank === item.bank);
+      return work ? {...item, books:undefined, byAuthor:work.byAuthor, subject:work.subject} : item;
+    }).filter(matches);
     const listed = new Set(chosen.map(c => c.bank));
     const items = chosen.concat(bank.filter(item => !listed.has(item.bank) && matches(item)));
     $('#result-count').textContent = String(items.length);

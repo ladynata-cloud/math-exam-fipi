@@ -3,6 +3,8 @@
 (() => {
   'use strict';
   const main = document.querySelector('main');
+  const home = main.querySelector('[data-mathexam-home-link]');
+  home.remove();
   const query = new URLSearchParams(location.search);
   const tasks = window.MathExamCatalog;
   const item = tasks?.find(card => card.id === query.get('id'));
@@ -18,6 +20,13 @@
     return node;
   }
 
+  if (!location.search) {
+    element(main,'h1','Задача для самостоятельного решения');
+    element(main,'p','Откройте ссылку от преподавателя или отсканируйте QR-код задания.');
+    home.hidden = false;
+    element(main,'div',null,'task-actions').append(home);
+    return;
+  }
   if (!item?.prompt || query.getAll('id').length !== 1 || query.getAll('mode').length > 1) {
     element(main,'h1','Не удалось открыть задание');
     element(main,'p',tasks ? 'Проверьте, целиком ли скопирована ссылка.' : 'Проверьте подключение и обновите страницу.');
@@ -65,6 +74,8 @@
     const actions = element(page,'div',null,'task-actions');
     element(actions,'a','Открыть задание ученика').href = cardUrl(item,'class');
     element(actions,'a','На проектор').href = cardUrl(item,'projector');
+    home.hidden = false;
+    actions.append(home);
   } else if (projector) {
     window.MathExamProjection = {host:main, trap:item.trap, solution:item.solution, diary:item.diary};
   } else {

@@ -68,6 +68,7 @@ small{white-space:nowrap;color:#425860}
 <a href="compact.pdf" download>4 варианта на листе</a>
 <a href="zadaniya.pdf" download>С местом для решения</a>
 <a data-role="teacher-only" href="otvety.pdf" download>Ответы и критерии</a>
+<a data-mathexam-home-link href="/" target="_self">На главную MathExam</a>
 </nav>
 <main>
     <article>
@@ -116,9 +117,10 @@ small{white-space:nowrap;color:#425860}
     </article></main>
 
 <script>
+if (location.protocol === "file:") document.querySelector("[data-mathexam-home-link]").href = "https://mathexam.space/";
 const query = new URLSearchParams(location.search);
-if (["class", "projector"].includes(query.get("mode")) || ["class","student","clean","embed"].some(k => query.get(k) === "1")) {
-  document.querySelectorAll('[data-role="teacher-only"]').forEach(node => node.remove());
+if (["class", "projector"].includes(query.get("mode")) || ["wl","class","student","clean","embed","projector"].some(k => query.get(k) === "1")) {
+  document.querySelector("nav").remove();
 }
 </script>
 </body>

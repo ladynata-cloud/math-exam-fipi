@@ -14,7 +14,7 @@
 
   const lessons = [
     {
-      id:'decimals', title:'Десятичные дроби', grades:[5], books:arithmetic, minutes:15,
+      id:'decimals', title:'Десятичные дроби', grades:[5], books:['Виленкин','Петерсон'], minutes:15,
       bank:'arith-decimals', art:'3,7 + 0,48', color:'blue',
       info:'Проверьте, как ученики ставят запятую при сложении и умножении.',
       prompt:'Маша получила 3,7 + 0,48 = 0,85. Где она ошиблась? Найдите сумму и проверьте её прикидкой.',
@@ -41,7 +41,7 @@
       question:'Как по записи равенства треугольников восстановить пары вершин?'
     },
     {
-      id:'quadratic', title:'Квадратные уравнения', grades:[8], books:algebra, minutes:10,
+      id:'quadratic', title:'Квадратные уравнения', grades:[8], books:[...algebra,'Виленкин'], minutes:10,
       bank:'alg-quadratics', art:'x² − 5x + 6', color:'lilac',
       info:'Сравните два способа найти корни и проверьте их подстановкой.',
       prompt:'Решите уравнение x² − 5x + 6 = 0. Предложите ещё один способ найти корни.',

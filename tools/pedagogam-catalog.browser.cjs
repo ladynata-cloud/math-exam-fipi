@@ -57,6 +57,8 @@ async function check() {
       assert.equal((await pdf.body()).subarray(0,5).toString(),'%PDF-');
     }
     await page.keyboard.press('Escape');
+    await page.selectOption('#lesson-book','Мерзляк');
+    assert.equal(await page.locator('.lesson-item').count(),0,'Printed works must match the numbering registry');
     await page.selectOption('#lesson-book','Атанасян');
     assert.equal(await page.locator('.lesson-item').count(),0);
     await page.click('#clear-lessons');
