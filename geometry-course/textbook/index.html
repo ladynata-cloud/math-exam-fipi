@@ -283,7 +283,13 @@ window.addEventListener('DOMContentLoaded', async () => {
  retry.type = 'button';
  retry.textContent = catalogText.retry;
  notice.append(message, retry);
+ // The optional drawing may load later and hide this panel on lesson URLs.
+ // Keep the example open only until the next catalog request starts.
+ const keepExample = panel && new MutationObserver(() => {
+   if (panel.hidden) panel.hidden = false;
+ });
  async function load() {
+   keepExample?.disconnect();
    retry.disabled = true;
    message.textContent = catalogText.pending;
    try {
@@ -294,7 +300,10 @@ window.addEventListener('DOMContentLoaded', async () => {
      if (ranges) ranges.hidden = false;
      if (heading) heading.textContent = originalHeading;
    } catch {
-     if (panel) panel.hidden = false;
+     if (panel) {
+       panel.hidden = false;
+       keepExample.observe(panel, {attributes:true, attributeFilter:['hidden']});
+     }
      if (search) search.hidden = true;
      if (tip) tip.hidden = true;
      if (ranges) ranges.hidden = true;
