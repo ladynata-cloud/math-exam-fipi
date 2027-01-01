@@ -174,7 +174,7 @@ const W=640,H=460;
 const dpr=Math.min(window.devicePixelRatio||1,2);
 cv.width=W*dpr;cv.height=H*dpr;cv.style.aspectRatio=W+'/'+H;ctx.scale(dpr,dpr);
 
-const entryTask=Number(new URLSearchParams(location.search).get('task'));
+const entryTask=Number(new URLSearchParams(location.search).get('task') ?? /^#task-([1-5])$/.exec(location.hash)?.[1]);
 let ti=Number.isInteger(entryTask)&&entryTask>=1&&entryTask<=TASKS.length?entryTask-1:0;
 let mov={x:0,y:0,a:0,k:1};   // позиция вершины A, угол, фактор переворота
 let kTarget=1;

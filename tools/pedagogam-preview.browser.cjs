@@ -50,7 +50,7 @@ async function check() {
           assert.ok(response.ok());
           assert.deepEqual(await response.body(),fs.readFileSync(path.join(root,href)));
           const letter = await at('#md-letter').inputValue();
-          assert.ok(letter.includes('/'+pack.slug+'/zadaniya.pdf#page='));
+          assert.ok(letter.endsWith(url));
           const mail = decodeURIComponent(await at('.sp-typo').getAttribute('href'));
           assert.ok(mail.startsWith('mailto:nata4os@bk.ru?subject='));
           assert.ok(mail.includes(pack.title) && mail.includes('вариант '+variant.name) && mail.includes(url));
@@ -62,7 +62,7 @@ async function check() {
           const screenshot = out && index === 1 && variant.diagram;
           if (screenshot) await at('.sp-card').screenshot({path:path.join(out,'preview-card-'+width+'.png')});
           await at('.sp-thumb').click();
-          assert.equal(await at('.sp-pages img').count(),variant.diagram ? 2 : 1);
+          assert.equal(await at('.sp-pages img').count(),1);
           await tab.waitForFunction(() => Array.from(document.querySelectorAll('.sp-pages img')).every(t => t.naturalWidth > 0));
           if (screenshot) await tab.screenshot({path:path.join(out,'preview-dialog-'+width+'.png')});
           await at('.sp-zoom').click();
@@ -87,7 +87,7 @@ async function check() {
     await tab.evaluate(() => Object.defineProperty(navigator,'clipboard',{value:null}));
     await at('.sp-copy').click();
     assert.ok(await at('.sp-link').isVisible());
-    assert.equal(await at('.sp-link').inputValue(),'https://mathexam.space/pedagogam/previews/ravenstvo-treugolnikov/b.pdf');
+    assert.equal(await at('.sp-link').inputValue(),'https://mathexam.space/pedagogam/previews/ravenstvo-treugolnikov/g.pdf');
     assert.deepEqual(errors,[]);
     console.log('PASS',count,'selections, PDF, QR payload, copy and fallback, keyboard, typo link');
   } finally {

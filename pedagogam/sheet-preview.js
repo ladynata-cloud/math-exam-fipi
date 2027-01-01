@@ -63,7 +63,7 @@
       if (card.hidden) { current = null; return; }
       const path = '/pedagogam/previews/' + match[1] + '/' + key;
       if (current?.path === path) return;
-      const count = match[1] === 'ravenstvo-treugolnikov' ? 2 : 1;
+      const count = 1;
       const title = sheet.querySelector('[data-md="name"]').textContent + ' · вариант ' + letter;
       const url = 'https://mathexam.space' + path + '.pdf';
       current = {path, count, title, url};

@@ -103,17 +103,16 @@ module.exports=async function verifyDesk(browser,out,packs) {
             buttons.every(b=>b.getBoundingClientRect().width>=100)),'readable variant labels');
           for(const [opt,variant] of pack.variants.entries()) {
             await at('[data-version="'+opt+'"]').click();
-            const pageNo=opt*(n===4?2:1)+1;
+            const pageNo=opt+1;
             const pdf='/pedagogam/materialy/'+pack.slug+'/zadaniya.pdf#page='+pageNo;
             assert.equal(await desk('pdf').getAttribute('href'),pdf);
             await desk('copy').click();
             await tab.waitForFunction(()=>document.querySelector('[data-md="note"]').textContent.includes('скопировано'));
             const value=await tab.evaluate(()=>navigator.clipboard.readText());
             assert.equal(value,await at('#md-letter').inputValue());
-            assert.ok(value.includes('Вариант '+variant.name)&&value.endsWith('https://mathexam.space'+pdf));
+            assert.ok(value.includes('Вариант '+variant.name)&&value.endsWith('https://mathexam.space/pedagogam/previews/'+pack.slug+'/'+'abvg'[opt]+'.pdf'));
             assert.ok(!/otvety|#answers|\.zip|index\.html/.test(value));
-            if(n===4)assert.ok(value.includes(opt?'3–4':'1–2'));
-            else assert.ok(value.includes('страница '+pageNo+'.'));
+            assert.ok(!value.includes('zadaniya.pdf'), 'only the selected sheet goes to the pupil');
             assert.equal(await desk('answers').isVisible(),false);
             await fits(tab);
           }

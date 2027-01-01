@@ -3,7 +3,7 @@
 (() => {
   'use strict';
   const pupilPage=document.getElementById('class-exercise');
-  const specialView=[...new URLSearchParams(location.search).keys()].some(k=>!/^utm_[a-z_]+$/i.test(k));
+  const specialView=window.MathExamClassroom?.active || ['class','projector'].includes(new URLSearchParams(location.search).get('mode'));
   if(!pupilPage && (specialView || window.top!==window || !/^https?:$/.test(location.protocol) || document.querySelector('.md-desk')))return;
   const sets=document.querySelector('#materialy > .container > h2');
   const hero=document.querySelector('.workshop-school .hero');
@@ -123,7 +123,7 @@
       }
     ],
     "revise": "Дай сложить 1/3 и 1/9 одного целого. Верный ответ 4/9. На ленте покажи девятые. Если ученик написал 2/12, попроси сравнить сумму с третью.",
-    "variants": ["А", "Б"],
+    "variants": ["А", "Б", "В", "Г"],
     "slug": "obyknovennye-drobi",
     "title": "Дроби без путаницы",
     "grade": "5–6 классы",
@@ -173,7 +173,7 @@
       }
     ],
     "revise": "Предложи разделить 848 на 8. Верный ответ 106. Если ученик написал 16, попроси проверить умножением и найти пропущенный разряд.",
-    "variants": ["А", "Б"],
+    "variants": ["А", "Б", "В", "Г"],
     "slug": "diagnostika-vychisleniy",
     "title": "Диагностика вычислений",
     "grade": "5–7 классы",
@@ -223,7 +223,7 @@
       }
     ],
     "revise": "Предложи уравнение 6x − 2 = 3x + 10. Верный ответ 4. Если ученик написал 12, предложи проверить, чему равно 3x.",
-    "variants": ["А", "Б"],
+    "variants": ["А", "Б", "В", "Г"],
     "slug": "lineynye-uravneniya",
     "title": "Линейные уравнения по шагам",
     "grade": "6–7 классы",
@@ -239,7 +239,7 @@
     "say": "В какой точке соединяются AB и AC? А в какой точке находится вершина угла ABC?",
     "listen": "Попросите назвать общий конец двух данных сторон в каждом треугольнике. Углы при B и E не лежат между данными сторонами. Для первого признака нужны равные углы при A и D.",
     "related": "Совместить треугольники · задание 4",
-    "url": "/geometry-course/trainers/ch2-p1-t2-overlay-sas.html",
+    "url": "/geometry-course/trainers/ch2-p1-t2-overlay-sas.html#task-4",
     "instruct": "Запиши равенства с обоснованиями. Отметь на рисунке вершину угла между выбранными сторонами.",
     "fresh": "На следующем уроке дайте AB = KL и BC = LM. Какие равные углы позволят применить первый признак к треугольникам ABC и KLM?",
     "verify": "∠ABC и ∠KLM. Попросите назвать обе стороны каждого угла. Доказательство ученик записывает отдельно.",
@@ -274,7 +274,7 @@
       }
     ],
     "revise": "Во втором треугольнике ABC отметь стороны AB и BC. Нужно выбрать общую вершину B. Обнови рисунок и вопросы к нему. Угол между сторонами не отмечай заранее.",
-    "variants": ["А", "Б"],
+    "variants": ["А", "Б", "В", "Г"],
     "slug": "ravenstvo-treugolnikov",
     "title": "Учимся доказывать равенство треугольников",
     "grade": "7 класс",
@@ -392,6 +392,9 @@
     }
     function start(focus) {
       const t=tasks[index];
+      if (window.MathExamClassroom?.projector) {
+        window.MathExamProjection=()=>({title:document.title,question:t.review,answer:t.explain});
+      }
       solved=false; mistake=false; hints=0;
       stage.textContent='Задание '+(index+1)+' из '+tasks.length;
       // Some practice titles suggest a method (e.g. checking by multiplication).
@@ -600,16 +603,15 @@
     option=index;
     copySerial++;
     const name = current.variants[index];
-    const geometry=current.key==='treugolniki';
-    const page = 1 + index * (geometry ? 2 : 1);
-    const where = geometry?'страницы '+page+'–'+(page+1):'страница '+page;
+    const page = index + 1;
+    const variantPdf = '/pedagogam/previews/'+current.slug+'/'+'abvg'[index]+'.pdf';
     const pdf = '/pedagogam/materialy/'+current.slug+'/zadaniya.pdf#page='+page;
     label('pdf').href=pdf;
     label('answers').href='/pedagogam/materialy/'+current.slug+'/otvety.pdf';
     label('set').href='/pedagogam/materialy/'+current.slug+'/';
     pressed('[data-version]','version',String(index));
     const amount = current.key==='delenie'?'№ 1–8':current.key==='procenty'||current.key==='drobi'?'№ 1–5, задание 6 по желанию':'№ 1–6';
-    letter.value='«'+current.title+'». Вариант '+name+', '+where+'. Выполни '+amount+'.\n'+current.instruct+'\nhttps://mathexam.space'+pdf;
+    letter.value='«'+current.title+'». Вариант '+name+'. Выполни '+amount+'.\n'+current.instruct+'\nhttps://mathexam.space'+variantPdf;
     set('note','');
   }
   function select(topic) {

@@ -33,7 +33,7 @@ def build(check):
             for variant in pack['variants']:
                 name = variant['name']
                 key = LETTERS[name]
-                count = 2 if 'diagram' in variant else 1
+                count = 1
                 # Insert only these pages. Copying the original document and hiding
                 # other pages would leave the other variants in the shared file.
                 target = dest / (key + '.pdf')
@@ -71,7 +71,15 @@ def build(check):
                 cursor += count
                 variants += 1
             assert cursor == len(source), slug
-    found = {p for p in OUT.rglob('*') if p.suffix in ('.pdf', '.webp')}
+    found = {p for p in OUT.glob('*/*') if p.parent.name != 'sheets' and p.suffix in ('.pdf', '.webp')}
+    # Preserve previously shared image URLs for the former second geometry sheets.
+    for letter in ('a', 'b'):
+        image = OUT / 'ravenstvo-treugolnikov' / f'{letter}-2.webp'
+        expected.add(image)
+        source = image.with_name(f'{letter}-1.webp').read_bytes()
+        if not check:
+            image.write_bytes(source)
+        assert image.read_bytes() == source
     assert expected == found, expected ^ found
     print(f'{len(packs)} packs, {variants} pupil PDFs, {pages} verified A4 previews.')
 

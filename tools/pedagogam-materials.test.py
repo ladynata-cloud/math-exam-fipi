@@ -95,7 +95,13 @@ for pack in packs:
                 else:
                     quantity,extra,total=nums(q);root=F(total-extra,quantity)
                 assert f'x = {root}' in a,(q,a,root)
-            else:continue # All 12 proofs are reviewed by reading, not claimed as machine-verified.
+            elif slug=='ravenstvo-treugolnikov':
+                # Verify numerical conclusions independently of the proof text.
+                values=nums(q)
+                if i==4:
+                    assert len(values)==3 and sum(values)>2*max(values)
+                assert first(a)==(values[0] if i in (0,3) else 180-sum(values) if i==2 else sum(values) if i==4 else F(values[0],2))
+            else: raise AssertionError(slug)
             checks+=1
 
 # Two valid non-congruent triangles with AB=5, AC=4, angle ABC=30 degrees.
@@ -150,7 +156,7 @@ with fitz.open(guides / 'MathExam-Teacher-Studio.pdf') as book:
     assert 'ЛИСТ 07' in book[23].get_text()
     assert 'Неизвестное ребро' in book[31].get_text()
 
-assert sum(len(v['tasks']) for p in packs for v in p['variants'])==76
+assert sum(len(v['tasks']) for p in packs for v in p['variants'])==128
 percent, = [p for p in packs if p['slug']=='procenty']
 assert [v['name'] for v in percent['variants']]==['А','Б','В','Г']
 assert len({q for v in percent['variants'] for q,a in v['tasks']})==24
@@ -183,9 +189,9 @@ for teacher in [False, True]:
             assert (question in text)!=teacher and (solution in text)==teacher
 
 with zipfile.ZipFile(OUT/'mathexam-5-komplektov.zip') as z:
-    assert len(z.namelist())==16 and z.testzip() is None
+    assert len(z.namelist())==20 and z.testzip() is None
     for p in packs:
-        for filename in ('index.html','zadaniya.pdf','otvety.pdf'):
+        for filename in ('index.html','zadaniya.pdf','otvety.pdf') + (() if p['slug']=='procenty' else ('compact.pdf',)):
             rel=p['slug']+'/'+filename
             published=(OUT/rel).read_bytes()
             expected=published
