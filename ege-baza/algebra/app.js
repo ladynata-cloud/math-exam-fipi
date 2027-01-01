@@ -62,7 +62,7 @@ function renderBase(){clearSkillMap();const skill=D.foundation[state.skill],p=pr
  attachSkillMap($('screen'),family?{lessonId:family}:{module:'algebra',skill:state.skill},()=>{if(!p.done)p.help=true;});
 }
 function correct(t,a){if(a===null||a===undefined||a==='')return null;if(t.options)return +a===t.a;const r=M.parse(a);if(!r)return null;if(t.reduced){
- const parts=String(a).trim().replace(/−/g,'-').match(/^([+-]?\d+)\/([+-]?\d+)$/);
+ const parts=String(a).trim().replace(/−/g,'-').match(/^([+-]?\d+)\s*\/\s*([+-]?\d+)$/);
  if(!parts||M.gcd(Number(parts[1]),Number(parts[2]))!==1)return false;
 }return M.equal(r,M.parse(t.a));}
 function answerInputs(id,t,current,callback){const box=$(id);if(t.options){box.innerHTML='<div class="options">'+t.options.map((s,i)=>`<button data-value="${i}" aria-pressed="${current!==null&&+current===i}">${esc(s)}</button>`).join('')+'</div>';box.querySelectorAll('button').forEach(b=>b.onclick=()=>{box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));callback(+b.dataset.value);});}else{box.innerHTML=`<label>Ответ: <input class="fractionentry" id="${id}Field" value="${esc(current||'')}" type="text" autocomplete="off" aria-label="Ответ числом или дробью"></label>`;$(id+'Field').oninput=e=>callback(e.target.value);$(id+'Field').onkeydown=e=>{if(e.key==='Enter')$(id==='practiceInput'?'practiceCheck':'quizSubmit').click();};}}
