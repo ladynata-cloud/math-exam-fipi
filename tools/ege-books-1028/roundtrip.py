@@ -4,7 +4,7 @@ from urllib.parse import urlsplit
 import json
 import os
 from playwright.sync_api import sync_playwright, expect
-from practice import server, button, check_answer
+from practice import server, button, check_answer, answers
 
 PUBLIC = 'https://mathexam.space'
 
@@ -24,9 +24,9 @@ def run(browser, host, width):
         guide=prefix+'.html'
         page.goto(host+'/'+folder+'/')
         for dest in [guide,prefix+'-'+str(lab)+'.html']:
-            expect(page.locator('a[href="'+dest+'"]').first).to_be_visible()
+            expect(page.locator('a[href="'+dest+'"]:visible').first).to_be_visible()
         fits()
-        page.locator('a[href="'+guide+'"]').first.click()
+        page.locator('a[href="'+guide+'"]:visible').first.click()
         expect(page.locator('article')).to_have_count(total)
         rows=json.loads(page.locator('#chapter-questions').text_content())
         page.locator('a[href="#division"]').click()
@@ -42,7 +42,31 @@ def run(browser, host, width):
             if i<3: page.locator('#div-more').click()
         page.goto(host+guide)
         for n in range(1,total+1):
-            row=rows[n-1]
+            row=answers(level,n,0,rows[n-1])
+            if level=='profile':
+                chapter=page.locator(f'#n{n}')
+                menu=chapter.locator('.more-formats')
+                expect(menu.locator('summary')).to_have_text('Ещё форматы')
+                expect(chapter.locator('a.button')).to_be_visible()
+                formats=['extra']+(['notebook'] if n>=13 else [])
+                for kind in formats:
+                    if not menu.evaluate('d=>d.open'):
+                        menu.locator('summary').click()
+                    link=f'profile-{kind}.html?task={n}&from=book'
+                    menu.locator('a[href="'+link+'"]').click()
+                    expect(page).to_have_url(host+'/books/ege/'+link)
+                    expect(page.locator('dialog iframe')).to_have_count(0)
+                    if kind=='extra':
+                        expect(page.locator('#jump')).to_have_value(str(n))
+                        expect(page.locator('#task-text')).not_to_be_empty()
+                    else:
+                        expect(page.locator('#title')).to_contain_text(f'{n}.1')
+                        expect(page.locator('#select option')).to_have_count(30)
+                    fits()
+                    page.locator('#return-to-guide a').first.click()
+                    expect(page).to_have_url(host+guide)
+                if not menu.evaluate('d=>d.open'):
+                    menu.locator('summary').click()
             a=page.locator(f'#n{n} a.study')
             link=a.get_attribute('href')
             p=page.locator(f'#n{n} a[data-book]').get_attribute('href')
@@ -70,7 +94,12 @@ def run(browser, host, width):
             more.locator('a[href="'+guide+'#try'+str(n)+'"]').click()
             expect(page.locator('#work')).to_be_visible()
             check_answer(page,row[2])
-            expect(page.locator('#work-feedback')).to_have_text(row[3])
+            diagnostic={13:'знаменатель',14:'плоскости',15:'границу',19:'В наборе'}
+            if level=='profile' and n in diagnostic:
+                expect(page.locator('#work-feedback')).to_contain_text(diagnostic[n])
+            else:
+                expect(page.locator('#work-feedback')).to_have_text(row[3])
+            expect(page.locator('#work-next')).to_have_count(0)
             page.locator('#work-repair').click()
             repair=page.locator('#repair-value')
             repair.fill(str(row[5]))

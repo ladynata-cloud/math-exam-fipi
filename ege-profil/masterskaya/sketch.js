@@ -145,7 +145,7 @@ export function mountSketch(root) {
       ? 'Стрелки перемещают курсор. С Shift шаг короче. Enter начинает и завершает линию, Esc отменяет.'
       : tool==='line'
         ? (pending?'Отметь второй конец. Для отмены нажми Esc или стрелку назад.':'Отметь два конца отрезка или протяни линию.')
-        : 'Рисуй пером, пальцем или мышью. До сохранения набросок живёт только на этой странице.';
+        : 'Рисуй пером, пальцем или мышью. Черновик включает законченные линии.';
     draw();
   }
   function cancel() {
@@ -331,6 +331,17 @@ export function mountSketch(root) {
     }
     update();
   });
+  // Only completed lines are serialised. A restored line is still editable via Undo.
+  area.readInk=()=>strokes;
+  area.restoreInk=items=>{
+    if(!Array.isArray(items)||!items.every(s=>s&&colors.includes(s.color)&&Array.isArray(s.points)&&s.points.length&&
+        s.points.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every((v,i)=>Number.isFinite(v)&&v>=0&&v<=(i?H:W)))))return;
+    for(const line of items)history.push(line);
+    index=history.length;
+    strokes=items.slice();
+    area.open=true;
+    update();
+  };
   return {
     // A parent-confirmed new attempt starts a genuinely empty drawing.
     // The sheet's own "clear" control, by contrast, is undoable.

@@ -11,7 +11,7 @@ import re
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
-from practice import button, check_answer, fit, server
+from practice import answers, open_practice, button, check_answer, fit, server
 from routes import ROOT
 
 
@@ -21,9 +21,11 @@ STEPS = ('Первая попытка', 'Другая задача', 'Повто
 
 def repair_bank():
     js = (ROOT / 'books/ege/book-practice.js').read_text(encoding='utf-8')
-    match = re.search(r'^[ \t]*const\s+repairs\s*=\s*(\{[\s\S]*?^  \})\s*;', js, re.M)
+    match = re.search(r'const repairs = .*?\|\| (\{[\s\S]*?^  \});', js, re.M)
+    basic=(ROOT/'books/ege/base-practice-data.js').read_text(encoding='utf-8')
+    basic_data=json.loads(re.search(r'repairs: (\{[\s\S]*?^  \}),', basic, re.M)[1])
     assert match, 'Missing repairs bank'
-    data = json.loads(match[1])
+    data = {**basic_data,**json.loads(match[1])}
     expected = {f'{level[0]}{n}-{bank}' for level, count in LEVELS
                 for n in range(1, count + 1) for bank in (0, 1)}
     assert set(data) == expected, set(data) ^ expected
@@ -33,7 +35,7 @@ def repair_bank():
 
 
 def stored(page, key):
-    return page.evaluate('key => JSON.parse(localStorage.getItem(key))', key)
+    return page.evaluate('key => JSON.parse(window.ProfileStore?.load(key,null)??localStorage.getItem(key))', key)
 
 
 def wrong(answer):
@@ -57,13 +59,16 @@ def lesson_link(work):
 def assisted_step(page, key, label, row, pair, step):
     work = page.locator('#work')
     field = work.locator('#work-value')
-    title = label + STEPS[step]
+    profile=':profile:' in key
+    title = label + (('Самостоятельно','Перенос','Через 3 дня') if profile else STEPS)[step]
     problem, answer = row[(0, 8, 12)[step]], row[(1, 9, 13)[step]]
     question, mini_answer = (row[4], row[5]) if step == 0 else pair[step - 1][:2]
     expect(work.locator('.kicker')).to_have_text(title)
     expect(work.locator('.problem')).to_have_text(problem)
     expect(field).to_have_value('')
-    draft = row[2] if step == 0 else wrong(answer)
+    draft = row[2] if step == 0 else ('988' if profile else wrong(answer))
+    if profile and step:
+        draft={13:'π/12',15:'[20;30]',18:'{999}' if answer.startswith('{') or answer=='∅' else '(−5;−4)',19:'7;9'}.get(int(key.split(':')[-1]),'988')
     check_answer(page, draft)
     expect(work.locator('#work-feedback')).not_to_be_empty()
     before = stored(page, key)
@@ -109,6 +114,7 @@ def assisted_step(page, key, label, row, pair, step):
 
 
 def route(page, url, level, bank, n, row, repairs):
+    row=answers(level,n,bank,row)
     ref = f'{level[0]}{n}-{bank}'
     key = f'mathExam:book:practice:{bank + 1}:{level}:{n}'
     label = f'№{n} · {"АБ"[bank]} · '
@@ -131,7 +137,7 @@ def route(page, url, level, bank, n, row, repairs):
     assert early['early'] and early['correct'] and early['record'] == scheduled['record'], early
     button(work, 'К главе').click()
     page.evaluate('window.practiceDays = 4')
-    chapter.locator('[data-try]').click()
+    open_practice(chapter)
     expect(chapter.locator('.result-label')).to_contain_text('Пора повторить')
     links.append(assisted_step(page, key, label, row, repairs[ref], 2))
     result = stored(page, key)

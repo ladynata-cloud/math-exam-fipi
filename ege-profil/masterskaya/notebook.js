@@ -2,7 +2,7 @@ import {renderEvidence} from './evidence.js';
 import {mountSketch} from './sketch.js';
 import {icon} from './icons.js';
 import {nums} from './home.js';
-// The workshop does not save keystrokes. A permanent copy requires an explicit action.
+// A notebook version is independent of the live draft.
 const prefix='mathExam.studio.1.';
 // Each new note owns its key. Even with Web Locks a different renderer may
 // still see an older localStorage snapshot when its turn starts.
@@ -56,7 +56,7 @@ function write(key,obj) {
     return false;
   }
 }
-const validKey=id=>typeof id==='string'&&/^((?:lab|beyond)\/(14|17|18|19)|lesson\/(14|17|18|19)\/(solve|again|bridge|quick|pair-a|pair-b)|repeat\/\d\d|review\/(14|17|18|19)\/[123])$/.test(id);
+const validKey=id=>typeof id==='string'&&/^(experiment\/1[3-9]|(?:lab|beyond)\/(13|14|15|16|17|18|19)(?:\/(?:section|skew|tangent|arc|circle|symmetry|digits|average))?|lesson\/(14|17|18|19)\/(solve|again|bridge|quick|pair-a|pair-b)|repeat\/\d\d|review\/(14|17|18|19)\/[123])$/.test(id);
 export const escape=s=>String(s??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
 export const paragraphs=lines=>lines.map(s=>'<p>'+escape(s)+'</p>').join('');
 export const dateText=t=>new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
@@ -152,7 +152,7 @@ function checkReceipts(notes,removedKey){
  }
 }
 export function storageChanged(key,removed){
- if(key!==null&&!key.startsWith(prefix))return false;
+ if(key!==null&&(!key.startsWith(prefix)||key.startsWith(prefix+'draft.')))return false;
  if(key===null)memory.clear();
  else memory.delete(key.slice(prefix.length));
  // A deleted key is never reused. Avoid reparsing all drawings per event.
@@ -189,7 +189,7 @@ function download(notes){
 }
 export function savePanel(host, snapshot) {
  const box=document.createElement('div');box.className='save-panel';
- box.innerHTML=`<button class="secondary" type="button">${icon('book')}Сохранить в тетрадь</button>
+ box.innerHTML=`<button class="secondary" type="button">${icon('book')}Зафиксировать версию в тетради</button>
  <p>В браузере останется копия на момент сохранения. Помощь учитывается только на этой странице. Набросок попадёт в неё в уменьшенном виде. На общем устройстве лучше работай в бумажной тетради.</p><div role="status"></div>`;
  const result=box.querySelector('[role=status]');
  const button=box.querySelector('button');
@@ -237,8 +237,8 @@ export function notebook(main,cards){
    ${!persistent||memory.size||temporary.length?'<p class="warn">Хранилище браузера недоступно или заполнено. Временные записи видны только в этой вкладке. Скачай текст до перезагрузки. Для рисунков выбери печать с сохранением в PDF.</p>':''}
    <h2 hidden>Повторение</h2><div class="plans" hidden>${nums.map(n=>`<div data-plan-topic="${n}"></div>`).join('')}</div>
    <h2>Сохранённые решения</h2>
-   ${notes.length?'<div class="entries"></div>':`<section class="blank graph">${icon('book',40)}<h3>Здесь появятся твои решения</h3><p>Запиши первый ход в самостоятельной задаче. После проверки нажми «Сохранить в тетрадь». Сравни, что ты подумал сначала и что изменил.</p><a class="primary" href="#repeat">Выбрать задачу ${icon('arrow')}</a></section>`}
-   <details class="privacy"><summary>Что хранится в браузере?</summary><p>Первая версия, итог и сведения о помощи попадают в тетрадь только по кнопке сохранения. В занятиях кнопка «Сохранять в этой вкладке» дополнительно включает восстановление текста, ответов и отметок о помощи после перезагрузки. Набросок в такую копию не входит. Остальные черновики остаются в открытой странице. Даты запланированных повторений и первых открытий карточек хранятся отдельно. На другом устройстве история не видна.</p>
+   ${notes.length?'<div class="entries"></div>':`<section class="blank graph">${icon('book',40)}<h3>Здесь появятся твои решения</h3><p>Запиши первый ход в самостоятельной задаче. После проверки нажми «Зафиксировать версию в тетради». Сравни, что ты подумал сначала и что изменил.</p><a class="primary" href="#repeat">Выбрать задачу ${icon('arrow')}</a></section>`}
+   <details class="privacy"><summary>Что хранится в браузере?</summary><p>Первая версия, итог и сведения о помощи попадают в тетрадь только по кнопке сохранения. Автосохранение текста и рисунков можно включить для этой вкладки. Копии останутся в браузере после закрытия. Отключение не удаляет старые копии. Если другая вкладка изменила тот же черновик, следующая запись останется в текущей вкладке. Удалить черновик можно у самой задачи. Версии в тетради при этом сохранятся. Даты запланированных повторений и первых открытий карточек хранятся отдельно. На другом устройстве история не видна.</p>
    <button class="subtle" id="erase">Очистить данные мастерской</button></details>
    <dialog aria-labelledby="erase-title"><form method="dialog"><h3 id="erase-title">Удалить все записи и даты?</h3><p>Скачай нужный текст. Чтобы сохранить рисунки, распечатай тетрадь или выбери сохранение в PDF. После очистки вернуть записи из тетради уже нельзя. В этой вкладке исчезнут и временные записи, и черновики мастерской, включая их копии для перезагрузки.</p>
      <div class="actions"><button class="secondary" value="cancel" autofocus>Отмена</button><button class="subtle" value="erase">Удалить данные</button></div></form></dialog>
@@ -260,6 +260,7 @@ export function notebook(main,cards){
      receipts.clear();
      let blocked=false;
      try{
+       for(const key of Object.keys(localStorage))if(key.startsWith(prefix+'draft.'))localStorage.removeItem(key);
        for(const key of Object.keys(sessionStorage)){
          if(key.startsWith('mathexam:proof:v1:studio:'))sessionStorage.removeItem(key);
        }
@@ -291,7 +292,7 @@ export function notebook(main,cards){
      ${opinionLog(note).map(text=>`<p class="meta">${escape(text)}</p>`).join('')}
      <p class="meta">${escape(note.status)}</p>
      ${followHtml(note.follow)}
-     <div class="between"><a class="text-link" href="#${note.id}">${note.id.startsWith('lab/')?'Открыть опыт':'Вернуться к задаче'} ${icon('arrow')}</a><button class="subtle">Удалить запись</button></div>`;
+     <div class="between"><a class="text-link" href="#${note.id}">${(note.id.startsWith('lab/')||note.id.startsWith('experiment/'))?'Открыть опыт':'Вернуться к задаче'} ${icon('arrow')}</a><button class="subtle">Удалить запись</button></div>`;
     el.querySelector('button').onclick=()=>{
       if(!window.confirm('Удалить эту запись из тетради?'))return;
       withLock(()=>{

@@ -5,7 +5,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from threading import Thread
 from urllib.parse import urlsplit
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 from routes import Handler, ROOT
 
 urls = [x.text for x in ET.parse(ROOT/'sitemap.xml').iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
@@ -39,7 +39,32 @@ with sync_playwright() as pw:
                 if dest.path==path and dest.fragment: assert page.locator('#'+dest.fragment).count()==1
             for n in range(1,num+1):
                 page.locator(f'.jump a[href="#n{n}"]').click()
-                assert page.locator(f'#n{n} .study').get_attribute('data-n')==str(n)
+                chapter=page.locator(f'#n{n}')
+                study=chapter.locator('a.study')
+                assert study.get_attribute('data-n')==str(n)
+                if level=='profile':
+                    main=chapter.locator('a.button')
+                    expect(main).to_have_count(1)
+                    expect(main).to_be_visible()
+                    expect(main).to_have_text(('Открыть лабораторию №' if n==19 else 'Решать №')+str(n))
+                    menu=chapter.locator('details.more-formats')
+                    summary=menu.locator('summary')
+                    expect(summary).to_have_text('Ещё форматы')
+                    extra=menu.locator('a[href^="profile-extra.html"]')
+                    expect(extra).not_to_be_visible()
+                    summary.click()
+                    expect(extra).to_be_visible()
+                    expect(extra).to_have_attribute('href',f'profile-extra.html?task={n}&from=book')
+                    expect(study).to_be_visible()
+                    expect(menu.locator('[data-try]')).to_be_visible()
+                    expect(menu.locator('a[data-book]')).to_be_visible()
+                    if n>=13:
+                        expect(menu.locator('a[href^="profile-notebook.html"]')).to_have_attribute(
+                            'href',f'profile-notebook.html?task={n}&from=book')
+                        expect(menu.locator(f'a[href$="#lab/{n}"]')).to_be_visible()
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,path,n)
+                    summary.click()
+                    expect(extra).not_to_be_visible()
             page.locator(f'#n{sample} .study').click()
             page.wait_for_url(site+f'/books/ege/{level}-{sample}.html')
             page.locator('#answer').wait_for(state='visible')
