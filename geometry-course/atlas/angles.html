@@ -412,8 +412,10 @@ const T=(q,a,steps,meta)=>({question:q,answer:a,steps:steps.map(s=>({question:s[
 function task(kind,seed){seed=Math.abs(Math.floor(seed||0));const x=2+seed%7,rawY=3+(seed*3)%5,k=2+(seed*5)%3,v=seed%3,tr=[[3,4,5],[5,12,13],[8,15,17]][v],a=tr[0]*k,b=tr[1]*k,c=tr[2]*k,angle=20+seed%10*5,A=angle===30&&kind==="rhombus"?35:angle===60&&['parallel-angles','cyclic'].includes(kind)?55:angle,B=35+(seed*2)%9*5;let q,r,n,h,p;
 let y=rawY;
 if(['projection','parallelogram','shadow','length','area','compare','vector-add'].includes(kind)){
+ // Keep the original residue mod 5. Moving to the next integer would duplicate
+ // another condition in the same cycle for this x.
  while(y===x || (kind==='parallelogram'&&x*y===2*(x+y)) ||
-       (kind==='shadow'&&(y===x*k || x+y===x*k || y*k===x+y))) y++;
+       (kind==='shadow'&&(y===x*k || x+y===x*k || y*k===x+y))) y+=5;
 }
 switch(kind){
 case 'segment':return T('Точка M — середина AB, AM = '+x+' см. Найди AB.',2*x,[S('Сколько равных частей образует середина?',2,'AM=MB по определению.'),S('Умножь длину части на их количество.',2*x,'AB=AM+MB.')]);

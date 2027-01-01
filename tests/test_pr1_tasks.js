@@ -246,6 +246,11 @@ for(let seed=0;seed<=100;seed++){
   }
 }
 assert.equal(kinds.size,63);
+// Avoid replacing an ambiguous condition with a duplicate from this cycle.
+for(const kind of ['length','area','parallelogram','projection','compare','shadow','vector-add']){
+ const prompts=new Set(Array.from({length:35},(_,n)=>T.task(kind,n).question));
+ assert.equal(prompts.size,35,kind+' repeated in the first 35 seeds');
+}
 assert.equal(P.ids.length,12);
 assert.equal(variants.size,40);
 assert.deepEqual(new Set(binary.keys()),new Set([
