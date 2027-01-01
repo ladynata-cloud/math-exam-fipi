@@ -2,7 +2,12 @@
 (() => {
   'use strict';
   const input = el('ans'), box = el('hintBox'), axis = el('svg');
-  const solo = window.parent === window && !GROUP_LESSON_MODE;
+  // The public gallery embeds a single pupil's lesson. The other frames,
+  // including the catalogue, a shared board or an external page, stay isolated.
+  const galleryFrame = window.parent === window.top &&
+    window.frameElement?.matches('#home-viewer[data-discovery] #home-view-stage > iframe') &&
+    ['/', '/index.html'].includes(window.frameElement.ownerDocument.location.pathname);
+  const solo = (window.parent === window || galleryFrame) && !GROUP_LESSON_MODE;
   const sign = n => String(n).replace('-', '−');
   const steps = n => {
     const k = Math.abs(n);

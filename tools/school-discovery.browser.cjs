@@ -365,6 +365,87 @@ async function runWorkshopExperiments(browser, origin) {
   } finally { await page.close(); }
 }
 
+// The URL is the saved bookmark, with no previously selected scene. Test
+// each real child document, including both non-text experiments.
+async function checkBookmarks(browser, origin, width) {
+  const destinations=[
+    '/equations/linear-pilot/#balance-lab',
+    '/foundations/fraction-studio.html#ribbon-play',
+    '/trainers/negative-numbers-line.html',
+    '/trainers/long-division-stepwise.html#decimalDivisor',
+    ...['percent','pythagoras','graph','probability','derivative','section']
+      .map(topic=>'/trainers/discovery-workshop.html?topic='+topic+'&start=practice')
+  ];
+  const scenes=['balance','fractions','negative','decimal','percent','pythagoras','graph','probability','derivative','section3d'];
+  for(const [index,destination] of destinations.entries()){
+    const page=await browser.newPage({viewport:{width,height:width===320?640:900},hasTouch:true,reducedMotion:'reduce'});
+    try{
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+      page.setDefaultTimeout(6000);
+      const address=origin+'/#otkryt-'+(25+index);
+      await page.goto(address);
+      const child=page.frameLocator('#home-view-stage iframe');
+      const find=selector=>child.locator(selector);
+      const check=async()=>{
+        if(index===0)assert.equal(await find('#balance-equation').textContent(),'3x < 11');
+        else if(index===1)assert(await find('#ribbon-next').isVisible());
+        else if(index===2)assert.equal(await find('#svg .pt.start').count(),1);
+        else assert.equal(await find('#answer').inputValue(),'17');
+      };
+      assert.equal(await page.locator('#home-view-stage iframe').getAttribute('src'),origin+destination);
+      if(index===0)await find('#balance-left').press('Enter');
+      else if(index===1)await find('#ribbon-handle').press('ArrowLeft');
+      else if(index===2){
+        assert(await find('#mode').evaluate(group=>group.scrollWidth<=group.clientWidth+1));
+        await find('#mode [data-v=mix]').tap();
+        assert(await find('#mode [data-v=mix].active').isVisible());
+        const from=Number(await find('#expr span').first().innerText());
+        await find('#svg .pt').nth(from+10).locator('circle').last().tap();
+      }else await find('#answer').fill('17');
+      await check();
+      assert(await find('body').evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await page.locator('#home-view-back').press('Enter');
+      const action=page.locator('#mx-discover #'+scenes[index]+' .mx-practice');
+      await action.waitFor({state:'visible'});
+      await page.waitForFunction(()=>document.activeElement.matches('.scene:not([hidden]) .mx-practice'));
+      assert.equal(await page.locator('#mx-current').innerText(),String(index+1));
+      assert.equal(await action.getAttribute('href'),destination);
+      await page.keyboard.press('Enter');
+      await page.waitForURL(address);
+      await page.locator('#home-viewer').waitFor();
+      await check();
+      if(index===2){
+        // Solve from the printed expression, not from the app's answer key.
+        const calculate=text=>{
+          const parts=text.replaceAll('−','-').match(/^(-?\d+) ([+-]) \(?(-?\d+)\)?/);
+          assert(parts,text);
+          return Number(parts[1])+(parts[2]==='+'?1:-1)*Number(parts[3]);
+        };
+        const end=calculate(await find('#expr').textContent());
+        await find('#svg .pt').nth(end+10).locator('circle').last().tap();
+        await find('#ans').fill(String(end));
+        await find('#ans').press('Enter');
+        const next=find('.line-transfer');
+        await next.waitFor();
+        const answer=calculate(await next.locator('span').textContent());
+        await next.locator('input').fill(String(answer));
+        await next.locator('input').press('Enter');
+        assert.match(await next.locator('[role=status]').innerText(),/Верно/);
+      }
+      await page.goBack();
+      await action.waitFor({state:'visible'});
+      await page.locator('.gallery-back').click();
+      await page.locator('#home-view-stage iframe').waitFor({state:'detached'});
+      assert.equal(await page.locator('#home-view-stage iframe').count(),0,'leaving the gallery releases the draft');
+      assert.deepEqual(errors,[],destination);
+      console.log('PASS bookmark, return, resume and exit',width,scenes[index]);
+    }finally{await page.close();}
+  }
+}
+
 (async () => {
   await new Promise((resolve, reject) => { server.once('error',reject); server.listen(0,'127.0.0.1',resolve); });
   let browser;
@@ -376,6 +457,7 @@ async function runWorkshopExperiments(browser, origin) {
         for (const entry of ['/','/school-discovery/']) await run(browser,origin,{width,height},enabled,entry);
       }
     }
+    for(const width of [320,1280])await checkBookmarks(browser,origin,width);
     await checkDirectLessons(browser, origin);
     await runWorkshopExperiments(browser,origin);
     console.log('SCHOOL_DISCOVERY_BROWSER_OK: ten homepage discoveries at 320/390/1280, preserved state, standalone workshop keyboard/touch, no-JS explanation and seven course links');

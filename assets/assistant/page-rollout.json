@@ -2940,10 +2940,10 @@
       "placement": "before-head-close"
     },
     "trainers/negative-numbers-line.html": {
-      "beforeSha256": "18fcbec64a65be7652842d4488b125629d6bd455a48bcb1784549f3b4890f4b7",
-      "afterSha256": "578395812a74774366516590923f3396a439ee1a92588ddc6d67a1fee7f2be79",
+      "beforeSha256": "da9627c201617d710ba15473bf2a7b82037e652ba7e80313f82a04735ff72290",
+      "afterSha256": "909c92e9a9e414777b64d90350392fff0c8f67e01e80aa6b35964a4bf6d6e4b7",
       "placement": "before-head-close",
-      "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
+      "sourceSha": "68f1a619cdfe3eaa787610bacad991b142f7cd2f"
     },
     "trainers/negative-numbers.html": {
       "beforeSha256": "ee2307b962e65466af761a7cc947c851327e4542e88b7c64d4789b14ecb90c73",
@@ -3532,10 +3532,10 @@
       "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "e82266e704f9066d7bd16544cf930ec8c2b5976988254158a18ded8ab5af3f77",
-      "afterSha256": "31abad82c5ffd05d8e19630fb001aa631335682e74223eabc31a617db2cfbceb",
+      "beforeSha256": "3f4e24f1ca349cf1a44f3ea0dcac078c369e2eeabd54060400a704e6555f67fe",
+      "afterSha256": "8d9198db3bb6cfb729690df1f8d0eb2536b8d43e4042b71d84a9c98577432b09",
       "placement": "before-head-close",
-      "sourceSha": "10d3c838f332ef3c94346697b4603377b3b6104c"
+      "sourceSha": "68f1a619cdfe3eaa787610bacad991b142f7cd2f"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -17406,6 +17406,29 @@
           "afterSha256": "235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197",
           "placement": "before-head-close",
           "sourceSha": "7971aa593990cd2f724d27becb100724d3365958"
+        }
+      },
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "sourceBaseSha": "68f1a619cdfe3eaa787610bacad991b142f7cd2f",
+      "task": "docs/tasks/METHOD_TEN_ROUTES_20270102.md",
+      "changedPaths": [
+        "trainers/negative-numbers-line.html",
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBindings": {
+        "trainers/negative-numbers-line.html": {
+          "beforeSha256": "18fcbec64a65be7652842d4488b125629d6bd455a48bcb1784549f3b4890f4b7",
+          "afterSha256": "578395812a74774366516590923f3396a439ee1a92588ddc6d67a1fee7f2be79",
+          "placement": "before-head-close",
+          "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
+        },
+        "trainers/oge-task6-fractions.html": {
+          "beforeSha256": "e82266e704f9066d7bd16544cf930ec8c2b5976988254158a18ded8ab5af3f77",
+          "afterSha256": "31abad82c5ffd05d8e19630fb001aa631335682e74223eabc31a617db2cfbceb",
+          "placement": "before-head-close",
+          "sourceSha": "10d3c838f332ef3c94346697b4603377b3b6104c"
         }
       },
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."

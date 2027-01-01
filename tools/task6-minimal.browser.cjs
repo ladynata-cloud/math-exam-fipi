@@ -140,6 +140,64 @@ async function examModeAndSign(page,width) {
   assert.equal(await state(page,'examFormatActive()'),false);
   assert.equal(await state(page,'streak'),1);
 }
+async function isolatedLesson(browser, origin) {
+  const page=await browser.newPage({viewport:{width:320,height:640},reducedMotion:'reduce'});
+  try{
+    watch(page);
+    page.setDefaultTimeout(5000);
+    const url=origin+trainerPath;
+    const storage=()=>page.evaluate(()=>[
+      localStorage.getItem('mathExam.oge6.practice.v1'),
+      sessionStorage.getItem('mathExam.oge6.tabDrafts.v1'),
+      sessionStorage.getItem('mathExam.oge6.tabReturn.v1')
+    ]);
+    await page.goto(url);
+    await page.locator('#ans').fill('40/51');
+    await page.locator('#check').click();
+    await page.locator('#ans').fill('23/51');
+    const privateWork=await storage();
+    assert(privateWork[0] && privateWork[1]?.includes('23/51'));
+    for(const query of ['mode=class','wl=1','mode=projector','wl=1&projector=1']){
+      const large=query.includes('projector');
+      await page.setViewportSize(large?{width:1280,height:800}:{width:320,height:640});
+      await page.goto(url+'?'+query+'#taskHeading');
+      await initialScreen(page);
+      assert.equal(await page.locator('#ans').inputValue(),'');
+      assert.equal(await state(page,'currentRecord().wrongAttempts'),0);
+      assert.equal(await page.locator('a[href]:not([href^="#"]):visible').count(),0);
+      assert(await page.locator('#check').evaluate(button=>button.getBoundingClientRect().bottom<=innerHeight));
+      assert.equal(await state(page,"document.documentElement.dataset.projector==='on'"),large);
+      assert.equal(new URL(page.url()).hash,'#taskHeading');
+      await noOverflow(page,query);
+      await page.locator('#ans').fill('31/50');
+      await page.locator('#check').click();
+      assert.match(await page.locator('#mark').innerText(),/знак/);
+      await page.locator('#ans').fill('-31/50');
+      assert.equal(await page.locator('#mark').innerText(),'');
+      await page.locator('#hintToggle').click();
+      assert(await page.locator('#stepPrompt').isVisible());
+      await page.locator('#hintToggle').click();
+      await page.locator('#check').click();
+      assert.equal(await state(page,'currentRecord().status'),'supported');
+      await page.locator('#check').click();
+      await page.locator('#ans').fill('1,8');
+      await page.locator('#ans').press('Enter');
+      assert.equal(await state(page,'currentRecord().status'),'solved-first');
+      assert.equal(await state(page,'summarizeRecords(order,records).independent'),1);
+      assert.deepEqual(await storage(),privateWork);
+    }
+    await page.goto(url+'?mode=class&hints=0');
+    assert(await page.locator('#hintToggle').isHidden());
+    assert(await page.locator('#check').isVisible());
+    await page.goto(url);
+    assert.equal(await page.locator('#ans').inputValue(),'23/51');
+    assert.equal(await state(page,'currentRecord().wrongAttempts'),1);
+    assert(await page.locator('nav.oge-wayfinding').isVisible());
+    assert.deepEqual(await storage(),privateWork);
+    console.log('PASS lesson and projector isolation, guided work and fresh independent task');
+  }finally{await page.close();}
+}
+
 async function run() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -148,6 +206,7 @@ async function run() {
     browser = await chromium.launch({ headless: true,
       ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}),
     });
+    await isolatedLesson(browser,origin);
     let context, page;
 
     for (const width of [320, 360, 1280]) {
