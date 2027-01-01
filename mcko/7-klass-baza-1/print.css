@@ -1,0 +1,100 @@
+#printout {display:none}
+
+@page {size:A4 portrait; margin:12mm}
+
+@media print {
+  html, body {
+    display:block !important; width:auto !important; height:auto !important;
+    margin:0 !important; padding:0 !important; background:white !important;
+    overflow:visible !important;
+  }
+  body > *:not(#printout), body::before, body::after {display:none !important}
+  #printout {
+    display:block;
+    --ink:#184738;
+    --rule:#9daea4;
+    color:#121f19;
+    font:11pt/1.28 Arial, sans-serif;
+    letter-spacing:normal;
+    font-variant-numeric:tabular-nums;
+  }
+  #printout * {box-sizing:border-box}
+  #printout .p-sheet {
+    min-height:271mm;
+    display:flex; flex-direction:column; justify-content:space-between;
+    gap:2mm;
+  }
+  #printout .p-sheet + .p-sheet {break-before:page}
+  #printout :is(.p-head,.p-line,.p-title,.p-foot,.p-name,.p-answer,.p-qr,.p-task,.formulas-bank,.graphs-row) {
+    display:flex; align-items:center; gap:3mm;
+  }
+  #printout :is(.p-head,.p-line,.p-foot,.formulas-bank,.graphs-row) {justify-content:space-between}
+  #printout :is(.p-head,.p-line) {border-bottom:2pt solid var(--ink); padding-bottom:2mm}
+  #printout :is(.p-title,.p-line) {font-size:10pt; color:var(--ink)}
+  #printout :is(.p-title,.p-line) b {font-size:13pt}
+  #printout .p-heading {font-size:19pt; font-weight:700; margin:1mm 0}
+  #printout .p-heading b {color:var(--ink); margin-left:4mm}
+  #printout .p-qr {max-width:50mm; text-align:right; font-size:9pt; color:var(--ink); text-decoration:none; gap:1mm}
+  #printout .p-qr svg {flex:none; width:29mm !important}
+  #printout .p-qr path {fill:black}
+  #printout .p-guide {font-size:10pt}
+  #printout .p-name {font-size:10pt; height:9mm}
+  #printout :is(.p-name,.p-answer) i {display:block; height:6mm; width:34mm; border-bottom:.7pt solid #44564e}
+  #printout .p-name i:first-child {flex:1}
+  #printout .p-task {break-inside:avoid; text-wrap:pretty; align-items:flex-start; padding-top:2.5mm; border-top:.65pt solid var(--rule)}
+  #printout .p-line + .p-task {border:0; padding-top:0}
+  #printout .p-num {
+    display:grid; flex:0 0 7mm; height:7mm; place-content:center;
+    border:1pt solid var(--ink); border-radius:50%; color:var(--ink);
+  }
+  #printout .p-problem {width:100%}
+  #printout .p-answer {font-size:10pt; gap:2mm; margin-top:1mm; align-items:flex-end; color:var(--ink)}
+  #printout .p-answer span {margin-left:auto; font-size:9pt}
+  #printout .p-answer span::before {
+    content:""; display:inline-block; vertical-align:middle;
+    width:3mm; height:3mm; margin-right:1.5mm; border:.7pt solid;
+  }
+  #printout .p-answer b {margin-left:2mm}
+  #printout .p-task-7 i {width:12mm}
+  #printout .p-choices {margin-top:1.5mm; font-size:10pt}
+  #printout .p-choices div {margin-top:.55mm}
+  #printout .p-choices b {display:inline-block; width:5mm; color:var(--ink)}
+  #printout .math-box {
+    position:relative; min-height:10.2mm; display:block; margin:1.5mm 0 0; padding:0 0 0 5mm; background:none;
+    color:inherit; text-align:left; border:none; font:15pt/1.12 "Times New Roman", serif;
+  }
+  #printout :is(.p-task-1,.p-task-2) .math-box {min-height:15.2mm}
+  #printout .math-box::after {
+    content:""; position:absolute; top:0; right:0; width:95mm; height:9.8mm;
+    background:linear-gradient(#d1dad5 .2mm,transparent .2mm),
+      linear-gradient(to right,#d1dad5 .2mm,transparent .2mm);
+    background-size:5mm 5mm; border:solid #d1dad5; border-width:0 .2mm .2mm 0;
+    print-color-adjust:exact;
+  }
+  #printout :is(.p-task-1,.p-task-2) .math-box::after {height:14.8mm}
+  #printout .frac {display:inline-grid; text-align:center; gap:0}
+  #printout .frac-num {padding:0 2mm .6mm; border-bottom:1pt solid}
+  #printout .frac-den {padding:.6mm 2mm 0}
+  #printout sup {font-size:.7em; line-height:0}
+  #printout .data-table {width:100%; border-collapse:collapse; font-size:10pt; margin:2mm 0}
+  #printout .data-table :is(th,td) {padding:1mm 2mm; border:.7pt solid var(--rule); text-align:center; color:inherit; background:none}
+  #printout .graphs-row {margin:1.5mm 5mm 0}
+  #printout .graph-box {padding:0; border:0; background:none; text-align:center}
+  #printout .graph-label {font-size:10pt; font-weight:bold; margin:0; color:var(--ink)}
+  #printout .graph-box svg {display:block; width:48mm; height:48mm}
+  #printout .graph-box svg > path:first-child {stroke:#acb4b2}
+  #printout .formulas-bank {font:12pt "Times New Roman", serif; margin:0; padding:0; color:inherit; background:none}
+  #printout .formulas-bank div {white-space:nowrap}
+  #printout .p-task-8 .p-problem {display:grid; grid-template-columns:1fr 69mm; column-gap:3mm}
+  #printout .p-task-8 .p-prompt {align-self:center}
+  #printout .p-task-8 :is(.p-choices,.p-answer) {grid-column:1/-1}
+  #printout .geom-figure {margin:0; border:none; padding:0; background:none}
+  #printout .geom-figure svg {display:block; width:100%; height:auto}
+  #printout .p-foot {border-top:1pt solid var(--ink); padding-top:2mm; color:var(--ink); font-size:9pt}
+  #printout .p-key .p-head {display:block}
+  #printout .p-key .p-heading {display:flex; justify-content:space-between}
+  #printout .p-key .p-task {font-size:10.5pt; text-wrap:balance}
+  #printout .p-value {flex:0 0 35mm; font-size:9pt}
+  #printout .p-value strong {display:block; font-size:14pt; color:var(--ink)}
+  #printout .p-reason {margin-top:1mm; color:var(--ink)}
+}
