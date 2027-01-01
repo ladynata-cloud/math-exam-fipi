@@ -32,8 +32,33 @@ let browser;
     await page.reload();
     assert.match(await page.locator('#observation').inputValue(), /автономной/);
     await page.screenshot({path: path.join(out, width + '-offline-segments.png')});
+    // The archive must not rely on file:// pages sharing a storage area.
+    // Transfer a saved trainer record exactly as it appears in a JSON report.
+    await open('index.html');
+    await page.locator('.paths a[href="#practice"]').click();
+    await page.locator('a[href="legacy7.html"]').first().click();
+    const trainer = 'ch2-p1-t2-overlay-sas';
+    await page.locator('a[href="trainers/' + trainer + '.html"]').click();
+    const proof = 'В автономном тренажёре равны две стороны и угол между ними.';
+    await page.locator('#geometry7-reasons').fill(proof);
+    await page.reload();
+    assert.equal(await page.locator('#geometry7-reasons').inputValue(), proof);
+    const record = await page.evaluate(id => JSON.parse(localStorage.getItem('mathExamCourseProgress.v1'))[id], trainer);
+    await page.locator('a[data-lesson]').click();
+    assert(page.url().endsWith('/atlas/triangle-sas.html'));
+    await open('index.html');
+    await page.locator('.paths a[href="#classroom"]').click();
+    await page.locator('a[href="teacher-atlas.html"]').first().click();
+    const data = {version: 1, units: {}, legacy: {[trainer]: record}};
+    await page.locator('#report-files').setInputFiles({
+      name: 'geometry-progress.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(data))
+    });
+    await page.locator('#reports .report-note').first().waitFor({state: 'attached'});
+    assert((await page.locator('#reports').textContent()).includes(proof));
+    assert.equal(await page.locator('#report-error').textContent(), '');
     const lesson = textbook.lessons.find(item => item.kind === 'exercise');
     await open('index.html');
+    await page.locator('.paths a[href="#practice"]').click();
     await page.locator('a[href="textbook/index.html"]').click();
     await page.locator('#catalog-search').fill(lesson.source.exercise);
     await page.locator('[data-lesson="' + lesson.id + '"]').click();
@@ -50,6 +75,7 @@ let browser;
     assert.equal(await page.evaluate(()=>window.textbookApp.coverage.available),completeTextbook.lessons.length);
     const initial = first.lessons.find(item => item.kind === 'exercise');
     await open('index.html');
+    await page.locator('.paths a[href="#practice"]').click();
     await page.locator('a[href="first-steps/index.html"]').click();
     await page.locator('[data-companion-course]').waitFor();
     await page.evaluate(id => { location.hash = id; }, initial.id);
@@ -68,13 +94,13 @@ let browser;
     await linked.close();
     await open('first-steps/index.html');
     assert.equal(await page.locator('[data-companion-course]').getAttribute('href'), 'https://mathexam.space/geometry-course/ichenskaya-7-works/');
-    evidence.widths.push({width, atlasSaved: true, textbookSaved: true, firstStepsSaved: true});
+    evidence.widths.push({width, atlasSaved: true, trainerSaved: true, teacherImported: true, textbookSaved: true, firstStepsSaved: true});
     await context.close();
   }
   assert.deepEqual(evidence.networkRequests, [], 'all learning resources are local');
   assert.deepEqual(evidence.errors, []);
   evidence.completed = true;
-  console.log('ATANASYAN_HARMONIZATION_DOWNLOAD_BROWSER_OK: file://, network disabled, atlas/textbook/first-steps, both widths and restored work');
+  console.log('ATANASYAN_HARMONIZATION_DOWNLOAD_BROWSER_OK: file://, network disabled, atlas/trainer/teacher/textbook/first-steps, both widths and restored work');
 })().catch(error => { evidence.failure = error.stack; console.error(error); process.exitCode = 1; }).finally(async () => {
   fs.writeFileSync(path.join(out, 'evidence.json'), JSON.stringify(evidence, null, 2) + '\n');
   await browser?.close();
