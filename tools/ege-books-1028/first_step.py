@@ -1,4 +1,4 @@
-"""Before the diagnostic. Each of the 40 prerequisite examples is ungraded.
+"""Before the diagnostic. Check all 40 examples, including locked profile choices and help records.
 
 From the repository run python3 tools/ege-books-1028/first_step.py. Requires
 Playwright with Chromium. Set EGE_BOOK_LIVE=1 only for a post-release run.
@@ -18,10 +18,47 @@ KEYS = {
     ],
     'profile': [
         '10² − 6²','(5, −2)','Треть','1/3','1/2','2ˣ = 2³','−9','−2',
-        'Только 5','120/v + 0,5','(2, 3)','Нет','Три','∠SAO','Нельзя','80',
-        'Нет, двух углов хватит','Один','Нет'
+        'Только 5','120/v + 0,5','(2, 3)','−2, 0 и 1','0; π; 2π','∠SAO','Нельзя, дробь не определена','80',
+        'Нет, двух углов хватит','Только x = 1','Нет, нужен пример'
     ],
 }
+
+
+def profile_choice(page, fold, n, key, width, wrong_index=None):
+    answers=fold.locator('button[aria-pressed]')
+    status=fold.locator('[role=status]')
+    expect(answers).to_have_count(4)
+    labels=answers.all_text_contents()
+    assert len(set(labels))==4 and labels.count(key)==1, (n,labels)
+    correct=labels.index(key)
+    index=correct if wrong_index is None else [i for i in range(4) if i!=correct][wrong_index]
+    choice=answers.nth(index)
+    box=choice.bounding_box()
+    assert box['height']>=44 and box['width']>=44, (n,index,box)
+    assert choice.evaluate("b=>b.scrollWidth<=b.clientWidth"), (n,width,labels[index])
+    expect(fold.locator('button[aria-pressed="true"]')).to_have_count(0)
+    expect(status).to_be_empty()
+    if n==1:choice.press('Enter')
+    else:choice.click()
+    expect(choice).to_have_attribute('aria-pressed','true')
+    expect(fold.locator('button[aria-pressed="false"]')).to_have_count(3)
+    expect(fold.locator('button[aria-pressed]:disabled')).to_have_count(4)
+    expect(status).to_contain_text('Верно.' if wrong_index is None else 'Сверьте первый ход в разборе.')
+    before=status.text_content()
+    answers.nth((index+1)%4).evaluate('b=>b.click()')
+    assert status.text_content()==before
+    expect(choice).to_have_attribute('aria-pressed','true')
+    expect(fold.locator('button.go')).to_be_visible()
+    record=page.evaluate('n=>ProfileStore.get(n)',n)
+    assert record['cleanSolves']==record['assistedSolves']==0, (n,record)
+    if wrong_index is not None:
+        assert record['status']=='in_progress' and record['errorTags']==['first_idea'], (n,record)
+        expect(page.locator(f'#n{n} .result-label')).to_contain_text('Начато')
+        if width!=320:
+            assert page.evaluate("""n=>JSON.parse(ProfileStore.load('mathExam:book:practice:1:profile:'+n)).hints""",n)
+    else:
+        assert record['status']=='unseen' and not record['errorTags']
+    fit(page)
 
 
 def check(browser, host, width):
@@ -54,23 +91,26 @@ def check(browser, host, width):
                 opt.click()
             expect(onward).to_be_hidden()
             expect(status).to_be_empty()
-            expect(answers).to_have_count(2)
-            labels=answers.all_text_contents()
-            assert labels.count(key)==1, (level,n,labels)
-            yes=labels.index(key)
             before=page.evaluate("()=>{try{return JSON.stringify(localStorage)}catch{return ''}}")
-            for index in [1-yes,yes,1-yes,yes]:
-                choice=answers.nth(index)
-                bb=choice.bounding_box()
-                assert bb['width']>=44 and bb['height']>=44
-                assert choice.evaluate("b => b.scrollWidth <= b.clientWidth"), (level,n,width,key)
-                if n==1:choice.press('Enter')
-                else:choice.click()
-                expect(choice).to_have_attribute('aria-pressed','true')
-                expect(answers.nth(1-index)).to_have_attribute('aria-pressed','false')
-                expect(status).to_contain_text('Верно.' if index==yes else 'Попробуйте ещё раз.')
-                assert onward.is_visible()==(index==yes)
-                fit(page)
+            if level=='profile':
+                profile_choice(page,fold,n,key,width)
+            else:
+                expect(answers).to_have_count(2)
+                labels=answers.all_text_contents()
+                assert labels.count(key)==1, (level,n,labels)
+                yes=labels.index(key)
+                for index in [1-yes,yes,1-yes,yes]:
+                    choice=answers.nth(index)
+                    bb=choice.bounding_box()
+                    assert bb['width']>=44 and bb['height']>=44
+                    assert choice.evaluate("b => b.scrollWidth <= b.clientWidth"), (level,n,width,key)
+                    if n==1:choice.press('Enter')
+                    else:choice.click()
+                    expect(choice).to_have_attribute('aria-pressed','true')
+                    expect(answers.nth(1-index)).to_have_attribute('aria-pressed','false')
+                    expect(status).to_contain_text('Верно.' if index==yes else 'Попробуйте ещё раз.')
+                    assert onward.is_visible()==(index==yes)
+                    fit(page)
             assert before==page.evaluate("()=>{try{return JSON.stringify(localStorage)}catch{return ''}}")
             url=fold.locator('[data-idea-lesson]').get_attribute('href')
             assert url.startswith(prefix) and '#lesson' in url and 'oge-' not in url
@@ -85,10 +125,21 @@ def check(browser, host, width):
             expect(page.locator('#work-value')).to_be_visible()
             expect(page.locator('#work-value')).to_have_value('')
             assert page.url==chapter+'#try'+str(n)
-            expect(page.locator('#work .kicker').first).to_contain_text('Первая попытка')
+            expect(page.locator('#work .kicker').first).to_contain_text('Самостоятельно' if level=='profile' else 'Первая попытка')
             page.get_by_role('button',name='К главе',exact=True).click()
             assert page.url==chapter+'#n'+str(n)
             opt.click()
+            assert not errors,errors
+        if level=='profile':
+            # Each wrong option is tested in a fresh one-shot interaction.
+            for wrong_index in range(3):
+                page.goto(chapter)
+                page.reload()
+                for n,key in enumerate(keys,1):
+                    fold=page.locator(f'#n{n} [data-first-step="{n}"]')
+                    fold.locator('summary').click()
+                    profile_choice(page,fold,n,key,width,wrong_index)
+                    fold.locator('summary').click()
             assert not errors,errors
         print(width,level,len(keys),'OK',flush=True)
     ctx.close()

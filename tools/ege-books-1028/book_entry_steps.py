@@ -27,8 +27,34 @@ def check(browser, host, width):
     for level,count in [('base',21),('profile',19)]:
         for i in range(1,count+1):
             p.goto(host+'/books/ege/'+level+'.html#n'+str(i))
-            a=p.locator(f'#n{i} .links a').first
-            assert 'по шагам' in a.inner_text(),(level,i,a.inner_text())
+            chapter=p.locator(f'#n{i}')
+            if level=='base':
+                a=chapter.locator('.links a').first
+                assert 'по шагам' in a.inner_text(),(level,i,a.inner_text())
+            else:
+                a=chapter.locator('a.button')
+                expect(a).to_have_count(1)
+                expect(a).to_be_visible()
+                expect(a).to_have_text(('Открыть лабораторию №' if i==19 else 'Решать №')+str(i))
+                if i in (13,19):
+                    # The dedicated lesson and lab are now primary. Their step-by-step
+                    # exercises must still be reachable through the secondary menu.
+                    a.click()
+                    p.wait_for_url(host+f'/books/ege/profile-{i}.html')
+                    expect(p.locator('#answer' if i==13 else '[data-stage="0"] .task')).to_be_visible()
+                    fit(p)
+                    p.go_back()
+                    menu=chapter.locator('details.more-formats')
+                    a=menu.locator('a.second-try')
+                    expect(a).not_to_be_visible()
+                    menu.get_by_text('Ещё форматы',exact=True).click()
+                    expect(a).to_be_visible()
+                    expect(a).to_contain_text(f'№{i} по шагам')
+                expect(a).to_have_attribute('data-n',str(i))
+                if i>=13:
+                    expect(a).to_have_attribute('href',f'second-try.html#p{i}')
+                else:
+                    assert '?guide=steps#lesson/' in a.get_attribute('href')
             a.click()
             if level=='base':
                 if i==12:

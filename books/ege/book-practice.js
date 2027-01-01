@@ -298,8 +298,8 @@
           const state=get(n);
           if(!state.correct){
             state.hints=true;
-            save(n);
             recordProgress(n,{source:'bookHub',stage:'guided',correct:false,errorTag:'first_idea',id:bank+'-'+n+'-'+state.step});
+            save(n);
           }
         }
       }
