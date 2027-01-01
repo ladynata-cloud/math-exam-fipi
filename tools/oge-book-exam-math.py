@@ -73,7 +73,7 @@ COLLECTION_ENTRIES = {
 # #1450 changes feedback and the opt-in notation mode, not the first
 # reviewed exercise. Bind the served bytes AND reverse the exact inline
 # delta to the previously reviewed complete page. No fixture is repinned.
-TASK6_COLLECTION_LIVE_SHA = '31abad82c5ffd05d8e19630fb001aa631335682e74223eabc31a617db2cfbceb'
+TASK6_COLLECTION_LIVE_SHA = 'cccd1793f0068c14f7228dc00a40908838a5b16589a2ddbb15a72f3266452df4'
 
 
 def restore_task6_collection_page(raw):
@@ -81,11 +81,14 @@ def restore_task6_collection_page(raw):
         raise ValueError('Unreviewed task 6 collection page')
     script = r"""
 const fs = require('node:fs'), assert = require('node:assert/strict');
-const {restoreTask6AnswerFormat} = require(process.argv[1]);
+const {restoreTask6Lesson,restoreTask6AnswerFormat} = require(process.argv[1]);
 const html = fs.readFileSync(0, 'utf8');
 const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(blocks.length, 1);
 const block = blocks[0], start = block.index + '<script>'.length;
+const beforeLesson = html.slice(0, start) + restoreTask6Lesson(block[1]) + html.slice(start + block[1].length);
+assert.equal(require('node:crypto').createHash('sha256').update(beforeLesson).digest('hex'),
+  '31abad82c5ffd05d8e19630fb001aa631335682e74223eabc31a617db2cfbceb');
 const prior = restoreTask6AnswerFormat(block[1]);
 process.stdout.write(html.slice(0, start) + prior + html.slice(start + block[1].length));
 """

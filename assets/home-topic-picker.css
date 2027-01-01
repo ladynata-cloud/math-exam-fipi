@@ -756,3 +756,20 @@ html:has(.home-picker) { scroll-behavior: auto; }
   font:bold 18px/1 Georgia,serif;text-decoration:none;color:#122e42;
 }
 .home-view-home .logo-mark {display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;background:#086457;color:white;box-shadow:0 2px #e4a456;transform:rotate(-6deg);font-size:17px}
+
+/* Leave room for the experiment and keep both return controls in reach. */
+@media (max-width:540px), (max-height:490px) {
+  .home-view-open #home-viewer[data-discovery] #home-view-title {
+    position:absolute;width:1px;height:1px;clip-path:inset(50%)
+  }
+  .home-view-open #home-viewer[data-discovery] .home-view-bar .container {
+    display:flex;justify-content:space-between;gap:2px;padding:2px 5px
+  }
+  .home-view-open #home-viewer[data-discovery] #home-view-link {
+    padding-inline:2px;font-size:13px
+  }
+  .home-view-open #home-viewer[data-discovery] #home-view-back {padding-inline:5px}
+  .home-view-open #home-viewer[data-discovery] .home-view-home {
+    width:44px;justify-content:center;font-size:0;gap:0
+  }
+}

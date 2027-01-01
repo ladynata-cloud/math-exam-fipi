@@ -4,6 +4,7 @@
   const nav=document.querySelector('nav.oge-wayfinding');
   if(!nav)return;
   const params=new URLSearchParams(location.search);
+  const temporary=typeof task6Lesson!=='undefined'&&task6Lesson;
   const draftKey='mathExam.oge6.tabDrafts.v1';
   const returnKey='mathExam.oge6.tabReturn.v1';
   if(window.self!==window.top||params.get('board')==='1'||window.MathExamBookEdition)return;
@@ -77,6 +78,7 @@
         if(answeredCur&&event.key==='Enter'&&event.target.id==='ans')clearStepError();
       });
     }
+    if(temporary)return;
     for(const link of document.querySelectorAll('#settings aside[aria-label="Повторить дроби"] a'))bindPracticeLink(link);
     // The deferred navigator creates its links after this script runs.
     if(online&&practice)document.addEventListener('DOMContentLoaded',()=>{
@@ -205,10 +207,12 @@
   }
 
   function readTab(key){
+    if(temporary)return null;
     try{return JSON.parse(sessionStorage.getItem(key));}catch(_){return null;}
   }
 
   function writeTab(key,value){
+    if(temporary)return false;
     try{sessionStorage.setItem(key,JSON.stringify(value));return true;}catch(_){return false;}
   }
 })();

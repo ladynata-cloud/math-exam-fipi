@@ -167,10 +167,12 @@ function rememberGuidance(){
 }
 const PROGRESS_KEY='mathExam.oge6.practice.v1';
 function saveProgress(){
+  if(task6Lesson)return;
   if(window.OgeCourseSharedMode)return;
   try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({v:1,cat,order,pos,shuffle,records,streak,guided:[...guidedTasks]}));}catch(e){}
 }
 function restoreProgress(){
+  if(task6Lesson)return false;
   if(window.OgeCourseSharedMode)return false;
   try{
     const saved=JSON.parse(localStorage.getItem(PROGRESS_KEY)||'null');
@@ -907,8 +909,42 @@ function renderStepLab(){
   $('labReturn').onclick=()=>{$('stepAnswer').focus();$('stepAnswer').scrollIntoView?.({block:'center',behavior:'auto'});};feedback();
 }
 
+// The public lesson is temporary. Keep guided work and credit in memory,
+// separate from the personal course, including on a shared projector.
+let task6Lesson=false;
+function setupTask6Lesson(){
+  if(typeof location==='undefined'||!/^https?:$/.test(location.protocol)||
+      location.pathname!=='/trainers/oge-task6-fractions.html'||window.self!==window.top||
+      window.OgeCourseSharedMode||window.MathExamBookEdition||window.MathExamLearning?.managed)return;
+  const params=new URLSearchParams(location.search);
+  if(params.getAll('mode').some(value=>['teacher','exam'].includes(value))||
+      ['board','teacher','learning','groupLesson','g7-board','room','exam','embed','embedded','offline','preview','print'].some(key=>params.has(key)))return;
+  const projector=params.get('mode')==='projector'||params.get('projector')==='1';
+  if(!projector&&params.get('mode')!=='class'&&!['wl','class','student','clean'].some(key=>params.get(key)==='1'))return;
+  task6Lesson=true;
+  const root=document.documentElement;
+  root.dataset.viewMode='class';
+  if(projector)root.dataset.projector='on';
+  root.dataset.hints=params.get('hints')==='0'?'off':'on';
+  const style=document.createElement('style');
+  style.textContent=`
+    #maxexam-public-assistant,#mathexam-home-navigation,#mx-school-return,body[data-oge-foundation="6"] > nav,
+    [data-oge-reader-path],[data-oge-collection],[data-oge-school],[data-trainer-entry-links],
+    [data-trainer-entry-examples],#download,#settings aside.help,main a[href]:not([href^="#"]),
+    [data-hints="off"] :is(#hintToggle,#hintPanel,#reveal){display:none!important}
+    .wrap{padding-top:12px}header{margin-bottom:12px}
+    @media(min-width:700px){
+      [data-projector] .wrap{max-width:1050px}
+      [data-projector] :is(.answer-row input,button,.mark,.hint-panel){font-size:24px}
+      [data-projector] .expr{font-size:clamp(36px,4vw,52px)}
+    }`;
+  document.head.appendChild(style);
+  $('sessionNote').textContent='Работа на этом уроке хранится только до обновления страницы. Личные результаты сохраняются отдельно.';
+}
+
 // Initialize trainer
 $('shuffle').onchange=event=>{shuffle=event.target.checked;startSet();};
+setupTask6Lesson();
 setupExamFormat();
 $('taskJump').onchange=event=>{pos=Number(event.target.value);saveProgress();renderTask();};
 if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}else{buildChips();startSet();}
@@ -1523,6 +1559,7 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
   const nav=document.querySelector('nav.oge-wayfinding');
   if(!nav)return;
   const params=new URLSearchParams(location.search);
+  const temporary=typeof task6Lesson!=='undefined'&&task6Lesson;
   const draftKey='mathExam.oge6.tabDrafts.v1';
   const returnKey='mathExam.oge6.tabReturn.v1';
   if(window.self!==window.top||params.get('board')==='1'||window.MathExamBookEdition)return;
@@ -1596,6 +1633,7 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
         if(answeredCur&&event.key==='Enter'&&event.target.id==='ans')clearStepError();
       });
     }
+    if(temporary)return;
     for(const link of document.querySelectorAll('#settings aside[aria-label="Повторить дроби"] a'))bindPracticeLink(link);
     // The deferred navigator creates its links after this script runs.
     if(online&&practice)document.addEventListener('DOMContentLoaded',()=>{
@@ -1724,10 +1762,12 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
   }
 
   function readTab(key){
+    if(temporary)return null;
     try{return JSON.parse(sessionStorage.getItem(key));}catch(_){return null;}
   }
 
   function writeTab(key,value){
+    if(temporary)return false;
     try{sessionStorage.setItem(key,JSON.stringify(value));return true;}catch(_){return false;}
   }
 })();

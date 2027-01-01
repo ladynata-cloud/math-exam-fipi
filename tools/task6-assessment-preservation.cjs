@@ -94,7 +94,22 @@ const answerFormatChanges=Object.freeze([
     "let hintSessions={};\n"
   ]
 ]);
+// Only reverse the verified lesson adapter. Keep all former engine pins.
+function restoreTask6Lesson(script){
+  assert.equal(hash(script),'59d3b93e89303a1701321b9c2de9db23fdb966dd6938b4a500668c93140c7044','Current task 6 lesson engine');
+  const start=script.indexOf('// The public lesson is temporary.');
+  const end=script.indexOf('// Initialize trainer');
+  assert(start>=0&&end>start,'Expected isolated task 6 lesson block');
+  const previous=reverseExact(script.slice(0,start)+script.slice(end),[
+    ["  if(task6Lesson)return;\n",""],
+    ["  if(task6Lesson)return false;\n",""],
+    ["setupTask6Lesson();\n",""]
+  ]);
+  assert.equal(hash(previous),'b8fec8df5ac90b8bb6d9ecab248a46b1e2fe556ebefbf6b50ae64c7ba7d5f980','Preserved pre-lesson engine');
+  return previous;
+}
 function restoreTask6AnswerFormat(script){
+  script=restoreTask6Lesson(script);
   assert.equal(hash(script),'b8fec8df5ac90b8bb6d9ecab248a46b1e2fe556ebefbf6b50ae64c7ba7d5f980','Current task 6 answer-format engine');
   const previous=reverseExact(script,answerFormatChanges);
   assert.equal(hash(previous),'9a4608b88ed4b9be2fbf775e1129cc40b0dad28d902d9a2f75fe21c7f740bf9c','Preserved pre-format task 6 scoring engine');
@@ -130,6 +145,13 @@ const returnChanges=[
    ""]
 ];
 function restoreTask6Return(script){
+  assert.equal(hash(script),'8b15adc95909fe22fce199b7a7048db9d0dde04b48885dccabdf03ad723a143e','Current task 6 lesson return');
+  script=reverseExact(script,[
+    ["  const temporary=typeof task6Lesson!=='undefined'&&task6Lesson;\n",""],
+    ["    if(temporary)return;\n",""],
+    ["    if(temporary)return null;\n",""],
+    ["    if(temporary)return false;\n",""]
+  ]);
   // Undo only the reviewed public navigation and draft-feedback block.
   // The original scoring inverse below still requires its entire input.
   assert.equal(hash(script),'1d48bc02cd1368f9a06e3b7a009f8adf4efaf37a9b764e95bed3dbf87dded1cb','Current task 6 fraction return');
@@ -142,4 +164,4 @@ function restoreTask6Return(script){
   assert.equal(hash(previous),'85cdde870d07478670ac02f0d5e345d4eba7f5ee721d578f834481d0783973e8','Preserved pre-scoring support return');
   return previous;
 }
-module.exports={restoreTask6Scoring,restoreTask6Page,restoreTask6Return,restoreTask6AnswerFormat};
+module.exports={restoreTask6Lesson,restoreTask6Scoring,restoreTask6Page,restoreTask6Return,restoreTask6AnswerFormat};

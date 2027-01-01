@@ -9,16 +9,22 @@
   const stage = document.getElementById('home-view-stage');
   const links = Array.from(document.querySelectorAll('[data-home-view], .picker-lesson, .mx-practice'));
   let displayedLink = null;
-  // Keep at most one live workshop while the pupil looks back at the gallery.
+  // Keep at most one live exercise while the pupil looks back at the gallery.
   // Reopening a different lesson, leaving the gallery or reloading discards it.
-  let parkedWorkshop = null;
+  let parkedExercise = null;
   let requestedPath = null;
   const isWorkshop = link => link?.matches('#mx-discover .mx-paths > .mx-practice[id]') &&
     link.pathname === '/trainers/discovery-workshop.html';
-  function sameWorkshop(link) {
-    if (!isWorkshop(link)) return false;
-    try { return stage.firstElementChild?.contentWindow?.location.href === link.href; }
-    catch { return false; }
+  function sameExercise(link) {
+    if (!link?.matches('#mx-discover .scene .mx-practice')) return false;
+    try {
+      const here = stage.firstElementChild?.contentWindow?.location;
+      if (!here || here.origin !== location.origin) return false;
+      // The first four lessons can change step anchors. A workshop must
+      // still match its exact topic and entry mode, even on the same path.
+      return isWorkshop(link) ? here.href === link.href :
+        here.pathname === link.pathname && here.search === link.search;
+    } catch { return false; }
   }
   viewerBack.previousElementSibling.textContent = '← Все темы';
   viewerBack.previousElementSibling.setAttribute('aria-label','К выбору тренажёра');
@@ -36,7 +42,7 @@
     function open(event) {
       if (event.defaultPrevented || event.button !== 0 ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      if (event.currentTarget === explore && (parkedWorkshop !== link || !sameWorkshop(link))) return;
+      if (event.currentTarget === explore && (parkedExercise !== link || !sameExercise(link))) return;
       event.preventDefault();
       requestedPath = explore ? event.currentTarget : null;
       location.hash = 'otkryt-' + (index + 1);
@@ -184,18 +190,21 @@
     viewerTitle.textContent = title;
     viewerBack.hidden = !topic && !fromGallery;
     viewerBack.textContent = fromGallery ? '← К примерам' : '← ' + (topicNames[topic?.id] || 'К теме');
-    viewerBack.href = '#' + (isWorkshop(link) ? link.id : topic?.id ?? gallery.id);
+    const scene = link.closest('#mx-discover .scene');
+    viewer.toggleAttribute('data-discovery', !!scene);
+    viewerBack.href = '#' + (isWorkshop(link) ? link.id : scene?.id ?? topic?.id ?? gallery.id);
     viewerLink.href = link.href;
     document.body.classList.add('home-view-open');
     viewer.hidden = false;
     if (displayedLink === link) return;
     clearShelf();
-    const resume = parkedWorkshop === link && sameWorkshop(link);
-    parkedWorkshop = null;
+    const resume = parkedExercise === link && sameExercise(link);
+    parkedExercise = null;
     if (resume) {
       displayedLink = link;
       const frame = stage.firstElementChild;
       viewerTitle.textContent = frame.title;
+      if (!isWorkshop(link)) return;
       const back = frame.contentDocument.getElementById('home-link');
       const opener = path || document.getElementById(back?.hash.slice(1));
       const action = opener?.parentElement === link.parentElement ? opener : link;
@@ -260,7 +269,7 @@
       }
       mount(link, path);
       if (moveFocus) {
-        const compact = isWorkshop(link) && viewerTitle.getBoundingClientRect().height < 2;
+        const compact = gallery.contains(link) && viewerTitle.getBoundingClientRect().height < 2;
         (compact ? viewerBack : viewerTitle).focus({ preventScroll: true });
       }
       return;
@@ -271,8 +280,8 @@
     document.body.classList.remove('home-view-open');
     const target = document.querySelector(':target');
     const previous = displayedLink;
-    parkedWorkshop = gallery.contains(target) && sameWorkshop(previous) ? previous : null;
-    if (!parkedWorkshop) stage.replaceChildren();
+    parkedExercise = gallery.contains(target) && sameExercise(previous) ? previous : null;
+    if (!parkedExercise) stage.replaceChildren();
     displayedLink = null;
     if (!moveFocus) return;
     const topic = target?.closest('.picker-topic');
