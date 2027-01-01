@@ -92,10 +92,18 @@ function profileReasonCore() {
   }
 
   const week = 7 * 24 * 60 * 60 * 1000;
+  // A diagnostic identifying the missing step counts as help without a button click.
+  function feedbackCode(s, allow) {
+    if (!['trap', 'brackets', 'duplicate', 'outside', 'missingRoot'].includes(s.code)) return s.code;
+    if (!allow) return 'wrong';
+    s.cue = true;
+    return s.code;
+  }
   function result(s) {
-    if (s.code === 'ok') return s.before ? 'seen' : s.helped ? 'assisted' : s.tries === 1 ? 'first' : 'corrected';
+    if (s.code === 'ok') return s.before ? 'seen' : s.helped ? 'assisted' : s.cue ? 'guided' : s.tries === 1 ? 'first' : 'corrected';
     if (s.read) return 'opened';
     if (s.hint) return 'tipTaken';
+    if (s.cue) return 'cueTaken';
     return s.tries ? 'pending' : 'none';
   }
   function attempt(n, stage, s, now) {
@@ -111,5 +119,5 @@ function profileReasonCore() {
     }
     s.tries = (s.tries || 0) + 1;
   }
-  return { scenes, keys, numbers, grade, week, result, attempt };
+  return { scenes, keys, numbers, grade, week, result, attempt, feedbackCode };
 }

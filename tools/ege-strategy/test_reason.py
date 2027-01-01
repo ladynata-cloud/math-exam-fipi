@@ -78,6 +78,7 @@ def sequence(page, folder):
             trap = page.evaluate('([n,i]) => profileReasonCore().keys[n][i+3][1]', [n,i])
             answer(page, trap)
             assert page.locator('#rs-result').get_attribute('data-code') == 'trap', page.url
+            assert 'Была подсказка по ошибке' in page.locator('#rs-result').inner_text()
             draft = 'МОЙ_ЧЕРНОВИК_' + str(n) + '<img src=x onerror="throw 2">'
             page.locator('#rs-draft').fill(draft)
             for count in (1,2):
@@ -177,6 +178,11 @@ def saved_work(page):
     answer(page,'210')
     answer(page,'180')
     assert 'после исправления' in page.locator('#rs-result').inner_text()
+    page.reload()
+    assert 'с подсказкой по ошибке' in page.locator('#rs-result').inner_text()
+    click(page,'teacher')
+    assert 'с подсказкой по ошибке' in page.locator('dialog.rs-teacher').inner_text()
+    click(page,'close')
     page.evaluate("() => { const old=Date.now(); Date.now=()=>old + 8*86400000; }")
     click(page,'scene-later')
     assert 'Прошла неделя' in page.locator('.rs-status').inner_text()
@@ -192,8 +198,25 @@ def saved_work(page):
         assert page.locator('#rs-answer').input_value() == ''
         assert not page.locator('#rs-proof').count()
         if 'hints=0' in suffix:
+            for value in ['144','1430','144']:
+                answer(page,value)
+                assert page.locator('#rs-result').inner_text().strip() == 'Ответ пока не совпал.'
+            assert not page.locator('.rs-tips').count()
             answer(page, '143')
+            assert 'после исправления' in page.locator('#rs-result').inner_text()
+            assert 'подсказк' not in page.locator('#rs-result').inner_text()
             assert not page.locator('[data-do="read"],[data-do="hint"]').count()
+            click(page,'scene-pair')
+            click(page,'pick-b')
+            assert not page.locator('#rs-repair p.feedback').count()
+            click(page,'pickStep-1')
+            assert page.locator('#rs-comment').inner_text().strip() == 'Этот переход не подходит.'
+            click(page,'pickStep-0')
+            assert not page.locator('#rs-slider').count()
+    page.goto(LAB + '19&scene=own&hints=0')
+    assert page.locator('#rs-answer').input_value() == ''
+    answer(page,'144')
+    assert 'различных' not in page.locator('#rs-result').inner_text()
     page.goto(LAB + '19&scene=own')
     assert page.locator('#rs-answer').input_value() == '143'
     assert 'МОЙ_ЧЕРНОВИК' not in page.evaluate("JSON.stringify(localStorage)")

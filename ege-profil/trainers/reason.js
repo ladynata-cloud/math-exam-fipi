@@ -1,16 +1,16 @@
 // One renderer for the existing expert-eye route and its portable copy.
 function startProfileReason(portable) {
   'use strict';
-  const { scenes, keys, numbers, grade, week, result, attempt } = profileReasonCore();
+  const { scenes, keys, numbers, grade, week, result, attempt, feedbackCode } = profileReasonCore();
   const { ui, problems } = profileReasonRu();
   const params = new URLSearchParams(location.search);
-  const clean = params.has('c') || document.documentElement.dataset.viewMode === 'class' ||
-    ['clean', 'wl', 'class', 'student', 'projector', 'embed'].some(k => params.get(k) === '1') || self !== top;
   const noHints = params.get('hints') === '0';
+  const clean = noHints || params.has('c') || document.documentElement.dataset.viewMode === 'class' ||
+    ['clean', 'wl', 'class', 'student', 'projector', 'embed'].some(k => params.get(k) === '1') || self !== top;
   const root = document.querySelector('main');
   const print = document.getElementById('reminder');
   const origin = portable ? 'https://mathexam.space' : '';
-  const local = clean ? '?clean=1' : '';
+  const local = noHints ? '?clean=1&amp;hints=0' : clean ? '?clean=1' : '';
   const storeKey = 'ege_expert_eye_reason_v1:';
   const states = new Map(), drafts = new Map();
   let n, stage, key, s, p, persist = !clean, opened = false;
@@ -32,7 +32,7 @@ function startProfileReason(portable) {
           try { v = JSON.parse(raw); } catch { v = null; }
           if (v && typeof v.input === 'string' && v.input.length <= 180 && Array.isArray(v.audit) &&
               [0,1,2].includes(v.hint) && Number.isSafeInteger(v.tries) && v.tries >= 0) {
-            for (const field of ['input','tries','hint','first','started','viewed','read','before','helped','code','audit']) {
+            for (const field of ['input','tries','hint','first','started','viewed','read','before','helped','code','audit','cue']) {
               if (Object.hasOwn(v,field)) a[field] = v[field];
             }
             for (const time of ['started','viewed']) {
@@ -104,15 +104,15 @@ function startProfileReason(portable) {
     html += '</div>';
     if (s.pick && !good) html += '<p class="feedback error" id="rs-retry" tabindex="-1" role="status">' + t('retry') + '</p>';
     if (!good) return html;
-    html += '<section id="rs-repair" tabindex="-1"><p class="feedback">' + math(p.gap) + '</p><h3>' +
+    html += '<section id="rs-repair" tabindex="-1">' + (noHints ? '' : '<p class="feedback">' + math(p.gap) + '</p>') + '<h3>' +
       t('patch') + '</h3><div class="rs-options">' + p.options.map(([line], i) =>
         btn('pickStep-' + i, math(line),'','aria-pressed="' + (s.step === i) + '"' + (s.fixed ? ' disabled' : ''))).join('') + '</div>';
     if (s.step != null) {
       html += '<div id="rs-comment" tabindex="-1" role="status" class="feedback ' + (s.fixed ? 'success' : 'error') +
         '">' + (s.fixed ? '<b>' + t('done') + ' · ' + t(s.errors ? 'newPick' : 'firstPick') + '</b><br>' : '') +
-        math(p.options[s.step][1]) + '</div>';
+        (noHints ? (s.fixed ? '' : t('different')) : math(p.options[s.step][1])) + '</div>';
     }
-    if (s.fixed && n === '19') {
+    if (s.fixed && n === '19' && !noHints) {
       html += '<label class="rs-model">' + t('move') +
         '<input type="range" min="1" max="23" value="' + s.x + '" id="rs-slider"><output id="rs-product">' +
         product() + '</output></label>';
@@ -151,16 +151,27 @@ function startProfileReason(portable) {
       '</p>' + scenes.slice(1).map((scene,i) => '<article><h3>' + (i+1) + '. ' + t(scene) + '</h3><p>' +
       math(problems[n][scene].q) + '</p><div class="rs-lines"></div></article>').join('');
   }
+  function record(a) {
+    const label = result(a);
+    const items = [t(label)];
+    if (a.tries) items.push(t('tries',{count:a.tries}));
+    if (a.cue && !['guided','cueTaken'].includes(label)) items.push(t('cueTaken'));
+    if (a.read && a.code === 'ok' && !a.before) items.push(t('afterReading'));
+    return items.join(' · ');
+  }
   function personal() {
     return '<h2>' + t('teacherTitle', {n}) + '</h2><p>' + math(p.q) + '</p><hr><p class="rs-copy">' +
       esc(drafts.get(key)?.trim() || ui.noDraft) + '</p><h3>' + t('answer') + '</h3><p>' + esc(s.input || ui.noAnswer) +
-      '</p><hr><p>' + t('teacherNote') + '</p>';
+      '</p><p>' + record(s) + '</p>' + (stage === 'later' ? '<p>' + delayed() + '</p>' : '') +
+      '<hr><p>' + t('teacherNote') + '</p>';
   }
   function feedback() {
     if (!s.code) return '';
     if (s.code === 'ok') return '<p class="feedback success" role="status"><b>' + t(result(s)) + '</b><br>' + t('check') + '</p>';
-    const reason = s.code === 'trap' ? math(p.trap) : t(s.code, {example:ui[keys[n][2]]});
+    const reason = noHints && !['empty','format'].includes(s.code) ? t('noAdvice') :
+      s.code === 'trap' ? math(p.trap) : t(s.code, {example:ui[keys[n][2]]});
     return '<p class="feedback error" role="status">' + reason +
+      (s.cue && !noHints && !['wrong','empty','format'].includes(s.code) ? '<br>' + t('cueTaken') + '.' : '') +
       (s.auto && !noHints && !s.read ? '<br>' + t('extra') : '') + '</p>';
   }
   function work() {
@@ -207,14 +218,14 @@ function startProfileReason(portable) {
   function render(focus) {
     const list = scenes.slice(1).map(id => {
       const a = load(n + ':' + id);
-      return '<li>' + t(id) + ' · ' + t(result(a)) + (a.tries ? ' · ' + t('tries',{count:a.tries}) : '') + '</li>';
+      return '<li>' + t(id) + ' · ' + record(a) + '</li>';
     }).join('');
     const mode = clean ? 'clean' : persist ? 'note' : 'memory';
     root.innerHTML = '<header class="rs-head"><div><p class="eyebrow">' + t('overline') + '</p><h1>' +
       t('title') + '</h1></div>' + nav(numbers,'numbers',n,'num-') + '</header>' +
       nav(scenes,'scenes',stage,'scene-') +
       '<section class="card rs-card"><p class="eyebrow" id="rs-focus" tabindex="-1">' + t('level',{n,stage:ui[stage]}) +
-      '</p>' + (stage === 'pair' ? pair() : work()) + '</section>' +
+      (noHints ? ' · ' + t('noTips') : '') + '</p>' + (stage === 'pair' ? pair() : work()) + '</section>' +
       '<footer><nav class="row" aria-label="' + t('navigation') + '"><a href="' + origin + '/ege-profil/part-two/index.html' +
       local + '#fipi/2027/' + n + '">' + t('material',{n}) + '</a><a href="' + origin + '/books/ege/profile.html' + local +
       '#n' + n + '">' + t('chapter',{n}) + '</a><a href="' + origin + '/ege-profil/trainers/expert-eye.html' + local +
@@ -337,6 +348,7 @@ function startProfileReason(portable) {
     if (s.code === 'ok') return;
     s.input = $('#rs-answer').value;
     attempt(n,stage,s,Date.now());
+    s.code = feedbackCode(s,!noHints);
     if (s.tries === 3 && !['ok','empty','format'].includes(s.code) && !noHints && !s.read && !s.hint) {
       s.hint = 1;
       s.auto = true;

@@ -143,3 +143,30 @@ test('First attempt, self-correction, hint and revealed solution stay separate',
   attempt(19,'own',second,300);
   assert.equal(result(second),'assisted');
 });
+
+test('All 21 automatic explanations are recorded only if shown, separately from neutral feedback', () => {
+  const { feedbackCode } = scope.profileReasonCore();
+  for (const n of numbers) for (const [i,scene] of scenes.slice(1).entries()) {
+    const [answer,trap] = keys[n][3+i];
+    for (const allow of [true,false]) {
+      const s = { input:trap, tries:0 };
+      attempt(n,scene,s,10);
+      assert.equal(feedbackCode(s,allow),allow ? 'trap' : 'wrong');
+      assert.equal(result(s),allow ? 'cueTaken' : 'pending');
+      s.input = answer;
+      attempt(n,scene,s,20);
+      assert.equal(result(s),allow ? 'guided' : 'corrected');
+    }
+  }
+  for (const code of ['brackets','missingRoot','outside','duplicate']) {
+    assert.equal(feedbackCode({code},false),'wrong');
+    const entry = { code };
+    assert.equal(feedbackCode(entry,true),code);
+    assert.ok(entry.cue);
+  }
+  for (const code of ['wrong','empty','format','ok']) {
+    const entry = { code };
+    assert.equal(feedbackCode(entry,true),code);
+    assert.ok(!entry.cue);
+  }
+});
