@@ -259,6 +259,7 @@ async function verifyStoredAttempt(browser) {
     const story=await p.locator('p.story:not(.ask)').innerText();
     await p.locator('.options label').first().click();
     await p.locator('#num').fill('3');await p.locator('#den').fill('7');
+    await p.locator('details:has(#why) > summary').click();
     await p.locator('#why').fill('TEST_NOTE_DO_NOT_STORE');
     await p.reload();
     assert.equal(await p.locator('p.story:not(.ask)').innerText(),story);
