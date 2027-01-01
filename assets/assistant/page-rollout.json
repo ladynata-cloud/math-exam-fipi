@@ -3532,10 +3532,10 @@
       "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "7cdedee2f95fab75eedbf6734adae1ff97bdc89a91c373d1989042de969095a6",
-      "afterSha256": "235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197",
+      "beforeSha256": "e82266e704f9066d7bd16544cf930ec8c2b5976988254158a18ded8ab5af3f77",
+      "afterSha256": "31abad82c5ffd05d8e19630fb001aa631335682e74223eabc31a617db2cfbceb",
       "placement": "before-head-close",
-      "sourceSha": "7971aa593990cd2f724d27becb100724d3365958"
+      "sourceSha": "10d3c838f332ef3c94346697b4603377b3b6104c"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -17393,6 +17393,22 @@
           "sourceSha": "5cf152d0d009ea0d87202ac63c8a51e7cbae2115"
         }
       }
+    },
+    {
+      "sourceBaseSha": "10d3c838f332ef3c94346697b4603377b3b6104c",
+      "task": "docs/tasks/GEMINI_OGE6_20270101.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBindings": {
+        "trainers/oge-task6-fractions.html": {
+          "beforeSha256": "7cdedee2f95fab75eedbf6734adae1ff97bdc89a91c373d1989042de969095a6",
+          "afterSha256": "235cc0c48459ac8b829700320d95a856ea3b92d858dbd38c157a08a427d64197",
+          "placement": "before-head-close",
+          "sourceSha": "7971aa593990cd2f724d27becb100724d3365958"
+        }
+      },
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
     }
   ],
   "coverageUpdates": [

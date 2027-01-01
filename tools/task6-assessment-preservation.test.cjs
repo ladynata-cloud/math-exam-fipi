@@ -60,3 +60,17 @@ test('a later reveal cannot remove an earned result or credit an earlier reveal'
   assert.deepEqual(entry.fractionMarks,{first:1,retry:1,supported:1,revealed:1,skipped:0});
   assert.equal(entry.activity,2);assert.equal(entry.coverage.value,2);
 });
+
+test('new notation and feedback projection rejects unknown, removed or altered live changes',()=>{
+  const {restoreTask6AnswerFormat}=require('./task6-assessment-preservation.cjs');
+  assert.equal(digest(restoreTask6AnswerFormat(engine)),'9a4608b88ed4b9be2fbf775e1129cc40b0dad28d902d9a2f75fe21c7f740bf9c');
+  for(const tampered of [
+    engine.replace('if(formatIssue){showMessage(formatIssue,null);saveProgress();input.select();return;}','if(formatIssue){}'),
+    engine.replace('let examNotation=false;','let examNotation=true;'),
+    engine.replace('Число по модулю верно. Проверь знак на этом шаге.','Ответ неверен.'),
+    engine.replace('return BigInt(n)!==0n','return BigInt(n)===0n')
+  ]){
+    assert.notEqual(tampered,engine);
+    assert.throws(()=>restoreTask6AnswerFormat(tampered),/task 6/i);
+  }
+});

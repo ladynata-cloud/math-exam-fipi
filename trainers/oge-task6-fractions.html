@@ -84,6 +84,7 @@ const FORMAT_MESSAGES = {
 let cat='bank', order=[], pos=0, shuffle=false;
 let records={}, streak=0, answeredCur=false;
 let hintSessions={};
+let examNotation=false;
 // Seeing the current solution path affects only the next assessment of this task.
 // Keep it separate from marks so that opening help cannot grade an answer.
 const guidedTasks=new Set();
@@ -186,6 +187,49 @@ function parseInput(raw){
   return {ok:true,value:[s.startsWith('-')?-numerator:numerator,10n**BigInt(decimal.length)]};
 }
 function eqFrac(u,n,d){ return u[0]*BigInt(d)===BigInt(n)*u[1]; }
+function oppositeValue(value,n,d){
+  return BigInt(n)!==0n && eqFrac(value,-BigInt(n),d);
+}
+function answerMismatch(task,value){
+  const numerator=task.mode==='numerator';
+  if(oppositeValue(value,task.n,numerator?1:task.d)){
+    return numerator?'Числитель по модулю верен. Проверь знак числителя несократимой дроби.':'Число по модулю верно. Проверь знак результата: какое действие и какой порядок чисел стоят в выражении?';
+  }
+  if(numerator&&eqFrac(value,task.n,task.d))return 'Значение выражения верно. В ответ запиши только числитель несократимой дроби.';
+  return 'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.';
+}
+function examFormatActive(){return examNotation&&!window.OgeCourseSharedMode&&!window.MathExamBookEdition;}
+function answerFormatText(task){
+  if(examFormatActive()){
+    if(task.mode==='numerator')return 'Формат бланка: запиши только числитель — целое число.';
+    if(task.term)return 'Формат бланка: запиши целое число или конечную десятичную дробь (через запятую или точку).';
+    return 'Это учебный пример вне формата бланка: введи точную обыкновенную дробь через /, без округления.';
+  }
+  return task.mode==='numerator'?'Введите числитель.':!task.term?'Введите точный ответ дробью через /, без округления.':'Можно ввести целое число, десятичную дробь или обыкновенную дробь через /.';
+}
+function answerFormatIssue(task,raw){
+  // This check runs only after the exact mathematical comparison succeeded.
+  if(!examFormatActive())return '';
+  if(task.mode==='numerator'&&!/^-?\d+$/.test(String(raw).trim().replace(/\u2212/g,'-')))return 'Значение верно. Для ответа запиши числитель целым числом, без дробной или десятичной записи.';
+  if(task.mode!=='numerator'&&task.term&&String(raw).includes('/'))return 'Значение верно. Для бланка ОГЭ запиши это же число целым числом или конечной десятичной дробью.';
+  return '';
+}
+function setupExamFormat(){
+  if(window.OgeCourseSharedMode||window.MathExamBookEdition)return;
+  const label=document.createElement('label');label.className='toggle';label.id='examFormatOption';
+  const option=document.createElement('input');option.type='checkbox';option.id='examFormat';
+  const caption=document.createElement('span');caption.textContent='Тренировать формат бланка ОГЭ (до обновления страницы)';
+  label.appendChild(option);label.appendChild(caption);
+  const settings=$('settings');
+  if(settings.insertBefore)settings.insertBefore(label,$('sessionNote'));else settings.appendChild(label);
+  option.onchange=()=>{
+    examNotation=option.checked;
+    const task=TASKS[order[pos]],hint=$('formatHint');
+    if(!task||!hint)return;
+    hint.textContent=answerFormatText(task);
+    hint.className='hint'+(!examFormatActive()&&task.mode!=='numerator'&&task.term?' sr-only':'');
+  };
+}
 function buildChips(){
   const container=$('chips'); container.replaceChildren();
   for(const [key,label] of CATS){
@@ -210,7 +254,7 @@ function renderTask(){
   if(pos>=order.length){renderSummary();return;}
   answeredCur=false;
   const task=TASKS[order[pos]],record=currentRecord(),special=task.mode==='numerator';
-  const format=special?'Введите числитель.':!task.term?'Введите точный ответ дробью через /, без округления.':'Можно ввести целое число, десятичную дробь или обыкновенную дробь через /.';
+  const format=answerFormatText(task);
   $('card').innerHTML=
     '<h2 id="taskHeading" tabindex="-1">'+(special?'Найди числитель':'Вычисли')+'</h2>'+
     '<div class="task-state sr-only" id="taskState">'+statusLabel(record)+'</div>'+
@@ -219,7 +263,7 @@ function renderTask(){
     '<button type="button" class="b-ghost" id="hintToggle" aria-expanded="false" aria-controls="hintPanel">Хочешь подсказку?</button>'+
     '<section class="hint-panel" id="hintPanel" aria-label="Пошаговая подсказка" hidden><div id="hintSteps"></div><div id="hintCurrent"><p id="stepPrompt"></p><div class="expr" id="stepExpression"></div><p class="hint" id="stepNote"></p><div class="answer-row"><label class="sr-only" for="stepAnswer">Ответ на шаг</label><input class="ans" id="stepAnswer" maxlength="128" autocomplete="off" inputmode="text"><button class="b-primary" id="stepCheck" type="button">Проверить шаг</button></div><div class="answer-preview" id="stepPreview"></div><div id="stepFeedback" role="status" aria-live="polite"></div><button type="button" class="b-ghost" id="stepHelpToggle" aria-expanded="false" aria-controls="stepLab">Помочь с этим шагом?</button><section id="stepLab" class="step-lab" aria-label="Исследование этого шага" hidden></section></div><details id="solutionDetails"><summary>Показать готовый ответ</summary><p class="hint">Этот пример будет отмечен как разобранный с готовым ответом.</p><button type="button" class="b-ghost" id="reveal">Показать ответ</button></details></section>'+
     '<div class="answer-row"><label class="sr-only" for="ans">Ответ</label><input class="ans" id="ans" maxlength="128" autocomplete="off" inputmode="text" aria-label="Ответ" aria-describedby="taskHeading taskState formatHint" placeholder="Ответ"><button type="button" class="b-primary" id="check">Проверить</button></div><div class="answer-preview" id="answerPreview"></div>'+
-    '<p class="hint'+(!special&&task.term?' sr-only':'')+'" id="formatHint">'+format+'</p><div class="mark" id="mark" role="status" aria-live="polite" aria-atomic="true"></div><div class="task-actions"><button type="button" class="text-button" id="previous">← Предыдущее задание</button><button type="button" class="text-button" id="skip">Другое задание →</button></div>';
+    '<p class="hint'+(!examFormatActive()&&!special&&task.term?' sr-only':'')+'" id="formatHint">'+format+'</p><div class="mark" id="mark" role="status" aria-live="polite" aria-atomic="true"></div><div class="task-actions"><button type="button" class="text-button" id="previous">← Предыдущее задание</button><button type="button" class="text-button" id="skip">Другое задание →</button></div>';
   $('taskInfo').textContent='Задача '+(pos+1)+' из '+order.length+' · '+catLabel(task.cat)+(task.code?' · открытый банк '+task.code:'');
   const input=$('ans');input.value=record.lastInput||'';
   if(!window.OgeCourseSharedMode&&!window.MathExamBookEdition&&!isIndependent(record.status)&&!record.answerWasRevealed){
@@ -269,13 +313,13 @@ function checkHintStep(){
   const session=hintSession(),step=session.plan.steps[session.index];if(!step)return;
   const input=$('stepAnswer'),parsed=parseInput(input.value),feedback=$('stepFeedback'),stepState=hintStepState();stepState.draft=input.value;
   if(!parsed.ok){feedback.textContent=FORMAT_MESSAGES[parsed.error];feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
-  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent='Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
+  if(!eqFrac(parsed.value,step.expected[0],step.expected[1])){feedback.textContent=oppositeValue(parsed.value,step.expected[0],step.expected[1])?'Число по модулю верно. Проверь знак на этом шаге.':'Пока не сходится. Попробуй ещё раз или открой помощь с этим шагом.';feedback.className='bad';stepState.feedback=feedback.textContent;stepState.valid=false;input.setAttribute('aria-invalid','true');return;}
   stepState.valid=true;stepState.feedback='Верно.';session.index++;renderHint();
   if(session.index<session.plan.steps.length){$('stepAnswer').focus({preventScroll:true});$('stepFeedback').textContent='Верно. Этот шаг записан выше.';$('stepFeedback').className='ok';}
   else $('ans').focus({preventScroll:true});
 }
 function showMessage(message,ok){
-  const mark=$('mark');mark.className='mark '+(ok?'ok':'bad');
+  const mark=$('mark');mark.className='mark'+(ok===null?'':ok?' ok':' bad');
   const text=document.createElement('span');text.className='anim';text.textContent=message;
   mark.replaceChildren(text);
 }
@@ -288,6 +332,8 @@ function check(){
   input.removeAttribute('aria-invalid');
   const before=currentRecord();
   if(eqFrac(parsed.value,task.n,task.mode==='numerator'?1:task.d)){
+    const formatIssue=answerFormatIssue(task,input.value);
+    if(formatIssue){showMessage(formatIssue,null);saveProgress();input.select();return;}
     const result=applyCurrent(guidedTasks.has(order[pos])?'guided-correct':'correct');
     if(isIndependent(before.status))showMessage('✓ Верно. Самостоятельный результат уже учтён; повтор не увеличивает серию.',true);
     else if(result.record.status==='supported')showMessage('Верно! Решено с помощью. Попробуй новый пример самостоятельно.',true);
@@ -295,7 +341,7 @@ function check(){
     else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Самостоятельно после ошибок.'),true);
     finishAnswer();
   }else{
-    applyCurrent('wrong');showMessage('Пока неверно. Проверь знак, порядок действий и сокращение дроби.',false);input.setAttribute('aria-invalid','true');input.select();
+    applyCurrent('wrong');showMessage(answerMismatch(task,parsed.value),false);input.setAttribute('aria-invalid','true');input.select();
   }
   renderStats();renderNavigation();$('taskState').textContent=statusLabel(currentRecord());
 }
@@ -797,6 +843,7 @@ function renderStepLab(){
 
 // Initialize trainer
 $('shuffle').onchange=event=>{shuffle=event.target.checked;startSet();};
+setupExamFormat();
 $('taskJump').onchange=event=>{pos=Number(event.target.value);saveProgress();renderTask();};
 if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}else{buildChips();startSet();}
 </script>
