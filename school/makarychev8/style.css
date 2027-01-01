@@ -35,15 +35,16 @@
  .lesson-page .lesson-layout{gap:14px}
  .lesson-page .side details{margin:0 0 8px}
 }
-/* Keep the stacked tablet lesson header compact without shrinking its mathematics. */
+/* Keep the complete condition and source diagram in the first tablet screen.
+   Reclaim vertical whitespace rather than shrinking text or plotted mathematics. */
 @media(min-width:601px) and (max-width:900px){
- body:has(.lesson-page) .topbar{padding-block:16px}
- main.lesson-page{padding-top:18px}
+ body:has(.lesson-page) .topbar{padding-block:10px}
+ main.lesson-page{padding-top:12px}
  .lesson-page .breadcrumb{margin-bottom:8px}
  .lesson-page>.eyebrow{margin:6px 0}
  .lesson-page .lesson-title{margin:6px 0 10px}
  .lesson-page .side summary{padding:6px 0}
- .lesson-page .problem{padding-block:24px}
+ .lesson-page .problem{padding-block:16px}
  .lesson-page .source-note{margin:6px 0}
  .lesson-page .problem .prompt{margin:12px 0 18px}
 }
