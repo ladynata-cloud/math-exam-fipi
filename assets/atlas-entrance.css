@@ -724,6 +724,9 @@
 
 /* Short practice inside a proof lesson. */
 #atlas-entrance .pw .pw-head {column-gap:6px}
+#atlas-entrance .ab-root a[data-change-experiment] {
+  display:block;min-height:44px;padding:10px 0;font-size:16px;border-top:1px solid var(--line)
+}
 #atlas-entrance .pw .pq-link {text-decoration:none;font-weight:670}
 #atlas-entrance .pw .pq-link:hover {text-decoration:underline}
 #atlas-entrance .pw .pq-after {
