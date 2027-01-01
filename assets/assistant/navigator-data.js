@@ -2162,7 +2162,22 @@
         return done(result('textbook','Выберите часть. Сопоставление с номерами упражнений пока не подтверждено.',
           part?['edition-p7-'+part]:['edition-p7-1','edition-p7-2','edition-p7-3'],state));
       }
-      if (grade === 5) return done(result('textbook', 'В курсе Петерсона 5 класса выберите нужную тему. Если ищете конкретный номер, воспользуйтесь навигацией самого курса.', ['peterson5'], state));
+      if (grade === 5 || grade === null && context === 'peterson5') {
+        // A named topic is not an exercise number. Never guess a printed problem or an edition.
+        var topic5 = [
+          [/(?:^|[^а-я])нок(?:$|[^а-я])|наименьш[а-я]* общ[а-я]* кратн/, 'nok'],
+          [/(?:^|[^а-я])нод(?:$|[^а-я])|наибольш[а-я]* общ[а-я]* делител/, 'nod'],
+          [/делимост[а-я]*.{0,24}(?:3|9|три|девять)/, 'delimost-na-3-i-9'],
+          [/смешанн[а-я]* (?:числ|дроб)/, 'smeshannye-chisla'],
+          [/сравн[а-я]* дроб/, 'sravnenie-drobey'],
+          [/общ[а-я]* знаменател|(?:сложен|вычитан)[а-я]* дроб/, 'slozhenie-i-vychitanie-drobey']
+        ].filter(function(row){return row[0].test(text);});
+        if (!numbers.length && topic5.length === 1)
+          return done(result('textbook','Тема курса Дорофеева и Петерсон · 5 класс. Откройте урок с объяснением и самостоятельной практикой. Для печатного номера сверяйте издание.', ['catalog-school-peterson5-topics-'+topic5[0][1], 'peterson5'], state));
+        if (!numbers.length && topic5.length > 1)
+          return done(result('clarify','Названы несколько тем. Выберите нужную, чтобы открыть урок курса Дорофеева и Петерсон.', topic5.slice(0,3).map(function(row){return 'catalog-school-peterson5-topics-'+row[1];}), state));
+        return done(result('textbook', 'В курсе Дорофеева и Петерсон для 5 класса выберите тему. Точный номер упражнения и год издания сверяйте с вашей книгой; совпадение номера не гарантируется.', ['peterson5'], state));
+      }
       if (grade !== null && grade !== 6) return done(result('textbook', 'Для этого запроса лучше начать с каталога школьных курсов и выбрать класс и учебник.', ['school', 'courses'], state));
       if (grade !== 6 && context !== 'peterson6') return done(result('clarify', 'По Петерсону нужен 5 или 6 класс?', ['peterson5', 'peterson6'], state,
         [choice('Петерсон 5 класс'), choice('Петерсон 6 класс')]));

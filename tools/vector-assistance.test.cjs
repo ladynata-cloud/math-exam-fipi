@@ -56,3 +56,11 @@ test('automatic choice hint cannot raise independent results',()=>{
  right.listeners.click();assert.equal(f.stats().solved,1);assert.equal(f.stats().right,0);assert.equal(f.run('sp.log[0].helped'),true);
 });
 test('published UI accurately describes persisted statistics and non-resumed current task',()=>{assert.match(source,/Статистика сохраняется в этом браузере; незавершённая задача после перезагрузки меняется/);assert.doesNotMatch(source,/Статистика считается за текущую сессию/);});
+test('third numerical error reveals the step but requires an explicit continuation',()=>{
+ const f=surface();f.check('4');f.check('4');f.check('4');
+ assert.equal(f.run('sp.idx'),0);assert.equal(f.stats().solved,0);
+ assert.equal(f.el('stepIn').disabled,true);assert.equal(f.el('stepContinue').hidden,false);
+ assert.match(f.el('stepInputFeedback').textContent,/Разберём этот шаг: 5/);
+ f.el('stepContinue').listeners.click();assert.equal(f.stats().solved,1);
+ assert.equal(f.stats().right,0);assert.equal(f.run('sp.log[0].helped'),true);
+});

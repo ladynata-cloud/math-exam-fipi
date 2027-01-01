@@ -190,7 +190,7 @@
     const method = record('method').draft === 'distribute' ? methods.distribute : methods.inside;
     return { ...step, ...method };
   }
-  function statusMessage(code, step) {
+  function statusMessage(code, step, draft='') {
     if (code === 'empty') return step.choices ? 'Выбери свой вариант.' : 'Сначала введи ответ.';
     if (code === 'syntax') return 'Проверь запись. Используй целые числа, буквы, знаки действий и скобки. Введи только ответ, без знака равенства.';
     if (step.checkpoint) return 'Пока ответ не принят. Проверь своё решение и попробуй ещё раз.';
@@ -198,6 +198,11 @@
     if (code === 'collect') return 'Значение сохранилось. Выполни оставшиеся действия и приведи подобные.';
     if (code === 'multiply') return 'Значение сохранилось. Вычисли произведение в каждом слагаемом и оставь слагаемые раздельно.';
     if (code === 'terms') return 'Значение сохранилось. Здесь нужна промежуточная строка: покажи отдельное слагаемое от каждого умножения и сохрани слагаемое снаружи.';
+    if (code === 'wrong' && step.id === 'correct-sign') {
+      const sign = window.FactoryMath.check(draft, '5b-2').status;
+      if (['correct','collect','expand','multiply'].includes(sign))
+        return 'Коэффициент при b получился верно. Проверь свободное слагаемое: что происходит со знаком −2, когда вычитают всю скобку?';
+    }
     return step.error;
   }
   function feedback(node, text, type) {
@@ -355,7 +360,7 @@
       } else if (status === 'closed') {
         feedback(message, 'Открой крышку хотя бы одной коробки и посмотри, что в ней лежит.', 'warn');
       } else {
-        const msg = status === 'empty' && left ? 'Заполни обе строки: выражение слева и число деталей в пакете.' : statusMessage(status, step);
+        const msg = status === 'empty' && left ? 'Заполни обе строки: выражение слева и число деталей в пакете.' : statusMessage(status, step, draft);
         feedback(message, msg, status === 'empty' ? 'warn' : 'err');
       }
     });
@@ -363,7 +368,7 @@
     root.append(form, message);
     if (state.done) feedback(message, 'Верно. ' + step.explain, 'ok');
     else if (state.hints && step.hints) feedback(message, step.hints[state.hints - 1], 'warn');
-    else if (state.last) feedback(message, statusMessage(state.last, step), 'err');
+    else if (state.last) feedback(message, statusMessage(state.last, step, state.draft), 'err');
     navigation(root, index, state);
     if (moveFocus) heading.focus();
   }
