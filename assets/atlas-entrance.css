@@ -328,9 +328,28 @@
   #atlas-entrance .at-tools {margin-bottom:7px;gap:0}
   #atlas-entrance .at-form {margin-top:8px}
 }
+/* Leave room for the second header row when the student can go back. */
+@media(max-width:470px) and (max-height:700px) {
+  #atlas-entrance .at-choices {min-height:44px}
+  #atlas-entrance .at-tools {margin-bottom:5px}
+  #atlas-entrance [role=tablist] {margin-bottom:5px}
+  #atlas-entrance #atlas-part-5-6>article {padding-block:8px}
+  #atlas-entrance #atlas-part-5-6>article h2 {margin:3px 0 5px}
+  #atlas-entrance #atlas-part-5-6 .at-question {margin-bottom:5px}
+  #atlas-entrance .at-pad {padding-block:4px}
+  #atlas-entrance .at-measure {margin-bottom:2px}
+  #atlas-entrance .at-toggle {margin-top:5px}
+  #atlas-entrance .at-form {margin-top:5px}
+}
 @media print {
   #atlas-entrance :is(.at-tools,.at-toggle,.at-transfer) {display:none}
   #atlas-entrance .at-ribbons {print-color-adjust:exact}
+}
+/* On return visits, reserve a column for Back instead of a whole header row. */
+@media screen and (min-width:761px) {
+  .math-home .atlas-header .container:has(> #mx-site-return) {grid-template-columns:auto auto minmax(0,1fr)}
+  .math-home .atlas-header #mx-site-return {grid-column:2}
+  .math-home .atlas-header .container:has(> #mx-site-return) .atlas-menu {grid-column:3}
 }
 /* Keep the catalogue reachable while the phone menu is closed. */
 @media(max-width:760px) {

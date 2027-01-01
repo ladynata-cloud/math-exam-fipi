@@ -57,6 +57,14 @@ async function checkSearchEntries(page, origin, js) {
       assert(box && box.y + box.height <= 640, 'First answer fits on a 320×640 phone');
     } else if (url !== '/') {
       assert(await page.locator('a[href="' + topic + '"]').count() > 0, url);
+      if (js && url === trainer) {
+        assert.equal(await page.getByRole('heading', {level:1}).count(), 1);
+        assert(await page.locator('.hero-copy :is(button,a)').evaluateAll(controls =>
+          controls.length > 0 && controls.every(el => {
+            el.focus();
+            return document.activeElement !== el;
+          })), 'Replaced panel cannot receive keyboard focus');
+      }
       if (!js) {
         const exercise = page.locator(url === trainer ? '.hero-copy details' : '#work details');
         await exercise.locator('summary').press('Enter');
@@ -64,6 +72,17 @@ async function checkSearchEntries(page, origin, js) {
         assert.match(await exercise.innerText(), url === trainer ? /30 см|30 сантиметров/ : /пять двенадцатых/);
       }
     }
+  }
+  if (js) {
+    // Going home from a lesson adds a Back button that changes header layout.
+    await page.goto(origin + '/');
+    await page.locator('header #mx-site-return').waitFor({state:'visible'});
+    for (const [width, height] of [[320, 640], [1280, 768]]) {
+      await page.setViewportSize({width, height});
+      const box = await page.locator('#atlas-part-5-6 article .at-main').boundingBox();
+      assert(box && box.y + box.height <= height, 'Return visit at ' + width);
+    }
+    await page.setViewportSize({width: 320, height: 640});
   }
   const base = '/trainers/oge-basics/multiplication-division/';
   for (const from of ['/foundations/', '/mcko/', '/trainers/tablica-umnozheniya-trainer.html', base + 'division-path.html']) {
