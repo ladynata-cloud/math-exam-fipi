@@ -1003,9 +1003,10 @@
       "placement": "before-head-close"
     },
     "geometry-course/trainers/ch2-p1-t2-overlay-sas.html": {
-      "beforeSha256": "444466dcf9ca10c29cee2087a08d136173242a67085f91df1780da6f4b0708eb",
-      "afterSha256": "f5c7caa75cf30f55f0140cc0e3dd5ff241f35de37598adca3d44f539a929a344",
-      "placement": "before-head-close"
+      "beforeSha256": "22ab3c0bb42bc844e9a7961f5863cecf74e8f789930c24996f0eb66221674751",
+      "afterSha256": "c11a8f091fe9c6653c90812f982cb7d0d89032df516267b72c00c8174e07b777",
+      "placement": "before-head-close",
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "geometry-course/trainers/ch2-p1-t3-proof-sas.html": {
       "beforeSha256": "9fdb20a3ccb5ef6f63a0e52ca25c34b63a3f04c298dedd18e8b97491687b062d",
@@ -2227,33 +2228,34 @@
       "sourceSha": "791b455dd5e67b5029f9fb6d5c9a99ff2212ce6d"
     },
     "pedagogam/materialy/diagnostika-vychisleniy/index.html": {
-      "beforeSha256": "8a31aa8c60822cd340f52a129996f8917c019565e5d898bcd3de02ba6c90997b",
-      "afterSha256": "363fb2cbecd83c9dbd24df27f5d02a48eea53f8a9355c76f3297d9444220cae3",
-      "placement": "before-head-close"
+      "beforeSha256": "1b9f1dc5f4227fbdef6b41511ce7a8fda20ca126b2a67b25f3a3ef89baee4d81",
+      "afterSha256": "fc568011556dfdd0ff7a76dbcab52f898cefd50527c432eb1b056cecde187999",
+      "placement": "before-head-close",
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "pedagogam/materialy/lineynye-uravneniya/index.html": {
-      "beforeSha256": "50ddae52ca33a02146ddf55b4299e673c0c4df458e18a7e2ddf9839b086890a3",
-      "afterSha256": "b3c2588e1876933b7a2d32a9363dbde376cfefe91b032d5f3a30cc2cb1185894",
+      "beforeSha256": "ab2d56f05a1ac6387530be2cef63ef8421a0c044da5c6e2d3045606ccd182229",
+      "afterSha256": "55084c567dd9801f3297d69f5bbc1f5b2527d8d4ab4e43d11f7a9261f77130c5",
       "placement": "before-head-close",
-      "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "pedagogam/materialy/obyknovennye-drobi/index.html": {
-      "beforeSha256": "75b5fd44ed7501df7f7f1589c19fdc276793c5525b1f3dae0494fe4ea5635c86",
-      "afterSha256": "c655fae357e3c23e0336cf38456c0269dc0e6007f8c1f95586e0db810ea3d187",
+      "beforeSha256": "a2f8a5881822a69d715e6c5e2270c7a3bf0b6a6a0cff866ebb02dbde5842f4a8",
+      "afterSha256": "921bcac15148114639172b4cb89341fe6ba319086aa3d708a50750a0cd55839f",
       "placement": "before-head-close",
-      "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "pedagogam/materialy/procenty/index.html": {
-      "beforeSha256": "5bf5b697dc48d50b909b21b0af7079cf9d02ce70b61c1e21b0b1fb3604cd4699",
-      "afterSha256": "9412fe7b3ff231cf4ae3577eaa2b54a9a7bc2e19a14aad8e6fa3e5d3c458f556",
+      "beforeSha256": "a3756a0919abb8f7f641474130a150c29da592ea92a8f661055d9926f8a5fc5a",
+      "afterSha256": "12e1c097470e765bebacbf96e8024797c1c4c215ce3fd331cff868b9cd4032ee",
       "placement": "before-head-close",
-      "sourceSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d"
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "pedagogam/materialy/ravenstvo-treugolnikov/index.html": {
-      "beforeSha256": "0642a9be45a1c3179e9d8dda7517dbdc1783dbaebd4ddbd54e0a98149df25ae6",
-      "afterSha256": "f65ad984c9a1cc826df7e476bba28cc392f28e715bcc470c6382580ef0f4569a",
+      "beforeSha256": "3797f31791e8c6ce4ccb862e808fb47a2c5cae7341d316704f3f72e19f797736",
+      "afterSha256": "a0a4565639f724d8c8866ed10eb8ca38e33e135b36aff4f31f6e5b79b80ffd61",
       "placement": "before-head-close",
-      "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "pedagogam/pomoshchniki-dlya-ucheby-i-chteniya/index.html": {
       "beforeSha256": "a843c2d56e6c06914dd97d26556678e566c3820a587c792304cf2ba1467a375b",
@@ -2562,9 +2564,10 @@
       "placement": "before-head-close"
     },
     "trainers/equations-builder.html": {
-      "beforeSha256": "055fd40f8eda3803ec657c7dcbc27531826fce4c31b532052fbf13e014bd832a",
-      "afterSha256": "6461fd9a663b300630f27e5dfd872a3baa593e09381aa3aa729b07eca39d1644",
-      "placement": "before-head-close"
+      "beforeSha256": "57480e9aee847dd984bacc543fbe32119680b354b3d639ef24104658a11af5e2",
+      "afterSha256": "0ac92f7af2c63e53f5505da6781dbb5f9d9614b9ef96518b4fe896c795331a18",
+      "placement": "before-head-close",
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "trainers/finance-nonstandard-trainer.html": {
       "beforeSha256": "90696cf35d363c0f3a6c367899867a19c757ecf860d81f0bb535c0b03fa4b2b6",
@@ -2730,9 +2733,10 @@
       "sourceSha": "1c5bee3c50bee4a48f6193d1cbb567a1236eb9d6"
     },
     "trainers/oge-1-5-trainers/practice-1-5-plan-reading.html": {
-      "beforeSha256": "ae967332fe7166ed7776c734d6e5e66f0bc8bcc1985afa9cc96e3fa7f732964c",
-      "afterSha256": "2f00de51323cf7a62988b266392f6656e9a27b2a42488ac6a6ed4a6a6ba3f03a",
-      "placement": "before-head-close"
+      "beforeSha256": "a4350ea2e47870bf85dace0252b3415871898fa7b4c5dcc16d662d2f6d0e1439",
+      "afterSha256": "c0ffd01ea758d14333c6561e62fc5fe47efdecced64c354b79a2526e1b2b62d6",
+      "placement": "before-head-close",
+      "sourceSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c"
     },
     "trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": {
       "beforeSha256": "460636c25d3a6fa1c6a8891a9f4874f3c659d314be70d32f584ad445d6d4647e",
@@ -12343,6 +12347,130 @@
       },
       "reason": "VPR 2027 direct start, offline check, lesson experiments and notebook review. Existing public navigator pair preserved.",
       "bindingScope": "Only this page. Global base, widget and other routes unchanged."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "geometry-course/trainers/ch2-p1-t2-overlay-sas.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "444466dcf9ca10c29cee2087a08d136173242a67085f91df1780da6f4b0708eb",
+        "afterSha256": "f5c7caa75cf30f55f0140cc0e3dd5ff241f35de37598adca3d44f539a929a344",
+        "placement": "before-head-close"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "pedagogam/materialy/diagnostika-vychisleniy/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "8a31aa8c60822cd340f52a129996f8917c019565e5d898bcd3de02ba6c90997b",
+        "afterSha256": "363fb2cbecd83c9dbd24df27f5d02a48eea53f8a9355c76f3297d9444220cae3",
+        "placement": "before-head-close"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
+    },
+    {
+      "previousSourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "pedagogam/materialy/lineynye-uravneniya/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "50ddae52ca33a02146ddf55b4299e673c0c4df458e18a7e2ddf9839b086890a3",
+        "afterSha256": "b3c2588e1876933b7a2d32a9363dbde376cfefe91b032d5f3a30cc2cb1185894",
+        "placement": "before-head-close",
+        "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
+    },
+    {
+      "previousSourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "pedagogam/materialy/obyknovennye-drobi/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "75b5fd44ed7501df7f7f1589c19fdc276793c5525b1f3dae0494fe4ea5635c86",
+        "afterSha256": "c655fae357e3c23e0336cf38456c0269dc0e6007f8c1f95586e0db810ea3d187",
+        "placement": "before-head-close",
+        "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
+    },
+    {
+      "previousSourceSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "pedagogam/materialy/procenty/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "5bf5b697dc48d50b909b21b0af7079cf9d02ce70b61c1e21b0b1fb3604cd4699",
+        "afterSha256": "9412fe7b3ff231cf4ae3577eaa2b54a9a7bc2e19a14aad8e6fa3e5d3c458f556",
+        "placement": "before-head-close",
+        "sourceSha": "8c7bd574f12fc0fa09fcad298c0b2e203c96719d"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
+    },
+    {
+      "previousSourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "pedagogam/materialy/ravenstvo-treugolnikov/index.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "0642a9be45a1c3179e9d8dda7517dbdc1783dbaebd4ddbd54e0a98149df25ae6",
+        "afterSha256": "f65ad984c9a1cc826df7e476bba28cc392f28e715bcc470c6382580ef0f4569a",
+        "placement": "before-head-close",
+        "sourceSha": "98e95e1bfd36dbf5229629bb8c0e39d6251fecfa"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "trainers/equations-builder.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "055fd40f8eda3803ec657c7dcbc27531826fce4c31b532052fbf13e014bd832a",
+        "afterSha256": "6461fd9a663b300630f27e5dfd872a3baa593e09381aa3aa729b07eca39d1644",
+        "placement": "before-head-close"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
+    },
+    {
+      "previousSourceSha": "b44bcaf1d944c9ee67b5f890178440395c4c2437",
+      "sourceBaseSha": "1c1728c0def92d726c5e8e34176f76ac20860e3c",
+      "task": "docs/tasks/PEDAGOGAM_CLASSROOM.md",
+      "changedPaths": [
+        "trainers/oge-1-5-trainers/practice-1-5-plan-reading.html"
+      ],
+      "previousBinding": {
+        "beforeSha256": "ae967332fe7166ed7776c734d6e5e66f0bc8bcc1985afa9cc96e3fa7f732964c",
+        "afterSha256": "2f00de51323cf7a62988b266392f6656e9a27b2a42488ac6a6ed4a6a6ba3f03a",
+        "placement": "before-head-close"
+      },
+      "reason": "Four-variant worksheet edition and classroom practice. Preserve the exact public navigator includes.",
+      "bindingScope": "This page only. Keep previous source receipts."
     }
   ],
   "coverageUpdates": [
