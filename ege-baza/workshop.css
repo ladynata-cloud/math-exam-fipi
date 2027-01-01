@@ -111,3 +111,19 @@ dialog.bw-window {
 }
 .bw-window.bw-isolated::backdrop{background:#0a303a}
 @media(max-width:340px){.bw-class .bw-player nav{margin-bottom:7px}}
+/* Keep the condition in view while only the formula list scrolls. */
+#bw-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: 64dvh;
+  height: auto;
+  overflow: hidden;
+}
+#bw-sheet .bw-bar { flex: none; }
+#bw-sheet .bw-pin { flex: none; max-height: 16dvh; overflow: auto; font-size: 14px; }
+#bw-sheet .bw-content { min-height: 0; overflow: auto; overscroll-behavior: contain; }
+#bw-sheet::backdrop { background: #031c2a66; }
+@media (max-width:680px) {
+  #bw-sheet[open] { margin: auto auto 0; border-radius: 18px 18px 0 0; }
+}
+#bw-sheet .cx-body > h2 { display: none; }

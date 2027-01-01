@@ -101,6 +101,8 @@ const server = http.createServer((req,res)=>{
         assert.equal((await row()).status,'solved_with_hint');
         await page.keyboard.press('Backspace');
         await dialog.locator('[data-sheet]').click();
+        assert(await page.locator('#bw-sheet .bw-pin').isVisible());
+        assert(await page.locator('#bw-sheet').evaluate(el=>el.offsetHeight<=innerHeight*.64+1));
         await page.locator('#bw-sheet .bw-bar button').click();
         await answer('4');
         assert.equal((await row()).status,'solved_independent');
@@ -122,7 +124,15 @@ const server = http.createServer((req,res)=>{
           await dialog.locator('[data-act=bet1]').click();
           await dialog.locator('.bw-figure').waitFor();
           if (link===challenge) assert.equal(await dialog.locator('nav').count(),0);
-          else assert(await dialog.locator('[data-font]').isVisible());
+          else {
+            await dialog.locator('[data-font]').click();
+            await page.goto(new URL('#lesson=practice-cone-area',link).href);
+            await dialog.locator('[data-sheet]').click();
+            assert.equal(await dialog.locator('[data-font]').getAttribute('aria-pressed'),'true');
+            assert.equal(await page.locator('#bw-sheet [data-cx="ref:4"]').getAttribute('aria-pressed'),'true');
+            await snap('sheet');
+            await page.locator('#bw-sheet .bw-bar button').click();
+          }
           await page.goto(base);
           assert.equal(await saved(),initial);
         }

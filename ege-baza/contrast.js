@@ -656,11 +656,18 @@
     const n = Number(number);
     const start = mode === 'match' ? Math.max(0,matching.findIndex(t => t.number === n))
       : mode === 'ratios' && n === 15 ? 1 : 0;
-    const key = mode+'-'+start;
+    // Remember the last reference tab for each exercise number separately.
+    const key = mode+'-'+(mode==='sheet' && n ? n : start);
     const params = new URLSearchParams(host.location.search);
     const isolated = params.get('mode') === 'class' || params.get('challenge') === '1' || params.get('clean') === '1';
     let s = !isolated && sessions.get(key);
-    if (!s) s = openTask(mode,modes[mode]?.[0][0],start,0,shuffle(range(10)));
+    if (!s) {
+      s = openTask(mode,modes[mode]?.[0][0],start,0,shuffle(range(10)));
+      if (mode === 'sheet') {
+        const section = {4:'squares',7:'functions',9:'plane',11:'solid',12:'plane',13:'solid',17:'roots'}[n];
+        s.ref = Math.max(0,referenceTabs.findIndex(([id])=>id===section));
+      }
+    }
     s.overlay = '';
     root.innerHTML = '<div class="cx" tabindex="-1"><div class="cx-body"></div><dialog class="cx-sheet" aria-label="Справка к задаче"></dialog></div>';
     const box = root.firstElementChild;

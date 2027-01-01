@@ -348,7 +348,10 @@
     dlg.querySelector('[data-close]').onclick=()=>dlg.close();
     if (dlg.querySelector('[data-sheet]')) dlg.querySelector('[data-sheet]').onclick=openSheet;
     const enlarge=dlg.querySelector('[data-font]');
-    if (enlarge) enlarge.onclick=()=>enlarge.setAttribute('aria-pressed',dlg.classList.toggle('bw-large'));
+    if (enlarge) {
+      enlarge.setAttribute('aria-pressed',dlg.classList.contains('bw-large'));
+      enlarge.onclick=()=>enlarge.setAttribute('aria-pressed',dlg.classList.toggle('bw-large'));
+    }
     const qr=dlg.querySelector('[data-copy=class]');
     if (qr) qr.onclick=()=>copy(qr,urlFor(id,number,'class'));
     if (!dlg.open) dlg.showModal();
