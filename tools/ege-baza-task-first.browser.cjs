@@ -75,6 +75,10 @@ async function roundStepsBrowser(browser,url,width){
    await page.locator('#answer').fill(String(answer));
    await page.locator('#answer').press('Enter');
    assert.equal(await page.evaluate(id => PathCourse.state().lessons[id].independent, id), before + 1);
+   const attempt=await page.evaluate(id=>MathExamBridge.read('base:'+id+':'+PathCourse.state().lessons[id].seed),id);
+   assert.equal(attempt.method,'clean');
+   assert.equal(attempt.status,'proof_pending');
+   assert.match(await page.locator('#feedback').innerText(),/Обоснование требует сверки/);
   }
   for(const id of ids){
    await page.goto(url+'#lesson='+id);

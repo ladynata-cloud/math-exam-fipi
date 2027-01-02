@@ -55,9 +55,11 @@ def written(browser):
     local(p,'ege-baza-practice','#lesson=integers')
     p.locator('#answer').wait_for()
     answer='45342' if '45341527' in p.inner_text('body') else '71236'
+    before=p.evaluate('PathCourse.state().lessons.integers.independent')
     p.fill('#answer',answer)
     p.locator('#answerForm button[type="submit"],#answerForm .primary').first.click()
     expect(p.locator('#feedback')).to_contain_text('Обоснование требует сверки')
+    assert p.evaluate('PathCourse.state().lessons.integers.independent')==before
     assert p.evaluate("JSON.parse(window.name.slice('MathExam/v3/'.length))['mathexam.ledger.v1'][0].status==='proof_pending'")
     p.close()
 

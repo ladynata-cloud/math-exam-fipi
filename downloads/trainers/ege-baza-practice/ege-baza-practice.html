@@ -12840,8 +12840,12 @@ function practiceRows(id){
    l.attempted=true;expose(t);
    if(ok){
     root.EgeRemediation.clear?.();l.done=true;
-    if(independent&&!proof)l.independent++;
-    l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:independent&&!proof}).slice(-100);
+    // The existing №21 reasoning map counts independent short answers.
+    // Its written reasoning still stays pending. №19 selection by itself
+    // must never advance the independent counter.
+    const credit=independent && meta.pos!==19;
+    if(credit)l.independent++;
+    l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:credit}).slice(-100);
     if(learningCycle){
      refreshLearning();
      skillMap?.refresh();
