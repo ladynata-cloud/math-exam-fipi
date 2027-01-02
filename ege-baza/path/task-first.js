@@ -1425,6 +1425,7 @@ function practiceRows(id){
     ask.onclick=()=>{
      if(!tracks()||l.done||answer.value!==value)return;
      ask.remove();markHelp('hint');
+     feedback(root.PathPracticeView.wrongFeedback(t,value,finalAdvice(value)),true);
      root.EgeRemediation.show({id:meta.id,meta,task:t,value,expected:t.answer,openSteps});
      if(!$('#ege-remediation'))openSteps();
     };

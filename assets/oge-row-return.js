@@ -287,6 +287,12 @@
     const panel=q=>q.closest('.card');
     const toggle=q=>find('.pd-toggle',panel(q));
     const stamp=q=>stable([q.id,variant(),find('.card-intro',panel(q))?.textContent].join('|'));
+    // Exploring a model alone must not change persistent credit. Carry the
+    // hint across collapse, variant changes and reload in this tab, and
+    // attach it to the same question on its next actual submission.
+    const saved=bridge.peek(key,path);
+    const pending=new Set(saved?.route===route && Array.isArray(saved.pending)
+      ?saved.pending.filter(x=>typeof x==='string'&&x.startsWith('oge:tires:')).slice(-105):[]);
     let current,loading=false;
     function persist(){
       if(!permitted()||loading||questions().length!==5)return;
@@ -295,7 +301,7 @@
         steps:[...panel(q).querySelectorAll('.pd-original-steps input')].map(e=>e.value.slice(0,80)),
         expanded:!!find('.pd-original-steps',panel(q))?.open
       }));
-      bridge.push(key,path,{route,variant:variant(),parts,current:current?.id});
+      bridge.push(key,path,{route,variant:variant(),parts,current:current?.id,pending:[...pending]});
     }
     function mountAll(){
       if(!permitted()||questions().length!==5)return;
@@ -317,14 +323,17 @@
         card.addEventListener('click',e=>{
           if(!permitted()||loading)return;
           current=q;
-          if(e.target.closest('.pd-toggle,.substep-hint-btn,.pd-original-steps summary'))
-            bridge.mark(id(q),'hint');
+          if(e.target.closest('.pd-toggle[aria-expanded="false"],.substep-hint-btn,.pd-original-steps:not([open]) summary')){
+            pending.add(id(q));
+            persist();
+          }
           queueMicrotask(persist);
         },true);
         new MutationObserver(()=>{
           if(!permitted()||!q.isConnected)return;
           const msg=feedback.textContent.trim();
           if(!msg||msg===neutral||/^(Введи|Заполни|Сначала введи)/i.test(msg))return;
+          if(feedback.matches('.correct,.warn')&&pending.delete(id(q)))bridge.mark(id(q),'hint');
           if(feedback.classList.contains('correct'))bridge.mark(id(q),'correct');
           else if(feedback.classList.contains('warn')&&!bridge.read(id(q))?.assisted){
             feedback.textContent=neutral;

@@ -351,7 +351,7 @@ nav.oge-wayfinding[hidden]{display:none!important}
      window.OgeCourseSharedMode||window.OgeGeometryBoardMode||window.MATHEXAM_BRIDGE_OFF||
      document.readyState!=='loading'||window.MathExamFirstDraw)return;
   const path=location.pathname;
-  if(!["/trainers/oge-task10-probability.html","/trainers/oge-task11-graphs-trainer.html","/trainers/oge-task12-formulas-trainer.html","/trainers/oge-task14-progressions.html","/trainers/oge-task20-equations.html","/trainers/oge-task21-word-problems.html","/trainers/oge-task22-functions-graphs.html","/trainers/oge-task23-geometry-calculations.html","/trainers/oge-task24-proofs.html","/trainers/oge-task25-geometry.html"].includes(path))return;
+  if(!["/trainers/oge-task10-probability.html","/trainers/oge-task11-graphs-trainer.html","/trainers/oge-task12-formulas-trainer.html","/trainers/oge-task14-progressions.html","/trainers/oge-task20-equations.html","/trainers/oge-task21-word-problems.html","/trainers/oge-task22-functions-graphs.html","/trainers/oge-task23-geometry-calculations.html","/trainers/oge-task24-proofs.html","/trainers/oge-task25-geometry.html","/trainers/oge-1-5-trainers/percent-table-trainer.html"].includes(path))return;
   const query=new URLSearchParams(location.search);
   if([...query.keys()].some(k=>!['from','topic','route','practice'].includes(k)))return;
   const route=location.search+location.hash;

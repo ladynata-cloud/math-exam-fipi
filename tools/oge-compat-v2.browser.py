@@ -31,6 +31,22 @@ def compact():
         fields.nth(i).fill(v);check.nth(i).click()
     assert all(x['method']=='self_fixed' for x in ledger(p)),ledger(p)
     fits(p);p.close()
+    # Inspecting a contextual model leaves *all* permanent keys intact.
+    # Closing it and reloading must not grant independent credit later.
+    p=student()
+    visit(p,practical+'practice-1-5-tires.html')
+    p.locator('[data-mx-row]').nth(4).wait_for()
+    toggle=p.locator('#section-3 .pd-toggle').first
+    before=p.evaluate('({...localStorage})')
+    toggle.click()
+    toggle.click()
+    assert p.evaluate('({...localStorage})')==before
+    p.reload();p.locator('[data-mx-row]').nth(4).wait_for()
+    for i,v in enumerate(['195','90']):
+        q=p.locator('[data-pd-main]').nth(i)
+        q.locator('input').fill(v);q.locator('.substep-check-btn').click()
+        assert ledger(p)[0]['method']==('assisted' if i else 'clean'),ledger(p)
+    p.close()
     p=student()
     visit(p,practical+'practice-1-5-tires.html')
     p.locator('[data-mx-row]').nth(4).wait_for()
@@ -198,6 +214,18 @@ def extras():
     truth=p.evaluate('Task19Data.cards.find(c=>c.id===JSON.parse(localStorage.getItem("mathExam.task19.visualHints.v1")).current.id).truth')
     p.locator('#btnTrue' if truth else '#btnFalse').click()
     assert ledger(p)[0]['answer']=='correct' and ledger(p)[0]['method']=='assisted',ledger(p)
+    p.close()
+    p=student()
+    visit(p,'/trainers/task19-trainer.html?card=reference-014')
+    p.click('#hintToggle')
+    p.locator('.t19-measure').press('Enter')
+    pair=p.locator('#visualHost svg [data-geometry-group="opposite-A"]').first
+    pair.focus()
+    # Scrolling to the focused angle can put an unlabelled row under the pointer.
+    p.locator('.t19-model-readout').dispatch_event('pointerover')
+    assert p.locator('#visualHost .t19-linked-active[data-geometry-group="opposite-A"]').count()==6
+    p.locator('#hintToggle').focus()
+    assert p.locator('#visualHost .t19-linked-active').count()==0
     p.close()
     print('Warm-up, invalid fraction, fractional graph and statement help')
 def review():

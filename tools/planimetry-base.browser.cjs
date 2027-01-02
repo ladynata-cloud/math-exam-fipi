@@ -42,9 +42,14 @@ module.exports=async (browser,origin,out)=>{
           [ratio]:[`${ask?a:b}/${c}`,ask?/синуса/:/косинуса/,a,/катет/,ask?/^AC$/:/^BC$/,ask?/^BC$/:/^AC$/]
         }[id];
         await submit('answer',wrong[0]);
+        assert.doesNotMatch(await page.locator('#feedback').innerText(),wrong[1],id);
+        assert.match(await page.locator('#feedback').innerText(),/Можно исправить ответ самостоятельно/,id);
+        assert.equal(await page.evaluate(id=>PathCourse.state().lessons[id].help,id),false,id);
+        await page.locator('#baseRequest').click();
+        assert.equal(await page.evaluate(id=>PathCourse.state().lessons[id].help,id),true,id);
         assert.match(await page.locator('#feedback').innerText(),wrong[1],id);
         await page.locator('#answer').fill('7/');
-        await page.locator('#taskHelp>summary').click();
+        if(!await page.locator('#taskHelp').evaluate(el=>el.open))await page.locator('#taskHelp>summary').click();
         await page.locator('#taskModel>summary').click();
         await page.locator('#model #build').press('Enter');
         const choices=page.locator('#model #choices');
@@ -56,7 +61,7 @@ module.exports=async (browser,origin,out)=>{
         await checkDrawing(page.locator('#model svg[data-plan="'+id+'"]'));
         assert.equal(await page.evaluate(id=>PathCourse.state().lessons[id].step,id),0);
         await page.locator('#taskModel>summary').click();
-        await page.locator('#taskSteps>summary').click();
+        if(!await page.locator('#taskSteps').evaluate(el=>el.open))await page.locator('#taskSteps>summary').click();
         await submit('stepAnswer',wrong[2]);
         assert.match(await page.locator('#stepFeedback').innerText(),wrong[3]);
         for(const [step,item] of t.steps.entries()){
