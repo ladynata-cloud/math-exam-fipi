@@ -134,7 +134,19 @@
 .basics-button:hover { background: var(--deep); }
 
 @media (max-width: 380px) {
-  .basics-routes { gap: 6px; }
+  /* Keep the balance with its equation when the system font wraps earlier. */
+  .masthead .wrap { padding-block: 8px; }
+  .backlinks { gap: 6px 12px; margin-block: 8px; }
+  .basics-routes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 8px;
+  }
+  .basics-card { padding: 10px; }
+  .basics-card > p { margin-block: 6px; }
+  .basics-progress { margin-bottom: 8px; }
+  .basics-math, .basics-balance { margin-block: 6px; }
   .basics-routes button { padding-inline: 8px; font-size: .87rem; }
   .basics-card .actions { gap: 6px; }
   .basics-card .actions button { padding-inline: 9px; }
