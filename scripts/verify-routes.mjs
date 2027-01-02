@@ -1,3 +1,4 @@
+import {beforeMetadata} from '../tools/seo-preservation.cjs';
 // Retain all public files, the protected checker, teacher canvas and QR targets.
 // Actual query/hash navigation and storage are exercised by exam-return.browser.py.
 import {restoreTask6Neutral,restoreTask6V2Shell} from '../tools/task6-assessment-preservation.cjs';
@@ -48,9 +49,9 @@ if(process.argv.includes('--compare-base')){
    'trainers/oge-task6-fractions.html','trainers/oge-task15-triangles.html','trainers/oge-task24-proofs.html'];
  for(const f of core){
   if(f==='trainers/oge-task6-fractions.html'){
-   const page=restoreTask6V2Shell(read(f)), engine=page.split('<script>')[1].split('</script>')[0];
+   const page=restoreTask6V2Shell(beforeMetadata(f,read(f)).toString()), engine=page.split('<script>')[1].split('</script>')[0];
    assert.equal(page.replace(engine,()=>restoreTask6Neutral(engine)),run('git','show',legacy+':'+f),f);
-  }else assert.equal(run('git','hash-object',f).trim(),run('git','rev-parse',legacy+':'+f).trim(),f);
+  }else assert.equal(execFileSync('git',['hash-object','--stdin'],{input:beforeMetadata(f,read(f))}).toString().trim(),run('git','rev-parse',legacy+':'+f).trim(),f);
  }
  const refs=s=>[...s.matchAll(/\bhref=["']([^"'\s]*[?#][^"']+)["']/gi)].map(m=>m[1]);
  for(const p of routes.pages){

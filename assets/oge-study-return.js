@@ -300,5 +300,9 @@
   });
   addEventListener('pagehide',()=>{if(last?.isConnected)save(last);});
   sheetsOnPage().forEach(watch);
-  requestAnimationFrame(resume);
+  // Chromium restores form focus during navigation. Wait for native replay
+  // before applying our bookmark, also when this adapter loads asynchronously.
+  const afterReplay=()=>requestAnimationFrame(resume);
+  if(document.readyState==='complete') afterReplay();
+  else addEventListener('pageshow',afterReplay,{once:true});
 })();

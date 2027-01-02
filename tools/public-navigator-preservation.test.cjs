@@ -64,6 +64,11 @@ test('sitemap coverage is complete with two dedicated learning interfaces',()=>{
   const exclusions=Object.keys(rollout.sitemap.excluded);
   for(const url of exclusions) assert.ok(urls.includes(url),'Dedicated route remains public: '+url);
   const [tag1,tag2]=snippet.trim().split('\n');
+  // Standalone labs and self-contained lessons have no external launcher.
+  const standalone=new Set(require('./public-navigator-standalone.json'));
+  assert.equal(standalone.size,35);
+  assert.equal([...standalone].filter(url=>url.startsWith('/learning/')).length,13);
+  for (const url of standalone) assert(urls.includes(url)&&!exclusions.includes(url),url);
   let covered=0;
   for(const url of urls){
     if(exclusions.includes(url)){
@@ -71,6 +76,10 @@ test('sitemap coverage is complete with two dedicated learning interfaces',()=>{
       continue;
     }
     const file=url.slice(1)+(url.endsWith('/')?'index.html':'');
+    if(standalone.has(url)){
+      assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/navigator-(?:data|widget)\.js/i,url);
+      continue;
+    }
     assert(!/^(?:book|b|learning|downloads|docs|tools)\//.test(file),file);
     assert(!Object.hasOwn(rollout.excluded,file),'Previously excluded route requires review: '+file);
     const text=fs.readFileSync(path.join(root,file),'utf8');
@@ -80,7 +89,7 @@ test('sitemap coverage is complete with two dedicated learning interfaces',()=>{
     assert.equal((text.match(/navigator-widget\.js/g)||[]).length,1,file+' no competing widget tag');
     covered++;
   }
-  assert.equal(covered,urls.length-exclusions.length);
+  assert.equal(covered,urls.length-exclusions.length-standalone.size);
 });
 
 test('course DOM mirrors resolve public and page-relative scripts only inside the repository', t => {
