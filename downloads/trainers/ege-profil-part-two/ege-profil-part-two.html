@@ -31857,6 +31857,14 @@ root.ProfilePartTwoApp={render,store,lessons,financeLessons,byTask};render();
     });
   }
   const scope = document.querySelector('main.mx-start[data-exam-start]')?.dataset.examStart;
+  // Extra practice stays inside a requested hint. No new control in an
+  // independent problem, offline file, teacher view or framed lesson.
+  if (!paused() && /^https?:$/.test(location.protocol) &&
+      (host.startsWith('/trainers/oge-1-5-trainers/') || /^[/]oge[/](?:[1-5]|[7-9]|1[0-4]|2[0-3]|25)-/.test(scope))) {
+    const study=document.createElement('script');
+    study.src='/assets/oge-study-return.js';
+    document.head.append(study);
+  }
   if (!scope) {
     // The drawing lesson owns its mathematical state and the full draft.
     if (location.pathname === '/ege-profil/angle-to-proof.html') {

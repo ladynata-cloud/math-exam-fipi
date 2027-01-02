@@ -33,6 +33,19 @@
       "routes": [
         "/books/ege/profile-extra.html"
       ]
+    },
+    {
+      "file": "assets/oge-practical-week.js",
+      "before": "30f48755e3650cc5ffd9138fafe40d06c4b1aa99aa81b7d9fbba8c63c6ab1032",
+      "routes": [
+        "/trainers/oge-1-5-trainers/practice-1-5-apartments.html",
+        "/trainers/oge-1-5-trainers/practice-1-5-land-plots.html",
+        "/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html",
+        "/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html",
+        "/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html",
+        "/trainers/oge-1-5-trainers/practice-1-5-stoves.html",
+        "/trainers/oge-1-5-trainers/practice-1-5-tariffs.html"
+      ]
     }
   ],
   "offline": [

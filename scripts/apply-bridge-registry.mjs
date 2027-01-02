@@ -12,7 +12,7 @@ const args=process.argv.slice(2);
 if(args.length>1 || args.some(x=>!['--write','--dry-run','--check'].includes(x)))
   throw Error('Use --dry-run (default), --check or --write');
 const marker='data-mathexam-bridge="v1"';
-const allowed=new Set(['assets/shell.js','ege-profil/exam-map.js','ege-baza/exam-map.js','books/ege/profile-extra.html']);
+const allowed=new Set(['assets/oge-practical-week.js','assets/shell.js','ege-profil/exam-map.js','ege-baza/exam-map.js','books/ege/profile-extra.html']);
 const seen=new Set();
 function render(routes){
   return `
