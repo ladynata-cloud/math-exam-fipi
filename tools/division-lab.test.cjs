@@ -186,7 +186,8 @@ function predecessor(file,html){
  assert.equal(digest(restoreSeoDescription(file,html)),receipt.afterSha256,file+': exact reviewed live source');
  // Both receipts authenticate the full live document, including navigation.
  assert.equal(html.split(snippet).length,2,file+': one navigator pair');
- assert.equal(restorePublicNavigator(file,html).toString('utf8'),html.replace(snippet,''),file);
+ const reviewedHead = require('./seo-preservation.cjs').beforeMetadata(file, html).toString('utf8');
+ assert.equal(restorePublicNavigator(file,html).toString('utf8'),reviewedHead.replace(snippet,''),file);
  const prior=restoreLitresEdits(file,html);
  assert.notEqual(prior,html,file+': the approved correction must be reversible');
  assert.equal(digest(prior),receipt.beforeSha256,file+': exact source before the review');
