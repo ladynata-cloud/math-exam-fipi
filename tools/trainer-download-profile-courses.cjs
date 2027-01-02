@@ -26,6 +26,8 @@ async function divisibility(page, { limit = 2025, example = 2030, maximum = 2039
   await exampleInput.fill(String(example));
   await exampleInput.press('Enter');
   assert(await first.locator('.feedback.ok').isVisible());
+  await page.locator('#tPoints [data-proof="proof_pending"]').first().waitFor();
+  assert.match(await page.locator('#tPoints [data-proof="proof_pending"]').first().innerText(), /Обоснование требует сверки/);
 
   await reason.getByRole('button', { name: 'Да', exact: true }).click();
   assert(await reason.locator('.feedback.bad').isVisible());
@@ -50,6 +52,8 @@ async function divisibility(page, { limit = 2025, example = 2030, maximum = 2039
   await page.reload();
   await openDigitTask(page);
   assert.equal(await page.locator('#tPoints .point.solved').count(), 3);
+  assert.equal(await page.locator('#tPoints [data-proof="proof_pending"]').count(), 3,
+    'all three matched short answers still need written review after reload');
 }
 
 async function sections(page) {

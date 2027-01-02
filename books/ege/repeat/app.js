@@ -365,7 +365,14 @@
     R.finish(s,result,S.day());
     save(); paint('panel');
   }
+  function traceReview(event){
+    if(sheet||!s.active||!window.MathExamBridge?.enabled())return;
+    const {item,task,d}=R.current(s);
+    const id=['book','repeat',level,item.n,item.index,s.active.pos,s.by[item.n]?.seen||0].join(':');
+    return window.MathExamBridge.mark(id,event,{proof:!!task.proof||(pro?item.n>=13:[19,21].includes(item.n)),assisted:!!d.assisted,corrected:d.wrong>0});
+  }
   function matched(t,d) {
+    traceReview('correct');
     if (t.proof) {
       d.compare=true;
       d.ticks=t.rubric.map(()=>false);
@@ -396,12 +403,16 @@
         return feedback(extras.advice(step,d.input,checked),$('answer'));
       }
       if (!checked.invalid) {
-        d.wrong++;
+        d.wrong++;traceReview('neutral');
         if (!d.trouble || d.trouble.diagnostic<0 && checked.specific) {
           d.trouble={at:d.assisted?d.at:task.steps.length,diagnostic:checked.diagnostic??-1};
         }
       }
       save();
+      if(!sheet&&!d.assisted&&!checked.invalid&&window.MathExamBridge?.enabled()){
+        feedback('Пока неверно. Проверь запись ещё раз.',$('answer'));
+        return;
+      }
       const tip=d.assisted && !checked.invalid && !checked.specific && !d.hint;
       const message=extras && (checked.invalid || (d.assisted && !checked.specific))
         ? extras.advice(step,d.input,checked)
@@ -479,9 +490,9 @@
         input.focus({preventScroll:true});
         input.dispatchEvent(new Event('input',{bubbles:true})); return;
       }
-      case 'guide': d.assisted=true; d.confirmSkip=false; d.input=''; break;
-      case 'hint': d.trouble||={at:d.at,diagnostic:-1}; d.hint=true; d.confirmSkip=false; break;
-      case 'answer': d.explained=true; d.confirmSkip=false; break;
+      case 'guide': traceReview('hint');d.assisted=true; d.confirmSkip=false; d.input=''; break;
+      case 'hint': traceReview('hint');d.trouble||={at:d.at,diagnostic:-1}; d.hint=true; d.confirmSkip=false; break;
+      case 'answer': traceReview('step');d.explained=true; d.confirmSkip=false; break;
       case 'step':
         if (d.at===task.steps.length) return matched(task,d);
         d.at++; d.hint=false; d.explained=false; d.input=''; break;
@@ -507,4 +518,17 @@
     if (paintedDay!==S.day() && (view!=='work' || s.active.done[s.active.pos])) paint();
   });
   paint();
+})();
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/books/ege/repeat/"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
 })();

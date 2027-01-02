@@ -69,22 +69,21 @@
       }
       const text = (x, y, value, color = INK, size = 18, anchor = 'middle') => node('text', { x, y, fill: color, 'font-size': size, 'text-anchor': anchor }, value);
       const line = (x1, y1, x2, y2, color = BLUE) => node('line', { x1, y1, x2, y2, stroke: color, 'stroke-width': options.highlight ? 4 : 2 });
-      const arrow = (x1, y1, x2, y2) => { line(x1, y1, x2, y2); const a = Math.atan2(y2 - y1, x2 - x1); node('path', { d: `M${x2 - 10 * Math.cos(a - .4)} ${y2 - 10 * Math.sin(a - .4)}L${x2} ${y2}L${x2 - 10 * Math.cos(a + .4)} ${y2 - 10 * Math.sin(a + .4)}`, fill: 'none', stroke: BLUE, 'stroke-width': 2 }); };
       const box = (x, y, w, h, label) => { node('rect', { x, y, width: w, height: h, rx: 10, fill: options.highlight ? '#e1f3f8' : '#f5f8fa', stroke: BLUE, 'stroke-width': 1.5 }); if (label) text(x + w / 2, y + h / 2 + 6, label); };
       const m = task.meta;
       if (m.kind === 'motion' || m.kind === 'production') {
         const distance = m.distance || m.amount, isWork = m.kind === 'production';
         text(210, 25, isWork ? 'Одинаковый заказ' : 'Одинаковый путь');
         text(28, 69, isWork ? 'Второй' : 'Медленный', INK, 16, 'start');
-        arrow(40, 94, 370, 94); text(210, 84, distance + (isWork ? ' деталей' : ' км'), BLUE);
+        line(40, 94, 370, 94); text(210, 84, distance + (isWork ? ' деталей' : ' км'), BLUE);
         text(28, 146, isWork ? 'Первый' : 'Быстрый', INK, 16, 'start');
-        arrow(40, 172, 370, 172); text(210, 162, distance + (isWork ? ' деталей' : ' км'), BLUE);
+        line(40, 172, 370, 172); text(210, 162, distance + (isWork ? ' деталей' : ' км'), BLUE);
         text(210, 218, 'Разница времени: ' + fmt(m.gap) + ' ч', ORANGE);
       } else if (['joint-work', 'missing-worker'].includes(m.kind)) {
         box(25, 28, 150, 48, 'Первый'); box(245, 28, 150, 48, 'Второй');
         text(100, 101, m.first + ' ч', BLUE);
         text(320, 101, m.kind === 'joint-work' ? m.second + ' ч' : s.complete ? s.value + ' ч' : '? ч', BLUE);
-        arrow(100, 114, 165, 159); arrow(320, 114, 255, 159);
+        line(100, 114, 165, 159); line(320, 114, 255, 159);
         box(130, 166, 160, 45, m.kind === 'missing-worker' ? 'Вместе: ' + m.joint + ' ч' : s.complete ? 'Вместе: ' + s.value + ' ч' : 'Вместе: ? ч');
       } else if (['mixture', 'dilution', 'two-mixtures'].includes(m.kind)) {
         const values = m.kind === 'dilution' ? [m.initial + '%', 'Вода: 0%', m.target + '%'] : [m.low + '%', m.high + '%', m.kind === 'mixture' ? m.target + '%' : 'Два случая'];
@@ -98,16 +97,16 @@
       } else if (['loan-linear', 'loan-principal', 'loan-equal'].includes(m.kind)) {
         text(210, 27, 'Каждый год в одном порядке');
         box(15, 59, 115, 63); text(72, 86, 'Остаток', INK, 16); text(72, 108, 'долга', INK, 16);
-        arrow(134, 90, 157, 90);
+        line(134, 90, 157, 90);
         box(163, 59, 110, 63); text(218, 86, '+' + m.rate + '%', BLUE, 20); text(218, 108, 'начисление', INK, 14);
-        arrow(277, 90, 300, 90);
+        line(277, 90, 300, 90);
         box(306, 59, 100, 63); text(356, 86, 'Минус', ORANGE, 16); text(356, 108, 'платёж', ORANGE, 16);
         text(210, 164, 'После последнего платежа: долг 0');
         text(210, 203, m.kind === 'loan-equal' ? 'Платежи одинаковы' : 'Долг уменьшается одинаково', MUTED, 16);
       } else if (['deposit', 'original-deposit', 'compare-deposits'].includes(m.kind)) {
         const initial = m.amount === undefined ? '?' : fmt(m.amount);
-        box(15, 85, 115, 54, initial); arrow(136, 112, 165, 112);
-        box(171, 85, 105, 54, '?'); arrow(280, 112, 304, 112);
+        box(15, 85, 115, 54, initial); line(136, 112, 165, 112);
+        box(171, 85, 105, 54, '?'); line(280, 112, 304, 112);
         box(309, 85, 100, 54, m.kind === 'original-deposit' ? fmt(m.final) : '?');
         text(72, 165, 'Начало', INK, 16); text(222, 165, 'Начисление', INK, 14); text(359, 165, 'Итог', INK, 16);
         text(210, 40, m.kind === 'compare-deposits' ? 'Две схемы начисления' : 'Изменение суммы', INK, 17);

@@ -131,7 +131,7 @@ test('a public course keeps its seed, accepted steps and answer while marking pr
 
 test('a legacy trainer keeps its exact live problem and native accounting marks the detour as help', async t => {
   const f = open(t, read(sub + 'multiplication-mixed.html'), 'https://mathexam.space/' + sub + 'multiplication-mixed.html');
-  for (const script of [...f.d.querySelectorAll('script:not([src])')]) if (script.textContent.trim()) f.w.eval(script.textContent);
+  for (const script of [...f.d.querySelectorAll('script:not([src]):not([type="application/ld+json"])')]) if (script.textContent.trim()) f.w.eval(script.textContent);
   f.w.eval(read(base + 'basics-help.js'));
   f.w.eval(read(base + 'basics-standalone.js'));
   f.w.eval(read(base + 'skill-support.js'));

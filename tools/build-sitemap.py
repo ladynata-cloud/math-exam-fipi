@@ -102,7 +102,28 @@ def local_path(href, base=ORIGIN + "/"):
     return path
 
 
+# Public course pages within /learning/ are reviewed individually. Keep all
+# other routes (accounts, recovery, assignments) in this section private.
+PUBLIC_LESSONS = {
+    "/learning/grade6-percent-proportions/",
+    "/learning/grade6-percent-proportions/practice.html",
+    "/learning/grade6-proportions-course.html",
+    "/learning/live-math/",
+    "/learning/live-math/mathexam-game-lab-2.html",
+    "/learning/live-math/mathexam-game-lab-3.html",
+    "/learning/live-math/mathexam-game-lab.html",
+    "/learning/live-math/mathexam-math-breaks.html",
+    "/learning/live-math/mathexam-story-quests.html",
+    "/learning/live-math/proportions.html",
+    "/learning/live-math/solo-expeditions.html",
+    "/learning/live-math/solo-missions.html",
+    "/learning/oge-tri-temy/",
+}
+
+
 def excluded_path(path):
+    if path in PUBLIC_LESSONS:
+        return False
     parts = PurePosixPath(unquote(path)).parts[1:]
     return any(
         part.startswith((".", "_")) or part.lower() in BLOCKED_COMPONENTS
@@ -119,6 +140,7 @@ class Builder:
         self.prefixes = tuple(config["follow_prefixes"])
         if not self.seeds or len(self.seeds) != len(config["seed_paths"]):
             raise SitemapError("The seed list must be nonempty and unique")
+        self.seeds.update(config.get("backfill_paths", []))
         for path in self.seeds:
             if local_path(path) != path or not path.startswith("/"):
                 raise SitemapError("Seed must be a same-origin path without query/fragment: " + path)

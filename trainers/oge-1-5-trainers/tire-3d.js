@@ -83,9 +83,7 @@
  function renderSvg(dim,view=presets.quarter,part='width',id='tire3d',compare=false){
   const layout=drawingLayout(part),selected=layout.selected,mesh=buildMesh(dim);
   const faces=mesh.faces.map(f=>({face:f,points:f.points.map(v=>project(v,view))})).sort((a,b)=>a.points.reduce((s,p)=>s+p[2],0)/a.points.length-b.points.reduce((s,p)=>s+p[2],0)/b.points.length);
-  let html='<defs>';
-  for(const key of selected)html+=`<marker id="${id}-${key}-arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M10 1L1 5L10 9" fill="none" stroke="${parts[key].color}" stroke-width="2"/></marker>`;
-  html+=`</defs><g transform="translate(0 ${layout.offset})"><g data-tire-solid="1" aria-hidden="true">`;
+  let html=`<g transform="translate(0 ${layout.offset})"><g data-tire-solid="1" aria-hidden="true">`;
   for(const {face,points}of faces){const color=faceColor(face,view,selected.includes('side')?'side':selected.includes('all')?'all':'width');html+=`<polygon points="${path(points)}" fill="${color}" stroke="${color}" stroke-width=".35"/>`;}
   html+='</g>';
   if(compare){
@@ -97,7 +95,7 @@
    const m=measurement(dim,key),color=parts[key].color,ends=m.line.map(v=>project(v,view)),touch=m.points.map(v=>project(v,view)),length=Math.hypot(ends[1][0]-ends[0][0],ends[1][1]-ends[0][1]);
    html+=`<g data-tire-dimension="${key}" data-world-value="${m.value}" fill="none" stroke="${color}" stroke-linecap="round">`;
    touch.forEach((p,i)=>{html+=`<line x1="${p[0]}" y1="${p[1]}" x2="${ends[i][0]}" y2="${ends[i][1]}" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#fff" stroke-width="2"/>`;});
-   if(length>9)html+=`<line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke="#fff" stroke-width="7"/><line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke-width="3" marker-start="url(#${id}-${key}-arrow)" marker-end="url(#${id}-${key}-arrow)"/>`;
+   if(length>9)html+=`<line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke="#fff" stroke-width="7"/><line x1="${ends[0][0]}" y1="${ends[0][1]}" x2="${ends[1][0]}" y2="${ends[1][1]}" stroke-width="3"/>`;
    const mid=[(ends[0][0]+ends[1][0])/2,(ends[0][1]+ends[1][1])/2];
    annotations.push({key,m,color,mid,length});html+='</g>';
   }

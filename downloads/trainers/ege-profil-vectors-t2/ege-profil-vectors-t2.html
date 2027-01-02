@@ -58,7 +58,8 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Тренажёр · ЕГЭ профиль, задание 2 — векторы</title>
+<title>Векторы в курсе профильного ЕГЭ — задание 2 | MathExam</title>
+<meta name="description" content="Начните с координат вектора и перейдите к скалярному произведению и углам. В курсе профильного ЕГЭ к заданию 2 есть разборы по шагам и урок с нуля.">
 <link rel="canonical" href="https://mathexam.space/ege-profil/trainers/vectors-t2.html">
 
 
@@ -730,7 +731,7 @@ a.trainer-catalog:focus-visible { outline:3px solid #12599d; outline-offset:3px;
   <header class="top">
     <div class="trainer-breadcrumbs"><a class="trainer-catalog" href="/ege-profil/#course-catalog">Каталог курса · №1–19</a> <a href="https://mathexam.space/ege-profil/index.html">Обзор</a></div>
     <p class="eyebrow">ЕГЭ · математика, профиль · задание 2</p>
-    <h1>Тренажёр по векторам</h1>
+    <h1>Задание 2 ЕГЭ. Векторы по шагам</h1>
     <p><a href="https://mathexam.space/ege-profil/start/index.html#calm/2">Векторы с нуля →</a></p>
     <details class="trainer-reference"><summary>О тренажёре</summary><p class="sub">Каждая задача создаётся заново — решайте сколько угодно, проверяйте ответ и разбирайте решение по шагам. Ответы всегда целые числа или конечные десятичные дроби, как в первой части экзамена.</p></details>
   </header>
@@ -2713,8 +2714,24 @@ newProblem();
     const number = numberValue(value);
     return number == null ? null : all.find(item => item.legacyPartTwo === number) || null;
   };
-  const forLesson = id => typeof id === 'string' ? all.find(item => item.lessonIds.includes(id)) ||
-    all.find(item => item.preparationIds.includes(id)) || null : null;
+  // A public lesson number can change without changing a draft or a printed QR code.
+  // The written finance course already has a separate bank from its prerequisites.
+  const writtenFinance=['h12-monthly-balance','h12-two-stage-balance','h12-equal-annual-payments'];
+  const pairs=entries.filter(entry=>entry.part===2).flatMap(entry=>{
+    const ids=entry.number===16?writtenFinance:entry.lessonIds;
+    return ids.map(id=>[id,'t'+entry.number+'-'+id.replace(/^(?:p14|p2-15|p16|h12|p2-18|param|numbers)-/,'')]);
+  });
+  const LEGACY_HASH_REDIRECTS=Object.freeze(Object.fromEntries(
+    pairs.map(([id,alias])=>['#lesson/'+id,'#lesson/'+alias])));
+  const storedIds=new Map(pairs.map(([id,alias])=>[alias,id]));
+  const lessonId=id=>storedIds.get(id)||id;
+  const forLesson = id => typeof id==='string' ?
+    (writtenFinance.includes(lessonId(id))?get(16):all.find(item=>item.lessonIds.includes(lessonId(id))) ||
+    all.find(item=>item.preparationIds.includes(id)) || null) : null;
+  function writtenHref(id) {
+    const hash=LEGACY_HASH_REDIRECTS['#lesson/'+lessonId(id)];
+    return hash?'/ege-profil/part-two/'+hash:null;
+  }
   const label = value => { const item = resolve(value); return item ? item.number == null ? 'Дополнительная тема' : '№ ' + item.number : ''; };
   const hash = value => {
     const item = resolve(value);
@@ -2724,8 +2741,68 @@ newProblem();
     const item = resolve(value);
     return item ? '/ege-profil/' + item.source + '/' + hash(item) : '';
   };
-  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href});
+  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href, LEGACY_HASH_REDIRECTS, lessonId, writtenHref});
 });
+// Hash-bound standalone drills keep their historical answer counters. Each
+// matched answer still needs written review, including after a local reload.
+;(() => {
+  if(typeof document==='undefined'||typeof window==='undefined'||window.self!==window.top||
+     window.MATHEXAM_BRIDGE_OFF||!document.addEventListener)return;
+  function setup(){
+    if(!(window.N19||window.P18)||!document.getElementById('view-drill')||
+       ['exam','board','teacher','projector','print','wl','room','embed'].some(k=>new URLSearchParams(location.search).has(k)))return;
+    const style=document.createElement('style');
+    style.textContent='@media print { [data-bridge-ui] { display: none !important; } }';
+    document.head.append(style);
+    const note=(host,match,text)=>{
+      if(!host)return;
+      const status=document.createElement('p');
+      status.dataset.bridgeUi='1';
+      status.className='small muted';
+      status.setAttribute('role','status');
+      host.after(status);
+      function show(){
+        const pending=match()&&!window.MATHEXAM_BRIDGE_OFF;
+        status.hidden=!pending;
+        status.textContent=pending?text+' Обоснование требует сверки.':'';
+        if(pending)status.dataset.proof='proof_pending';
+        else delete status.dataset.proof;
+      }
+      new MutationObserver(show).observe(host,{attributes:true,attributeFilter:['class'],childList:true});
+      show();
+    };
+    for(const key of ['dFb','tKeyFb','zVerdict']){
+      const host=document.getElementById(key);
+      note(host,()=>key==='zVerdict'?!!host.textContent:host.matches('.feedback.on.ok'),
+        key==='zVerdict'?'Зачёт относится только к коротким ответам.':'Проверен только ответ.');
+    }
+    const points=document.getElementById('tPoints');
+    if(!points)return;
+    function watchPoints(){
+      for(const box of points.querySelectorAll('.point')){
+        if(box.nextElementSibling?.dataset.bridgeUi==='1')continue;
+        note(box,()=>box.classList.contains('solved'),'Проверен ответ на пункт.');
+      }
+    }
+    new MutationObserver(watchPoints).observe(points,{childList:true});
+    watchPoints();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});
+  else setup();
+})();
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/ege-profil/","/ege-profil/start/","/ege-profil/part-two/"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
+})();
 
 </script>
 <script data-inline-source="/ege-profil/skill-map-data.js">

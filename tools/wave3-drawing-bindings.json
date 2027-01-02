@@ -1,0 +1,249 @@
+{
+  "geometry-course/atlas/angles.html": [
+    "030c79028af0d526397357b1facb50a25f818fcedf629810899b5c422edb1e28",
+    "5c2e065fb70cfc354fffb1c08ac835094eb7679f2e1820fdc739cf01d826611f",
+    [
+      [
+        386473,
+        66,
+        "          <defs><marker id=\"angle-notation-tip\" viewBox=\"0 0 8 8\" refX=\"7\" refY=\"4\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n            <path d=\"M0 0 L8 4 L0 8 Z\" fill=\"context-stroke\"/>\n          </marker></defs>\n          <g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" marker-end=\"url(#angle-notation-tip)\">\n"
+      ],
+      [
+        391100,
+        62,
+        "      <defs><marker id=\"angle-task-tip\" viewBox=\"0 0 8 8\" refX=\"7\" refY=\"4\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n        <path d=\"M0 0 L8 4 L0 8 Z\" fill=\"context-stroke\"/>\n      </marker></defs>\n      <g fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" marker-end=\"url(#angle-task-tip)\">\n"
+      ]
+    ]
+  ],
+  "geometry-course/atlas/centers.html": [
+    "51c9b552f6c80c94c29f5b01d8eb8e22b1734fec6effcf710eb35bee5f2db143",
+    "3c44c7f0ed5c150e7bff24b673b7236b8fa3e7fa9832ab996da8ceacbbca7f79",
+    [
+      [
+        511310,
+        0,
+        "  function arrow(a,b,t,color){\n    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));\n    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);\n  }\n\n"
+      ],
+      [
+        511920,
+        24,
+        "      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);\n"
+      ],
+      [
+        524244,
+        0,
+        "      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))\n"
+      ]
+    ]
+  ],
+  "geometry-course/atlas/midline.html": [
+    "73deb95d860b913b8d9e16d518a2133257729fe6e051ac7f01af09db8cb68570",
+    "3efc57ee25c17e8fe23f2d69a739d1d38ce40cbcdfed2ca02ae77b384826fca9",
+    [
+      [
+        515658,
+        0,
+        "  function arrow(a,b,t,color){\n    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));\n    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);\n  }\n\n"
+      ],
+      [
+        516268,
+        24,
+        "      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);\n"
+      ],
+      [
+        528592,
+        0,
+        "      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))\n"
+      ]
+    ]
+  ],
+  "geometry-course/atlas/projections.html": [
+    "f03220bd5d3d6ae7206aecdaa1af9b7bf954035668fc4e176be1468f2fd196b7",
+    "5700a5419b589086601eb0f68e2e6b0fe7c254375c0fd0d1a414a95a9296390a",
+    [
+      [
+        511797,
+        0,
+        "  function arrow(a,b,t,color){\n    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));\n    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);\n  }\n\n"
+      ],
+      [
+        512407,
+        24,
+        "      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);\n"
+      ],
+      [
+        524731,
+        0,
+        "      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))\n"
+      ]
+    ]
+  ],
+  "geometry-course/atlas/similarity-measure.html": [
+    "8e4c0a6d86f70b4ad0d7c25196dad1921762168ad3a8ae0390c1c75cb27ea9ea",
+    "080700239c92a12889a5ca4fc7ba8d74735efcaf2de6ef16ff0f61fa2cba4b80",
+    [
+      [
+        512454,
+        0,
+        "  function arrow(a,b,t,color){\n    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));\n    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);\n  }\n\n"
+      ],
+      [
+        513064,
+        24,
+        "      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);\n"
+      ],
+      [
+        525388,
+        0,
+        "      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))\n"
+      ]
+    ]
+  ],
+  "geometry-course/atlas/similarity-signs.html": [
+    "5917c36464d93e0c26e0d334ddd9918ff3942a511fbf3cfbbfb37412cdd722d3",
+    "273cb4f098a80f922f04799a7d2daedb1c5340025c62e1c4041a9df6ccfc4b10",
+    [
+      [
+        512037,
+        0,
+        "  function arrow(a,b,t,color){\n    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));\n    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);\n  }\n\n"
+      ],
+      [
+        512647,
+        24,
+        "      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);\n"
+      ],
+      [
+        524971,
+        0,
+        "      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))\n"
+      ]
+    ]
+  ],
+  "geometry-course/atlas/similarity.html": [
+    "2d79204d59f40db1f489d1f1fa3418c9a82a7a33488ace35721f4f75c6e785f5",
+    "e15c3390bcbd4aadb6dec5464d71485a148a591e016595b5c4dac99008a213db",
+    [
+      [
+        512171,
+        0,
+        "  function arrow(a,b,t,color){\n    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));\n    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);\n  }\n\n"
+      ],
+      [
+        512781,
+        24,
+        "      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);\n"
+      ],
+      [
+        525105,
+        0,
+        "      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))\n"
+      ]
+    ]
+  ],
+  "geometry-course/atlas/trig-right.html": [
+    "3915f626cc9bf36927e211ac65f334e184a008170030616f8d8f27089675004e",
+    "926f61c29b4b23f613f3c002d394f840f36232e6c9c9f532f3cfd823e0853bee",
+    [
+      [
+        511829,
+        0,
+        "  function arrow(a,b,t,color){\n    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));\n    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);\n  }\n\n"
+      ],
+      [
+        512439,
+        24,
+        "      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);\n"
+      ],
+      [
+        524763,
+        0,
+        "      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))\n"
+      ]
+    ]
+  ],
+  "geometry-course/trainers/ch3-p2-t4-property-alt-angles.html": [
+    "86f1eae2b331b630c3e9c0cfa0b98461ded711b8dd16ef1dc6b344f66fee54a2",
+    "283af7f42b8baf11e7ed27c634f95a8c3aeeba49d848ee12ce175fc645c9ebfb",
+    [
+      [
+        26237,
+        0,
+        "function arrowHead(x,y,ang,col,s){s=s||7;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-s*Math.cos(ang-0.45),y-s*Math.sin(ang-0.45));ctx.lineTo(x-s*Math.cos(ang+0.45),y-s*Math.sin(ang+0.45));ctx.closePath();ctx.fill();}\n"
+      ],
+      [
+        29139,
+        0,
+        "    // стрелка: ∠2 откладываем ОТ секущей MN ПРОТИВ часовой стрелки — получаем MP\n    const ahx=M.x+27*Math.cos(MP_FAN), ahy=M.y+27*Math.sin(MP_FAN);\n    arrowHead(ahx,ahy, MP_FAN-Math.PI/2, '#7c3aed',7);\n"
+      ],
+      [
+        32614,
+        31,
+        "  const arrow=(x1,x2,y)=>{\n"
+      ],
+      [
+        32762,
+        0,
+        "    ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2-7,y-4);ctx.lineTo(x2-7,y+4);ctx.closePath();ctx.fill();\n"
+      ],
+      [
+        32997,
+        98,
+        "    arrow(cx[0]+62,cx[1]-62,y);arrow(cx[1]+62,cx[2]-62,y);arrow(cx[2]+62,cx[3]-62,y);\n"
+      ]
+    ]
+  ],
+  "geometry-course/trainers/ch3-p2-t5-properties-2-3.html": [
+    "720e26678da04ff83ccc6a0bc7b528483b517f52070745e78844abe02bcca86e",
+    "379bf25ad33f471ce6537bce0e2c919a1b2e04ce92ecc1fec51c5ce8c99c895e",
+    [
+      [
+        27382,
+        38,
+        "  const labArrow=(x1,x2,y,txt)=>{\n"
+      ],
+      [
+        27532,
+        0,
+        "    ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2-8,y-5);ctx.lineTo(x2-8,y+5);ctx.closePath();ctx.fill();\n"
+      ],
+      [
+        27921,
+        58,
+        "  labArrow(254,424,108,'+ вертикальные');\n"
+      ],
+      [
+        28126,
+        48,
+        "  labArrow(254,424,198,'+ смежные');\n"
+      ]
+    ]
+  ],
+  "geometry-course/trainers/ch4-p3-t1-two-acute-angles.html": [
+    "be69ed2ac3b2e4953bdbd01f93f0f3492de2aa0e230d97b16cfbee576f29d834",
+    "c5d664da35eb64c9ccbf7510e680cbc9f717509d95cef4db75a88abae20b469f",
+    [
+      [
+        25495,
+        0,
+        "  arrow(p.inStart,RH1,'#2d70b3'); arrow(p.H2,p.outEnd,'#2d70b3');\n"
+      ],
+      [
+        26804,
+        0,
+        "}\nfunction arrow(from,to,col){\n  const a=Math.atan2(to.y-from.y,to.x-from.x), s=8, x=to.x-Math.cos(a)*16, y=to.y-Math.sin(a)*16;\n  ctx.save();ctx.fillStyle=col;ctx.beginPath();\n  ctx.moveTo(x+Math.cos(a)*s,y+Math.sin(a)*s);\n  ctx.lineTo(x+Math.cos(a+2.5)*s,y+Math.sin(a+2.5)*s);\n  ctx.lineTo(x+Math.cos(a-2.5)*s,y+Math.sin(a-2.5)*s);\n  ctx.closePath();ctx.fill();ctx.restore();\n"
+      ]
+    ]
+  ],
+  "oge/skills/index.html": [
+    "6485ae6ea2db644b845e4a1099e10c2afd86e1b57f3534600031cd64d409c1f9",
+    "6e11d4ced354fe4cafe8757b0e2a1b8902a212602dde7ef88c7371bdae045a5b",
+    [
+      [
+        1176814,
+        0,
+        "        if(s.from===null)body+=arrow(L,y,false,\"var(--accent)\");\n        if(s.to===null)body+=arrow(R,y,true,\"var(--accent)\");\n"
+      ]
+    ]
+  ]
+}

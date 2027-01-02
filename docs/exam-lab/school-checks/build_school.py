@@ -108,9 +108,12 @@ def offline_examples(html):
         raise ValueError('Expected the original sequence workshop')
     online_meta = '<title>Что такое контрпример в математике — примеры и тренажёр | MathExam</title>\n<meta name="description" content="Как опровергнуть утверждение со словом «каждый». Пример с нечётными числами, проверка своего контрпримера и задачи на доказательство.">\n'
     offline_meta = '<title>Как построить контрпример и доказать невозможность · MathExam</title>\n<meta name="description" content="Интерактивная мастерская к ЕГЭ: составляйте числовые ряды, опровергайте гипотезы и доказывайте границы. Десять шагов от опыта с карточками до новой задачи.">\n'
-    if before.count(online_meta) != 1 or not before.endswith('<main>\n'):
+    # Keep site metadata out of the title/description comparison, retaining
+    # the exact sequence of all lesson scripts, including the schema block.
+    title,description=online_meta.splitlines(keepends=True)
+    if before.count(title)!=1 or before.count(description)!=1 or before.index(title)>before.index(description) or not before.endswith('<main>\n'):
         raise ValueError('Review the metadata and placement of the web introduction')
-    return (before[:-1].replace(WEB_ASSETS, '').replace(online_meta, offline_meta) +
+    return (before[:-1].replace(WEB_ASSETS, '').replace(title,offline_meta).replace(description,'') +
             after[1:].replace(heading, '<header><h1>Когда числа стоят подряд</h1>', 1))
 
 

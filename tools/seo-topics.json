@@ -1,0 +1,728 @@
+{
+  "/azbuka-postroeniy-reviewed/trainers/angle-trainer-v2.html": {
+    "description": "Перенесите угол на новый луч с помощью циркуля и линейки. Постройте дуги, отметьте точки пересечения и проверьте полученный угол.",
+    "title": "Угол, равный данному — тренажёр по геометрии | MathExam"
+  },
+  "/azbuka-postroeniy-reviewed/trainers/bisector-trainer-v4.html": {
+    "description": "Как разделить угол на две равные части? Проведите дуги из точек на сторонах угла и постройте биссектрису шаг за шагом.",
+    "title": "Биссектриса угла циркулем и линейкой — тренажёр | MathExam"
+  },
+  "/azbuka-postroeniy-reviewed/trainers/midpoint-trainer-v2.html": {
+    "description": "Найдите середину отрезка без измерения длины. Проведите две окружности одинакового радиуса и постройте серединный перпендикуляр.",
+    "title": "Середина отрезка циркулем и линейкой — тренажёр | MathExam"
+  },
+  "/azbuka-postroeniy-reviewed/trainers/perpendicular-external-trainer-v2.html": {
+    "description": "Опустите перпендикуляр на прямую из точки вне неё. Разберите построение циркулем и линейкой и проверьте расположение основания.",
+    "title": "Перпендикуляр из внешней точки — тренажёр по геометрии | MathExam"
+  },
+  "/azbuka-postroeniy-reviewed/trainers/perpendicular-trainer-v2.html": {
+    "description": "Постройте прямой угол в точке на прямой. Выберите на ней две равноудалённые точки и с помощью циркуля найдите направление перпендикуляра.",
+    "title": "Перпендикуляр к прямой в заданной точке — тренажёр | MathExam"
+  },
+  "/azbuka-postroeniy-reviewed/trainers/segment-trainer-v6.html": {
+    "description": "Перенесите длину отрезка на луч без делений линейки. Выберите раствор циркуля, постройте дугу и проверьте положение второго конца отрезка.",
+    "title": "Отрезок, равный данному — тренажёр по геометрии | MathExam"
+  },
+  "/ege-profil/trainers/applied-t910.html": {
+    "title": "Задания 9–10 ЕГЭ профиль 2027 по математике: формулы и текстовые задачи — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/contrast-pairs.html": {
+    "title": "ЕГЭ база и профиль по математике — тренажёр на сравнение задач | MathExam"
+  },
+  "/ege-profil/trainers/derivative-t8.html": {
+    "title": "Задание 8 ЕГЭ профиль 2027 по математике: производная по графику — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/expert-eye.html": {
+    "title": "ЕГЭ профиль по математике — практикум по оформлению второй части | MathExam"
+  },
+  "/ege-profil/trainers/expert.html": {
+    "title": "ЕГЭ профиль по математике — проверка решений глазами эксперта | MathExam"
+  },
+  "/ege-profil/trainers/finance.html": {
+    "title": "Задание 16 ЕГЭ профиль 2027 по математике: нестандартные схемы платежей — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/functions-t1112.html": {
+    "title": "Задания 11–12 ЕГЭ профиль 2027 по математике: графики функций и экстремумы — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/geometry-bridges.html": {
+    "title": "Геометрия ЕГЭ профиль по математике — практикум по доказательствам №14а и 17а | MathExam"
+  },
+  "/ege-profil/trainers/inequalities.html": {
+    "title": "Задание 15 ЕГЭ профиль 2027 по математике: неравенства второй части — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/interval-method.html": {
+    "title": "Задание 15 ЕГЭ профиль 2027 по математике: метод интервалов — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/model-period.html": {
+    "title": "Во сколько раз изменилась величина — тренажёр ЕГЭ профиль по математике | MathExam"
+  },
+  "/ege-profil/trainers/numbers-t19.html": {
+    "title": "Задание 19 ЕГЭ профиль 2027 по математике: числа и их свойства — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-18/": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: курс по параметрам — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-18/fractional.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: дробно-рациональные уравнения с параметром — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-18/intro.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: что такое параметр — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-18/irrational.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: иррациональные уравнения с параметром — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-18/linear.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: линейные уравнения с параметром — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-18/quadratic.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: квадратные уравнения с параметром — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-t18.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: параметр на графике — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/parameters-visual-start.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: три задачи с подвижным графиком — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/part2-recon.html": {
+    "title": "Вторая часть ЕГЭ профиль по математике — диагностика из пяти задач | MathExam"
+  },
+  "/ege-profil/trainers/planimetry-t1.html": {
+    "title": "Задание 1 ЕГЭ профиль 2027 по математике: планиметрия — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/planimetry-t17.html": {
+    "title": "Задание 17 ЕГЭ профиль 2027 по математике: планиметрия с доказательством — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/planimetry-yashchenko-t1.html": {
+    "title": "Задание 1 ЕГЭ профиль 2027 по математике: планиметрия по Ященко — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/probability-t45.html": {
+    "title": "Задания 4–5 ЕГЭ профиль 2027 по математике: теория вероятностей — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/pryamougolny-treugolnik-trenazher.html": {
+    "title": "Синус, косинус и тангенс в треугольнике — тренажёр по математике для ЕГЭ | MathExam"
+  },
+  "/ege-profil/trainers/racionalizaciya-18.html": {
+    "title": "Задание 15 ЕГЭ профиль 2027 по математике: вывод 18 правил рационализации — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/racionalizaciya-68.html": {
+    "title": "Задание 15 ЕГЭ профиль 2027 по математике: 68 задач на рационализацию — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/stereo-t14.html": {
+    "title": "Задание 14 ЕГЭ профиль 2027 по математике: стереометрия с доказательством — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/stereo/": {
+    "title": "Задание 3 ЕГЭ профиль 2027 по математике: курс стереометрии — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/stereo/trainer.html": {
+    "title": "Задание 3 ЕГЭ профиль 2027 по математике: стереометрия — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/trig-sum-to-product.html": {
+    "title": "Сумма синусов и косинусов в произведение — тренажёр по математике для ЕГЭ | MathExam"
+  },
+  "/ege-profil/trainers/trigonometry.html": {
+    "title": "Тригонометрия от треугольника до окружности — курс по математике для ЕГЭ | MathExam"
+  },
+  "/ege-profil/trainers/vectors-t2.html": {
+    "title": "Задание 2 ЕГЭ профиль 2027 по математике: векторы — тренажёр | MathExam"
+  },
+  "/ege-profil/trainers/vectors-yashchenko-t2.html": {
+    "title": "Задание 2 ЕГЭ профиль 2027 по математике: векторы по Ященко — тренажёр | MathExam"
+  },
+  "/exam-lab/": {
+    "title": "Сложные задачи ОГЭ и ЕГЭ по математике — практикум с разборами | MathExam"
+  },
+  "/exam-lab/base21.html": {
+    "title": "Число и его перевёртыш — практикум по математике ЕГЭ база №19 | MathExam"
+  },
+  "/exam-lab/first-move.html": {
+    "title": "Уравнения и неравенства ЕГЭ профиль №13 и 15 — практикум по математике | MathExam"
+  },
+  "/exam-lab/help.html": {
+    "title": "Как начать решение задачи ОГЭ и ЕГЭ по математике — разбор первых шагов | MathExam"
+  },
+  "/exam-lab/methods/area-symmetry.html": {
+    "title": "Как увидеть площадь через общую высоту и отражение — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/construction.html": {
+    "title": "Дополнительные построения — практикум по геометрии для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/coordinates-vectors.html": {
+    "title": "Как выбрать координаты и векторы для доказательства — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/ideas-models.html": {
+    "title": "Вспомогательная величина, малые случаи и графы — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/ideas-patterns.html": {
+    "title": "От примера к доказательству — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/ideas-proof.html": {
+    "title": "Контрпример и доказательство от противного — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/parameters.html": {
+    "title": "Задание 18 ЕГЭ профиль 2027 по математике: число корней уравнения с параметром — практикум | MathExam"
+  },
+  "/exam-lab/methods/recurrence.html": {
+    "title": "Подсчёт способов по последнему ходу — практикум по комбинаторике для ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/remainders.html": {
+    "title": "Задание 19 ЕГЭ профиль 2027 по математике: делимость и остатки — практикум | MathExam"
+  },
+  "/exam-lab/methods/sign-changes.html": {
+    "title": "Задание 15 ЕГЭ профиль 2027 по математике: рационализация и монотонность — практикум | MathExam"
+  },
+  "/exam-lab/methods/similarity.html": {
+    "title": "Как увидеть подобные треугольники на сложном чертеже — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/square-bounds.html": {
+    "title": "Как выделить полный квадрат и доказать точную оценку — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/methods/substitution.html": {
+    "title": "Как выбрать замену переменной — практикум по математике для ОГЭ и ЕГЭ | MathExam"
+  },
+  "/exam-lab/oge25.html": {
+    "title": "Задание 25 ОГЭ 2027 по математике: где поставить ворота — разбор задачи | MathExam"
+  },
+  "/exam-lab/profile13.html": {
+    "title": "Задание 13 ЕГЭ профиль 2027 по математике: уравнение sin(3x) = cos x и отбор корней — разбор | MathExam"
+  },
+  "/exam-lab/profile14.html": {
+    "title": "Задание 14 ЕГЭ профиль 2027 по математике: двугранный угол — разбор | MathExam"
+  },
+  "/exam-lab/profile17.html": {
+    "title": "Задание 17 ЕГЭ профиль 2027 по математике: окружность и сумма хорд — разбор | MathExam"
+  },
+  "/exam-lab/rescue.html": {
+    "title": "Задание 2 ЕГЭ профиль 2027 по математике: поворот после точки B — разбор | MathExam"
+  },
+  "/exam-lab/strategies.html": {
+    "title": "Стратегии решения задач ОГЭ и ЕГЭ по математике — практикум | MathExam"
+  },
+  "/exam-lab/transfer-pairs.html": {
+    "title": "Задания 13–19 ЕГЭ профиль по математике — практикум с парными задачами | MathExam"
+  },
+  "/exam-lab/tutor.html": {
+    "title": "Как выбрать задачу для подготовки к ОГЭ и ЕГЭ по математике — руководство | MathExam"
+  },
+  "/learning/grade6-percent-proportions/practice.html": {
+    "description": "Самостоятельная работа для 6 класса по процентам. Составьте пропорцию по условию задачи, найдите часть или целое и проверьте результат."
+  },
+  "/learning/live-math/mathexam-game-lab-2.html": {
+    "description": "Второй выпуск «Живой математики». Исследуйте условия игровых задач, меняйте решения и сравнивайте получившиеся результаты.",
+    "title": "Живая математика — игровые задачи, выпуск 2 | MathExam"
+  },
+  "/learning/live-math/mathexam-game-lab-3.html": {
+    "description": "Третий выпуск «Живой математики». Проверьте свои идеи в интерактивных задачах и объясните, почему выбранный способ работает.",
+    "title": "Математика в действии — игровые задачи, выпуск 3 | MathExam"
+  },
+  "/learning/live-math/mathexam-game-lab.html": {
+    "description": "Математика в повседневных ситуациях. Выберите задачу первого выпуска, проверьте догадку и проследите, как меняется результат.",
+    "title": "Живая математика — лаборатория игровых задач, выпуск 1 | MathExam"
+  },
+  "/learning/live-math/mathexam-math-breaks.html": {
+    "description": "Устройте математическую переменку между занятиями. Выберите короткую игру на счёт и рассуждение и проверьте свой ответ.",
+    "title": "Игровая переменка — короткие задачи по математике | MathExam"
+  },
+  "/learning/live-math/mathexam-story-quests.html": {
+    "description": "Выберите сюжет и пройдите математический квест. На каждом этапе разберите условия задачи и решите, как действовать дальше.",
+    "title": "Большие приключения — математические квесты | MathExam"
+  },
+  "/learning/live-math/proportions.html": {
+    "description": "Решайте задачи на пропорции и проценты в космическом путешествии. Сравнивайте величины и находите неизвестные значения.",
+    "title": "Далёкая планета — игра на пропорции и проценты | MathExam"
+  },
+  "/learning/live-math/solo-expeditions.html": {
+    "description": "Выберите математическую экспедицию для двоих, обсудите возможные ходы и проверьте, как ваши решения повлияют на ход игры.",
+    "title": "Математические экспедиции — игры для двоих | MathExam"
+  },
+  "/learning/live-math/solo-missions.html": {
+    "description": "Разберите математическую задачу вместе. Предлагайте способы решения, сравнивайте ответы и выполняйте задания командной игры.",
+    "title": "Командные миссии — математические игры | MathExam"
+  },
+  "/oge/algebra/task-14-sequences.html": {
+    "description": "Узнайте, как отличить арифметическую прогрессию от геометрической и найти нужный член последовательности в задании 14 ОГЭ.",
+    "title": "Задание 14 ОГЭ по математике — разбор последовательностей | MathExam"
+  },
+  "/oge/probability/task-10-probability.html": {
+    "description": "Как найти вероятность события в задании 10 ОГЭ по математике? Подсчитайте все равновозможные исходы и выделите благоприятные.",
+    "title": "Задание 10 ОГЭ по математике — разбор задач на вероятность | MathExam"
+  },
+  "/praktika/domashka/": {
+    "title": "Домашняя работа по математике для 5–11 классов — практикум | MathExam"
+  },
+  "/praktika/laboratoriya/": {
+    "title": "Наглядная математика — практикум из 35 интерактивных занятий | MathExam"
+  },
+  "/school-discovery/labs/tangent-rise-run/secant.html": {
+    "description": "Проследите на графике, как при сближении двух точек меняется наклон секущей и почему он помогает определить мгновенную скорость.",
+    "title": "От средней скорости к производной — интерактивная модель | MathExam"
+  },
+  "/trainers/bisector-trainer-v2.html": {
+    "description": "Потренируйтесь делить угол пополам с помощью циркуля. По шагам отметьте точки на сторонах и проведите луч через пересечение дуг.",
+    "title": "Построение биссектрисы угла — пошаговый тренажёр по геометрии | MathExam"
+  },
+  "/trainers/braking-bounces-step.html": {
+    "description": "Сравните путь при торможении и высоту последовательных отскоков. Научитесь составлять числовой ряд и находить нужный шаг.",
+    "title": "Торможение и отскоки — тренажёр по прогрессиям | MathExam"
+  },
+  "/trainers/central-symmetry-6.html": {
+    "title": "Центральная симметрия по клеткам — тренажёр по геометрии для 6 класса | MathExam"
+  },
+  "/trainers/credit-payment-table-trainer.html": {
+    "description": "Заполните таблицу по кредиту. Разделите платёж на проценты и погашение долга и проследите, как меняется остаток по периодам.",
+    "title": "Кредиты и платежи — тренажёр по финансовой математике | MathExam"
+  },
+  "/trainers/decimal-cash-trainer.html": {
+    "title": "Касса разрядов — тренажёр по математике на состав чисел | MathExam"
+  },
+  "/trainers/drobi-oge-trainer.html": {
+    "title": "Обыкновенные дроби в задании 6 ОГЭ по математике — тренажёр | MathExam"
+  },
+  "/trainers/dvi/math-18-20-video-studio.html": {
+    "title": "Математика на вступительном экзамене — видеоразборы задач 18–20 | MathExam"
+  },
+  "/trainers/dvi/math-18-20.html": {
+    "title": "Математика на вступительном экзамене — тренажёр по задачам 18–20 | MathExam"
+  },
+  "/trainers/ege-baza/": {
+    "description": "Проверьте подготовку к базовому ЕГЭ по математике. Выбирайте задания с 1 по 21 и тренируйте вычисления, геометрию и работу с данными.",
+    "title": "ЕГЭ база 2027 по математике — тренажёр по 21 заданию | MathExam"
+  },
+  "/trainers/ege-baza/course/": {
+    "title": "ЕГЭ база по математике — курс о числах, деньгах и процентах | MathExam"
+  },
+  "/trainers/ege-baza/data-course/": {
+    "title": "ЕГЭ база по математике — практикум по графикам, данным и логике | MathExam"
+  },
+  "/trainers/ege-informatics-19-21-fipi.html": {
+    "description": "Разберите игровые стратегии в заданиях 19–21 ЕГЭ по информатике на задачах ФИПИ. Определите выигрышные позиции и возможные ходы.",
+    "title": "Задания 19–21 ЕГЭ по информатике — тренажёр по играм ФИПИ | MathExam"
+  },
+  "/trainers/ege-informatics-19-21-yandex.html": {
+    "description": "Отработайте задания 19–21 по информатике на подборке Яндекса. Рассмотрите ответы соперника и найдите стратегию победы за нужное число ходов.",
+    "title": "Задания 19–21 ЕГЭ по информатике — тренажёр по играм Яндекса | MathExam"
+  },
+  "/trainers/ege-informatics-task15-logic-operations-mini.html": {
+    "description": "Повторите логические операции перед решением задания 15 ЕГЭ по информатике. Вычисляйте значения выражений и применяйте законы логики.",
+    "title": "Задание 15 ЕГЭ по информатике — мини-тренажёр по логике | MathExam"
+  },
+  "/trainers/ege-informatics-task15-logic-operations.html": {
+    "title": "Задание 15 ЕГЭ по информатике — тренажёр по логическим операциям и законам | MathExam"
+  },
+  "/trainers/ege-methods.html": {
+    "title": "Оценка и пример в задачах ЕГЭ по математике — тренажёр | MathExam"
+  },
+  "/trainers/ege-profile-task1-planimetry-fipi-catalog.html": {
+    "description": "Найдите задачи ФИПИ на плоские фигуры для задания 1 профильного ЕГЭ. Повторите свойства треугольников, окружностей и четырёхугольников.",
+    "title": "Задание 1 ЕГЭ профиль по математике — каталог задач ФИПИ по планиметрии | MathExam"
+  },
+  "/trainers/ege-profile-task3-stereometry-catalog.html": {
+    "description": "Выберите тип объёмного тела и отработайте вычисление площади поверхности и объёма в задании 3 профильного ЕГЭ по математике.",
+    "title": "Задание 3 ЕГЭ профиль по математике — каталог задач по стереометрии | MathExam"
+  },
+  "/trainers/ege-profile-vectors-trainer.html": {
+    "title": "Векторы в задании 2 ЕГЭ профиль по математике — тренажёр с чертежами | MathExam"
+  },
+  "/trainers/ege-profile/inequalities/": {
+    "title": "Неравенства второй части ЕГЭ профиль по математике — курс с тренажёрами | MathExam"
+  },
+  "/trainers/ege-profile/inequalities/lesson.html": {
+    "title": "Неравенства и ОДЗ в ЕГЭ профиль по математике — пошаговый тренажёр | MathExam"
+  },
+  "/trainers/ege-profile/log-inequalities/": {
+    "title": "Логарифмические неравенства ЕГЭ профиль по математике — практикум | MathExam"
+  },
+  "/trainers/ege-profile/log-inequalities/lesson.html": {
+    "description": "Как решить неравенство с одним логарифмом в задании 15 ЕГЭ по математике? Найдите ОДЗ и отметьте подходящие промежутки на числовой прямой.",
+    "title": "Неравенство с одним логарифмом — тренажёр по математике для ЕГЭ профиль | MathExam"
+  },
+  "/trainers/ege-profile/log-inequalities/nested.html": {
+    "title": "Неравенство с двумя логарифмами — тренажёр по математике для ЕГЭ профиль | MathExam"
+  },
+  "/trainers/ege-profile/yashchenko-lines-1-2.html": {
+    "title": "Задания 1 и 2 ЕГЭ профиль по математике — тренажёр по 36 вариантам Ященко | MathExam"
+  },
+  "/trainers/ege-t1-planimetry-generator.html": {
+    "title": "Задание 1 ЕГЭ профиль по математике — генератор задач по планиметрии | MathExam"
+  },
+  "/trainers/equations-builder.html": {
+    "title": "Собери решение уравнения — тренажёр по алгебре | MathExam"
+  },
+  "/trainers/finance-nonstandard-trainer.html": {
+    "title": "Кредиты и вклады — тренажёр по финансовой математике для ЕГЭ | MathExam"
+  },
+  "/trainers/fractions-to-equations.html": {
+    "title": "От дробей до уравнений — тренажёр по математике | MathExam"
+  },
+  "/trainers/grade6-nod.html": {
+    "title": "Наибольший общий делитель (НОД) — тренажёр по математике | MathExam"
+  },
+  "/trainers/grade6-nok.html": {
+    "title": "Наименьшее общее кратное (НОК) — тренажёр по математике | MathExam"
+  },
+  "/trainers/grade6-proportion-foundations-lesson.html": {
+    "description": "Как составить и проверить пропорцию? Сравните отношения, разберите основное свойство пропорции и найдите неизвестный член.",
+    "title": "Пропорции с нуля — урок математики для 6 класса | MathExam"
+  },
+  "/trainers/jsxgraph-midpoint.html": {
+    "description": "Исследуйте отрезок на интерактивном чертеже. Найдите точку, которая делит его на две равные части, и проверьте построение.",
+    "title": "Середина отрезка — интерактивный тренажёр по геометрии | MathExam"
+  },
+  "/trainers/like-terms-factory.html": {
+    "title": "Фабрика подобных слагаемых — тренажёр по алгебре | MathExam"
+  },
+  "/trainers/like-terms-lab.html": {
+    "title": "Лаборатория подобных слагаемых — практикум по алгебре | MathExam"
+  },
+  "/trainers/like-terms-trainer.html": {
+    "title": "Приведение подобных слагаемых — тренажёр по алгебре | MathExam"
+  },
+  "/trainers/linear-function-lab.html": {
+    "description": "Меняйте коэффициенты k и b и наблюдайте за графиком линейной функции. Определите, что отвечает за наклон прямой и пересечение с осью ординат.",
+    "title": "Линейная функция y = kx + b — тренажёр по алгебре | MathExam"
+  },
+  "/trainers/linear-inequalities-stepwise.html": {
+    "title": "Линейные неравенства — тренажёр по алгебре | MathExam"
+  },
+  "/trainers/linear-systems-trainer.html": {
+    "title": "Системы линейных уравнений — тренажёр по алгебре | MathExam"
+  },
+  "/trainers/logarithm-radar-basic.html": {
+    "description": "Научитесь читать логарифм как показатель степени. Свяжите основание, степень и результат и потренируйтесь находить неизвестное число.",
+    "title": "Логарифмический радар — тренажёр по логарифмам | MathExam"
+  },
+  "/trainers/motion-782/": {
+    "title": "Два мотоциклиста после встречи — разбор задачи №782 по математике, 5 класс | MathExam"
+  },
+  "/trainers/multiplication-table/elevator-sprint.html": {
+    "description": "Проверьте, насколько быстро вы вспоминаете таблицу умножения. Решайте примеры в коротком спринте и поднимайтесь на лифте.",
+    "title": "Таблица умножения — тренажёр на скорость «Лифт» | MathExam"
+  },
+  "/trainers/negative-numbers-alternative.html": {
+    "description": "Отмечайте положительные и отрицательные числа на прямой. Двигайте маркер, отсчитывайте деления от нуля и проверяйте положение точки.",
+    "title": "Отрицательные числа — тренажёр с маркером на числовой прямой | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/percent-table-trainer.html": {
+    "title": "Проценты без паники — тренажёр ОГЭ по математике | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-apartments.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Читайте план квартиры, вычисляйте площадь комнат и определяйте, сколько упаковок материала купить для ремонта.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: план квартиры, площадь и упаковки — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html": {
+    "title": "Задания 1–5 ОГЭ 2027 по математике: диагностика практических задач — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-land-plots.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Разберите обозначения на плане участка, учтите масштаб сетки и найдите площади построек и свободной земли.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: план участка и площадь — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-map.html": {
+    "title": "Задания 1–5 ОГЭ 2027 по математике: планы, маршруты и расчёты — тренажёры | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Сравните форматы бумаги от А0 до А6, найдите длину и ширину листа и проследите, как меняется его площадь.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: форматы бумаги А0–А6 — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-plan-reading.html": {
+    "title": "Задания 1–5 ОГЭ 2027 по математике: чтение плана и условия — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Научитесь измерять расстояния по клеткам, переводить их в километры и находить длину прямого пути по теореме Пифагора.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: дороги по клеткам и расстояния — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Разберите схему дорог, найдите расстояния между посёлками и сравните время поездки по разным маршрутам.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: схема дорог и выбор маршрута — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html": {
+    "title": "Задания 1–5 ОГЭ 2027 по математике: проверочная работа по планам и маршрутам — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-stoves.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Рассчитайте объём парной, подберите печь по таблице характеристик и сравните стоимость покупки и установки.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: печи для бани и объём парной — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-tariffs.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Прочитайте графики расходов минут и интернета, учтите доплаты сверх пакета и сравните тарифы мобильной связи.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: тарифы мобильной связи — тренажёр | MathExam"
+  },
+  "/trainers/oge-1-5-trainers/practice-1-5-tires.html": {
+    "description": "Тренажёр заданий 1–5 ОГЭ по математике. Разберите маркировку шины, вычислите высоту боковины и диаметр колеса. Сравните размеры шин в миллиметрах и дюймах.",
+    "title": "Задания 1–5 ОГЭ 2027 по математике: шины, маркировка и диаметр колеса — тренажёр | MathExam"
+  },
+  "/trainers/oge-basics/arithmetic-route.html": {
+    "title": "Научиться считать — тренажёры по математике для подготовки к ОГЭ | MathExam"
+  },
+  "/trainers/oge-basics/decimal-add-subtract.html": {
+    "title": "Десятичные дроби: сложение и вычитание — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/fraction-common-denominator.html": {
+    "title": "Дроби: общий знаменатель, сложение и вычитание — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/fraction-meaning.html": {
+    "title": "Дробь: часть, целое и равные записи — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division.html": {
+    "title": "Умножение и деление: одна семья действий — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/arithmetic-foundations.html": {
+    "title": "Сложение и вычитание по шагам — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/column-multiplication-one-digit.html": {
+    "title": "Умножение столбиком на одну цифру — по разрядам — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/column-multiplication-two-digit.html": {
+    "title": "Умножение столбиком на двузначное число — два произведения — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-append-zeros.html": {
+    "title": "Продолжаем после запятой · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-bring-digit.html": {
+    "title": "Переносим следующую цифру · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-four-by-one.html": {
+    "title": "Четыре цифры умножаем на одну · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-mixed.html": {
+    "title": "Разные столбики вперемешку · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-one-digit.html": {
+    "title": "Умножаем столбиком на одну цифру · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-three-by-one.html": {
+    "title": "Три цифры умножаем на одну · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-three-by-three.html": {
+    "title": "Три цифры умножаем на три · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-three-by-two.html": {
+    "title": "Умножение в столбик на двузначное число. Пример 324 × 27 — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-two-by-three.html": {
+    "title": "Две цифры умножаем на три · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-two-digit.html": {
+    "title": "Умножаем столбиком на число из двух цифр · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-column-zeros.html": {
+    "title": "Нули внутри и в конце чисел · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-decimal-divisor.html": {
+    "title": "Убираем запятую справа · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-decimal-natural.html": {
+    "title": "Запятая в ответе · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-digit-choice.html": {
+    "title": "Подбираем одну цифру · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-estimate.html": {
+    "title": "Округляем и прикидываем · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-first-part.html": {
+    "title": "С каких цифр начать · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-independent-check.html": {
+    "title": "Делим самостоятельно · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-mixed-guided.html": {
+    "title": "Три вида деления по шагам · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-multiply-bridge.html": {
+    "title": "Умножение помогает делить · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-multiply-two-digit.html": {
+    "title": "Умножаем на число из двух цифр · Умножение — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-remainder.html": {
+    "title": "Что осталось после деления · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-simple-check.html": {
+    "title": "Проверяем себя: простое деление · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-subtract.html": {
+    "title": "Вычитаем по порядку · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-whole-simple.html": {
+    "title": "Собираем всё деление · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-whole-two-digit.html": {
+    "title": "Делим на число из двух цифр · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/course-zeros.html": {
+    "title": "Не пропускаем ноль · Деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/decimal-division-natural.html": {
+    "title": "Десятичная дробь ÷ натуральное число — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/decimal-divisor-shift.html": {
+    "title": "Десятичная дробь ÷ десятичную — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/division-append-zeros.html": {
+    "title": "Деление не нацело: дописываем нули — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/division-course.html": {
+    "title": "Четыре линейки арифметики — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/division-lab.html": {
+    "title": "Деление столбиком (уголком): каждый шаг своими руками — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/division-with-remainder.html": {
+    "title": "Деление с остатком: частное, остаток и проверка — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/long-division-mixed-checkpoint.html": {
+    "title": "Смешанная проверка: деление уголком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/long-division-one-digit.html": {
+    "title": "Деление уголком на одну цифру — пошагово — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/long-division-quotient-digit.html": {
+    "title": "Цифра частного и линейка кратных — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/long-division-two-digit.html": {
+    "title": "Деление уголком на двузначный делитель — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/long-division-with-remainder.html": {
+    "title": "Деление уголком с остатком — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/long-division-zero-in-quotient.html": {
+    "title": "Нули в частном — не теряем разряд — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/multiplication-ladder.html": {
+    "title": "Таблица умножения лесенкой. Шаг вперёд и назад — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/multiplication-meaning.html": {
+    "title": "Умножение: смысл, группы и прямоугольные ряды — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/multiplication-mixed.html": {
+    "title": "Таблица умножения вперемешку и неизвестный множитель — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/multiplication-pythagoras-table.html": {
+    "title": "Таблица Пифагора: находим произведение по строке и столбцу — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/multiplication-tricks.html": {
+    "title": "Таблица умножения: понятные приёмы вместо угадывания — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/quotient-estimate.html": {
+    "title": "Деление: округляем и прикидываем — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/multiplication-division/tabular-division.html": {
+    "title": "Табличное деление: умножение наоборот — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/negative-add-subtract.html": {
+    "title": "Отрицательные числа: сложение и вычитание — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/negative-number-line.html": {
+    "title": "Отрицательные числа на прямой — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/order-of-operations.html": {
+    "title": "Порядок действий без путаницы — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/rounding.html": {
+    "title": "Округление: четыре шага и упаковки — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/units-area.html": {
+    "title": "Квадратные единицы без ловушек — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-basics/units-length-time.html": {
+    "title": "Единицы длины и времени — тренажёр по арифметике | MathExam"
+  },
+  "/trainers/oge-task10-probability.html": {
+    "title": "Задание 10 ОГЭ 2027 по математике: вероятность — тренажёр | MathExam"
+  },
+  "/trainers/oge-task11-graphs-trainer.html": {
+    "title": "Задание 11 ОГЭ 2027 по математике: графики функций — тренажёр | MathExam"
+  },
+  "/trainers/oge-task12-formulas-trainer.html": {
+    "title": "Задание 12 ОГЭ 2027 по математике: расчёты по формулам — тренажёр | MathExam"
+  },
+  "/trainers/oge-task14-progressions.html": {
+    "title": "Задание 14 ОГЭ 2027 по математике: прогрессии — тренажёр | MathExam"
+  },
+  "/trainers/oge-task15-triangles.html": {
+    "title": "Задание 15 ОГЭ 2027 по математике: треугольники (26 типов) — тренажёр | MathExam"
+  },
+  "/trainers/oge-task16-circle.html": {
+    "title": "Задание 16 ОГЭ 2027 по математике: окружность — тренажёр | MathExam"
+  },
+  "/trainers/oge-task17-quadrilaterals.html": {
+    "title": "Задание 17 ОГЭ 2027 по математике: четырёхугольники — тренажёр | MathExam"
+  },
+  "/trainers/oge-task18-grid.html": {
+    "title": "Задание 18 ОГЭ 2027 по математике: фигуры на клетчатой бумаге — тренажёр | MathExam"
+  },
+  "/trainers/oge-task20-equations.html": {
+    "title": "Задание 20 ОГЭ 2027 по математике: уравнения и неравенства — тренажёр | MathExam"
+  },
+  "/trainers/oge-task21-word-problems.html": {
+    "title": "Задание 21 ОГЭ 2027 по математике: текстовые задачи — тренажёр | MathExam"
+  },
+  "/trainers/oge-task22-functions-graphs.html": {
+    "title": "Задание 22 ОГЭ 2027 по математике: графики функций и параметры — тренажёр | MathExam"
+  },
+  "/trainers/oge-task23-geometry-calculations.html": {
+    "title": "Задание 23 ОГЭ 2027 по математике: геометрические вычисления — тренажёр | MathExam"
+  },
+  "/trainers/oge-task24-proofs.html": {
+    "title": "Задание 24 ОГЭ 2027 по математике: задачи на доказательство — тренажёр | MathExam"
+  },
+  "/trainers/oge-task25-geometry.html": {
+    "title": "Задание 25 ОГЭ 2027 по математике: сложные задачи по геометрии — тренажёр | MathExam"
+  },
+  "/trainers/oge-task6-fractions.html": {
+    "title": "Задание 6 ОГЭ 2027 по математике: действия с дробями — тренажёр | MathExam"
+  },
+  "/trainers/oge-task7-number-line.html": {
+    "title": "Задание 7 ОГЭ 2027 по математике: координатная прямая — тренажёр | MathExam"
+  },
+  "/trainers/oge-task8-powers-roots.html": {
+    "title": "Задание 8 ОГЭ 2027 по математике: степени и корни — тренажёр | MathExam"
+  },
+  "/trainers/oge-task9-equations.html": {
+    "title": "Задание 9 ОГЭ 2027 по математике: решение уравнений — тренажёр | MathExam"
+  },
+  "/trainers/oge13-inequalities-series.html": {
+    "title": "Задание 13 ОГЭ 2027 по математике: неравенства — тренажёр | MathExam"
+  },
+  "/trainers/percent-part-whole-trainer.html": {
+    "description": "Разберите три вида задач на проценты. Определите, что принять за 100 процентов, найдите часть или целое и вычислите процентное отношение.",
+    "title": "Проценты, часть и целое — тренажёр по математике | MathExam"
+  },
+  "/trainers/percent-proportion-word-problems-6.html": {
+    "title": "Проценты и пропорции — тренажёр по математике | MathExam"
+  },
+  "/trainers/proportions-percent-route-6.html": {
+    "title": "Проценты и пропорции — практикум по математике | MathExam"
+  },
+  "/trainers/python-for-nested-if-trainer.html": {
+    "description": "Проследите выполнение цикла for на каждом шаге. Разберите вложенные условия if в Python и определите, какие команды будут выполнены.",
+    "title": "Цикл for и вложенный if в Python — тренажёр по информатике | MathExam"
+  },
+  "/trainers/recursion_ladder_paths.html": {
+    "title": "Рекурсия и дерево путей — тренажёр по информатике | MathExam"
+  },
+  "/trainers/task19-trainer.html": {
+    "title": "Задание 19 ОГЭ 2027 по математике: геометрические утверждения — тренажёр | MathExam"
+  },
+  "/trainers/trainers/long-division-notebook-css.html": {
+    "description": "Повторите деление в столбик с привычной записью в клетках. Подбирайте цифры частного, записывайте промежуточные разности и остаток.",
+    "title": "Деление уголком — тренажёр в тетрадной записи | MathExam"
+  },
+  "/trainers/trainers/long-multiplication.html": {
+    "description": "Потренируйтесь умножать многозначные числа столбиком. Следите за переносом в следующий разряд и сдвигом строк при сложении произведений.",
+    "title": "Умножение столбиком — тренажёр для подготовки к ОГЭ по математике | MathExam"
+  },
+  "/trainers/trainers/task14-progressions-trainer.html": {
+    "description": "Найдите разность арифметической прогрессии или знаменатель геометрической. Потренируйтесь вычислять члены последовательности в задании 14 ОГЭ.",
+    "title": "Задание 14 ОГЭ по математике — тренажёр по двум видам прогрессий | MathExam"
+  },
+  "/trainers/trig-sum-to-product-trainer-updated.html": {
+    "description": "Выберите формулу для суммы или разности синусов и косинусов, найдите полусумму и полуразность аргументов и запишите произведение.",
+    "title": "Преобразование суммы в произведение — тренажёр по тригонометрии | MathExam"
+  },
+  "/trainers/who-is-stronger.html": {
+    "title": "Сравнение модулей чисел — тренажёр по математике | MathExam"
+  },
+  "/video-lessons/cheatsheets.html": {
+    "description": "Выберите тему по математике и повторите правило по короткой шпаргалке. Вернитесь к нужному шагу при самостоятельном решении задачи.",
+    "title": "Математика под рукой — шпаргалки по темам | MathExam"
+  }
+}

@@ -44,7 +44,7 @@
   if(isolated||!window.MathExamBridge?.enabled())return;
   if(route().page==='module')progress.reflectPractice?.(lastRaw);
   if(!['map','today'].includes(route().page)||location.hash)return;
-  const saved=window.MathExamBridge.peek('base:resume','/ege-baza/path/');
+  const saved=window.MathExamBridge.latest('base:resume:','/ege-baza/path/')||window.MathExamBridge.peek('base:resume','/ege-baza/path/');
   if(!saved?.text || typeof saved.id!=='string' || !/^[a-z0-9-]+$/.test(saved.id))return;
   try{
    const lesson=JSON.parse(localStorage.getItem('mathexam.ege-baza.path.v1'))?.lessons?.[saved.id];

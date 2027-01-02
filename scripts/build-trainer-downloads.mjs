@@ -110,7 +110,22 @@ function includeFolderParentScripts(sourceDir, pkgDir) {
         const localRef = path.relative(path.dirname(file), target).split(path.sep).join('/') + suffix;
         return tag.replace(ref, localRef);
       });
-      if (html !== original) fs.writeFileSync(file, html, 'utf8');
+      let output=html;
+      const name=path.basename(file);
+      const practical=html.includes('practical-variant.js');
+      if(practical||name==='practice-1-5-tires.html'){
+        const engine='/trainers/oge-1-5-trainers/'+name;
+        const assets=['mathexam-bridge.js',practical?'oge-study-return.js':'oge-row-return.js'];
+        const scripts=assets.map(asset=>{
+          const code=fs.readFileSync(path.join(root,'assets',asset),'utf8');
+          if(code.includes('</script'))throw Error('Unsafe folder asset '+asset);
+          return '<script data-engine="'+engine+'" data-number="0">\n'+code+'</script>\n';
+        }).join('');
+        const at=html.lastIndexOf('</body>');
+        if(at<0)throw Error('Missing worksheet body '+name);
+        output=html.slice(0,at)+scripts+html.slice(at);
+      }
+      if (output !== original) fs.writeFileSync(file, output, 'utf8');
     }
   };
   visit(pkgDir);
@@ -477,11 +492,13 @@ function renderHtml(entry) {
     : exported;
   if (!registry.offline.includes(entry.slug)) return result;
   if (entry.slug === 'oge-task6-fractions') {
-    // The two links in the completion template live in JS, outside the HTML resolver.
-    for (const lesson of ['fraction-mixed','decimal-mixed']) {
-      const target = 'drobi-oge-trainer.html#practice=' + lesson + '"';
-      result = result.split('href="./' + target).join('href="https://mathexam.space/trainers/' + target);
-      if (result.split('https://mathexam.space/trainers/' + target).length !== 3) throw Error('Broken practice route ' + lesson);
+    const mixed = '/trainers/drobi-oge-trainer.html#practice=';
+    result = result.split('href="' + mixed).join('href="https://mathexam.space' + mixed);
+    // The completion template is JavaScript, outside the normal link resolver.
+    for (const lesson of ['fraction-common-denominator','decimal-add-subtract']) {
+      const target = '/trainers/oge-basics/' + lesson + '.html"';
+      result = result.split('href="' + target).join('href="https://mathexam.space' + target);
+      if (result.split('https://mathexam.space' + target).length < 3) throw Error('Broken practice route ' + lesson);
     }
     const support = fs.readFileSync(path.join(root, 'assets/oge-task6-support.js'), 'utf8');
     if (support.includes('</script') || result.includes('data-oge6-support')) throw Error('Unsafe OGE 6 support');
@@ -495,7 +512,14 @@ function renderHtml(entry) {
   const marker = '<script data-mathexam-bridge="v1" data-engine="' + engine + '">';
   const end = result.lastIndexOf("</body>");
   if (end < 0 || result.includes(marker) || asset.includes("</script")) throw Error("Unsafe bridge inclusion: " + entry.slug);
-  return result.slice(0,end) + marker + "\n" + asset + "</script>\n" + result.slice(end);
+  const number = engine.match(/^\/trainers\/(?:oge-task|oge|task)(\d+)/)?.[1];
+  let row = '';
+  if (Number(number)>=7 && Number(number)<=25) {
+    const source=fs.readFileSync(path.join(root,'assets/oge-row-return.js'),'utf8');
+    if(source.includes('</script'))throw Error('Unsafe offline controls');
+    row = '<script data-number="'+number+'" data-engine="'+engine+'">\n'+source+'</script>\n';
+  }
+  return result.slice(0,end) + marker + "\n" + asset + "</script>\n" + row + result.slice(end);
 }
 
 // Use the actual exporter, including its escaping, embedded images and link rules.

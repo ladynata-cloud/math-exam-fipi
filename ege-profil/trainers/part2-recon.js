@@ -96,7 +96,17 @@
     document.addEventListener(name, () => { tick(); activity = last; }, {passive:true});
   }
   document.addEventListener('visibilitychange', () => { last = activity = performance.now(); save(); });
-  window.addEventListener('pagehide', () => { tick(); save(); });
+  // F5 can arrive before the queued details toggle event.
+  function rememberHelp(el) {
+    const c = card(el.dataset.help);
+    if (el.open && !c.help) c.hints++;
+    c.help = el.open;
+  }
+  window.addEventListener('pagehide', () => {
+    root.querySelectorAll('details[data-help]').forEach(rememberHelp);
+    tick();
+    save();
+  });
   setInterval(() => { tick(); if (!document.hidden && !week && state.page === 'cards' && !card(state.current).done) save(); }, 5000);
 
   function prism(done) {
@@ -248,7 +258,8 @@
     const question = () => {
       if (c.done) {
         const plus = bonus[id];
-        return `<div class="feedback success"><strong>${ids.includes(id)?'В чистовик':'Верно'}</strong>
+        return `<div class="feedback success" data-proof="proof_pending"><strong>Ответ принят. Обоснование требует сверки.</strong>
+          <p>Сравните свою запись с разбором.</p>
           <p>${escape(c.proof || paper[id])}</p></div>
           ${plus ? `<details ${c.open?'open':''} data-more><summary>Попробовать №${id}б</summary>
           <p>${plus[0]}</p>${c.bonusDone?`<p class="feedback success">${plus[3]}</p>`:entry(id,c,true)}</details>`:''}`;
@@ -258,7 +269,7 @@
       return id==='15' ? axis(c) : entry(id,c);
     };
     return `<article class="card" data-card="${id}">
-      <h2>${labels[id]}${c.done?' ✓':''}</h2><p>${prompts[id]}</p>
+      <h2>${labels[id]}${c.done?' · ответ принят':''}</h2><p>${prompts[id]}</p>
       <div class="${fig?'recon-grid':''}">${fig}<div>
       ${question()}
       <div role="status" class="feedback error" ${!c.msg?'hidden':''}>${escape(c.msg)}</div>
@@ -280,7 +291,7 @@
       <p>Попросите назвать обе пересекающиеся прямые в №14а, обосновать окружность в №17а и изменить пример в №19а за 20 секунд. В №15 проверьте модуль и исключение нуля аргумента.</p></details>`;
   }
   function cards() {
-    return `<nav class="row" aria-label="Выбрать задачу">${ids.map(id=>`<button data-task="${id}" aria-pressed="${id===state.current}">${labels[id]}${card(id).done?' ✓':''}</button>`).join('')}</nav>
+    return `<nav class="row" aria-label="Выбрать задачу">${ids.map(id=>`<button data-task="${id}" aria-pressed="${id===state.current}">${labels[id]}${card(id).done?' · ответ':''}</button>`).join('')}</nav>
       ${exercise(state.current)}
       <div class="row">
       ${state.fixed?'':'<button data-action="start">Выбрать три задачи</button>'}
@@ -290,17 +301,17 @@
   function summary() {
     return `<h2>Зеркало разведки</h2>
       <p>${state.fixed?'Твой выбор отмечен звёздочкой. В каких задачах прогноз совпал с результатом?':'Ты открыл задачу напрямую. Первоначальный выбор не зафиксирован.'}</p>
-      <table><thead><tr><th>Номер</th><th>Время</th><th>Помощь</th><th>Готово</th></tr></thead><tbody>
+      <table><thead><tr><th>Номер</th><th>Время</th><th>Помощь</th><th>Ответ</th></tr></thead><tbody>
       ${ids.map(id=>`<tr><th>${labels[id].split(' ')[0]}${state.fixed && state.bets.includes(id)?' ★':''}</th>
         <td>${time(card(id).time)}</td><td>${card(id).hints}</td><td>${card(id).done?'Да':'—'}</td></tr>`).join('')}</tbody></table>
-      <p class="muted">Время до верного ответа на открытой вкладке. Через минуту без действий отсчёт приостанавливается. Помощь включает разборы ошибочных попыток и открытия опоры.</p>
+      <p class="muted">Обоснование требует сверки. В таблице указано время до верного ответа на открытой вкладке. Через минуту без действий отсчёт приостанавливается. Помощь включает разборы ошибочных попыток и открытия опоры.</p>
       <button data-action="cards">К пяти задачам</button>`;
   }
   function report() {
     const set = week ? check : [...ids,...probes];
     const final = set.filter(id=>card(id).done).length;
-    return `Разведка второй части${week?' · проверка через неделю':''}. Решено ${final} из ${set.length}. Без помощи — ${set.filter(id=>card(id).done && !card(id).hints).length}. ` +
-      set.map(id=>`${labels[id]} — ${card(id).done?'готово':'в работе'}, обращений за помощью ${card(id).hints}`).join('. ');
+    return `Разведка второй части${week?' · проверка через неделю':''}. Принято ответов — ${final} из ${set.length}. Без помощи — ${set.filter(id=>card(id).done && !card(id).hints).length}. ` +
+      set.map(id=>`${labels[id]} — ${card(id).done?'ответ принят, обоснование требует сверки':'в работе'}, обращений за помощью ${card(id).hints}`).join('. ');
   }
   function passport() {
     return `<section class="card"><h2>Паспорт попытки</h2><p>${report()}</p>
@@ -372,11 +383,7 @@
   root.addEventListener('toggle', e => {
     const el = e.target;
     if (!el.isConnected) return;
-    if (el.dataset.help) {
-      const c = card(el.dataset.help);
-      if (el.open && !c.help) c.hints++;
-      c.help = el.open;
-    }
+    if (el.dataset.help) rememberHelp(el);
     if (el.hasAttribute('data-more')) card(state.current).open=el.open;
     save();
   },true);

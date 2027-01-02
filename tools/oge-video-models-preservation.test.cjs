@@ -18,8 +18,10 @@ test('only the exact SEO insertion restores each historical OGE page', () => {
   const sha = value => require('node:crypto').createHash('sha256').update(value).digest('hex');
   assert.equal(Object.keys(pages).length, 31);
   for (const [file, rule] of Object.entries(pages)) {
-    const bytes = fs.readFileSync(path.join(ROOT, file));
+    const current = fs.readFileSync(path.join(ROOT, file));
+    const bytes = require('./seo-preservation.cjs').beforeMetadata(file, current);
     const source = bytes.toString('utf8');
+    assert.equal(restoreSeoDescription(file, current.toString()+'!'), current.toString()+'!', file);
     const tag = bytes.subarray(rule.offset, rule.offset + rule.length).toString('utf8');
     assert.equal(sha(bytes), rule.after, file);
     const prior = restoreSeoDescription(file, source);

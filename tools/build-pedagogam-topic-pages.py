@@ -170,7 +170,10 @@ def main():
     outputs = {OUT / c['id'] / 'index.html': render(c, by_id[c['id']], content) for c in content}
     module = catalog_builder()
     outputs[OUT / 'index.html'] = module.page_html(packs)
-    for path, value in outputs.items():
+    from seo_metadata import enrich_pages
+    routes = {'/' + path.relative_to(ROOT).as_posix().removesuffix('index.html'): path for path in outputs}
+    for route, value in enrich_pages({url: outputs[file] for url, file in routes.items()}).items():
+        path = routes[route]
         if args.check:
             assert path.read_text() == value, f'Stale HTML: {path.relative_to(ROOT)}'
         else:

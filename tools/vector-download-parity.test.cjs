@@ -3,7 +3,10 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const slugs=['ege-profile-vectors-trainer'];
-const scripts=html=>[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!(/\bsrc\s*=/.test(m[1]))&&m[2].trim()).map(m=>m[2].replace(/\r\n/g,'\n'));
+const scripts=html=>[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!(/\bsrc\s*=/.test(m[1]))&&m[2].trim()).filter(m=>{
+ if(!m[1].includes('type="application/ld+json"'))return true;
+ JSON.parse(m[2]);return false;
+}).map(m=>m[2].replace(/\r\n/g,'\n'));
 for(const slug of slugs)test(slug+': the download and ZIP retain every live inline engine',()=>{
  const live=fs.readFileSync(path.join(root,'trainers',slug+'.html'),'utf8');
  const folder=path.join(root,'downloads/trainers',slug),offline=fs.readFileSync(path.join(folder,slug+'.html'),'utf8');

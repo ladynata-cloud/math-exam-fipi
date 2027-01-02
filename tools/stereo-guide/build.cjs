@@ -16,7 +16,8 @@ function chapter(k){
 <details><summary>Проверить рассуждение</summary><p>${esc(key)}</p><ol>${question.steps.map(s=>'<li>'+esc(s)+'</li>').join('')}</ol></details>
 <ul>${links.map(([label,url,task])=>`<li><a href="${esc(url)}">${esc(label)}</a> · ${esc(task)}</li>`).join('')}</ul></section>`;
 }
-const html=`<!doctype html>
+const {enrich}=require('../sync-seo-metadata.mjs');
+const source=`<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -50,6 +51,7 @@ ${['paths','practice',...sources,'guide'].map(file=>`<script src="${asset(file+'
 </body>
 </html>
 `;
+const html=enrich('/stereo-course/guide/', source).html;
 const dest=path.join(base,'index.html');
 if(process.argv.includes('--check'))assert(fs.readFileSync(dest,'utf8')===html,'Rebuild stereo-course/guide');
 else fs.writeFileSync(dest,html);

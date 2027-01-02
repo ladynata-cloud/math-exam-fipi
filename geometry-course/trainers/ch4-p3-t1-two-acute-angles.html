@@ -6,6 +6,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Два острых угла прямоугольного треугольника</title>
+<meta property="og:title" content="Два острых угла прямоугольного треугольника">
+<meta property="og:description" content="Измени один острый угол прямоугольного треугольника и предскажи второй. Поймай положение, при котором оба угла равны 45°, и объясни, почему их сумма постоянна.">
+<meta property="og:url" content="https://mathexam.space/geometry-course/trainers/ch4-p3-t1-two-acute-angles.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathExam">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://mathexam.space/assets/trainer-previews/17-triangle.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Два острых угла прямоугольного треугольника">
+<meta name="twitter:description" content="Измени один острый угол прямоугольного треугольника и предскажи второй. Поймай положение, при котором оба угла равны 45°, и объясни, почему их сумма постоянна.">
+<meta name="twitter:image" content="https://mathexam.space/assets/trainer-previews/17-triangle.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://mathexam.space/"},{"@type":"ListItem","position":2,"name":"Геометрия по Атанасяну","item":"https://mathexam.space/geometry-course/"},{"@type":"ListItem","position":3,"name":"Два острых угла прямоугольного треугольника","item":"https://mathexam.space/geometry-course/trainers/ch4-p3-t1-two-acute-angles.html"}]},{"@type":"LearningResource","name":"Два острых угла прямоугольного треугольника","description":"Измени один острый угол прямоугольного треугольника и предскажи второй. Поймай положение, при котором оба угла равны 45°, и объясни, почему их сумма постоянна.","url":"https://mathexam.space/geometry-course/trainers/ch4-p3-t1-two-acute-angles.html","image":"https://mathexam.space/assets/trainer-previews/17-triangle.png","inLanguage":"ru","isAccessibleForFree":true,"learningResourceType":"practice"}]}</script>
 <meta name="description" content="Измени один острый угол прямоугольного треугольника и предскажи второй. Поймай положение, при котором оба угла равны 45°, и объясни, почему их сумма постоянна.">
 <link rel="canonical" href="https://mathexam.space/geometry-course/trainers/ch4-p3-t1-two-acute-angles.html">
 <style>
@@ -358,7 +370,6 @@ function drawReflector(){
   seg(p.inStart,RH1,'#2d70b3',3.2);
   seg(RH1,p.H2,'#2d70b3',3.2);
   seg(p.H2,p.outEnd,'#2d70b3',3.2);
-  arrow(p.inStart,RH1,'#2d70b3'); arrow(p.H2,p.outEnd,'#2d70b3');
   // ЗАКОН ОТРАЖЕНИЯ: угол с зеркалом до = угол после (равные чёрточки) — видно всегда
   arcBetween(RH1,{x:1,y:0},{x:ct,y:-st},20,COL.A,1);     // у пола: входящий ↔ пол
   arcBetween(RH1,{x:-1,y:0},{x:-ct,y:-st},20,COL.A,1);   // у пола: отражённый ↔ пол  (= тому же)
@@ -376,14 +387,6 @@ function drawReflector(){
     lab(p.inStart.x+dx/2+12,p.inStart.y+dy/2,'∥',COL.G,18);
   }
   lab(RO.x-14,RO.y+16,'O',COL.C,14);
-}
-function arrow(from,to,col){
-  const a=Math.atan2(to.y-from.y,to.x-from.x), s=8, x=to.x-Math.cos(a)*16, y=to.y-Math.sin(a)*16;
-  ctx.save();ctx.fillStyle=col;ctx.beginPath();
-  ctx.moveTo(x+Math.cos(a)*s,y+Math.sin(a)*s);
-  ctx.lineTo(x+Math.cos(a+2.5)*s,y+Math.sin(a+2.5)*s);
-  ctx.lineTo(x+Math.cos(a-2.5)*s,y+Math.sin(a-2.5)*s);
-  ctx.closePath();ctx.fill();ctx.restore();
 }
 function drawHor(){ if(horText) lab(W/2,H-15,horText,horCol,14); }
 function draw(){

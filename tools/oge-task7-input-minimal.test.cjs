@@ -313,15 +313,17 @@ test('the exact input receipt preserves the full pinned source and rejects every
   const sha = value => createHash('sha256').update(value).digest('hex');
   const heading = '  <h1>Задание 7 ОГЭ. Координатная прямая</h1>\n';
   const supportLink = '  <p><a href="./oge-basics/negative-number-line.html" target="_blank" rel="noopener">Повторить сравнение чисел на прямой и противоположные числа ↗</a></p>\n';
+  const originalHtml=html=>require('./seo-preservation.cjs')
+    .beforeMetadata('trainers/oge-task7-number-line.html',Buffer.from(html)).toString();
   const restoreSource = html => {
-    const document = restoreOge7Input(restoreTrainerDownload('trainers/oge-task7-number-line.html', html));
+    const document = restoreOge7Input(restoreTrainerDownload('trainers/oge-task7-number-line.html', originalHtml(html)));
     assert.equal(document.split(supportLink).length, 2, 'OGE7 support: exactly one reviewed link');
     assert(document.includes(heading + supportLink), 'OGE7 support: link follows the heading');
     return document.replace(heading + supportLink, heading);
   };
   const originalHash = '327b041bf929619f3ced888e576ce12c560def6fd918aa637fc967ee355504ca';
   assert.equal(sha(restoreSource(source)), originalHash, 'all original main198 HTML bytes recovered');
-  const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+  const scripts = [...originalHtml(source).matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
     .filter(x => !(/\bsrc\s*=/.test(x[1]))).map(x => x[2]).join('\n');
   assert.equal(sha(restoreOge7Input(scripts)),
     '1c8377171051d6cd9582537dcfca1d270f00300b0b1a8f15fb0cd0f40f7348dc',

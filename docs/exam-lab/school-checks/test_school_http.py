@@ -74,7 +74,11 @@ def test_in_browser(origin, binary):
                 page.goto(origin+'/#otkryt-21',wait_until='domcontentloaded')
                 expect(page.locator('#home-view-link')).to_have_attribute('href', origin+'/trainers/oge-task6-fractions.html')
                 check(page.locator('#home-viewer').is_visible(),'Historical compact link #otkryt-21')
+                # Leave the full-screen historical viewer through its own link.
+                page.locator('#home-view-back').click()
+                expect(page.locator('#home-viewer')).to_be_hidden()
             page.goto(origin+'/',wait_until='domcontentloaded')
+            page.locator('#home-title').click()
             page.locator('a.picker-card[href="#ekzameny"]').click()
             page.locator('#ekzameny a[href="/exam-lab/"]').click()
             if js and urlparse(page.url).fragment.startswith('otkryt-'):

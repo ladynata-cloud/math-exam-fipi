@@ -199,6 +199,8 @@ async function run() {
       try {
         const requests = [], errors = [], localNavigationAssets = new Set();
         const optionalNavigation = new Map([
+          ['https://mathexam.test/assets/mathexam-bridge.js',{path:'assets/mathexam-bridge.js',type:'application/javascript'}],
+          ['https://mathexam.test/assets/oge-row-return.js',{path:'assets/oge-row-return.js',type:'application/javascript'}],
           ['https://mathexam.test/learning/site-return.js',{path:'learning/site-return.js',type:'application/javascript'}],
           ['https://mathexam.test/assets/assistant/navigator-data.js?v=20261105-site1',{path:'assets/assistant/navigator-data.js',type:'application/javascript'}],
           ['https://mathexam.test/assets/assistant/navigator-widget.js?v=20261105-site1',{path:'assets/assistant/navigator-widget.js',type:'application/javascript'}],

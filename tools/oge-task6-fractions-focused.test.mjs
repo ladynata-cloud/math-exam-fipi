@@ -6,6 +6,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { beforeMetadata } from './seo-preservation.cjs';
 import bookCorrections from './oge-book-exam-corrections.cjs';
 import { restoreTask6Page, restoreTask6Scoring } from './task6-assessment-preservation.cjs';
 import taskScope from './task6-scope.cjs';
@@ -32,7 +33,16 @@ const navigation = allScripts.filter(([, attrs]) => attrs.includes('/assets/oge-
 assert.equal(navigation.length, 1, 'Exactly one reviewed navigation script');
 assert.equal(navigation[0][1], ' defer src="/assets/oge-wayfinding.js"');
 assert.equal(navigation[0][2], '');
-const scripts = allScripts.filter(item => item !== navigation[0]);
+// JSON-LD is data. Verify the exact SEO edit and its full-page predecessor
+// before comparing all executable tags, attributes and their order.
+const metadata = allScripts.filter(([, attrs]) => attrs === ' type="application/ld+json"');
+assert.equal(metadata.length, 1);
+assert.equal(JSON.parse(metadata[0][2])['@context'], 'https://schema.org');
+const reviewed = beforeMetadata(trainerPath, html).toString('utf8');
+assert.notEqual(html, reviewed);
+assert.deepEqual(allScripts.filter(item => item !== metadata[0]).map(m => m[0]),
+  [...reviewed.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].map(m => m[0]));
+const scripts = allScripts.filter(item => item !== navigation[0] && item !== metadata[0]);
 const localScripts = [
   'oge-course-shared-mode.js?v=20261025',
   'board-bridge.js',
@@ -562,7 +572,7 @@ test('native trainer remains offline with only the reviewed local board integrat
   sourceRejects(/@import\b|url\(\s*["']?(?:https?:)?\/\//i);
   scriptRejects(/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|sessionStorage|indexedDB)\b/);
   assert.equal(script.match(/\blocalStorage\b/g)?.length, 2, 'One save and one restore in the pinned live adapter');
-  const historical=bookCorrections.restoreHistoricalBytes(trainerPath,restoreTask6Page(html).replace('  if(window.OgeCourseSharedMode)return;\n','').replace('  if(window.OgeCourseSharedMode)return false;\n',''));
+  const historical=bookCorrections.restoreHistoricalBytes(trainerPath,restoreTask6Page(reviewed).replace('  if(window.OgeCourseSharedMode)return;\n','').replace('  if(window.OgeCourseSharedMode)return false;\n',''));
   assert.doesNotMatch(historical,/\blocalStorage\b/,'Only the exact reviewed adapter may use localStorage');
   scriptRejects(/\beval\s*\(|\bnew\s+Function\b|\bimport\s*(?:\(|["'{*])/);
   scriptRejects(/document\.cookie|navigator\.serviceWorker/);

@@ -93,7 +93,18 @@ def run(browser, host, width):
                 page.go_back()
             more.locator('a[href="'+guide+'#try'+str(n)+'"]').click()
             expect(page.locator('#work')).to_be_visible()
+            problem=page.locator('#work .problem')
+            def exact_prompt(expected):
+                assert problem.text_content()==expected,(level,n,width,problem.text_content(),expected)
+                assert not problem.locator('button,input,textarea,[data-bridge-ui]').count()
+            exact_prompt(row[0])
             check_answer(page,row[2])
+            exact_prompt(row[0])
+            expect(page.locator('[data-bridge-ui="1"] > #work-question')).to_be_visible()
+            expect(page.locator('#work-feedback')).to_contain_text('Пока неверно.')
+            expect(page.locator('#work-feedback')).not_to_contain_text(row[3])
+            page.locator('#work-question').click()
+            exact_prompt(row[0])
             diagnostic={13:'знаменатель',14:'плоскости',15:'границу',19:'В наборе'}
             if level=='profile' and n in diagnostic:
                 expect(page.locator('#work-feedback')).to_contain_text(diagnostic[n])
@@ -109,7 +120,7 @@ def run(browser, host, width):
             check_answer(page,str(row[1]))
             expect(page.locator('#work-feedback')).to_contain_text('с помощью')
             page.locator('#work-next').click()
-            expect(page.locator('#work .problem')).not_to_be_empty()
+            exact_prompt(row[8])
             check_answer(page,str(row[9]))
             expect(page.locator('#work-feedback')).to_contain_text('без подсказки')
             expect(page.locator('#work a[data-book]')).to_have_attribute('href',p)

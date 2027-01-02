@@ -30,7 +30,7 @@ function mount(t, storage = {}, enhanced = true, filename = 'fraction-meaning.ht
   w.Math.random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
   for (const [key, value] of Object.entries(storage)) w.localStorage.setItem(key, value);
   w.eval(displayAdapter());
-  for (const script of d.scripts) if (!script.src && script.textContent.trim()) w.eval(script.textContent);
+  for (const script of d.scripts) if (script.type !== 'application/ld+json' && !script.src && script.textContent.trim()) w.eval(script.textContent);
   if (enhanced) {
     w.eval(source('basics-help.js'));
     w.eval(source('basics-standalone.js'));

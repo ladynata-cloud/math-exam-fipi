@@ -133,8 +133,8 @@
 // MathExam · return and help, registry v1
 ;(() => {
   if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
-      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
-  const paths=["/trainers/oge-task6-fractions.html","/trainers/oge-task15-triangles.html","/trainers/oge-task24-proofs.html"];
+      !window.HTMLDialogElement?.prototype?.showModal || window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/trainers/oge-task6-fractions.html","/trainers/oge-task15-triangles.html","/trainers/oge-task24-proofs.html","/trainers/oge-task10-probability.html","/trainers/oge-task11-graphs-trainer.html","/trainers/oge-task12-formulas-trainer.html","/trainers/oge-task14-progressions.html","/trainers/oge-task16-circle.html","/trainers/oge-task17-quadrilaterals.html","/trainers/oge-task18-grid.html","/trainers/oge-task20-equations.html","/trainers/oge-task21-word-problems.html","/trainers/oge-task22-functions-graphs.html","/trainers/oge-task23-geometry-calculations.html","/trainers/oge-task25-geometry.html","/trainers/oge-task7-number-line.html","/trainers/oge-task8-powers-roots.html","/trainers/oge-task9-equations.html","/trainers/oge13-inequalities-series.html","/trainers/task19-trainer.html","/trainers/oge-written-practice.html"];
   if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
      document.querySelector('script[data-mathexam-bridge="v1"]')) return;
   const script=document.createElement('script');

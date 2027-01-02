@@ -6,6 +6,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Свойства 2 и 3: соответственные и односторонние</title>
+<meta property="og:title" content="Свойства 2 и 3: соответственные и односторонние">
+<meta property="og:description" content="Почему при параллельных прямых соответственные углы равны, а односторонние дают в сумме 180°? Выведите оба свойства из равенства накрест лежащих углов.">
+<meta property="og:url" content="https://mathexam.space/geometry-course/trainers/ch3-p2-t5-properties-2-3.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathExam">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://mathexam.space/assets/atlas-formulas.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Свойства 2 и 3: соответственные и односторонние">
+<meta name="twitter:description" content="Почему при параллельных прямых соответственные углы равны, а односторонние дают в сумме 180°? Выведите оба свойства из равенства накрест лежащих углов.">
+<meta name="twitter:image" content="https://mathexam.space/assets/atlas-formulas.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://mathexam.space/"},{"@type":"ListItem","position":2,"name":"Геометрия по Атанасяну","item":"https://mathexam.space/geometry-course/"},{"@type":"ListItem","position":3,"name":"Свойства 2 и 3: соответственные и односторонние","item":"https://mathexam.space/geometry-course/trainers/ch3-p2-t5-properties-2-3.html"}]},{"@type":"LearningResource","name":"Свойства 2 и 3: соответственные и односторонние","description":"Почему при параллельных прямых соответственные углы равны, а односторонние дают в сумме 180°? Выведите оба свойства из равенства накрест лежащих углов.","url":"https://mathexam.space/geometry-course/trainers/ch3-p2-t5-properties-2-3.html","image":"https://mathexam.space/assets/atlas-formulas.png","inLanguage":"ru","isAccessibleForFree":true,"learningResourceType":"practice"}]}</script>
 <meta name="description" content="Почему при параллельных прямых соответственные углы равны, а односторонние дают в сумме 180°? Выведите оба свойства из равенства накрест лежащих углов.">
 <link rel="canonical" href="https://mathexam.space/geometry-course/trainers/ch3-p2-t5-properties-2-3.html">
 <style>
@@ -314,18 +326,17 @@ function drawDone(){
     ctx.font='800 12px system-ui';ctx.fillText(top,cx,cy-3);
     ctx.font='700 11px system-ui';ctx.fillText(bot,cx,cy+13);
   };
-  const labArrow=(x1,x2,y,txt)=>{
+  const labConnector=(x1,x2,y,txt)=>{
     ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2-7,y);ctx.stroke();
-    ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2-8,y-5);ctx.lineTo(x2-8,y+5);ctx.closePath();ctx.fill();
     ctx.fillStyle='#c2410c';ctx.font='800 11px system-ui';ctx.fillText(txt,(x1+x2)/2,y-9);
   };
   const GREEN=['#16a34a','#15803d','#f0fdf4'], DARK=['#1a1a2e','#1a1a2e','#f3f4f6'];
   ctx.font='900 16px system-ui';ctx.fillStyle='#1a1a2e';ctx.fillText('Лесенка свойств: 1 → 2 → 3', W/2, 36);
   box(150,108,202,52,'Свойство 1','∠1 = ∠3 · накрест',DARK);
-  labArrow(254,424,108,'+ вертикальные');
+  labConnector(254,424,108,'+ вертикальные');
   box(526,108,202,52,'Свойство 2','∠1 = ∠2 · соответ.',GREEN);
   box(150,198,202,52,'Свойство 2','∠1 = ∠2',GREEN);
-  labArrow(254,424,198,'+ смежные');
+  labConnector(254,424,198,'+ смежные');
   box(526,198,202,52,'Свойство 3','∠1 + ∠4 = 180°',GREEN);
   const px=120,py=262,pw=400,ph=46;
   roundRect(px,py,pw,ph,9);ctx.fillStyle='#1a1a2e';ctx.fill();

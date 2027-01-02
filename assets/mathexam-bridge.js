@@ -7,18 +7,46 @@
       ['board','teacher','exam','clean','room','c','embed','demo','print','learning','groupLesson','mode','challenge','embedded','homework','token','invite','projector','g7-board','private','wl'].some(k => params.has(k))) return;
   const key = 'mathexam.return.v1';
   const $ = id => document.getElementById(id);
+  const offline=location.protocol==='file:' || !!document.currentScript?.dataset.engine;
+  const printStyle=document.createElement('style');
+  printStyle.textContent='@media print { [data-bridge-ui] { display: none !important; } }';
+  document.head.append(printStyle);
+  // A standalone file must never reuse another file's tab or durable journal.
+  // A foreign window name belongs to its owner. Never parse or overwrite it.
+  const prefix='MathExam/v3/';
+  function fallback(k,v) {
+    if(!offline)return;
+    try {
+      if(window.name && !window.name.startsWith(prefix))return;
+      const data=window.name?JSON.parse(window.name.slice(prefix.length)):{};
+      const state=data.path===location.pathname?data:{path:location.pathname};
+      if(v===undefined)return state[k];
+      state[k]=v;
+      window.name=prefix+JSON.stringify(state);
+      return true;
+    }catch{return false;}
+  }
   const memory = new Map(), blocked = new Set();
   const read = k => {
-    try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; }
+    try {
+      const item=JSON.parse(sessionStorage.getItem(k));
+      if(!offline)return item;
+      if(item?.path===location.pathname)return item.rows;
+    }catch{}
+    return fallback(k)??memory.get(k)??null;
   };
   const write = (k, v) => {
     if (window.MATHEXAM_BRIDGE_OFF) return false;
-    try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
+    if(offline)memory.set(k,v);
+    try {
+      sessionStorage.setItem(k,JSON.stringify(offline?{path:location.pathname,rows:v}:v));
+      return true;
+    } catch { return !!fallback(k,v); }
   };
   function remember(path, label) {
     const recent = read(key);
-    const list = Array.isArray(recent) ? recent.filter(r => r?.path !== path) : [];
-    return write(key, [{path, label}, ...list.slice(0, 11)]);
+    const list = Array.isArray(recent) ? recent.filter(r => r?.id || r?.path !== path) : [];
+    return write(key, [{path, label}, ...list.slice(0, 191)]);
   }
   // No grades or written arguments leave this browser. A record describes one
   // attempt. Evidence for the answer is independent of the proof review.
@@ -28,6 +56,10 @@
     !!window.MathExamLearning?.managed || !!window.OgeCourseSharedMode ||
     !!window.MathExamBookEdition || !!window.EgeClassroom?.active;
   function ledger() {
+    if(offline){
+      const rows=read(ledgerKey);
+      return Array.isArray(rows)?rows.filter(x=>typeof x?.id==='string'):[];
+    }
     if (!blocked.has(ledgerKey)) try {
       const raw = localStorage.getItem(ledgerKey);
       const list = raw===null ? [] : JSON.parse(raw);
@@ -41,6 +73,8 @@
         !['new','neutral','help','correct','hint','step','support','explanation'].includes(event)) return;
     const list = ledger();
     const prev = list.find(x=>x.id===id);
+    const series = id.split(':')[0];
+    const previous = list.find(x=>x.series===series);
     // Only the host can open a new attempt. Reading an explanation after
     // solving cannot erase an earned result or validate a written proof.
     if (event!=='new' && prev?.answer==='correct') return {...prev};
@@ -52,16 +86,38 @@
     }
     if (options.assisted) row.assisted=true;
     if (event==='correct') {
+      if(/^(?:profile:written:|ege:19:|oge2[0-5]:row:|oge24:|work19:)/.test(id))options={...options,proof:true};
       row.answer='correct';
       if (options.proof) row.proof='proof_pending';
     }
     row.method=row.assisted?'assisted':row.error && row.answer==='correct'?'self_fixed':'clean';
     row.status=row.proof || (!row.assisted && row.answer!=='correct' ? 'in_progress' : row.method);
+    row.series=series;
+    // A neutral miss cannot end an independent run. Written results never
+    // advance it, even when the host accepts the final number.
+    row.streak=row.assisted ? 0 : (previous?.streak||0) +
+      (row.answer==='correct' && !row.proof ? 1 : 0);
     const rows=[row,...list.filter(x=>x.id!==id).slice(0,1199)];
     memory.set(ledgerKey,rows);
-    if (!blocked.has(ledgerKey)) try { localStorage.setItem(ledgerKey,JSON.stringify(rows)); }
+    if(offline)write(ledgerKey,rows);
+    else if (!blocked.has(ledgerKey)) try { localStorage.setItem(ledgerKey,JSON.stringify(rows)); }
     catch { blocked.add(ledgerKey); }
     return {...row};
+  }
+  // Only private practice sheets need a durable copy on a new visit.
+  // Do not persist the tab's general navigation history or temporary dialogs.
+  const sheet=path=>!offline && path.startsWith('/trainers/oge-1-5-trainers/');
+  function sheets(){
+    try{
+      const list=JSON.parse(localStorage.getItem(key));
+      return Array.isArray(list)?list.filter(r=>typeof r?.path==='string'&&sheet(r.path)):[];
+    }catch{return [];}
+  }
+  function storeSheet(id,path,draft){
+    if(!sheet(path))return;
+    const rows=sheets().filter(r=>r.id!==id||r.path!==path);
+    if(draft)rows.unshift({id,path,draft});
+    try{localStorage.setItem(key,JSON.stringify(rows.slice(0,100)));}catch{}
   }
   function stack() {
     const saved=read(key);
@@ -71,8 +127,9 @@
     if (paused() || !/^\/(?!\/)[a-zA-Z0-9./_-]+(?:#[a-zA-Z0-9=/_-]+)?$/.test(path)) return false;
     if (!id || typeof id!=='string' || id.length>192) return false;
     try { if (JSON.stringify(draft).length>64000) return false; } catch { return false; }
-    const rest=stack().filter(r=>r.id!==id);
-    return write(key,[{id,path,draft},...rest.slice(0,11)]);
+    if(sheet(path)&&!id.startsWith('oge:row:'))storeSheet(id,path,draft);
+    const rest=stack().filter(r=>r.id!==id||r.path!==path);
+    return write(key,[{id,path,draft},...rest.slice(0,191)]);
   }
   function take(id, path) {
     if (paused()) return;
@@ -81,12 +138,19 @@
     write(key, rows.filter(r=>r!==entry));
     return entry.draft;
   }
-  const peek=(id,path)=>paused()?undefined:stack().find(r=>r.id===id && r.path===path)?.draft;
-  window.MathExamBridge=Object.freeze({mark,push,take,peek,enabled:()=>!paused(),
+  const peek=(id,path)=>paused()?undefined:(stack().find(r=>r.id===id&&r.path===path)||
+    (sheet(path)&&sheets().find(r=>r.id===id&&r.path===path)))?.draft;
+  const latest=(prefix,path)=>paused()?undefined:stack().find(r=>r.path===path&&r.id?.startsWith(prefix))?.draft;
+  addEventListener('pagehide',()=>{
+    if(paused()||!sheet(host))return;
+    for(const row of stack())if(row.path===host&&row.id?.startsWith('oge:row:'))storeSheet(row.id,host,row.draft);
+  });
+  window.MathExamBridge=Object.freeze({mark,push,take,peek,latest,enabled:()=>!paused(),
     read:id=>paused()?undefined:ledger().find(r=>r.id===id)});
 
   // The fraction trainer owns its generated condition, current step and
   // guidance. Keep a separate tab-only fallback for a detour to a prerequisite.
+  if (paused()) return;
   if (host==='/trainers/oge-task6-fractions.html' && !(typeof task6Lesson!=='undefined' && task6Lesson)) {
     const problem=()=>typeof order!=='undefined' && typeof pos!=='undefined' && Number.isInteger(order[pos]) ? order[pos] : null;
     const bookmark = 'oge:6:row';
@@ -166,7 +230,7 @@
         if(!input || !input.hasAttribute('aria-invalid')) return;
         const v=parseInput(input.value);
         if(!v.ok)return;
-        mark('oge6:'+n,assisted?'help':'neutral',{assisted});
+        mark('oge6:'+n,assisted?'explanation':'neutral',{assisted});
       }
     };
     document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});
@@ -177,6 +241,7 @@
   // on the teacher's board keeps the original selection and layout.
   function panel(parent, label, href, action) {
     const area = document.createElement('section');
+    area.dataset.bridgeUi='1';
     area.className = 'noprint';
     area.style.cssText = 'margin:1rem auto;max-width:44rem;padding:1rem;background:#eef8f6;color:#163345;border-radius:12px';
     const link = document.createElement('a');
@@ -212,6 +277,7 @@
       const question=task(), hostEl=document.querySelector('#after');
       if (paused() || route?.startsWith('bisector') || !question || !hostEl || document.querySelector('[data-mx-proof-route]')) return;
       const link=document.createElement('a');
+      link.dataset.bridgeUi='1';
       link.dataset.mxProofRoute='24';
       link.href=new URL('/trainers/oge-task24-proofs.html?from=triangle15',
         location.protocol==='file:'?'https://mathexam.space':location.origin).href;
@@ -224,11 +290,25 @@
     connectProof();
     const main=document.body;
     new MutationObserver(connectProof).observe(main,{subtree:true,childList:true});
+    let before;
+    document.addEventListener('click',e=>{
+      if(paused()||!e.target.closest('#check'))return;
+      const tr=bank?.debug().tr;
+      if(tr)before={tr,hinted:tr.hinted,count:tr.feedbackCount||0};
+    },true);
     document.addEventListener('click',e=>{
       if(paused()||!task())return;
       const input=document.getElementById('ans');
       const tr=bank?.debug().tr;
       if(!tr)return;
+      // Native #15 attributes its unsolicited diagnostic to a hint. The
+      // independent row adapter suppresses it before paint.
+      if(e.target.closest('#check')&&before?.tr===tr && !before.hinted &&
+         tr.feedbackCount>before.count && document.querySelector('[data-mx-row]') &&
+         $('fb')?.classList.contains('diag')){
+        tr.hinted=false;
+        tr.feedbackCount=before.count;
+      }
       const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
       if(tr.shown)mark(id,'step');
       else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
@@ -237,7 +317,7 @@
       const feedback=document.getElementById('fb')?.classList;
       if(e.target.closest('#check') && feedback?.contains('show')) {
         if (input?.disabled) mark(id,'correct');
-        else if (feedback.contains('diag')) mark(id,'help');
+        else if (feedback.contains('diag')) mark(id,tr.hinted?'help':'neutral');
         else if (feedback.contains('bad')) mark(id,'neutral');
       }
     });
@@ -261,6 +341,7 @@
       area.prepend(label);
       const help = document.createElement('small');
       help.textContent = 'Обоснование требует сверки. Запись остаётся только в этой вкладке.';
+      help.dataset.bridgeUi='1';
       area.append(document.createElement('br'),help);
       const draw = () => { area.hidden = !ST?.queue || curTask()?.id !== 't3' || ST.mode !== 'study'; };
       new MutationObserver(draw).observe($('view'),{childList:true});
@@ -277,7 +358,7 @@
       if(n==null || ST.mode==='exam')return;
       const id='oge24:'+n;
       queueMicrotask(()=>{
-        if(ST.solvedNow && ST.queue?.[ST.qi]===n)
+        if(ST.solvedNow && !ST.gaveUp && ST.queue?.[ST.qi]===n)
           mark(id,'correct',{proof:true,assisted:typeof selfSolved==='function' && !selfSolved(ST)});
       });
       if(['surrender()','useHint()','hintPlace()'].includes(control?.getAttribute('onclick')))mark(id,'help');
@@ -311,6 +392,23 @@
     });
   }
   const scope = document.querySelector('main.mx-start[data-exam-start]')?.dataset.examStart;
+  // Extra practice stays inside a requested hint. No new control in an
+  // independent problem, offline file, teacher view or framed lesson.
+  if (!offline && !paused() && /^https?:$/.test(location.protocol) &&
+      (host.startsWith('/trainers/oge-1-5-trainers/') || /^[/]oge[/](?:[1-5]|[7-9]|1[0-4]|2[0-3]|25)-/.test(scope))) {
+    const study=document.createElement('script');
+    study.src='/assets/oge-study-return.js';
+    document.head.append(study);
+  }
+  const number=host==='/trainers/task19-trainer.html'?19:host==='/trainers/oge13-inequalities-series.html'?13:
+    Number(host.match(/^\/trainers\/oge-task(\d+)-/)?.[1]);
+  if (!offline && !paused() && (host==='/trainers/oge-written-practice.html' || (number>=7 && number<=25) ||
+    (host.startsWith('/trainers/oge-1-5-trainers/') && !document.querySelector('.pv-question')))) {
+    const adapter=document.createElement('script');
+    adapter.src='/assets/oge-row-return.js';
+    adapter.dataset.number=String(number||0);
+    document.head.append(adapter);
+  }
   if (!scope) {
     // The drawing lesson owns its mathematical state and the full draft.
     if (location.pathname === '/ege-profil/angle-to-proof.html') {
@@ -333,6 +431,7 @@
         /\/#mx-note-[123]$/.test(r.path));
       if (!hit) return;
       const link = document.createElement('a');
+      link.dataset.bridgeUi='1';
       link.className = 'mx-recent';
       link.href = hit.path;
       link.textContent = 'Продолжить запись · ' + hit.label;
@@ -359,13 +458,14 @@
     const hints = [...pair.querySelectorAll(':scope > details:not([data-profile-question])')];
     const id = 'mx-note-' + (i+1);
     const draftKey = 'mathexam.ledger.v1:' + scope + ':' + id;
-    const previous = read(draftKey);
+    const previous = peek(id,scope)||read(draftKey);
     // A draft never moves to a different question at the same URL.
     const prompt = question.textContent;
     const row = previous?.prompt === prompt && typeof previous.text === 'string'
       ? {prompt, text:previous.text.slice(0,3000), help:[1,2].includes(previous.help) ? previous.help : 0}
       : {prompt, text:'', help:0};
     const box = document.createElement('div');
+    box.dataset.bridgeUi='1';
     box.id = id;
     box.className = 'mx-draft';
     const action = document.createElement('button');
@@ -399,7 +499,7 @@
       if (status.textContent !== message) status.textContent = message;
     }
     function persist() {
-      const stored = write(draftKey, row);
+      const stored = push(id,scope,row);
       if (stored && row.text.trim()) remember(scope+'#'+id, title+' · '+ui.parts[i]);
       if (!row.text.trim()) {
         const list = read(key);

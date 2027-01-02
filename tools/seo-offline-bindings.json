@@ -1,0 +1,122 @@
+{
+  "courses/vilenkin-5-part-1/index.html": {
+    "before": "fda1aac97cd42105a0e107b8ee82568cbb9e2bbf1ac3fcffceb9d3e90a9b23e5",
+    "after": "fa9247006670ea0d5ea799b456f86907429809b8a6d42f1e1efbda8d977667ed",
+    "edits": [
+      [
+        611,
+        784,
+        ""
+      ],
+      [
+        2818,
+        3955,
+        ""
+      ]
+    ]
+  },
+  "geometry-course/textbook/index.html": {
+    "before": "9d9d2192b8ccebf9a1f577f5e2c21fe16cd192d1ccaeed53a08b0d8053e28408",
+    "after": "c9f38dece95263005ff9bfa03461bb91edaf63f580553fe09e7eb8226e94c826",
+    "edits": [
+      [
+        219,
+        2701,
+        ""
+      ]
+    ]
+  },
+  "pedagogam/materialy/diagnostika-vychisleniy/index.html": {
+    "before": "363fb2cbecd83c9dbd24df27f5d02a48eea53f8a9355c76f3297d9444220cae3",
+    "after": "4fc59f1884a1e72c5d17be61206fe67f7294e7d651af79406eddd85c65a57661",
+    "edits": [
+      [
+        16,
+        2884,
+        "<html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Диагностика вычислений — задания и ответы для учителя | MathExam</title><meta name=\"description\" content=\"Восемь коротких заданий помогут увидеть, какой вычислительный шаг стоит повторить. Это проверка отдельных навыков, а не итоговая оценка по математике. Два варианта, PDF для ученика и ответы учителю.\"><link rel=\"canonical\" href=\"https://mathexam.space/pedagogam/materialy/diagnostika-vychisleniy/\"><style>\n"
+      ]
+    ]
+  },
+  "pedagogam/materialy/lineynye-uravneniya/index.html": {
+    "before": "b3c2588e1876933b7a2d32a9363dbde376cfefe91b032d5f3a30cc2cb1185894",
+    "after": "9836faeaf2e2b14cf2e0f837f9b76867af166f7bf765571c06cb23f3ddaeb81a",
+    "edits": [
+      [
+        16,
+        2824,
+        "<html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Линейные уравнения по шагам — задания и ответы для учителя | MathExam</title><meta name=\"description\" content=\"Обратное действие, скобки, неизвестные в обеих частях и проверка корня. Задания №1–5 можно выдавать отдельно как короткие карточки. Два варианта, PDF для ученика и ответы учителю.\"><link rel=\"canonical\" href=\"https://mathexam.space/pedagogam/materialy/lineynye-uravneniya/\"><style>\n"
+      ]
+    ]
+  },
+  "pedagogam/materialy/obyknovennye-drobi/index.html": {
+    "before": "c655fae357e3c23e0336cf38456c0269dc0e6007f8c1f95586e0db810ea3d187",
+    "after": "d120a04b1ad71497d00e2c7b200d8d1d2212abf57961396895703bd5d2605305",
+    "edits": [
+      [
+        16,
+        2635,
+        "<html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Дроби без путаницы — задания и ответы для учителя | MathExam</title><meta name=\"description\" content=\"От смысла доли к сравнению, сложению и вычитанию дробей. В конце — объяснение чужой ошибки и небольшая задача. Два варианта, PDF для ученика и ответы учителю.\"><link rel=\"canonical\" href=\"https://mathexam.space/pedagogam/materialy/obyknovennye-drobi/\"><style>\n"
+      ]
+    ]
+  },
+  "pedagogam/materialy/pervyi-hod-i-dokazatelstvo/index.html": {
+    "before": "c4cda929a45d30996fd8f7964c0b97105d9b5368f0d391536605e79bb351e58d",
+    "after": "84eace01c7c3d4089d8d96df0ccf13b293f20fd588a79f4877135e8647ba87b7",
+    "edits": [
+      [
+        268,
+        2309,
+        ""
+      ]
+    ]
+  },
+  "pedagogam/materialy/procenty/index.html": {
+    "before": "9412fe7b3ff231cf4ae3577eaa2b54a9a7bc2e19a14aad8e6fa3e5d3c458f556",
+    "after": "54f7d8fc8b5f858c4d85eb8fd439a91e59446d5cd93a06f6b41d1382b94757bb",
+    "edits": [
+      [
+        16,
+        2648,
+        "<html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Проценты и целое — задания и ответы для учителя | MathExam</title><meta name=\"description\" content=\"Определите, что принять за 100 %. Найдите часть, восстановите целое и объясните, как меняется цена после двух пересчётов. Четыре варианта, PDF для ученика и ответы учителю.\"><link rel=\"canonical\" href=\"https://mathexam.space/pedagogam/materialy/procenty/\"><style>\n"
+      ]
+    ]
+  },
+  "pedagogam/materialy/ravenstvo-treugolnikov/index.html": {
+    "before": "f65ad984c9a1cc826df7e476bba28cc392f28e715bcc470c6382580ef0f4569a",
+    "after": "9d650af7a51563f7be5fb17b5f7ffd252f931bf53610ae82e2fb3d1d52d5ec89",
+    "edits": [
+      [
+        16,
+        3005,
+        "<html lang=\"ru\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Учимся доказывать равенство треугольников — задания и ответы для учителя | MathExam</title><meta name=\"description\" content=\"Три признака равенства, соответствие вершин и переход от равенства треугольников к равенству их элементов. Каждый вариант занимает два листа. Два варианта, PDF для ученика и ответы учителю.\"><link rel=\"canonical\" href=\"https://mathexam.space/pedagogam/materialy/ravenstvo-treugolnikov/\"><style>\n"
+      ]
+    ]
+  },
+  "stereo-course/sections/index.html": {
+    "before": "7bbfc99b92644ac69ffbc7c03491f5a7d1dc496ea1f194d01e1947be919378e9",
+    "after": "8d59b2bb1fe496099e395ab32cd64e8eff6ce8474dab273bcfbdccbea43a15e3",
+    "edits": [
+      [
+        728,
+        2834,
+        ""
+      ],
+      [
+        2959,
+        3490,
+        "  <meta property=\"og:title\" content=\"Сечения с нуля · MathExam\">\n  <meta property=\"og:description\" content=\"От первой грани до самостоятельного построения сечения: 186 карточек с пространственными моделями, объяснениями и практикой.\">\n"
+      ]
+    ]
+  },
+  "trainers/oge-basics/multiplication-division/arzhenikov-map.html": {
+    "before": "e4e43301afef71e08c7bedca1e94207abd77cd6991c52aea88886afa806fac78",
+    "after": "9901d287105a5fc099b37131b86fabe2b70f8b126aa33d44c1ba2ca5618b7b32",
+    "edits": [
+      [
+        284,
+        3105,
+        ""
+      ]
+    ]
+  }
+}

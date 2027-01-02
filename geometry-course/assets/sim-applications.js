@@ -52,11 +52,6 @@
       return line(sub(m,u),add(m,u),chalk,2.4);
     }).join('');
   }
-  function arrow(a,b,t,color){
-    const p=along(a,b,t),v=unit(sub(a,b)),u=mul(turn(v),6),q=add(p,mul(v,9));
-    return path(`M${add(q,u)}L${p}L${sub(q,u)}`,color,2.6);
-  }
-
   // The points travel the same fraction along CA and CB. The dotted pair of
   // midpoints stays attached to the sides even when the apex slides.
   const fractions=['1/4','1/3','1/2','2/3','3/4'];
@@ -68,7 +63,7 @@
     let g=wash([A,B,C],mint,.06)+wash([M,N,C],sun,.2);
     if(!isMid)g+=dashed(P,Q,mist)+round(P,5,mist)+round(Q,5,mist);
     g+=path('M'+A+'L'+B+'L'+C+'Z',mint,3.2)
-      +line(M,N,sun,4)+arrow(M,N,.54,sun)+arrow(A,B,.51,mint);
+      +line(M,N,sun,4);
     if(isMid)g+=ticks(C,M)+ticks(M,A)+ticks(C,N,2)+ticks(N,B,2);
     g+=point(A,'A',-22,4)+point(B,'B',22,4)+point(C,'C',0,-22)
       +point(M,'M',-24,-10,sun)+point(N,'N',24,-10,sun)
@@ -263,7 +258,6 @@
       +line([12,208],[436,208],mist,2)+line(A,B,mint,4)+line(D,E,mint,4)
       +line(B,C,sun,5)+line(E,F,old,5)+line(A,C,sun,2.7)
       +(earlier?dashed(D,F,old,2.6):line(D,F,old,2.7))
-      +arrow(A,C,.58,sun)+(earlier?'':arrow(D,F,.56,old))
       +square(B,A,C,'ABC',13)+square(E,D,F,'DEF',9)
       +point(A,'A',-25,-6)+point(B,'B',-18,22)+point(C,'C',tree===12?0:9,-24,sun)
       +point(D,'D',-4,-22)+point(E,'E',-14,25)+point(F,'F',5,-24,old)

@@ -27,9 +27,10 @@ test('changes to bundled resources and online decimal hints trigger the guided d
 
 test('the sanctioned source update is bound to only its exact navigator pair', () => {
   const raw = read(sourceFile), row = rollout.addedPages[sourceFile];
-  assert.equal(hash(raw), row.afterSha256);
-  assert.equal(hash(raw.replace(snippet, '')), row.beforeSha256);
-  assert.equal(restorePublicNavigator(sourceFile, raw).toString(), raw.replace(snippet, ''));
+  const reviewed = require('./seo-preservation.cjs').beforeMetadata(sourceFile, raw).toString('utf8');
+  assert.equal(hash(reviewed), row.afterSha256);
+  assert.equal(hash(reviewed.replace(snippet, '')), row.beforeSha256);
+  assert.equal(restorePublicNavigator(sourceFile, raw).toString(), reviewed.replace(snippet, ''));
   for (const mutation of [raw + '\n<!-- unreviewed -->', raw.replace(snippet, snippet + snippet), raw.replace('navigator-widget.js?v=20261105-site1', 'navigator-widget.js?v=other')]) assert.equal(restorePublicNavigator(sourceFile, mutation).toString(), mutation, 'Unknown bytes cannot be stripped by the receipt');
 });
 

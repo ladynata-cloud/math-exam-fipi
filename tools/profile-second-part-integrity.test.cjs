@@ -15,7 +15,12 @@ function fixture(name, kind = 'num', route = name) {
   w.HTMLElement.prototype.scrollIntoView = () => {};
   w.setTimeout = fn => { timers.set(++nextId, fn); return nextId; };
   w.clearTimeout = id => timers.delete(id);
-  const scripts = [...d.querySelectorAll('script:not([src])')];
+  const scripts = [...d.querySelectorAll('script:not([src])')].filter(script => {
+    if (script.type !== 'application/ld+json') return true;
+    assert.equal(JSON.parse(script.textContent)['@context'], 'https://schema.org');
+    return false;
+  });
+  assert.equal(scripts.length, 2, route + ': expected model and practice scripts');
   w.eval(scripts[0].textContent);
   if (name === 'parameters-t18') {
     w.P18.drill = () => {

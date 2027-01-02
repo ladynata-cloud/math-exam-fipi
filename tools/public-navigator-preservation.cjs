@@ -9,8 +9,9 @@ assert.equal(rollout.schemaVersion,1);
 assert.equal(rollout.snippet,snippet,'Only the two existing exact deferred navigator includes may be inverted');
 const hash=raw=>crypto.createHash('sha256').update(raw).digest('hex');
 function restorePublicNavigator(file,input){
-  const raw=Buffer.isBuffer(input)?input:Buffer.from(input);
+  const bytes=Buffer.isBuffer(input)?input:Buffer.from(input);
   const name=path.isAbsolute(file)?path.relative(root,file).split(path.sep).join('/'):file;
+  const raw=require('./seo-preservation.cjs').beforeMetadata(name,bytes);
   let row=rollout.addedPages[name];
   const digest=hash(raw);
   // The early-course migration projects its exact new HTML to the archived

@@ -543,7 +543,7 @@ function recognize(field,input,checker){
 function summary(storage,lessons){
  const result={total:0,completed:0,independent:0,assisted:0,proofPending:0,started:0,unavailable:0,sections:{}};
  for(const lesson of lessons||[]){const section=result.sections[lesson.exam]||(result.sections[lesson.exam]={total:0,completed:0,independent:0,assisted:0,proofPending:0,started:0});
-  for(const task of lesson.tasks||[]){result.total++;section.total++;try{const raw=storage?.getItem(PREFIX+task.id);if(!raw)continue;const v=JSON.parse(raw);if(!valid(v,task.id)||v.solvedSteps.length>task.steps.length||v.drafts.steps.length>task.steps.length||v.drafts.final.length>task.final.length)throw Error();if(v.updatedAt){result.started++;section.started++;}if(v.completed){result.completed++;section.completed++;if(v.independent){result.independent++;section.independent++;}else{result.assisted++;section.assisted++;}if(task.proof){result.proofPending++;section.proofPending++;}}}catch(_){result.unavailable++;}}
+  for(const task of lesson.tasks||[]){result.total++;section.total++;try{const raw=storage?.getItem(PREFIX+task.id);if(!raw)continue;const v=JSON.parse(raw);if(!valid(v,task.id)||v.solvedSteps.length>task.steps.length||v.drafts.steps.length>task.steps.length||v.drafts.final.length>task.final.length)throw Error();if(v.updatedAt){result.started++;section.started++;}if(v.completed){result.completed++;section.completed++;if(v.independent){result.independent++;section.independent++;}else{result.assisted++;section.assisted++;}result.proofPending++;section.proofPending++;}}catch(_){result.unavailable++;}}
  }
  return result;
 }

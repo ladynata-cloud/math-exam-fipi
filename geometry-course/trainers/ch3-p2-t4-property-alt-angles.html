@@ -6,6 +6,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Свойство 1: накрест лежащие углы</title>
+<meta property="og:title" content="Свойство 1: накрест лежащие углы">
+<meta property="og:description" content="Докажите от противного, что при параллельных прямых накрест лежащие углы равны. Найдите шаг, на котором возникает противоречие с аксиомой параллельных прямых.">
+<meta property="og:url" content="https://mathexam.space/geometry-course/trainers/ch3-p2-t4-property-alt-angles.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MathExam">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://mathexam.space/assets/atlas-formulas.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Свойство 1: накрест лежащие углы">
+<meta name="twitter:description" content="Докажите от противного, что при параллельных прямых накрест лежащие углы равны. Найдите шаг, на котором возникает противоречие с аксиомой параллельных прямых.">
+<meta name="twitter:image" content="https://mathexam.space/assets/atlas-formulas.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://mathexam.space/"},{"@type":"ListItem","position":2,"name":"Геометрия по Атанасяну","item":"https://mathexam.space/geometry-course/"},{"@type":"ListItem","position":3,"name":"Свойство 1: накрест лежащие углы","item":"https://mathexam.space/geometry-course/trainers/ch3-p2-t4-property-alt-angles.html"}]},{"@type":"LearningResource","name":"Свойство 1: накрест лежащие углы","description":"Докажите от противного, что при параллельных прямых накрест лежащие углы равны. Найдите шаг, на котором возникает противоречие с аксиомой параллельных прямых.","url":"https://mathexam.space/geometry-course/trainers/ch3-p2-t4-property-alt-angles.html","image":"https://mathexam.space/assets/atlas-formulas.png","inLanguage":"ru","isAccessibleForFree":true,"learningResourceType":"practice"}]}</script>
 <meta name="description" content="Докажите от противного, что при параллельных прямых накрест лежащие углы равны. Найдите шаг, на котором возникает противоречие с аксиомой параллельных прямых.">
 <link rel="canonical" href="https://mathexam.space/geometry-course/trainers/ch3-p2-t4-property-alt-angles.html">
 <style>
@@ -285,7 +297,6 @@ function axiomCard(hot){
 
 /* ───────── ОТРИСОВКА: СЦЕНЫ ───────── */
 function arcAt(v,a1,a2,r,col,wid){ctx.beginPath();ctx.arc(v.x,v.y,r,a1,a2);ctx.strokeStyle=col;ctx.lineWidth=wid||2.2;ctx.stroke()}
-function arrowHead(x,y,ang,col,s){s=s||7;ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-s*Math.cos(ang-0.45),y-s*Math.sin(ang-0.45));ctx.lineTo(x-s*Math.cos(ang+0.45),y-s*Math.sin(ang+0.45));ctx.closePath();ctx.fill();}
 // нижняя строка-подпись: подгоняем кегль, чтобы не вылезла за холст
 function noteLine(t,col){let fs=12.5;ctx.font='900 '+fs+'px system-ui';while(ctx.measureText(t).width>W-40&&fs>8.5){fs-=0.5;ctx.font='900 '+fs+'px system-ui';}lab(W/2,HT-18,t,col,fs);}
 
@@ -331,9 +342,6 @@ function drawProp1(cur){
     const px=560; lab(px+12, aY+MP_FAN*(px-M.x),'P',mpCol,14);
     // ∠PMN — ОСТРЫЙ, равен острому ∠2: между лучом MP (вправо) и секущей MN (к N)
     arcAt(M,MP_FAN,SEC,27,'#7c3aed',2.6);
-    // стрелка: ∠2 откладываем ОТ секущей MN ПРОТИВ часовой стрелки — получаем MP
-    const ahx=M.x+27*Math.cos(MP_FAN), ahy=M.y+27*Math.sin(MP_FAN);
-    arrowHead(ahx,ahy, MP_FAN-Math.PI/2, '#7c3aed',7);
     lab(M.x+50,M.y+22,'∠PMN','#7c3aed',12);
     lab(M.x+60,M.y+41,'= ∠2', hot?'#b91c1c':'#7c3aed',12);
     lab(M.x+16,M.y-13,'↺','#7c3aed',16);
@@ -391,16 +399,15 @@ function drawDone(){
     if(lines.length===1){ctx.font='800 12px system-ui';ctx.fillText(lines[0],cx,cy+4)}
     else{ctx.font='800 10px system-ui';ctx.fillText(lines[0],cx,cy-2);ctx.fillText(lines[1],cx,cy+12)}
   };
-  const arrow=(x1,x2,y)=>{
+  const connector=(x1,x2,y)=>{
     ctx.strokeStyle='#94a3b8';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2-6,y);ctx.stroke();
-    ctx.fillStyle='#94a3b8';ctx.beginPath();ctx.moveTo(x2,y);ctx.lineTo(x2-7,y-4);ctx.lineTo(x2-7,y+4);ctx.closePath();ctx.fill();
   };
   const RED=['#dc2626','#b91c1c','#fef2f2'], GREY=['#cbd5e1','#334155','#fffdf7'], GREEN=['#16a34a','#15803d','#f0fdf4'];
   const cx=[92,247,400,556];
   const lane=(y,b,cols)=>{
     for(let i=0;i<4;i++) box(cx[i],y,b[i],cols[i]);
-    arrow(cx[0]+62,cx[1]-62,y);arrow(cx[1]+62,cx[2]-62,y);arrow(cx[2]+62,cx[3]-62,y);
+    connector(cx[0]+62,cx[1]-62,y);connector(cx[1]+62,cx[2]-62,y);connector(cx[2]+62,cx[3]-62,y);
   };
   ctx.font='800 13px system-ui';ctx.fillStyle='#15803d';
   ctx.fillText('Свойство 1:  a ∥ b  ⟹  накрест лежащие ∠1 = ∠2',W/2,28);

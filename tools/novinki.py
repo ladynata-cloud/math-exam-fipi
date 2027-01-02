@@ -239,6 +239,11 @@ def sync(root, urls, *, verify, base=None, today=None):
             continue
         retained.append(item)
     known = {key(i["url"]) for i in retained}
+    # Restoring discovery of existing publications is not a new lesson launch.
+    manifest = root / "tools/seo-public-pages.json"
+    if manifest.exists():
+        config = json.loads(manifest.read_text(encoding="utf-8"))
+        known.update(key(path) for path in config.get("backfill_paths", []))
     stamp = today or datetime.now(ZoneInfo("Asia/Novosibirsk")).date()
     added = []
     for route in sorted(current.keys() - prior - known):

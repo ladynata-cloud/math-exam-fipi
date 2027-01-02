@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const params = new URLSearchParams(location.search);
-  const standalone = document.currentScript?.dataset.oge6Support === 'v1';
+  const standalone = document.currentScript?.dataset.oge6Support === 'v1' ||
+    (location.protocol==='file:' && document.body?.dataset.ogeFoundation==='6');
   if (self !== top || (!standalone && location.pathname !== '/trainers/oge-task6-fractions.html') ||
       window.MathExamBookEdition || window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
       params.getAll('mode').some(x => ['exam','teacher'].includes(x)) ||
@@ -85,6 +86,7 @@
   note.id = 'task6-credit';
   note.className = 'session-note';
   note.textContent = 'Самостоятельно можно решить с первой попытки или исправить ошибку без подсказки. Оба результата входят в серию. Пошаговая подсказка и показ ответа учитываются отдельно.';
+  note.dataset.bridgeUi='1';
   byId('stats').after(note);
 
   // Bundle the optional offer so a partial export never requests a missing module.
@@ -115,7 +117,13 @@ const routes = {
 // Keep the original page mounted, including unsaved answers and open hints.
 function openSession(url, title) {
   const dialog = document.createElement('dialog');
+  dialog.dataset.bridgeUi='1';
   dialog.setAttribute('aria-label', title);
+  let pushed=false;
+  function leave() {
+    pushed=false;
+    dialog.close();
+  }
   dialog.style.cssText = 'margin:auto;padding:0;border:0;background:#fafdfb;width:min(100vw,1000px);max-width:100vw;height:100vh;height:min(100dvh,960px);max-height:100vh;overflow:hidden;box-shadow:0 0 0 100vmax #122a3966';
   const close = document.createElement('button');
   close.type = 'button';
@@ -142,12 +150,19 @@ function openSession(url, title) {
   }
   window.addEventListener('message', onReturn);
   dialog.addEventListener('close', () => {
+    window.removeEventListener('popstate',leave);
+    if(pushed && history.state?.task6Overlay)history.back();
     window.removeEventListener('message', onReturn);
     dialog.remove();
   }, {once:true});
   dialog.append(close, frame);
   document.body.append(dialog);
   dialog.showModal();
+  try{
+    history.pushState({...history.state,task6Overlay:true},'');
+    pushed=true;
+    window.addEventListener('popstate',leave,{once:true});
+  }catch{}
 }
 
 function offer(host, trap, onOpen) {
@@ -183,14 +198,51 @@ function offer(host, trap, onOpen) {
     return offer;
   })();
 
+  const controls=document.createElement('div');
+  controls.dataset.bridgeUi='1';
+  byId('card').after(controls);
+  const manual=document.createElement('button');
+  manual.dataset.bridgeUi='1';
+  manual.type='button';
+  manual.id='task6-manual-help';
+  manual.className='b-ghost';
+  manual.textContent='Показать опору к этой задаче';
+  manual.onclick=()=>{
+    if(!window.MathExamBridge?.enabled() || answeredCur)return;
+    if(byId('hintPanel').hidden)byId('hintToggle').click();
+    byId('hintPanel').scrollIntoView({block:'nearest'});
+  };
+  if(!window.MATHEXAM_BRIDGE_OFF && !task6Lesson)byId('settings')?.append(manual);
+
   function update(feedback, step) {
     const id = step ? 'task6-step-advice' : 'task6-advice';
     const field = byId(step ? 'stepAnswer' : 'ans');
     const parsed = field && parseInput(field.value);
     let text = '', task, plan, item;
     if (!step && feedback.classList.contains('ok')) byId('task6-step-advice')?.remove();
-    if (hintSessions[order[pos]]?.open && !byId('hintPanel')?.hidden &&
-        feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
+    const taskId=order[pos];
+    const error=feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok;
+    if (!step) {
+      byId('task6-ask')?.remove();
+      if (error && !guidedTasks.has(taskId)) {
+        const ask=document.createElement('button');
+        ask.dataset.bridgeUi='1';
+        ask.id='task6-ask';
+        ask.type='button';
+        ask.className='b-ghost';
+        ask.textContent='Наводящий вопрос по моему ответу';
+        ask.addEventListener('click',()=>{
+          if(!ask.isConnected || order[pos]!==taskId || field.readOnly || !feedback.classList.contains('bad'))return;
+          rememberGuidance();
+          window.MathExamBridge?.mark('oge6:'+taskId,'hint',{assisted:true});
+          update(feedback,false);
+          field.focus({preventScroll:true});
+          byId('task6-advice')?.scrollIntoView({block:'nearest'});
+        });
+        controls.append(ask);
+      }
+    }
+    if (error && (step ? hintSessions[taskId]?.open && !byId('hintPanel')?.hidden : guidedTasks.has(taskId))) {
       task = TASKS[order[pos]];
       const session = hintSessions[order[pos]];
       plan = step ? session?.plan : task && Task6Hints.plan(task);
@@ -207,7 +259,8 @@ function offer(host, trap, onOpen) {
     tip.id = id;
     tip.className = 'session-note';
     tip.setAttribute('role', 'status');
-    if (!tip.isConnected) feedback.after(tip);
+    tip.dataset.bridgeUi='1';
+    if (!tip.isConnected) { if(step)feedback.after(tip);else controls.append(tip); }
     tip.textContent = text;
     const [n,d] = step ? item.expected : plan.answer;
     const opposite = n !== 0n && eqFrac(parsed.value, -n, d);
@@ -236,10 +289,13 @@ function offer(host, trap, onOpen) {
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('#hintToggle') && byId('mark')) update(byId('mark'), false);
+    if (e.target.closest('#hintToggle') && byId('mark')) {
+      if(byId('hintPanel')?.hidden)byId('task6-advice')?.remove();
+      else update(byId('mark'), false);
+    }
   });
   document.addEventListener('input', e => {
-    if (e.target.id === 'ans') byId('task6-advice')?.remove();
+    if (e.target.id === 'ans') {byId('task6-advice')?.remove();byId('task6-ask')?.remove();}
   });
   // Both keyboard and button submissions change these two live regions.
   // Listen only to completed checks, never to typing or an empty hint panel.

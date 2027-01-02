@@ -88,7 +88,10 @@ module.exports = {
     assert.match(await page.locator('#msg').innerText(), /Сначала выбери ответ/);
     await page.locator('#chips button').first().click();
     await page.locator('#check').click();
-    assert.match(await page.locator('#msg').innerText(), /Пока не сходится/);
+    assert.equal(await page.locator('#msg').innerText(), 'Пока не совпадает. Попробуй исправить ответ.');
+    const attempt=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('mathexam.ledger.v1')).rows[0]);
+    assert.equal(attempt.status,'in_progress');
+    assert.ok(attempt.error && !attempt.assisted);
     await page.locator('#hintToggle').click();
     const lab = page.locator('#task13LabHost [data-lab-kind="quad"]');
     await graphic(lab.locator('[data-lab-plot]'));

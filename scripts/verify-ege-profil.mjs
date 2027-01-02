@@ -138,11 +138,17 @@ try {
   ]){
     await page.fill('#work-value',bad);
     await page.click('#work-check');
-    assert.match(await page.innerText('#work-feedback'),/знаменатель/);
+    const feedback=await page.innerText('#work-feedback');
+    assert.match(feedback,/Пока неверно/);
+    assert.doesNotMatch(feedback,/знаменатель/);
+    if(step===1){
+      await page.click('#work-question');
+      assert.match(await page.innerText('#work-feedback'),/знаменатель/);
+    }
     assert(await page.evaluate(()=>ProfileStore.get(13).errorTags.includes('odz_lost')));
     await page.fill('#work-value',good);
     await page.click('#work-check');
-    assert.match(await page.innerText('#work-feedback'),/после исправления/);
+    assert.match(await page.innerText('#work-feedback'),step===1?/с помощью/:/после исправления/);
     if(step===0)await page.click('#work-next');
     if(step===1){
       await page.click('#work-compare');

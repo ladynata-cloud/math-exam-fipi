@@ -930,7 +930,10 @@
       follow.addEventListener('click', preserveDraft);
       nav.append(follow);
     }
-    wrap.append(form,feed,actions,help,work,nav);
+    const controls=el('div','','links');
+    controls.dataset.bridgeUi='1';
+    for(const ui of [actions,form,help,feed])ui.dataset.bridgeUi='1';
+    wrap.append(form,feed,controls,actions,help,work,nav);
     if(pro)wrap.append(formats);
     if (pro && number===13) rootSelection(s,bank,title,nav);
     function rationale() {
@@ -988,10 +991,13 @@
         parent.after(consent);
       }));
     }
+    const trace=event=>window.MathExamBridge?.mark(['book',pro?'profile':'base',bank,number,step,s.cycle||0,s.early?'early':'due'].join(':'),event,{
+      assisted:!!(s.hints||s.shown||s.early||s.prior),corrected:!!s.retry,
+      proof:pro?number>=13:[19,21].includes(number)});
     function markText() {return s.shown?'после разбора':s.hints?'с помощью':s.retry?'после исправления':'без подсказки';}
     function success() {
       form.hidden=true; actions.replaceChildren();help.hidden=true;
-      feed.textContent=(free?'Ответ верен · '+s.input:'Число верно · '+a)+' · '+markText()+'.';
+      feed.textContent=(free?'Ответ верен · '+s.input:'Число верно · '+a)+' · '+markText()+'.'+((pro?number>=13:[19,21].includes(number))?' Обоснование требует сверки.':'');
       if (pro && number>=13) feed.textContent+=' Обоснование автоматически не проверено.';
       if (step===1&&!s.shown&&!s.paper){
         work.replaceChildren(el('h3','Теперь на бумаге'),el('p',r[11]));
@@ -999,7 +1005,7 @@
       }else rationale();
     }
     function repair() {
-      s.hints=true;save();help.replaceChildren();help.hidden=false;
+      s.hints=true;trace('hint');save();help.replaceChildren();help.hidden=false;
       const key=(pro?'p':'b')+number+'-'+bank;
       const [question,answer,tip,why]=step===0 ? [r[4],r[5],r[6],''] : repairs[key][step-1];
       const prompt=el('p',question);
@@ -1041,11 +1047,11 @@
         feed.textContent='Сначала отправьте свою попытку. Если трудно, нажмите «Не получается».';
         field.focus();return;
       }
-      s.shown=true;save();rationale();feed.textContent='Эта попытка отмечена как работа с разбором.';
+      s.shown=true;trace('step');save();rationale();feed.textContent='Эта попытка отмечена как работа с разбором.';
     });reveal.id='work-show';
     actions.append(mini,reveal);
     field.addEventListener('input',()=>{
-      s.input=field.value; feed.textContent='';save();
+      s.input=field.value; controls.replaceChildren();feed.textContent='';save();
     });
     form.addEventListener('submit', e=>{
       e.preventDefault();
@@ -1054,6 +1060,7 @@
         open(number,2);
         return;
       }
+      controls.replaceChildren();
       const result=pro?profile.check(number,bank,step,field.value,a):null;
       if (pro?!result.ok:norm(field.value)===null) {feed.textContent=pro?result.message:'Введите одно целое число или десятичную дробь. Можно использовать запятую или точку.';return;}
       if(pro)recordProgress(number,{source:'bookHub',id:bank+'-'+number+'-'+step+(s.early?'-early':''),
@@ -1061,12 +1068,25 @@
         assisted:!!(s.hints||s.retry||s.shown||s.early||s.prior)});
       s.input=field.value;
       if(pro?result.correct:same(s.input,a)){
-        s.correct=true;
+        s.correct=true;trace('correct');
         if (step!==2||!s.early)s.record[step]=markText() + (step===2 && s.prior?' · знакомая задача':'');
         save();success();return;
       }
       s.retry=true;
-      if (free) {
+      if(window.MathExamBridge?.enabled()&&!s.hints&&!s.shown){
+        trace('neutral');
+        feed.textContent='Пока неверно. Свою запись можно исправить.';
+        const question=free ? result.message : step===0 && same(s.input,r[2]) ? r[3] : '';
+        if(question){
+          const ask=button('Наводящий вопрос',()=>{
+            if(s.correct)return;
+            s.hints=true;trace('hint');save();
+            controls.replaceChildren();feed.textContent=question;
+          });
+          ask.id='work-question';
+          controls.append(ask);
+        }
+      } else if (free) {
         feed.textContent=result.message;
       } else if (step===0 && same(s.input,r[2])) {
         s.hints=true;feed.textContent=r[3];
@@ -1094,4 +1114,17 @@
     }
   }
   follow();window.addEventListener('hashchange',follow);
+})();
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/books/ege/base.html","/books/ege/profile.html"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
 })();

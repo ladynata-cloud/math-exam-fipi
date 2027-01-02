@@ -18,7 +18,17 @@ const slugs = ['roads-grid', 'roads-schema', 'apartments', 'land-plots', 'stoves
 const records = []; let browser;
 const cards = page => page.locator('.pv-task-stream>.pv-question');
 const card = (page, number) => page.locator('.pv-question[data-question="' + number + '"]');
-const progress = page => page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(key => [key, localStorage.getItem(key)])));
+// Closing help legitimately moves the bookmark to a different question.
+// Preserve native progress byte for byte and compare actual credit separately.
+const progress = page => page.evaluate(() => {
+  const ledger = 'mathexam.ledger.v1', bookmark = 'mathexam.return.v1';
+  const native = Object.keys(localStorage).filter(k => k !== ledger && k !== bookmark)
+    .sort().map(key => [key, localStorage.getItem(key)]);
+  const earned = JSON.parse(localStorage.getItem(ledger) || '[]')
+    .filter(row => row.answer === 'correct').sort((a,b) => a.id.localeCompare(b.id));
+  const results = [...document.querySelectorAll('.pv-question')].map(card => card.dataset.result);
+  return { native, earned, results };
+});
 async function layout(page, label) {
   const box = await page.evaluate(() => ({ viewport: innerWidth, html: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
   assert.ok(box.html <= box.viewport + 2 && box.body <= box.viewport + 2, label + ': document overflow ' + JSON.stringify(box));
@@ -92,7 +102,9 @@ async function help(page, host, label, screenshot) {
   assert.deepEqual(await panel.locator('[data-pd-key]').evaluateAll(nodes => nodes.map(node => node.value)), model, label + ': experiment retained');
   await toggle.click();
   assert.deepEqual(await page.locator('.pv-answer-form [data-pv-field]').evaluateAll(nodes => nodes.map(node => node.value)), drafts, label + ': all drafts retained');
-  assert.equal(await progress(page), before, label + ': help does not award progress');
+  assert.deepEqual(await progress(page), before, label + ': help does not award progress');
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('mathexam.ledger.v1')||'[]')
+    .every(r=>!r.answer || r.answer==='correct' && ['clean','self_fixed','assisted'].includes(r.method))),true);
   assert.equal(await identity.evaluate(node => node === document.querySelector('.pv-primary-visual')), true, label + ': primary figure retained');
   for (const table of tables) assert.equal(await table.evaluate(node => node.isConnected), true, label + ': table remains mounted');
 }

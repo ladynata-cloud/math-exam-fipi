@@ -226,6 +226,11 @@ function assertIntervals(h, visual) {
   const svg = h.query('[data-figure="custom"] svg');
   const axes = Array.from(svg.querySelectorAll('line[stroke="var(--soft)"][stroke-width="1.2"]'));
   assert.equal(axes.length, visual.rows.length);
+  // The right end of Ox is the only allowed arrow. The solution rays
+  // reach the viewport boundary and retain their finite endpoint marks.
+  const tips = Array.from(svg.querySelectorAll("path"));
+  assert.equal(tips.length, axes.length, "Only coordinate axes may have arrowheads");
+  assert.equal(svg.querySelectorAll("marker,polygon,polyline,[marker-start],[marker-mid],[marker-end]").length, 0);
   for (let index = 0; index < visual.rows.length; index++) {
     const row = visual.rows[index], axis = axes[index];
     const y = Number(axis.getAttribute("y1")), left = Number(axis.getAttribute("x1")),
@@ -238,18 +243,18 @@ function assertIntervals(h, visual) {
     const lines = Array.from(svg.querySelectorAll('line[stroke="var(--accent)"]'))
       .filter(node => Math.abs(Number(node.getAttribute("y1")) - y) < 1e-7);
     assert.equal(lines.length, row.segments.length);
-    const expectedEndpoints = new Map(), expectedArrows = [];
+    const expectedEndpoints = new Map();
     row.segments.forEach((segment, segmentIndex) => {
       const line = lines[segmentIndex];
       const actualLeft = Number(line.getAttribute("x1")), actualRight = Number(line.getAttribute("x2"));
       near(Number(line.getAttribute("y2")), y, "Solution segment must lie on its own number line");
-      if (segment.from === null) { near(actualLeft, left, "Left ray must reach the scale boundary"); expectedArrows.push(left); }
+      if (segment.from === null) { near(actualLeft, left, "Left ray must reach the scale boundary"); }
       else {
         near((actualLeft - left) / (right - left), (segment.from - visual.min) / (visual.max - visual.min),
           "Left endpoint has the wrong coordinate");
         expectedEndpoints.set(String(segment.from), !!segment.fromClosed);
       }
-      if (segment.to === null) { near(actualRight, right, "Right ray must reach the scale boundary"); expectedArrows.push(right); }
+      if (segment.to === null) { near(actualRight, right, "Right ray must reach the scale boundary"); }
       else {
         near((actualRight - left) / (right - left), (segment.to - visual.min) / (visual.max - visual.min),
           "Right endpoint has the wrong coordinate");
@@ -271,17 +276,11 @@ function assertIntervals(h, visual) {
       actualEndpoints.set(key, closed);
     });
     assert.equal(actualEndpoints.size, expectedEndpoints.size, "A finite endpoint marker is missing.");
-    const arrows = Array.from(svg.querySelectorAll('path[stroke="var(--accent)"]')).map(node => {
-      const numbers = node.getAttribute("d").match(/[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi).map(Number);
-      assert.equal(numbers.length, 6);
-      return {tipX: numbers[2], tipY: numbers[3], wingX: numbers[0]};
-    }).filter(arrow => Math.abs(arrow.tipY - y) < 1e-7);
-    assert.equal(arrows.length, expectedArrows.length, "An infinite direction is missing or spuriously drawn.");
-    const actualArrowXs = arrows.map(arrow => arrow.tipX).sort((a, b) => a - b);
-    expectedArrows.sort((a, b) => a - b).forEach((x, i) => near(actualArrowXs[i], x, "Arrow tip"));
-    arrows.forEach(arrow => assert(
-      Math.abs(arrow.tipX - left) < 1e-7 ? arrow.wingX > arrow.tipX : arrow.wingX < arrow.tipX,
-      "A solution ray arrow points inward."));
+    const tip = tips[index];
+    assert.equal(tip.getAttribute("stroke"), axis.getAttribute("stroke"));
+    assert.equal(tip.getAttribute("fill"), "none");
+    assert.equal(tip.getAttribute("d"), `M${right-6},${y-4} L${right},${y} L${right-6},${y+4}`,
+      "The only arrowhead must point right on Ox, never on a solution ray");
     if (!row.segments.length) {
       assert(Array.from(svg.querySelectorAll("text")).some(node =>
         node.textContent === "Нет решений" && Math.abs(Number(node.getAttribute("y")) - y + 10) < 1e-7),

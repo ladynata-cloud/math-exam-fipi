@@ -441,12 +441,25 @@
       const onReset=()=>{if(active){const initial=restoreModel(hint,null);params=initial.params;measured=false;draw();publish();}};
       reset.addEventListener('click',onReset);listeners.push([reset,'click',onReset]);host.insertBefore(reset,readout);
     }
-    const highlight=event=>{
-      const item=event.target.closest?.('[data-geometry-group]'),group=item&&host.contains(item)?item.dataset.geometryGroup:null;
+    const groupOf=target=>{
+      const item=target?.closest?.('[data-geometry-group]');
+      return item&&host.contains(item)?item.dataset.geometryGroup:null;
+    };
+    const setHighlight=group=>{
       host.querySelectorAll('[data-geometry-group]').forEach(node=>node.classList.toggle('t19-linked-active',!!group&&node.dataset.geometryGroup===group));
     };
-    const clearHighlight=event=>{if(!host.contains(event.relatedTarget))host.querySelectorAll('.t19-linked-active').forEach(node=>node.classList.remove('t19-linked-active'));};
-    for(const type of ['pointerover','focusin','click']){host.addEventListener(type,highlight);listeners.push([host,type,highlight]);}
+    // Focusing a diagram can scroll a different element under the mouse.
+    // A stationary pointer must not select the newly uncovered pair.
+    // Real movement or a click takes control back from the keyboard.
+    const highlight=event=>{
+      if(event.type==='pointermove' && !event.movementX && !event.movementY)return;
+      const focused=groupOf(doc.activeElement);
+      setHighlight(event.type==='pointerover'&&focused?focused:groupOf(event.target));
+    };
+    const clearHighlight=event=>{
+      if(!host.contains(event.relatedTarget))setHighlight(event.type==='pointerout'&&groupOf(doc.activeElement));
+    };
+    for(const type of ['pointerover','pointermove','focusin','click']){host.addEventListener(type,highlight);listeners.push([host,type,highlight]);}
     for(const type of ['pointerout','focusout']){host.addEventListener(type,clearHighlight);listeners.push([host,type,clearHighlight]);}
     draw();publish();
     return ()=>{active=false;listeners.forEach(([element,type,listener])=>element.removeEventListener(type,listener));host.replaceChildren();};

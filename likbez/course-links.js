@@ -23,7 +23,13 @@ const routes = {
 // Keep the original page mounted, including unsaved answers and open hints.
 function openSession(url, title) {
   const dialog = document.createElement('dialog');
+  dialog.dataset.bridgeUi='1';
   dialog.setAttribute('aria-label', title);
+  let pushed=false;
+  function leave() {
+    pushed=false;
+    dialog.close();
+  }
   dialog.style.cssText = 'margin:auto;padding:0;border:0;background:#fafdfb;width:min(100vw,1000px);max-width:100vw;height:100vh;height:min(100dvh,960px);max-height:100vh;overflow:hidden;box-shadow:0 0 0 100vmax #122a3966';
   const close = document.createElement('button');
   close.type = 'button';
@@ -50,12 +56,19 @@ function openSession(url, title) {
   }
   window.addEventListener('message', onReturn);
   dialog.addEventListener('close', () => {
+    window.removeEventListener('popstate',leave);
+    if(pushed && history.state?.task6Overlay)history.back();
     window.removeEventListener('message', onReturn);
     dialog.remove();
   }, {once:true});
   dialog.append(close, frame);
   document.body.append(dialog);
   dialog.showModal();
+  try{
+    history.pushState({...history.state,task6Overlay:true},'');
+    pushed=true;
+    window.addEventListener('popstate',leave,{once:true});
+  }catch{}
 }
 
 export function offer(host, trap, onOpen) {

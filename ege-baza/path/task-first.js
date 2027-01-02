@@ -1159,8 +1159,14 @@ function practiceRows(id){
   // guided answer to a final answer when converting the presentation.
   l.stage=3;l.draft=u.finalDraft;
   if(u.helpOpen||u.modelOpen||u.stepsOpen){l.help=true;expose(t);}
-  const trace=(event)=>root.MathExamBridge?.mark('base:'+meta.id+':'+l.seed,event,{assisted:l.help});
-  const markHelp=()=>{if(!root.document||!host.isConnected)return;trace('help');l.help=true;expose(t);save();};
+  const tracks=()=>root.MathExamBridge?.enabled()&&!meta.grade7&&!meta.pre7;
+  const attempt='base:'+meta.id+':'+l.seed;
+  const proof=[19,21].includes(meta.pos);
+  const trace=(event)=>root.MathExamBridge?.mark(attempt,event,{assisted:l.help,corrected:l.attempted,proof});
+  const markHelp=event=>{
+   if(!root.document||!host.isConnected)return;
+   trace(event==='step'?'step':'hint');l.help=true;expose(t);save();
+  };
   const currentIndex=D.meta.filter(m=>!m.grade7&&!m.pre7&&m.pos===meta.pos);
   const journey=context.journey?.line?context.journey:null;
   const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Поиск по темам</a></nav>`:'<a class="back" href="#map">← Поиск по темам</a>';
@@ -1311,7 +1317,9 @@ function practiceRows(id){
    const prompt=$('#guidedFinalPrompt');if(prompt)prompt.hidden=true;
    // Recreate the result for older completed lessons too. A saved draft may
    // belong to a much earlier renderer, so only echo a mathematically valid one.
-   const lead=independent?'Верно с первой попытки.':'Верно.';
+   const result=tracks()&&root.MathExamBridge.read(attempt);
+   const lead=result?.method==='self_fixed'?'Верно после самостоятельного исправления.':
+    independent?'Верно с первой попытки.':'Верно.';
    if(t.id==='round' && t.params){
     const packs=D.counted(t.answer,'упаковке','упаковках','упаковках');
     const amount=D.counted(t.answer*t.params.pack,'тетрадь','тетради','тетрадей');
@@ -1325,11 +1333,13 @@ function practiceRows(id){
      || (draft.length<=80 && D.correct(t,draft)?draft:root.PathPracticeView.answerText(t));
     u.feedback=`${lead} Ответ: ${accepted}.`;
    }
+   if(proof)u.feedback+=' Обоснование требует сверки.';
    u.feedbackKind='good';
    $('#feedback').innerHTML=M(u.feedback);
    $('#feedback').className='feedback good';
   }
-  const feedback=(text,bad=false)=>{u.feedback=text;u.feedbackKind=bad?'bad':'good';$('#feedback').innerHTML=M(text);$('#feedback').className='feedback '+u.feedbackKind;refreshLearning();save();skillMap?.refresh();};
+  function clearRequest(){host.querySelector('[data-base-request]')?.remove();}
+  const feedback=(text,bad=false)=>{clearRequest();u.feedback=text;u.feedbackKind=bad?'bad':'good';$('#feedback').innerHTML=M(text);$('#feedback').className='feedback '+u.feedbackKind;refreshLearning();save();skillMap?.refresh();};
   $('#feedback').innerHTML=M(u.feedback);$('#feedback').className='feedback '+u.feedbackKind;
   function bindChoices(prefix,change) {
    const input=$('#'+prefix),buttons=host.querySelectorAll('[data-'+prefix+'-choice]');
@@ -1338,10 +1348,11 @@ function practiceRows(id){
   }
   const writeFinal=value=>{
    if(learningCycle && l.done)return;
+   clearRequest();
    u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;
-   if(!l.done && root.location?.protocol!=='file:')root.MathExamBridge?.push('base:resume','/ege-baza/path/',
+   if(!l.done && tracks())root.MathExamBridge.push('base:resume:'+meta.id,'/ege-baza/path/',
     {id:meta.id,seed:l.seed,field:'answer',text:u.finalDraft});
-   if(desk&&u.feedbackKind==='bad'){
+   if((desk||tracks())&&u.feedbackKind==='bad'){
     u.feedback=u.feedbackKind='';$('#feedback').textContent='';$('#feedback').className='feedback';
     root.EgeRemediation.clear?.();
    }
@@ -1387,21 +1398,48 @@ function practiceRows(id){
     return;
    }
    const ok=D.correct(t,value),independent=!l.attempted&&!l.help&&!seen(t);
-   trace(ok?'correct':'help');
+   const neutral=tracks()&&!l.help;
+   trace(ok?'correct':neutral?'neutral':'help');
    if(desk)root.EgeProgress?.record('path-'+meta.id,{pos:meta.pos,title:meta.title,answer:value,
-    status:ok?(independent?'solved_independent':'solved_with_hint'):'needs_review'});
+    status:ok&&!proof?(independent?'solved_independent':'solved_with_hint'):'needs_review'});
    l.attempted=true;expose(t);
    if(ok){
     root.EgeRemediation.clear?.();l.done=true;
-    if(independent)l.independent++;
-    l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent}).slice(-100);
+    // The existing №21 reasoning map counts independent short answers.
+    // Its written reasoning still stays pending. №19 selection by itself
+    // must never advance the independent counter.
+    const credit=independent && meta.pos!==19;
+    if(credit)l.independent++;
+    l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:credit}).slice(-100);
     if(learningCycle){
      refreshLearning();
      skillMap?.refresh();
      $('#completionAction .primary').focus();
     }else{
-     feedback(independent?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.');
+     const label=tracks()&&root.MathExamBridge.read(attempt)?.method==='self_fixed'?'Верно после самостоятельного исправления.':
+      independent?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.';
+     feedback(label+(proof?' Обоснование требует сверки.':''));
     }
+   }
+   else if(neutral){
+    if(learningCycle)u.mistakes=Math.min(1000,u.mistakes+1);
+    feedback('Пока неверно. Можно исправить ответ самостоятельно.',true);
+    root.EgeRemediation.clear?.();
+    const ask=root.document.createElement('button');
+    ask.type='button';ask.className='btn';ask.id='baseRequest';
+    ask.textContent='Разобрать мою ошибку';
+    ask.onclick=()=>{
+     if(!tracks()||l.done||answer.value!==value)return;
+     ask.remove();markHelp('hint');
+     feedback(root.PathPracticeView.wrongFeedback(t,value,finalAdvice(value)),true);
+     root.EgeRemediation.show({id:meta.id,meta,task:t,value,expected:t.answer,openSteps});
+     if(!$('#ege-remediation'))openSteps();
+    };
+    const controls=root.document.createElement('div');
+    controls.dataset.bridgeUi='1';
+    controls.dataset.baseRequest='1';
+    controls.append(ask);
+    $('#feedback').after(controls);
    }
    else{l.help=true;if(learningCycle)u.mistakes=Math.min(1000,u.mistakes+1);feedback(root.PathPracticeView.wrongFeedback(t,value,learningCycle?finalAdvice(value):'Пока неверно. Проверь, что нужно найти, знак и единицы. Если трудно, открой подсказку.') ,true);
     if(desk&&l.step===t.steps.length)root.EgeRemediation.clear?.();
@@ -1578,8 +1616,8 @@ function practiceRows(id){
   renderSteps();
   const bindDisclosure=(element,key,onOpen)=>{
    element.open=u[key];
-   element.querySelector('summary').addEventListener('click',()=>{u[key]=!element.open;if(u[key])markHelp();else save();});
-   element.ontoggle=()=>{if(!root.document||!element.isConnected)return;u[key]=element.open;if(element.open){markHelp();onOpen?.();}else save();if(element===help)element.querySelector('summary').textContent=element.open?'Скрыть подсказку':'Подсказка к задаче';};
+   element.querySelector('summary').addEventListener('click',()=>{u[key]=!element.open;if(u[key])markHelp(key==='stepsOpen'?'step':'hint');else save();});
+   element.ontoggle=()=>{if(!root.document||!element.isConnected)return;u[key]=element.open;if(element.open){markHelp(key==='stepsOpen'?'step':'hint');onOpen?.();}else save();if(element===help)element.querySelector('summary').textContent=element.open?'Скрыть подсказку':'Подсказка к задаче';};
    if(element.open)onOpen?.();
   };
   bindDisclosure(help,'helpOpen');bindDisclosure(model,'modelOpen',mountModel);bindDisclosure(steps,'stepsOpen',()=>{
@@ -1612,7 +1650,7 @@ function practiceRows(id){
    root.EgeRemediation.clear?.();
    $('#bookResumeInfo')?.remove();
    help.open=true;u.helpOpen=true;steps.open=true;u.stepsOpen=true;
-   markHelp();
+   markHelp('step');
    const field=$('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]');
    field?.focus({preventScroll:true});
    const start=desk?$('.task-first-problem'):steps;

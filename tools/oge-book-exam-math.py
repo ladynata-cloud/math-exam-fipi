@@ -7,7 +7,7 @@ Only explicitly reviewed prompt+geometry fixtures may receive a PASS.
 import argparse, datetime, hashlib, json, math, pathlib, re, subprocess, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
-from oge_seo_preservation import PAGES as SEO_PAGES, restore_seo_description
+from oge_seo_preservation import WEB_HEADS, before_metadata, PAGES as SEO_PAGES, restore_seo_description
 from oge_litres_edits import LITRES, restore_litres_edits
 from oge_video_models_book_context import restore_book_school, verified_context, verified_navigation
 from oge_worked_steps_book_context import matches_worked_steps_ui
@@ -73,19 +73,27 @@ COLLECTION_ENTRIES = {
 # #1450 changes feedback and the opt-in notation mode, not the first
 # reviewed exercise. Bind the served bytes AND reverse the exact inline
 # delta to the previously reviewed complete page. No fixture is repinned.
-TASK6_COLLECTION_LIVE_SHA = 'ef510e67b6d5fbc5aa1e0c5f8117912bd319d2ab15daf6719533db8a883b3dfd'
+TASK6_FILE = 'trainers/oge-task6-fractions.html'
+TASK6_COLLECTION_LIVE_SHA = WEB_HEADS[TASK6_FILE][0]
+TASK6_BEFORE_SEO = '6278b13a4a89fc3e84693ee8a52e5926d37ff1650d58788fc0af44be229819ec'
 
 
 def restore_task6_collection_page(raw):
     if digest(raw) != TASK6_COLLECTION_LIVE_SHA:
         raise ValueError('Unreviewed task 6 collection page')
+    raw = before_metadata(TASK6_FILE, raw)
+    if digest(raw) != TASK6_BEFORE_SEO:
+        raise ValueError('Unexpected pre-SEO task 6 page')
     script = r"""
 const fs = require('node:fs'), assert = require('node:assert/strict');
-const {restoreTask6Neutral,restoreTask6Lesson,restoreTask6AnswerFormat} = require(process.argv[1]);
-const html = fs.readFileSync(0, 'utf8');
+const {restoreTask6V2Shell,restoreTask6V2Engine,restoreTask6Neutral,restoreTask6Lesson,restoreTask6AnswerFormat} = require(process.argv[1]);
+const html = restoreTask6V2Shell(fs.readFileSync(0, 'utf8'));
 const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(blocks.length, 1);
 const block = blocks[0], start = block.index + '<script>'.length;
+const beforeV2 = html.slice(0,start) + restoreTask6V2Engine(block[1]) + html.slice(start+block[1].length);
+assert.equal(require('node:crypto').createHash('sha256').update(beforeV2).digest('hex'),
+  'ef510e67b6d5fbc5aa1e0c5f8117912bd319d2ab15daf6719533db8a883b3dfd');
 const beforeRetry = html.slice(0,start) + restoreTask6Neutral(block[1]) + html.slice(start+block[1].length);
 assert.equal(require('node:crypto').createHash('sha256').update(beforeRetry).digest('hex'),
   'ead3b8648bee28723247d1a68336086c739ac5a1dc999c033a2390c79aab96b8');
@@ -132,7 +140,8 @@ def percent_entry_receipt(record):
             page.get('sha256') == navigation.get('servedHtmlSha256') == live and
             record.get('sha256') == record.get('finalHtmlSha256') == live and
             navigation.get('originalHtmlSha256') == PERCENT_WITHOUT_NAV_SHA and
-            live == SEO_PAGES[file]['after'] and live != PERCENT_REVIEWED_SHA and
+            live == WEB_HEADS[file][0] and live != PERCENT_REVIEWED_SHA and
+            digest(before_metadata(file, raw)) == SEO_PAGES[file]['after'] and
             digest(prior) == LITRES[file]['afterSha256'] and
             digest(restore_litres_edits(file, prior)) == PERCENT_REVIEWED_SHA)
 
@@ -153,10 +162,12 @@ def without_trainer_entry(record, text):
         file = route[1:]
         raw = (ROOT / file).read_bytes()
         if record['id'] == '58':
-            html_sha = digest(raw)
+            html_sha = WEB_HEADS[file][0]
             historical = restore_book_school(file, raw)
         elif record['id'] == '59':
-            html_sha = SEO_PAGES[file]['after']
+            html_sha = WEB_HEADS[file][0]
+            if digest(before_metadata(file, raw)) != SEO_PAGES[file]['after']:
+                raise ValueError('Unknown pre-SEO quadrilateral page')
             prior = restore_seo_description(file, raw)
             if digest(prior) != LITRES[file]['afterSha256']:
                 raise ValueError('Unreviewed quadrilateral lesson')
@@ -342,11 +353,15 @@ FIGURE_PAGES = {
 }
 # Source-page receipts after the public study notes. FIGURE_PAGES retains
 # the complete reviewed predecessor (and the version without the return bar).
-FIGURE_LIVE = {
+FIGURE_BEFORE_SEO = {
     '08': 'd3651bf5d873ed17e8ec858edd9b9d07d6ec12b44317159205a75d721be3b4ac',
     '09': 'c79b5d4dd8b13467cabfcde5e70f0abec0d1579f9be5626fe92c9a83051476f9',
     '10': '033a433087779ac997b46de43a64a881706631de05fe4a248004a7bfe6bf9d5a',
     '12': 'adc9840db56184707a306baa9e7aa2c2d0b742b9f8ae8da3febe24f36bdb14fc',
+}
+FIGURE_LIVE = {
+    ident: WEB_HEADS[f'trainers/oge-1-5-trainers/practice-1-5-{page[0]}.html'][0]
+    for ident, page in FIGURE_PAGES.items()
 }
 FIGURE_ASSETS = {
     'practical-variant.css': 'ac7f159e385a17aea03717779fbe9ae1d69f06ed1073b6cf801c6ba3cf21b41e',
@@ -367,7 +382,9 @@ def matches_figure_overview(record, text, original):
         return False
     relative = folder[1:] + name
     raw = (ROOT / relative).read_bytes()
-    if digest(raw) != html_sha or digest(restore_book_school(relative, raw)) != reviewed_sha:
+    if (digest(raw) != html_sha or
+            digest(before_metadata(relative, raw)) != FIGURE_BEFORE_SEO[record['id']] or
+            digest(restore_book_school(relative, raw)) != reviewed_sha):
         return False
     navigation = record.get('publicWayfinding') or {}
     if navigation.get('originalHtmlSha256') != original_sha:
@@ -384,6 +401,75 @@ def matches_figure_overview(record, text, original):
     label = 'Показать рисунок целиком '
     return (original.count(anchor) == 1 and label not in original and
             text == record.get('initialVisibleText') == original.replace(anchor, label + anchor, 1))
+
+
+# Reviewed, non-mathematical return controls in the public learner view.
+# Bind the complete label to its one position on that exact page. Keep the
+# original screen, prompt, geometry, answer and independent calculation pins.
+TO_PROOF = 'Перейти к доказательству №24 '
+PENDING_NOTE = 'Ответ проверяется отдельно. Обоснование требует сверки с учителем. '
+RETURN_UI = {
+    '03': ('oge-1-5-trainers/percent-table-trainer', 'Следующая задача →', 'Повторить · Проценты'),
+    '54': ('oge-task11-graphs-trainer', 'Выбрать тему · мои результаты', 'Повторить · Задание №11 по шагам'),
+    '55': ('oge-task12-formulas-trainer', 'Следующее задание Об этом задании', 'Повторить · Величины и единицы'),
+    '57': ('oge-task14-progressions', 'Другая задача Об этом задании', 'Повторить · Задание №14 по шагам'),
+    '58': ('oge-task16-circle', 'Проверить', TO_PROOF+'Повторить · Задание №16 по шагам'),
+    '59': ('oge-task17-quadrilaterals', 'Проверить', TO_PROOF+'Повторить · Задание №17 по шагам'),
+    '60': ('oge-task18-grid', 'Проверить Другая задача →', 'Повторить · Единицы площади'),
+    '63': ('oge-task22-functions-graphs', 'Мои результаты · подтипы', PENDING_NOTE+'Повторить · Графики функций'),
+    '65': ('oge-task24-proofs', 'На ОГЭ нужно записать полное решение с обоснованием.', PENDING_NOTE+'Повторить · Задание №24 по шагам'),
+    '66': ('oge-task25-geometry', 'Записать ход решения', PENDING_NOTE+'Повторить · Подобие треугольников'),
+    '68': ('oge-task7-number-line', 'Следующая → Об этом задании', 'Повторить · Числа на прямой'),
+    '71': ('task19-trainer', 'Другое утверждение →', 'Повторить · Задание №19 по шагам'),
+}
+ROW_ASSETS = {
+    '/assets/oge-row-return.js': 'f552bd67c38aeb2d11944c0c23e45d522ca23d2c2bb847a5a730d875a8cbf6ad',
+    '/assets/mathexam-bridge.js': '4ece870110040f808487f85b7882919bbb838dea1b91d5da3ba08f7659953e5a',
+}
+
+
+def without_return_controls(record, text):
+    entry = RETURN_UI.get(record['id'])
+    if not entry or record['prefix']:
+        return text
+    resources = record.get('resources', {})
+    if '/assets/oge-row-return.js' not in resources:
+        return text
+    name, anchor, label = entry
+    path = '/trainers/' + name + '.html'
+    if record['width'] not in (320, 390, 1280) or record['route'] != path or record['finalPath'] != path:
+        return None
+    for url, expected in ROW_ASSETS.items():
+        receipt = resources.get(url, {})
+        if (receipt.get('status') != 200 or receipt.get('sha256') != expected or
+                digest((ROOT / url[1:]).read_bytes()) != expected):
+            return None
+    target = anchor + ' ' + label + ' '
+    if text.count(target) != 1 or text.count(label) != 1:
+        return None
+    return text.replace(target, anchor + ' ', 1)
+
+
+def return_controls_selftest():
+    resources = {url: {'status': 200, 'sha256': pin} for url, pin in ROW_ASSETS.items()}
+    for ident, (name, anchor, label) in RETURN_UI.items():
+        path = '/trainers/' + name + '.html'
+        record = dict(id=ident, prefix='', width=360, route=path, finalPath=path, resources=resources)
+        original = 'Вычислите 7 + 11. ' + anchor + ' Ещё одна задача'
+        text = original.replace(anchor, anchor + ' ' + label)
+        # The book recorder has exactly three approved capture widths.
+        assert without_return_controls(record, text) is None
+        for width in (320, 390, 1280):
+            record['width'] = width
+            assert without_return_controls(record, text) == original
+            assert without_return_controls(record, text.replace('7 + 11', '7 + 10')) != original
+            assert without_return_controls(record, text.replace(label, label + ' ' + label)) is None
+            assert without_return_controls(record, text.replace(anchor, 'другая кнопка')) is None
+            assert without_return_controls(dict(record, finalPath='/'), text) is None
+            assert without_return_controls(dict(record, prefix=VARIANT_PREFIXES['frozen']), text) == text
+            for url in ROW_ASSETS:
+                stale = {**resources, url: {'status': 200, 'sha256': '0' * 64}}
+                assert without_return_controls(dict(record, resources=stale), text) is None
 
 
 def exact_reviewed_context(record, oracle, fixtures):
@@ -425,6 +511,8 @@ def exact_reviewed_context(record, oracle, fixtures):
     if context is None:return False
     text, native_geometry = context
     text = without_trainer_entry(record, text)
+    text = without_return_controls(record, text)
+    if text is None:return False
     if record['prefix']:
         banner = BOOK_BANNERS.get(record['prefix'])
         if banner is None:return False
@@ -432,6 +520,7 @@ def exact_reviewed_context(record, oracle, fixtures):
         elif text.endswith(' '+banner):text = text[:-len(banner)-1]
         else:return False
     item={'prompt':oracle['prompt'], 'expected':oracle['expected']}
+    # The complete mathematical prompt is immutable, including its last character.
     if not record['prefix'] and record['id'] in FIGURE_PAGES and record['width'] in (320, 390):
         return (geom(native_geometry) == fixture['geometrySha256'] and item in fixture['oracles']
                 and matches_figure_overview(record, text, fixture['visibleText']))
@@ -523,7 +612,14 @@ def collection_context_selftest():
         labels = TRAINER_ENTRY_PREFIXES[ident, route]
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
-        assert accepted(record, visible)
+        assert accepted(record, visible), route
+        # A genuine pre-SEO receipt must not authenticate a live capture.
+        stale_head = copy.deepcopy(record)
+        stale_sha = digest(before_metadata(route[1:], (ROOT / route[1:]).read_bytes()))
+        assert stale_sha != page_sha
+        stale_head['resources'][route]['sha256'] = stale_sha
+        stale_head['publicWayfinding']['servedHtmlSha256'] = stale_sha
+        assert not accepted(stale_head, visible), route
         if ident in ('58', '59', '67'):
             # A valid old hash is not a receipt for today's served page.
             stale = copy.deepcopy(record)
@@ -870,6 +966,7 @@ def main():
     wayfinding_context_selftest(fixtures)
     collection_context_selftest()
     percent_entry_selftest(fixtures)
+    return_controls_selftest()
     records=[];inputs=[];coverage=[];unreviewed=[]
     for variant in args.variants:
         aggregate=path(args.reports_root)/variant/'results.json'

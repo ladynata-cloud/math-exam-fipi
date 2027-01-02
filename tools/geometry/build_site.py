@@ -4,12 +4,14 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]; D=ROOT/'geometry-course'; A=D/'assets'
 sys.path.insert(0,str(ROOT/'tools'))
 from public_navigator_preservation import SNIPPET, ROLLOUT
+from seo_metadata import publish_course
+documents = {}
 def publish(name,content):
  if name.startswith('atlas/'):
   content=content.replace('</title>','</title><link rel="canonical" href="https://mathexam.space/geometry-course/'+name+'">',1)
  if 'geometry-course/'+name in ROLLOUT['addedPages']:
   content=content.replace('</head>',SNIPPET.decode()+'</head>',1)
- (D/name).write_text(content)
+ documents[name]=content
 c=json.loads((D/'data/course.json').read_text());proofs=json.loads((D/'data/proofs.json').read_text());units=c['units'];E=html.escape
 research=json.loads((A/'investigations.js').read_text().split('const descriptions=',1)[1].split(';\n',1)[0])
 parser = argparse.ArgumentParser(description=__doc__)
@@ -283,7 +285,9 @@ for u in units:
         '<a class="show-class" href="'+u['id']+'.html?demo=1" target="_blank" rel="noopener">Показ классу</a></div>')
  page=page.replace('<body>','<body>'+strip,1).replace('</style>',(A/'mobile.css').read_text()+'</style>',1)
  publish(f"atlas/{u['id']}.html",page)
-if target: raise SystemExit(0)
+if target:
+ publish_course(D, documents)
+ raise SystemExit(0)
 art='''<svg viewBox="0 0 500 340" aria-hidden="true"><defs><pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#ffffff25"/></pattern></defs><rect width="500" height="340" fill="url(#dots)"/><path d="M85 270 L420 270 L240 55 Z" fill="#77bd9f25" stroke="#e8f1db" stroke-width="2.5"/><path d="M167.5 162.5L330 162.5" stroke="#f4bc70" stroke-width="2.5" stroke-dasharray="7 7"/><circle cx="240" cy="55" r="11" fill="#f3ba70"/><circle cx="85" cy="270" r="8" fill="#91cdbb"/><circle cx="420" cy="270" r="8" fill="#91cdbb"/><circle cx="167.5" cy="162.5" r="7" fill="#91cdbb"/><circle cx="330" cy="162.5" r="7" fill="#91cdbb"/><g fill="#fff9ea" font-family="system-ui" font-size="20"><text x="62" y="298">A</text><text x="426" y="298">B</text><text x="250" y="42">C</text><text x="139" y="158">M</text><text x="341" y="158">N</text></g><text x="245" y="322" text-anchor="middle" fill="#b8d5d1" font-size="14" font-family="system-ui">Как связаны MN и AB?</text></svg>'''
 body=(Path(__file__).parent/'templates/catalog.html').read_text().replace('{{drawing}}',art)
 for chapter,title in enumerate(c['chapters'],1):
@@ -307,6 +311,7 @@ catalog_html = shell('Геометрия, которую можно исслед
 catalog_html = catalog_html.split('<body>',1)[0]+'<body>'+catalog_html[catalog_html.index('<header class="topbar geometry-home">'):]
 catalog_html = catalog_html.replace('</style>',(A/'catalog.css').read_text()+'</style>',1)
 publish('index.html',CATALOG_HEAD + catalog_html.split('<style>', 1)[1])
+publish_course(D, documents)
 teacher_order=json.loads((D/'legacy7.html').read_text().split('var TRAINERS=',1)[1].split('];',1)[0]+']')
 teacher='<div class="lesson-head"><p class="eyebrow">Для занятий с группой</p><h1>Работы по геометрии, 7–9 классы</h1><p>Открой файлы учеников и сравни самостоятельные попытки, наблюдения и доказательства. Данные читаются здесь, в браузере; страница их никуда не отправляет.</p></div><section class="panel"><label>Файлы работ<input id="report-files" type="file" accept=".json,application/json" multiple></label><div class="row" style="margin-top:20px"><button id="local-report">Показать работу этого браузера</button><button id="clear-reports">Очистить просмотр</button></div><p id="report-error" role="alert"></p><details open><summary>Как читать результат</summary><p>«Разбор решён» означает работу с опорой. «Первая попытка» засчитывается только без открытой помощи в этом варианте. Письменное доказательство требует проверки учителем: текст не оценивается автоматически. Журнал предназначен для обучения, не для защищённого экзамена.</p><p>Для одного занятия выберите один узел. Начните с контрпримера, дайте время на собственный чертёж, обсудите назначение дополнительной линии и только затем откройте карточки. На следующем занятии предложите восстановить рассуждение без них.</p></details></section><div id="reports"></div>'
 (D/'teacher-atlas.html').write_text(shell('Работы учеников',teacher,data('CATALOG',catalog)+data('LEGACY_TRAINERS',teacher_order)+js('store.js')+js('teacher.js')+'<script>document.getElementById("export-progress").hidden=true;</script>',direct_home=True))

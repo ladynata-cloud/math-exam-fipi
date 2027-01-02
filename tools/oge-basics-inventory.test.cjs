@@ -40,7 +40,8 @@ function priorPage(file, source) {
   // Both receipts apply to the FULL live page. Stripping navigation first
   // would make the subsequent byte offsets and SHA-256 incorrect.
   assert.equal(source.split(snippet).length, 2, file + ': single live navigator');
-  assert.equal(restorePublicNavigator(file, source).toString('utf8'), source.replace(snippet, ''), file);
+  const reviewedHead = require('./seo-preservation.cjs').beforeMetadata(file, source).toString('utf8');
+  assert.equal(restorePublicNavigator(file, source).toString('utf8'), reviewedHead.replace(snippet, ''), file);
   const prior = restoreLitresEdits(file, reviewed);
   assert.equal(sha256(prior), rule.beforeSha256, file + ': exact pre-Litres page');
   assert.equal(prior.split(snippet).length, 2, file + ': single historical navigator');

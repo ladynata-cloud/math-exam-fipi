@@ -131,12 +131,24 @@ def verified_navigation(record):
         label = '← Все темы ОГЭ Главная'
     elif nav.get('kind') == 'oge-shell-v1' and record.get('width') == 1280:
         for file, expected in (
-            ('assets/shell.js', '0f6edc5314507cab5edcfb6b034383f6a179ba7b3652bab23dbff2471f4afefa'),
+            ('assets/shell.js', '14096b6024298a681a26f7427a75cabcf7c2509ffeeefd476006f17d5dbe67f0'),
             ('assets/trainer-frame.js', '3d502eb227a8fa727253407005123a9292ff7f9b71fbf9a361918c45f4443594'),
         ):
             resource = record.get('resources', {}).get('/' + file, {})
             if resource.get('status') != 200 or resource.get('sha256') != expected or sha((ROOT / file).read_bytes()) != expected:
                 return False
+        # Only the dialog capability check and explicit allowlist changed.
+        # Reconstruct the reviewed desktop header and retain its original pin.
+        shell = (ROOT / 'assets/shell.js').read_bytes()
+        original = b'  const paths=["/trainers/oge-task6-fractions.html","/trainers/oge-task15-triangles.html","/trainers/oge-task24-proofs.html"'
+        guard = b'!window.HTMLDialogElement?.prototype?.showModal || '
+        if shell.count(original) != 1 or shell.count(guard) != 1:
+            return False
+        start = shell.index(original) + len(original)
+        end = shell.index(b'];', start)
+        prior = (shell[:start] + shell[end:]).replace(guard, b'', 1)
+        if sha(prior) != '0f6edc5314507cab5edcfb6b034383f6a179ba7b3652bab23dbff2471f4afefa':
+            return False
         title = re.sub(r'\s*[|·—]\s*MathExam(\.space)?\s*$', '', record.get('title', ''), flags=re.I)
         title = re.sub(r'^MathExam\s*[|·—]\s*', '', title, flags=re.I).strip()
         if not title:

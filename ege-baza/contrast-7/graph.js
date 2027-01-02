@@ -119,11 +119,11 @@
     if(t) {
       const delta=Math.min(1.15,1.45/Math.hypot(1,t.k),(2.8-Math.abs(t.y))/(Math.abs(t.k)||1));
       aid='<path stroke="#99551a" stroke-width="2" stroke-dasharray="3 3" d="M'+xy(t.x,t.y)+' V77"/>'+
-        '<path stroke="#b44118" stroke-width="2.5" marker-end="url(#arrow)" d="M'+xy(t.x-delta,t.y-t.k*delta)+' L'+xy(t.x+delta,t.y+t.k*delta)+'"/>';
+        '<path stroke="#b44118" stroke-width="2.5" d="M'+xy(t.x-delta,t.y-t.k*delta)+' L'+xy(t.x+delta,t.y+t.k*delta)+'"/>';
     }
     return '<svg viewBox="0 0 360 154" role="group" aria-label="График y = f(x). Ось x направлена вправо, ось y вверх.">'+
       '<defs><pattern id="grid" x="16" y="77" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#dbe6e1" stroke-width="1.5"/></pattern>'+
-      '<marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="#b44118"/></marker></defs>'+
+      '</defs>'+
       '<rect width="360" height="154" fill="url(#grid)"/><path d="M6 77H355l-6 -3m6 3l-6 3M16 149V5l-3 6m3-6l3 6" fill="none" stroke="#526d67" stroke-width="1.4"/>'+
       '<g fill="#314d49" font-size="12"><text x="345" y="95">x</text><text x="3" y="13">y</text><text x="3" y="91">0</text></g>'+
       '<path d="'+d+'" stroke="#12685c" stroke-width="2.7" fill="none"/>'+aid+

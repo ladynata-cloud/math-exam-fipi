@@ -16,7 +16,7 @@ function lesson(t,name,storage = {}) {
   t.after(() => w.close());
   const d = w.document, get = id => d.getElementById(id);
   for (const [k,v] of Object.entries(storage)) w.localStorage.setItem(k,v);
-  const scripts = [...d.querySelectorAll('script')].filter(s => !s.src || new URL(s.src).pathname.endsWith('/number-input.js'));
+  const scripts = [...d.querySelectorAll('script:not([type="application/ld+json"])')].filter(s => !s.src || new URL(s.src).pathname.endsWith('/number-input.js'));
   assert.ok(new URL(scripts[0].src).pathname.endsWith('/number-input.js'));
   for (const script of scripts) w.eval(script.src ? numberInput : script.textContent);
   function set(id,answer) {

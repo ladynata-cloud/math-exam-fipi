@@ -440,7 +440,7 @@
    (visible?'<div id="clue" tabindex="-1" class="hint">'+escape(t.hint)+(s.level>1?'<br><br>'+escape(t.deeper):'')+'</div>':'')+'</section>'+
    (course===18&&(s.steps||proof||visible&&s.level===2)?'<section id="experiment"></section>':'')+
    progress+'<section>'+answerBox(false,t.ask,s.final)+
-   (s.matched?'<div id="confirmed" class="good" tabindex="-1"><b>Ответ верен · '+label(s).toLowerCase()+'.</b> Проверь письменное обоснование по пунктам ниже.</div>':'')+
+   (s.matched?'<div id="confirmed" class="good" tabindex="-1"><b>Ответ верен · '+label(s).toLowerCase()+'.</b> Обоснование требует сверки. Проверь письменное обоснование по пунктам ниже.</div>':'')+
    '<small>Проверяется только ответ. '+(course===18?'Для объединения используй ∪ или слово «или».':'Построение и доказательство запиши на бумаге.')+'</small></section>'+
    (proof?'<section><h3 id="sample" tabindex="-1">'+escape(t.method)+'</h3><ol>'+t.proof.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ol><p><b>Ответ для проверки поля</b> · '+escape(t.answer)+'</p>'+
      '<details id="other"><summary>Сравнить способы и проверить идею</summary><p>'+escape(t.other)+'</p></details></section>'+

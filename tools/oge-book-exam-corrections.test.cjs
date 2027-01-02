@@ -33,7 +33,10 @@ function currentPage(file){
  let publicHtml=restorePublicNavigator(file,raw).toString('utf8');
  if(prior!==live){
   assert.equal(live.split(snippet).length,2,file+': single live navigator');
-  assert.equal(publicHtml,live.replace(snippet,''),file+': validated live navigator');
+  // restorePublicNavigator verifies the exact pair on the pre-SEO bytes.
+  const bound=require('./seo-preservation.cjs').beforeMetadata(file,raw);
+  assert.equal(sha(bound),rollout.addedPages[file].afterSha256,file+': navigator source receipt');
+  assert.equal(publicHtml,bound.toString('utf8').replace(snippet,''),file+': validated live navigator');
   assert.equal(prior.split(snippet).length,2,file+': single historical navigator');
   publicHtml=prior.replace(snippet,'');
  }

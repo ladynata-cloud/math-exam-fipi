@@ -9,14 +9,22 @@ on:
       - 'scripts/bridge-registry.json'
       - 'scripts/apply-bridge-registry.mjs'
       - 'tools/exam-return.*'
+      - 'tools/wave3-*'
+      - 'tools/verify-wave3-guards.py'
+      - 'docs/review-v3.html'
+      - 'assets/oge-row-return.js'
+      - 'assets/oge-task6-support.js'
       - 'assets/mathexam-bridge.js'
+      - 'assets/oge-study-return.js'
+      - 'assets/oge-practical-week.js'
+      - 'tools/oge-study-return.browser.py'
       - '.github/workflows/rebuild-v1-check.yml'
 permissions:
   contents: read
   actions: read
 jobs:
   inventory:
-    if: github.event_name == 'push' || github.head_ref == 'rebuild/v1'
+    if: github.event_name == 'push' || (github.head_ref == 'rebuild/v1' || github.head_ref == 'rebuild/v2' || github.head_ref == 'rebuild/v3')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -51,7 +59,7 @@ jobs:
           git diff --exit-code
 
   browser:
-    if: github.event_name == 'pull_request' && github.head_ref == 'rebuild/v1'
+    if: github.event_name == 'pull_request' && (github.head_ref == 'rebuild/v1' || github.head_ref == 'rebuild/v2' || github.head_ref == 'rebuild/v3')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -66,5 +74,30 @@ jobs:
         run: |
           python3 -m pip install --disable-pip-version-check playwright==1.62.0
           python3 -m playwright install --with-deps chromium
-      - name: Test direct entry, drafts, assistance, proof, teacher canvas and six downloads
+      - name: Test direct entry, drafts, assistance, proof, teacher canvas and 23 downloads
         run: python3 tools/exam-return.browser.py
+
+      - name: Check seven practical worksheets and eighteen OGE starting pages
+        if: github.head_ref == 'rebuild/v2' || github.head_ref == 'rebuild/v3'
+        run: python3 tools/oge-study-return.browser.py
+
+  guards:
+    if: github.event_name == 'pull_request' && github.head_ref == 'rebuild/v3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install local print and browser checks
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.62.0 PyMuPDF==1.26.6 reportlab==4.4.9 qrcode==8.3.1 zxing-cpp==3.2.3 Pillow
+          python3 -m playwright install --with-deps chromium
+      - name: Check A4, QR decoding, drawings, offline assistance and proof
+        run: |
+          node scripts/build-trainer-downloads.mjs --check-inline
+          python3 tools/verify-wave3-guards.py
+          python3 tools/wave3-guards.browser.py
+          python3 tools/ege-books-1028/roundtrip.py
+          python3 tools/oge-row.browser.py
+          python3 tools/base-and-books-v2.browser.py

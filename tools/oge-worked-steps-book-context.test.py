@@ -205,6 +205,9 @@ class PracticalFigureContext(unittest.TestCase):
         route = folder + f'practice-1-5-{slug}.html'
         raw = (ROOT / route[1:]).read_bytes()
         self.assertEqual(math.digest(raw), page_sha)
+        prior = math.before_metadata(route[1:], raw)
+        self.assertNotEqual(prior, raw)
+        self.assertEqual(math.digest(prior), math.FIGURE_BEFORE_SEO[ident])
         self.assertEqual(math.digest(math.restore_book_school(route[1:], raw)), reviewed_sha)
         fixture = FIXTURES[ident].get('sourceVariant', FIXTURES[ident])
         original = fixture['visibleText']

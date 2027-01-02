@@ -126,7 +126,7 @@ assert.equal(descriptions.sourceCommit, '83900fb2a19f97d1666976603b907612cf3a2be
 assert.equal(descriptions.task, 'SEO_DESCRIPTIONS_20270101');
 assert.deepEqual(Object.keys(descriptions.files).sort(), legacy.map(item => 'geometry-course/' + item.href).sort());
 for (const [file, edit] of Object.entries(descriptions.files)) {
-  const html = fs.readFileSync(path.join(root, file), 'utf8');
+  const html = require('../seo-preservation.cjs').beforeMetadata(file,fs.readFileSync(path.join(root, file))).toString();
   const restored = html.replace(/<\/title>\n<meta name="description" content="[^"<>\n]+">\n(?=<link rel="canonical")/, '</title>\n');
   assert.notEqual(restored, html, 'missing description: ' + file);
   assert.equal(hash(restored), edit.beforeSHA256, 'restore exact pre-description file: ' + file);
@@ -192,7 +192,7 @@ function verify(group, read = file => fs.readFileSync(path.join(root, file)), ex
   for (const file of Object.keys(additions)) assert(files.includes(file), 'required reviewed addition: ' + file);
   const digest = crypto.createHash('sha256');
   for (const file of files) {
-    const bytes = read(file);
+    const bytes = require('../seo-preservation.cjs').beforeMetadata(file,read(file));
     let reviewed = file === viewportStyle ? restoreViewportSelector(bytes) : bytes;
     if (file === voiceRoot + 'index.html') {
       const include = '<script defer src="/learning/site-return.js"></script>\n</head>';

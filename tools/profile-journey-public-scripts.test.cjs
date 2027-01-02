@@ -117,7 +117,11 @@ function downloadFixture(t){
 test('START board source accepts only its exact reviewed public download controls',t=>{
  const f=downloadFixture(t),{snippet}=require('./public-navigator-preservation.cjs');
  const restored=f.forBoard(f.root,'');
- assert.equal(restored,f.source.replace(snippet,'').replace(f.includes,'').replace(f.panel,''),
+ const bound=require('./seo-preservation.cjs').beforeMetadata(f.name,f.source).toString('utf8');
+ assert.equal(require('node:crypto').createHash('sha256').update(bound).digest('hex'),
+  require('./public-navigator-preservation.cjs').rollout.addedPages[f.name].afterSha256,
+  'exact complete pre-SEO page, including public controls');
+ assert.equal(restored,bound.replace(snippet,'').replace(f.includes,'').replace(f.panel,''),
   'all teaching markup, inline scripts, styles and learning includes are retained byte for byte');
  assert.doesNotMatch(restored,/data-trainer-download|\/assets\/download-adaptation\.|\/assets\/assistant\/navigator-/);
  assert.ok(restored.includes('id="main"'),'the learner surface remains present');

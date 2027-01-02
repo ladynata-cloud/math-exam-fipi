@@ -175,7 +175,17 @@ async function generatedJourney(page,width,seen){
  return coverage;
 }
 async function completeKnownLinearStep(panel){
- const step=panel.locator('.step.active');await step.getByRole('textbox',{name:'Число перед x после сложения',exact:true}).fill('2');await step.getByRole('textbox',{name:'Число справа после сложения',exact:true}).fill('20');await step.getByRole('button',{name:'Проверить',exact:true}).click();
+ const step=panel.locator('.step.active');
+ // The lesson moves focus after rendering the step. As in examBankJourney,
+ // wait for keyboard readiness before typing into either of the two boxes.
+ const left=step.getByRole('textbox',{name:'Число перед x после сложения',exact:true});
+ const right=step.getByRole('textbox',{name:'Число справа после сложения',exact:true});
+ await step.locator('input:focus').waitFor();
+ assert(await left.evaluate(input=>input===document.activeElement));
+ await left.fill('2');
+ await right.fill('20');
+ assert.deepEqual([await left.inputValue(),await right.inputValue()],['2','20']);
+ await step.getByRole('button',{name:'Проверить',exact:true}).click();
 }
 async function completedStepJourney(page,url,width){
  for(const useBeforeFinish of[true,false]){
@@ -192,6 +202,7 @@ async function completedStepJourney(page,url,width){
    await learner.goto(url);await chooseBankFilter(learner,'Дополнительная практика');const card=learner.locator('#mara-list > .task-card:not([hidden])');await card.getByRole('button',{name:'Хочешь подсказку?',exact:true}).click();const panel=card.locator('.minimal-hint-panel');
    await completeKnownLinearStep(panel);const accepted=panel.locator('.step.done').first(),lab=accepted.locator('.transfer-lab').first();
    await accepted.waitFor();
+   await panel.locator('.step.active input:focus').waitFor();
    const values=await accepted.locator('input').evaluateAll(inputs=>inputs.map(input=>({value:input.value,disabled:input.disabled})));assert(values.length&&values.every(i=>i.disabled));
    assert((await readTerms(lab)).every(t=>!t.disabled),'accepted steps retain live cards');assert.equal(await lab.getByRole('button',{name:'Перейти к сложению',exact:true}).isVisible(),false,'completed collection no longer prompts entry into locked fields');
    const before=await credit(learner);assert.equal((await bankRecord(learner,0)).record.hinted,false);
