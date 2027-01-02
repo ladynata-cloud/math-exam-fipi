@@ -117,7 +117,7 @@ test('functions: topic links select existing practice and retain storage and unk
       assert.ok(p.$('#view-drill').classList.contains('on'));
       assert.equal(p.$('#modeChips [aria-pressed=true]').textContent, label);
       assert.ok(p.$('#dTag').textContent.startsWith(number));
-      assert.match(p.w.document.title, /№11 и №12/);
+      assert.equal(p.w.document.title, 'Задания 11–12 ЕГЭ профиль 2027 по математике: графики функций и экстремумы — тренажёр | MathExam');
       assert.match(p.$('.eyebrow').textContent, /№11 и №12/);
       assert.match(p.w.document.querySelector('#view-idea').textContent, /№11 курса — читаем график/);
       assert.match(p.w.document.querySelector('#view-idea').textContent, /№12 курса — экстремумы/);
