@@ -183,6 +183,18 @@
     // A disclosure may have opened immediately before this click, before its
     // asynchronous toggle event. Inspect it now to keep assistance sticky.
     if (document.querySelector('#textbookHost details[open]')) state.current.helpUsed = true;
+    if(!boardMode&&window.MathExamBridge?.enabled()){
+      const id='oge19:statement:'+card.id;
+      if(value!==card.truth&&!state.current.helpUsed){
+        window.MathExamBridge.mark(id,'neutral');
+        const note=el('answerPanel');
+        note.hidden=false;
+        el('resultTitle').textContent='Пока неверно. Проверь утверждение ещё раз.';
+        el('answerExplanation').replaceChildren();
+        return;
+      }
+      window.MathExamBridge.mark(id,value===card.truth?'correct':'explanation',{assisted:state.current.helpUsed});
+    }
     const record = boardMode ? { attempts: 0, correct: 0, needsReview: false }
       : state.records[card.id] || { attempts: 0, correct: 0, needsReview: false };
     record.attempts++;

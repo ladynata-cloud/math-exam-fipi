@@ -477,11 +477,13 @@ function renderHtml(entry) {
     : exported;
   if (!registry.offline.includes(entry.slug)) return result;
   if (entry.slug === 'oge-task6-fractions') {
-    // The two links in the completion template live in JS, outside the HTML resolver.
-    for (const lesson of ['fraction-mixed','decimal-mixed']) {
-      const target = 'drobi-oge-trainer.html#practice=' + lesson + '"';
-      result = result.split('href="./' + target).join('href="https://mathexam.space/trainers/' + target);
-      if (result.split('https://mathexam.space/trainers/' + target).length !== 3) throw Error('Broken practice route ' + lesson);
+    const mixed = '/trainers/drobi-oge-trainer.html#practice=';
+    result = result.split('href="' + mixed).join('href="https://mathexam.space' + mixed);
+    // The completion template is JavaScript, outside the normal link resolver.
+    for (const lesson of ['fraction-common-denominator','decimal-add-subtract']) {
+      const target = '/trainers/oge-basics/' + lesson + '.html"';
+      result = result.split('href="' + target).join('href="https://mathexam.space' + target);
+      if (result.split('https://mathexam.space' + target).length < 3) throw Error('Broken practice route ' + lesson);
     }
     const support = fs.readFileSync(path.join(root, 'assets/oge-task6-support.js'), 'utf8');
     if (support.includes('</script') || result.includes('data-oge6-support')) throw Error('Unsafe OGE 6 support');

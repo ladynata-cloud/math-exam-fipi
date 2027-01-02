@@ -24,7 +24,7 @@
   // attempt. Evidence for the answer is independent of the proof review.
   const ledgerKey = 'mathexam.ledger.v1';
   const host = document.currentScript?.dataset.engine || location.pathname.replace(/\/index\.html$/, '/');
-  const paused = () => !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
+  const paused = () => location.protocol==='file:' || !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
     !!window.MathExamLearning?.managed || !!window.OgeCourseSharedMode ||
     !!window.MathExamBookEdition || !!window.EgeClassroom?.active;
   function ledger() {
@@ -87,6 +87,7 @@
 
   // The fraction trainer owns its generated condition, current step and
   // guidance. Keep a separate tab-only fallback for a detour to a prerequisite.
+  if (paused()) return;
   if (host==='/trainers/oge-task6-fractions.html' && !(typeof task6Lesson!=='undefined' && task6Lesson)) {
     const problem=()=>typeof order!=='undefined' && typeof pos!=='undefined' && Number.isInteger(order[pos]) ? order[pos] : null;
     const bookmark = 'oge:6:row';
@@ -166,7 +167,7 @@
         if(!input || !input.hasAttribute('aria-invalid')) return;
         const v=parseInput(input.value);
         if(!v.ok)return;
-        mark('oge6:'+n,assisted?'help':'neutral',{assisted});
+        mark('oge6:'+n,assisted?'explanation':'neutral',{assisted});
       }
     };
     document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});
@@ -224,11 +225,25 @@
     connectProof();
     const main=document.body;
     new MutationObserver(connectProof).observe(main,{subtree:true,childList:true});
+    let before;
+    document.addEventListener('click',e=>{
+      if(paused()||!e.target.closest('#check'))return;
+      const tr=bank?.debug().tr;
+      if(tr)before={tr,hinted:tr.hinted,count:tr.feedbackCount||0};
+    },true);
     document.addEventListener('click',e=>{
       if(paused()||!task())return;
       const input=document.getElementById('ans');
       const tr=bank?.debug().tr;
       if(!tr)return;
+      // Native #15 attributes its unsolicited diagnostic to a hint. The
+      // independent row adapter suppresses it before paint.
+      if(e.target.closest('#check')&&before?.tr===tr && !before.hinted &&
+         tr.feedbackCount>before.count && document.querySelector('[data-mx-row]') &&
+         $('fb')?.classList.contains('diag')){
+        tr.hinted=false;
+        tr.feedbackCount=before.count;
+      }
       const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
       if(tr.shown)mark(id,'step');
       else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
@@ -237,7 +252,7 @@
       const feedback=document.getElementById('fb')?.classList;
       if(e.target.closest('#check') && feedback?.contains('show')) {
         if (input?.disabled) mark(id,'correct');
-        else if (feedback.contains('diag')) mark(id,'help');
+        else if (feedback.contains('diag')) mark(id,tr.hinted?'help':'neutral');
         else if (feedback.contains('bad')) mark(id,'neutral');
       }
     });
@@ -277,7 +292,7 @@
       if(n==null || ST.mode==='exam')return;
       const id='oge24:'+n;
       queueMicrotask(()=>{
-        if(ST.solvedNow && ST.queue?.[ST.qi]===n)
+        if(ST.solvedNow && !ST.gaveUp && ST.queue?.[ST.qi]===n)
           mark(id,'correct',{proof:true,assisted:typeof selfSolved==='function' && !selfSolved(ST)});
       });
       if(['surrender()','useHint()','hintPlace()'].includes(control?.getAttribute('onclick')))mark(id,'help');
@@ -311,6 +326,23 @@
     });
   }
   const scope = document.querySelector('main.mx-start[data-exam-start]')?.dataset.examStart;
+  // Extra practice stays inside a requested hint. No new control in an
+  // independent problem, offline file, teacher view or framed lesson.
+  if (!paused() && /^https?:$/.test(location.protocol) &&
+      (host.startsWith('/trainers/oge-1-5-trainers/') || /^[/]oge[/](?:[1-5]|[7-9]|1[0-4]|2[0-3]|25)-/.test(scope))) {
+    const study=document.createElement('script');
+    study.src='/assets/oge-study-return.js';
+    document.head.append(study);
+  }
+  const number=host==='/trainers/task19-trainer.html'?19:host==='/trainers/oge13-inequalities-series.html'?13:
+    Number(host.match(/^\/trainers\/oge-task(\d+)-/)?.[1]);
+  if (!paused() && (host==='/trainers/oge-written-practice.html' || (number>=7 && number<=25) ||
+    (host.startsWith('/trainers/oge-1-5-trainers/') && !document.querySelector('.pv-question')))) {
+    const adapter=document.createElement('script');
+    adapter.src='/assets/oge-row-return.js';
+    adapter.dataset.number=String(number||0);
+    document.head.append(adapter);
+  }
   if (!scope) {
     // The drawing lesson owns its mathematical state and the full draft.
     if (location.pathname === '/ege-profil/angle-to-proof.html') {

@@ -192,6 +192,29 @@
     try {localStorage.setItem(shownKey,JSON.stringify([...shown]));} catch {}
   }
   let current=null;
+  // Resume a personal archive entry before nextTask marks a different
+  // question as seen. Never accept formulas, coordinates or scores from storage.
+  if(window.MathExamFirstDraw && !window.MATHEXAM_BRIDGE_OFF && typeof nextTask==='function'){
+    window.MathExam23Archive=()=>current?.mode==='train'&&current.task.fromArch?current.task.id:null;
+    const choose=nextTask;
+    const page=location.pathname;
+    let first=true;
+    nextTask=function(filter){
+      if(first && !window.MATHEXAM_BRIDGE_OFF){
+        first=false;
+        try{
+          const kind=performance.getEntriesByType('navigation')[0]?.type;
+          const rows=JSON.parse(sessionStorage.getItem('mathexam.return.v1')||'[]');
+          const row=rows.find(r=>r?.path===page && r.id==='oge:row:'+page)?.draft;
+          if(['reload','back_forward'].includes(kind) && row?.route===location.search+location.hash){
+            const it=archivePool(filter).find(a=>a.id===row.native?.entry);
+            if(it)return {sub:it.sub,p:it.p,id:it.id,fromArch:true,justExhausted:false};
+          }
+        }catch{}
+      }
+      return choose(filter);
+    };
+  }
   const nativeBuild=buildTask,nativeGuide=buildGuided;
   function run(mount,task,mode) {
     const condition=task.sub+':'+SUBS[task.sub].text(task.p);
