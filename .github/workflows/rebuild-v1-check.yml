@@ -3,7 +3,14 @@ on:
   push:
     branches: ['rebuild/v1']
   pull_request:
-    paths: ['scripts/rebuild-inventory.mjs', 'scripts/verify-routes.mjs', 'scripts/apply-bridge-registry.mjs', 'assets/mathexam-bridge.js']
+    paths:
+      - 'scripts/rebuild-inventory.mjs'
+      - 'scripts/verify-exam-routes.mjs'
+      - 'scripts/bridge-registry.json'
+      - 'scripts/apply-bridge-registry.mjs'
+      - 'tools/exam-return.*'
+      - 'assets/mathexam-bridge.js'
+      - '.github/workflows/rebuild-v1-check.yml'
 permissions:
   contents: read
   actions: read
@@ -35,5 +42,22 @@ jobs:
       - name: Read-only registry and route checks
         run: |
           if test -f scripts/apply-bridge-registry.mjs; then node scripts/apply-bridge-registry.mjs --dry-run; fi
-          if test -f scripts/verify-routes.mjs; then node scripts/verify-routes.mjs; fi
+          node scripts/apply-bridge-registry.mjs --check
+          node scripts/verify-exam-routes.mjs
+          node tools/exam-return.test.cjs
           git diff --exit-code
+
+  browser:
+    if: github.event_name == 'pull_request' && github.head_ref == 'rebuild/v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Install Chromium for the route and offline tests
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+      - name: Test direct entry, drafts, assistance, proof, teacher canvas and six downloads
+        run: python3 tools/exam-return.browser.py

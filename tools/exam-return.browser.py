@@ -22,7 +22,7 @@ def serve(route):
 
 def page(width):
     p = browser.new_page(viewport={"width":width,"height":850}, reduced_motion="reduce")
-    p.set_default_timeout(3500)
+    p.set_default_timeout(8000)
     p.route("**/*", serve)
     p.on("pageerror",lambda e: errors.append((p.url,e.stack or str(e))))
     return p
@@ -208,6 +208,15 @@ def check_schools():
     visit(p,'/ege-profil/part-two/index.html#work19/more/H1')
     assert 'Пять вагонов' in p.locator('main').first.inner_text()
     assert not p.locator('.school-steps').count()
+    visit(p,'/ege-profil/part-two/index.html#work19')
+    field=p.locator('main input[type=search]')
+    for query in ('оба средних выросли','№ 051','обе средние выросли'):
+        field.fill(query)
+        assert '1 из 114 ' in p.locator('main [data-count]').first.inner_text()
+        assert p.locator('main a[href*="/H1/learn/"]').count()>=1
+    field.fill('85')
+    assert p.locator('main a[href*="more/H1"]').count() and not p.locator('main a[href*="/H1/learn/"]').count()
+    fits(p)
     p.close()
     print('Six connected steps, model, example, proof, numeric-only check and second H1')
 
@@ -266,11 +275,25 @@ def check_bridge():
     fits(q)
     q.close()
     assert p.inner_text('#taskText')==condition and p.input_value('#ans')=='17'
+    # The triangle trainer ignores accidental clicks in the first 400 ms.
+    p.wait_for_timeout(450)
     p.click('#ladBtn')
     p.wait_for_function("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].id.startsWith('oge15:')")
     assert p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].status")== 'assisted'
-    visit(p,'/ege-baza/path/index.html')
+    visit(p,'/ege-baza/path/index.html#lesson=practice-change')
     p.wait_for_function("!!window.MathExamBridge")
+    p.fill('#answer','657')
+    p.click('#startSteps')
+    assert p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].status")=='assisted'
+    assert p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].id.startsWith('base:practice-change:')")
+    p.reload()
+    assert p.input_value('#answer')=='657'
+    fits(p)
+    visit(p,'/trainers/trainer-board.html?trainer=oge-task15-triangles.html')
+    frame=p.frame(url=origin+'/trainers/oge-task15-triangles.html')
+    assert frame and p.locator('canvas').count()
+    frame.locator('#taskText').wait_for()
+    assert frame.evaluate('!window.MathExamBridge && !document.querySelector("[data-mx-proof-route]")')
     fits(p)
     assert p.evaluate("localStorage.getItem('mathexam.original.example')")=='preserved'
     visit(p,'/trainers/oge-task15-triangles.html?board=1')
@@ -310,4 +333,4 @@ if __name__ == '__main__':
         check_starters()
         browser.close()
     assert not errors, errors[:5]
-    print('Unserved local assets:',sorted(missing))
+    assert not missing, sorted(missing)

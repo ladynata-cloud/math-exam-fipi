@@ -46,6 +46,7 @@ assert.match(ex.error(70,{m:8}),/балл возможен/);
 assert.match(ex.error(70,{m:10}),/строке таблицы/);
 assert.match(ex.error(70),/размеры школ/);
 assert.match(ex.error(76,{m:11}),/1422/);
+assert(!ex.error(76,{m:10}).includes('74'));
 for(let m=2;m<=15;m++)assert(!ex.error(70,{m}).includes('74'));
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const mean=v=>v.reduce((s,x)=>s+x,0)/v.length;

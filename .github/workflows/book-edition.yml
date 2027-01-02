@@ -2,6 +2,8 @@ name: Fixed book editions — integrity and isolation
 on:
   pull_request:
     paths:
+      - 'scripts/bridge-registry.json'
+      - 'assets/mathexam-bridge.js'
       - 'book/**'
       - 'b/**'
       - 'scripts/build-oge-book-edition.py'

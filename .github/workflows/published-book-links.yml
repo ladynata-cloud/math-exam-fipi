@@ -2,6 +2,8 @@ name: Published OGE book — actual link inventory
 on:
   pull_request:
     paths:
+      - 'scripts/bridge-registry.json'
+      - 'assets/mathexam-bridge.js'
       - 'books/oge-links.html'
       - 'docs/reports/oge-published-20261118-links.json'
       - 'tools/verify_published_book_links.py'
