@@ -1072,11 +1072,12 @@
       if(window.MathExamBridge?.enabled()&&!s.hints&&!s.shown){
         trace('neutral');
         feed.textContent='Пока неверно. Свою запись можно исправить.';
-        if(free && result.message){
+        const question=free ? result.message : step===0 && same(s.input,r[2]) ? r[3] : '';
+        if(question){
           const ask=button('Наводящий вопрос',()=>{
             if(s.correct)return;
             s.hints=true;trace('hint');save();
-            feed.textContent=result.message;
+            feed.textContent=question;
           });
           ask.id='work-question';
           feed.append(document.createElement('br'),ask);

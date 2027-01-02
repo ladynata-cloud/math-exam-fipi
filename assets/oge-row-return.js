@@ -64,10 +64,12 @@
     writing.after(node('small','Черновик остаётся в этой вкладке при обновлении страницы. Обоснование требует сверки с учителем.'));
     return;
   }
+  const neutral='Пока неверно. Попробуй исправить ответ.';
+  if(path.endsWith('/practice-1-5-tires.html')){tires();return;}
+  const percent=path.endsWith('/percent-table-trainer.html'), reading=path.endsWith('/practice-1-5-plan-reading.html');
   const compact={
     'percent-table-trainer':['#practice-input','#practice-feedback','Проценты',base+'percentages/'],
-    'practice-1-5-tires':['.substep-input','.substep-feedback','Округление',base+'rounding.html'],
-    'practice-1-5-plan-reading':['.options','#feedback','Единицы площади',base+'units-area.html']
+    'practice-1-5-plan-reading':['#answer-area','#feedback','Единицы площади',base+'units-area.html']
   }[path.split('/').pop().split('.')[0]];
   // Diagnostics and final checks keep their own timed navigation.
   if(!n&&!compact)return;
@@ -81,14 +83,14 @@
     22:['#app .mode-host .statement','.st-expr','.fb'],23:['.train-host .card','.q-text','.fb'],
     24:['#view','.givens','#succ'],25:['#trFb','.cond','#trFb']
   };
-  const [selector,promptSelector,feedbackSelector]=map[n]||[compact[0],'',compact[1]];
-  const hintSelector='.minimal-hint button:not(.oca-button),button.minimal-hint,#m4-hint,#hintToggle,#courseHintToggle,#m-solve,#ladBtn,[id^="w"][id$="-steps"],.mrow .bs,#practice-hint';
+  const [selector,promptSelector,feedbackSelector]=map[n]||[compact[0],percent?'#practice-question':'#question',compact[1]];
+  const hintSelector=percent?'#hint-btn':reading?'#hint':'.minimal-hint button:not(.oca-button),button.minimal-hint,#m4-hint,#hintToggle,#courseHintToggle,#m-solve,#ladBtn,[id^="w"][id$="-steps"],.mrow .bs,#practice-hint';
   function rootOf(){
     const el=n===25?find(selector):first(selector);
     if(!el)return null;
     if(n===22)return el.closest('.mode-host');
     if(n===25)return el.closest('.task')||el.parentElement;
-    if(!n)return el.closest('.substep,.task-answer,.card,section')||el.parentElement;
+    if(!n)return el.closest('.task-card')||el.parentElement;
     return el;
   }
   const exclude='[data-mx-row],.oca-work,.ocp-writing,.ocr-sheet,.oca-reference,.ocg-controls,nav,.filters,.practice-settings';
@@ -104,7 +106,9 @@
   }
   const val=el=>['radio','checkbox'].includes(el.type)?el.checked:el.value.slice(0,1024);
   const kind=el=>[el.tagName,el.type,el.name,el.getAttribute('placeholder')].join('|');
-  const info=bridge.peek(key,path);
+  const resuming=['reload','back_forward'].includes(performance.getEntriesByType('navigation')[0]?.type)||
+    ['circle16','quad17'].includes(history.state?.mxReturn);
+  const info=resuming?bridge.peek(key,path):null;
   // The first three graphs are a special introduction. The quadrilateral
   // archive deliberately rotates even with the same draw. Rebuild both from
   // local, validated identifiers; never use saved expressions or SVG.
@@ -147,13 +151,15 @@
     const {root,id,sig,note,help}=active;
     const choices=n===13?[...root.querySelectorAll('#chips .chip,.choice')].map(el=>el.classList.contains('on')):[];
     const inputs=fields(root);
-    const open=find(hintSelector,root);
+    const open=find(hintSelector,percent?document:root);
     const pieces=n===22?[...root.querySelectorAll('.abuilder')].filter(visible).map(group=>
       [...group.querySelectorAll('.ab-row')].map(part=>part.querySelector('.ab-bracket')?'interval':'point')):undefined;
-    const row={route,id,sig,help,choices,pieces,native:descriptor(),openNote:note?.closest('.ocp-writing')?.open,opening:!!open&&(open.getAttribute('aria-expanded')==='true'||
+    const selected=reading?[...root.querySelectorAll('.option')].map(el=>el.classList.contains('selected')):undefined;
+    const row={route,id,sig,help,choices,pieces,selected,native:descriptor(),openNote:note?.closest('.ocp-writing')?.open,opening:!!open&&(open.getAttribute('aria-expanded')==='true'||
       /Скрыть|Убрать/.test(open.textContent)),note:note?.value.slice(0,3000),focus:inputs.indexOf(previousField),
       cursor:previousField?.selectionStart,values:inputs.map(el=>[kind(el),val(el)]),
       draws:sig===initial?window.MathExamFirstDraw?.():undefined};
+    active.edited=true;
     return bridge.push(key,path,row);
   }
   function restore(row){
@@ -164,8 +170,11 @@
       if(note && !note.value && typeof row.note==='string')note.value=row.note.slice(0,3000);
       active.help=row.help===true;
       if(row.opening===true && active.help){
-        const toggle=first(hintSelector,root);
+        const toggle=first(hintSelector,percent?document:root);
         if(toggle && toggle.getAttribute('aria-expanded')!=='true'&&!/Убрать|Скрыть/.test(toggle.textContent))toggle.click();
+      }
+      if(reading && Array.isArray(row.selected)){
+        root.querySelectorAll('.option').forEach((b,i)=>{if(row.selected[i]===true&&!b.classList.contains('selected'))b.click();});
       }
       if(n===13&&Array.isArray(row.choices)){
         row.choices.slice(0,8).forEach((on,i)=>{
@@ -218,15 +227,19 @@
   }
   function study(){
     if(ignore()||document.querySelector('dialog[open]'))return;
-    const [,src]=active.practice;
+
     const from=previousField, opener=active.open;
     mark('support');
+    openTopic(active.practice,from,opener,save);
+  }
+  function openTopic(practice,from,opener,save){
+    const [,src]=practice;
     const dlg=node('dialog',''), back=button(n?'← Вернуться к своей записи':'← Вернуться к своему варианту №1–5',()=>dlg.close());
     dlg.dataset.mxStudy='v2';
     dlg.style.cssText='width:min(100vw,1050px);max-width:100vw;height:min(100dvh,950px);max-height:100dvh;border:0;margin:auto;padding:0;background:#fff';
     const wrap=node('div','');wrap.style.cssText='display:flex;flex-direction:column;height:100%';
     const iframe=node('iframe','');
-    iframe.title=active.practice[0];iframe.src=src;iframe.referrerPolicy='no-referrer';
+    iframe.title=practice[0];iframe.src=src;iframe.referrerPolicy='no-referrer';
     iframe.style.cssText='width:100%;min-height:0;flex:1;border:0';
     wrap.append(back,iframe);dlg.append(wrap);document.body.append(dlg);dlg.showModal();
     const token=String(performance.now());
@@ -240,6 +253,80 @@
       (visible(from)?from:opener).focus({preventScroll:true});
       save();
     };
+  }
+  // Five simultaneous answers share one variant and one session entry.
+  // Keep the original checks and progress counters in charge of scoring.
+  function tires(){
+    const questions=()=>[...document.querySelectorAll('.substep[data-pd-main]')];
+    const variant=()=>find('#variant-select')?.value;
+    const permitted=()=>bridge.enabled()&&document.body.dataset.mode!=='teacher';
+    const id=q=>'oge:tires:'+variant()+':'+q.id;
+    const field=q=>find('.substep-input',q);
+    const panel=q=>q.closest('.card');
+    const toggle=q=>find('.pd-toggle',panel(q));
+    const stamp=q=>stable([q.id,variant(),find('.card-intro',panel(q))?.textContent].join('|'));
+    let current,loading=false;
+    function persist(){
+      if(!permitted()||loading||questions().length!==5)return;
+      const parts=questions().map(q=>({
+        stamp:stamp(q),value:field(q).value.slice(0,80),open:toggle(q)?.getAttribute('aria-expanded')==='true',
+        steps:[...panel(q).querySelectorAll('.pd-original-steps input')].map(e=>e.value.slice(0,80)),
+        expanded:!!find('.pd-original-steps',panel(q))?.open
+      }));
+      bridge.push(key,path,{route,variant:variant(),parts,current:current?.id});
+    }
+    function mountAll(){
+      if(!permitted()||questions().length!==5)return;
+      const old=bridge.peek(key,path);
+      loading=true;
+      for(const [i,q] of questions().entries()){
+        if(find('[data-mx-row]',q))continue;
+        const input=field(q), card=panel(q), feedback=find('.substep-feedback',q);
+        const open=button('Повторить · Округление',()=>{
+          current=q;
+          bridge.mark(id(q),'support');persist();
+          openTopic(['Округление',base+'rounding.html'],input,open,persist);
+        });
+        open.dataset.mxRow='v2';open.dataset.mxSupport='0';
+        q.append(open);
+        for(const event of ['focusin','input'])card.addEventListener(event,e=>{
+          if(e.target.matches('input')){current=q;persist();}
+        });
+        card.addEventListener('click',e=>{
+          if(!permitted()||loading)return;
+          current=q;
+          if(e.target.closest('.pd-toggle,.substep-hint-btn,.pd-original-steps summary'))
+            bridge.mark(id(q),'hint');
+          queueMicrotask(persist);
+        },true);
+        new MutationObserver(()=>{
+          if(!permitted()||!q.isConnected)return;
+          const msg=feedback.textContent.trim();
+          if(!msg||msg===neutral||/^(Введи|Заполни|Сначала введи)/i.test(msg))return;
+          if(feedback.classList.contains('correct'))bridge.mark(id(q),'correct');
+          else if(feedback.classList.contains('warn')&&!bridge.read(id(q))?.assisted){
+            feedback.textContent=neutral;
+            bridge.mark(id(q),'neutral');
+          }
+          current=q;persist();
+        }).observe(feedback,{childList:true,subtree:true,characterData:true});
+        const part=old?.parts?.[i];
+        if(old?.route!==route||old.variant!==variant()||part?.stamp!==stamp(q))continue;
+        if(typeof part.value==='string'&&!input.disabled&&!input.value)input.value=part.value.slice(0,80);
+        if(part.open && toggle(q)?.getAttribute('aria-expanded')==='false')toggle(q).click();
+        const notes=find('.pd-original-steps',card);
+        if(part.expanded&&notes)notes.open=true;
+        notes?.querySelectorAll('input').forEach((e,j)=>{
+          const x=part.steps?.[j];
+          if(typeof x==='string'&&!e.value&&!e.disabled&&e.type==='text')e.value=x.slice(0,80);
+        });
+        if(q.id===old.current){current=q;input.focus({preventScroll:true});}
+      }
+      loading=false;
+    }
+    mountAll();
+    new MutationObserver(mountAll).observe(find('#section-2').parentElement,{childList:true,subtree:true});
+    addEventListener('pagehide',persist);
   }
   const isProof=n===24&&Object.hasOwn(proofTargets,routeId);
   function linkProof(box){
@@ -265,7 +352,7 @@
     const root=rootOf();
     if(!root || !visible(root))return;
     if(active?.root===root && active.box.isConnected && active.anchor===find(promptSelector||'input',root)
-      && (![13,19].includes(n)||signature(root)===active.sig))return;
+      && (n&&![13,19].includes(n)||signature(root)===active.sig))return;
     const sig=signature(root);
     if(!sig)return;
     if(!initial)initial=sig;
@@ -274,7 +361,7 @@
     box.dataset.mxRow='v2';box.className='noprint';
     box.style.cssText='display:grid;gap:8px;max-width:100%;min-width:0;box-sizing:border-box;margin:14px 0;font:15px/1.5 system-ui;color:#204039;overflow-wrap:anywhere;text-align:left';
     const id='oge'+(n||':'+path.split('/').pop())+':row:'+sig;
-    const row=bridge.peek(key,path);
+    const row=resuming?bridge.peek(key,path):null;
     active={root,box,id,sig,status,anchor:find(promptSelector||'input',root),help:!!bridge.read(id)?.assisted,choices:[]};
     if(n===16||n===17)linkProof(box);
     if(isProof){
@@ -319,7 +406,9 @@
         mark('neutral');
       }
     }
-    if(!location.hash||row?.route===route)restore(row);
+    // №19 already persists its own hint visibility and geometry. Never
+    // reopen a hidden panel or move focus after a fresh card navigation.
+    if(n!==19 && (!location.hash||row?.route===route))restore(row);
   }
   const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=null;mount();});};
   document.addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')&&active?.root.contains(e.target))previousField=e.target;});
@@ -330,12 +419,12 @@
     if(ignore())return;
     const b=e.target.closest('button,summary');
     if(!b||b.closest('[data-mx-row]'))return;
-    if(b.id==='hint-btn'&&compact){mark('hint');return;}
+    if(percent&&['hint-btn','solution-btn'].includes(b.id)){mark('hint');return;}
     if(!active.root.contains(b))return;
 
     if(b.matches(hintSelector+',.function-help,#m4-show,#give,#giveBtn,#giveup,.oca-exploration button,.oca-work button,[id$="-hint"]')||
        /^(Показать (шаг|ответ|решение)|Сдаюсь|Подсказка|Разобрать по шагам)/.test(b.textContent.trim()))mark('hint');
-    save();
+    if(active?.edited||b.matches('.ab-add,.ab-rm'))save();
   });
   if(n===13)document.addEventListener('click',e=>{
     if(ignore()||!e.target.closest('#chips .chip,.choice'))return;
@@ -345,8 +434,35 @@
       save();
     });
   },true);
-  addEventListener('pagehide',save);
-  const neutral='Пока неверно. Попробуй исправить ответ.';
+  addEventListener('pagehide',()=>{if(active?.edited)save();});
+  // This one-shot worksheet already stores the first check. A retry
+  // compares the new selection with the original grader's marked choices,
+  // without awarding another native point or disclosing the correct option.
+  function planRetry(){
+    const card=active.root, options=[...card.querySelectorAll('.option')];
+    const correct=options.map(b=>b.classList.contains('correct'));
+    if(!correct.some(Boolean)||card.querySelector('[data-plan-retry]'))return;
+    const retry=node('div',''),question=active;
+    retry.dataset.planRetry='1';
+    options.forEach((b,i)=>{
+      b.classList.remove('correct','wrong');
+      const pick=()=>{
+        if(!bridge.enabled()||active!==question||!retry.isConnected)return;
+        if(!b.closest('.multi'))options.forEach(o=>o.classList.remove('selected'));
+        b.classList.toggle('selected');save();
+      };
+      b.addEventListener('click',pick);
+    });
+    const again=button('Проверить исправление',()=>{
+      if(ignore()||question!==active)return;
+      const ok=options.every((o,i)=>o.classList.contains('selected')===correct[i]);
+      mark(ok?'correct':'neutral');
+      find('#feedback',card).textContent=ok?'Исправлено. Первая попытка сохранена.':neutral;
+      if(ok)retry.remove();
+    });
+    retry.append(again);
+    active.box.before(retry);
+  }
   function observe(records){
     if(!eligible())return;
     schedule();
@@ -365,6 +481,17 @@
       const feedback=mutation.target.closest?.(feedbackSelector);
       if(!feedback||!root.contains(feedback)||feedback.closest(exclude)||!visible(feedback))continue;
       const message=feedback.textContent.trim();
+      if(reading&&message.startsWith('Исправлено.'))continue;
+      if(reading&&feedback.id==='feedback'&&message.startsWith('Подсказка')){mark('hint');break;}
+      if(reading&&message.includes('Сначала выберите или введите'))continue;
+      if(percent){
+        if(find('#practice-help')?.hidden===false&&!active.help)mark('hint');
+        if(find('#practice-input').disabled){
+          if(message.startsWith('Решение разобрано'))mark('step');
+          else if(message)mark('correct');
+          break;
+        }
+      }
       if(!message||message===neutral||/^(Введи|Впиши|Заполни|Сначала (?:введи|выбер|заполни|укажи|впиш)|Выбер|Укажи|Запиши число|Ответ не изменился|Каждый график|Нужен числовой|В ответе|Недопустим|Формат|Запишите)/i.test(message))continue;
       if(!feedback.matches('#m4-soft') && (feedback.matches('.ok,.good,.fb-ok,.correct,.success,#m4-good')||/^(?:✓\s*)?(?:верно|правильно|ответ принят)(?:[.!\s]|$)/i.test(message))){
         if(n===21 && find('.af:not(.ok)',root))continue;
@@ -375,6 +502,7 @@
           /неверно|ошибк|пока не|проверь|не сходится|не совпал|ещё раз/i.test(message)){
         if(!active.help){
           if(/Правильный ответ|Разберём решение ниже/.test(message)){mark('step');break;}
+          if(reading)planRetry();
           feedback.textContent=neutral;
           mark('neutral');
         }else mark('explanation');

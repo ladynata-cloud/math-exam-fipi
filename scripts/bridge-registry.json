@@ -70,7 +70,7 @@
     },
     {
       "file": "books/ege/book-practice.js",
-      "before": "9209caa3721b099a905e3b3ec3245a2533670ec4b4d3f5225191ff6c96b04e05",
+      "before": "fe2b1484aa608b2a0634135f994fca56ee09c3a65892cb0957fa715ca00a1cb5",
       "routes": [
         "/books/ege/base.html",
         "/books/ege/profile.html"
@@ -134,7 +134,8 @@
         "/trainers/oge-task22-functions-graphs.html",
         "/trainers/oge-task23-geometry-calculations.html",
         "/trainers/oge-task24-proofs.html",
-        "/trainers/oge-task25-geometry.html"
+        "/trainers/oge-task25-geometry.html",
+        "/trainers/oge-1-5-trainers/percent-table-trainer.html"
       ],
       "deferred": [
         "/trainers/oge-1-5-trainers/percent-table-trainer.html",

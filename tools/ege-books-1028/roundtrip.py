@@ -94,6 +94,9 @@ def run(browser, host, width):
             more.locator('a[href="'+guide+'#try'+str(n)+'"]').click()
             expect(page.locator('#work')).to_be_visible()
             check_answer(page,row[2])
+            expect(page.locator('#work-feedback')).to_contain_text('Пока неверно.')
+            expect(page.locator('#work-feedback')).not_to_contain_text(row[3])
+            page.locator('#work-question').click()
             diagnostic={13:'знаменатель',14:'плоскости',15:'границу',19:'В наборе'}
             if level=='profile' and n in diagnostic:
                 expect(page.locator('#work-feedback')).to_contain_text(diagnostic[n])

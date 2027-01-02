@@ -198,5 +198,5 @@ if __name__=='__main__':
     # Exercise the other v2 adapters in the same CI job, with independent
     # browsers and isolated storage. Propagate every failing exit code.
     import subprocess, sys
-    for suite in ('oge-row.browser.py','base-and-books-v2.browser.py'):
+    for suite in ('oge-row.browser.py','base-and-books-v2.browser.py','oge-compat-v2.browser.py'):
         subprocess.run([sys.executable,str(Path(__file__).with_name(suite))],cwd=root,check=True)

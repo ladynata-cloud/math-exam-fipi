@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Проверка перед уроком · MathExam</title>
+<style>
+:root{color-scheme:light;--ink:#173837;--sub:#47635f;--green:#076350;--rule:#d6e3da;--paper:#f7f8f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 system-ui,sans-serif}
+main{max-width:1090px;margin:auto;padding:0 26px 40px}
+header,.brand,.track,article footer,.meta{display:flex;align-items:center;gap:12px}
+header{padding:18px 0;border-bottom:1px solid var(--rule);justify-content:space-between;flex-wrap:wrap}
+.brand{gap:9px;color:var(--ink);font-weight:750;letter-spacing:-.04em;text-decoration:none;font-size:21px}
+.brand svg{width:32px;height:32px}
+.track{font-size:14px;color:var(--sub)}
+progress{width:110px;height:8px;accent-color:var(--green);border:0;border-radius:8px;overflow:hidden}
+progress::-webkit-progress-bar{background:#d8e5df}
+progress::-webkit-progress-value{background:var(--green)}
+.intro{max-width:800px;padding:28px 0 23px}
+h1,h2,p{margin:0}
+h1,h2{font-family:Georgia,serif;letter-spacing:-.025em;line-height:1.16}
+h1{font-size:clamp(32px,4.6vw,53px)}
+h2{font-size:clamp(23px,2.5vw,28px)}
+.intro p{max-width:740px;margin-top:12px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article{display:flex;flex-direction:column;gap:12px;background:#fff;border:1px solid var(--rule);border-radius:18px;padding:23px;box-shadow:0 4px 14px #19352404}
+article:has(input:checked){background:#f1f9f3;border-color:#9ac7ab}
+.meta{font-size:13px;letter-spacing:.025em;color:var(--sub);font-weight:650;gap:9px}
+.meta span{display:grid;place-items:center;width:30px;height:30px;background:#e5f1ea;color:var(--green);border-radius:50%;font-variant-numeric:tabular-nums}
+time{margin-left:auto;font-weight:500;white-space:nowrap}
+ol{margin:0;padding-left:23px}
+li+li{margin-top:4px}
+li::marker{color:var(--green);font-weight:650}
+.result{border-left:3px solid #dc9a3c;padding-left:11px;color:var(--sub);font-size:15px;margin-bottom:4px}
+.result b{color:var(--ink)}
+article footer{margin-top:auto;justify-content:space-between;flex-wrap:wrap;gap:6px}
+a{color:var(--green);text-underline-offset:3px}
+.open,label{display:inline-flex;align-items:center;min-height:44px;font-weight:650;font-size:15px;cursor:pointer}
+.open{padding:10px 17px;background:var(--green);color:#fff;border-radius:10px;text-decoration:none}
+.open:hover{background:#004838}
+label{gap:7px;color:var(--sub);font-weight:500}
+input{width:19px;height:19px;accent-color:var(--green);margin:0}
+kbd{font:600 .9em ui-monospace,monospace;border:1px solid #c0d1cb;background:#f6faf7;border-radius:4px;padding:1px 4px}
+:focus-visible{outline:3px solid #bf6005;outline-offset:4px}
+.end{padding-top:22px;font-size:14px;color:var(--sub)}
+@media(max-width:780px){.grid{grid-template-columns:minmax(0,1fr);gap:14px}main{padding:0 14px 28px}article{padding:18px}progress{width:56px}.intro{padding:23px 0}header{gap:7px}.brand{font-size:19px}.open{padding-inline:12px}.track{gap:6px}}
+@media print{article{break-inside:avoid;box-shadow:none}header,.end{display:none}.grid{display:block}article+article{margin-top:10px}.open{color:var(--ink);padding:0}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#076350"/><path d="M7 23V9l9 10 9-10v14" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="16" cy="9" r="2.1" fill="#f2be69"/></svg>MathExam</a>
+<div class="track"><progress max="6" value="0" aria-label="Проверено карточек"></progress><span aria-live="polite">0 из 6</span></div>
+</header>
+<div class="intro">
+<h1>Можно продолжить с того же места?</h1>
+<p>Шесть проверок перед уроком, около 11 минут. Каждый тренажёр откроется в своей вкладке. Пройдите шаги, вернитесь сюда и отметьте то, что получилось. Отметки остаются на этой странице до её закрытия.</p>
+</div>
+<section class="grid" aria-label="Сценарии для учителя">
+<article>
+<div class="meta"><span>01</span>ОГЭ · №6<time>2 мин</time></div>
+<h2>Сначала дам исправить</h2>
+<ol><li>В новом сеансе введите <b>−0,62</b>. Во втором примере попробуйте <b>−1,8</b>. Обновите страницу и исправьте на <b>1,8</b>.</li>
+<li>В следующем примере введите <b>−14,3</b>. Нажмите «Наводящий вопрос по моему ответу».</li>
+<li>Начните шаг, в настройках откройте общий знаменатель. Вернитесь и нажмите <kbd>F5</kbd>.</li></ol>
+<p class="result"><b>Проверьте.</b> До запроса нет совета о знаке. Серия выросла до двух. После помощи серия началась заново, обе записи остались.</p>
+<footer><a class="open" href="/trainers/oge-task6-fractions.html" target="_blank" rel="noopener">Открыть дроби</a><label><input type="checkbox">Проверено</label></footer>
+</article>
+<article>
+<div class="meta"><span>02</span>ОГЭ · №1–5<time>2 мин</time></div>
+<h2>Пять ответов на одном плане</h2>
+<ol><li>Впишите в пять полей разные числа, например 11, 22, 33, 44 и 55. Ничего не проверяйте.</li>
+<li>Во втором вопросе откройте подсказку и повторение округления. Вернитесь к варианту и нажмите <kbd>F5</kbd>.</li></ol>
+<p class="result"><b>Проверьте.</b> План остался прежним. Все пять записей на месте, открыта помощь ко второму вопросу. В четвёртом можно повторить проценты.</p>
+<footer><a class="open" href="/trainers/oge-1-5-trainers/practice-1-5-apartments.html" target="_blank" rel="noopener">Открыть план</a><label><input type="checkbox">Проверено</label></footer>
+</article>
+<article>
+<div class="meta"><span>03</span>ОГЭ · №7–14<time>2 мин</time></div>
+<h2>Самоисправление и помощь</h2>
+<ol><li>Если видите уравнение 3(x + 8) − 2(x − 8) = 8, введите <b>32</b>. Проверьте, нажмите <kbd>F5</kbd> и исправьте на <b>−32</b>.</li>
+<li>В следующем уравнении начните запись, откройте «Повторить» и вернитесь.</li></ol>
+<p class="result"><b>Проверьте.</b> В первый раз можно исправиться самостоятельно. Во второй раз тренажёр помнит, что была помощь.</p>
+<footer><a class="open" href="/trainers/oge-task9-equations.html" target="_blank" rel="noopener">К уравнениям</a><label><input type="checkbox">Проверено</label></footer>
+</article>
+<article>
+<div class="meta"><span>04</span>ОГЭ · №16 и №24<time>2 мин</time></div>
+<h2>От чертежа к доказательству</h2>
+<ol><li>Запишите число, например 31. Откройте «Перейти к доказательству №24» и выберите «Вписанные углы».</li>
+<li>Начните довод словами «Эти углы опираются…». Нажмите <kbd>F5</kbd>, затем вернитесь к чертежу №16.</li></ol>
+<p class="result"><b>Проверьте.</b> Довод пережил обновление. В №16 сохранились и рисунок, и введённое число.</p>
+<footer><a class="open" href="/trainers/oge-task16-circle.html" target="_blank" rel="noopener">К окружности</a><label><input type="checkbox">Проверено</label></footer>
+</article>
+<article>
+<div class="meta"><span>05</span>ОГЭ · №20–25<time>1 мин</time></div>
+<h2>Что ещё нужно обосновать?</h2>
+<ol><li>В №23 откройте «Записать ход решения» и укажите теорему, которую собираетесь применить. В поле ответа введите <b>991</b> и проверьте.</li>
+<li>Нажмите <kbd>F5</kbd>. Сравните условие, число и запись. Посмотрите, как сформулировано требование к обоснованию.</li></ol>
+<p class="result"><b>Проверьте.</b> Ошибка не выдаёт способ решения. Числовая проверка и сверка письменной работы разделены.</p>
+<footer><a class="open" href="/trainers/oge-task23-geometry-calculations.html" target="_blank" rel="noopener">Открыть №23</a><label><input type="checkbox">Проверено</label></footer>
+</article>
+<article>
+<div class="meta"><span>06</span>ЕГЭ · база<time>2 мин</time></div>
+<h2>Вернусь к своему примеру</h2>
+<ol><li>В задании на дроби введите <b>987</b>. После проверки выберите «Разобрать мою ошибку» и откройте предложенное упражнение.</li>
+<li>Вернитесь к примеру. Затем загляните в <a href="/ege-baza/path/index.html#lesson=integers" target="_blank" rel="noopener">целые числа</a> и <a href="/ege-baza/path/index.html#lesson=reasoning" target="_blank" rel="noopener">рассуждения</a>.</li></ol>
+<p class="result"><b>Проверьте.</b> Рекомендация появилась по запросу. После возвращения в поле осталась запись 987. Обоснование требует отдельной сверки.</p>
+<footer><a class="open" href="/ege-baza/path/index.html#lesson=fractions" target="_blank" rel="noopener">Открыть базу</a><label><input type="checkbox">Проверено</label></footer>
+</article>
+</section>
+<p class="end">Отметки нужны только для просмотра. Они не попадают в журнал ученика. <a href="/">Главная страница школы</a></p>
+</main>
+<script>
+const boxes=[...document.querySelectorAll('input[type=checkbox]')];
+function showCount(){
+ const done=boxes.filter(b=>b.checked).length;
+ document.querySelector('progress').value=done;
+ document.querySelector('.track span').textContent=done+' из '+boxes.length;
+}
+document.addEventListener('change',showCount);
+window.addEventListener('pageshow',showCount);
+</script>
+</body>
+</html>

@@ -14,12 +14,12 @@ if(args.length>1 || args.some(x=>!['--write','--dry-run','--check'].includes(x))
 const marker='data-mathexam-bridge="v1"';
 const allowed=new Set(['books/ege/book-practice.js','books/ege/repeat/app.js','ege-profil/shared/profile-store.js','assets/oge-practical-week.js','assets/shell.js','ege-profil/exam-map.js','ege-baza/exam-map.js','books/ege/profile-extra.html']);
 const seen=new Set();
-function render(routes){
+function render(routes,modal=false){
   return `
 // MathExam · return and help, registry v1
 ;(() => {
   if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
-      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+      ${modal?"!window.HTMLDialogElement?.prototype?.showModal || ":""}window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
   const paths=${JSON.stringify(routes)};
   if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
      document.querySelector('script[${marker}]')) return;
@@ -38,7 +38,7 @@ for (const {file,before,routes} of registry.hosts) {
   }
   seen.add(file);
   const html=file.endsWith('.html'), raw=read(file);
-  const insertion=html?'<script '+marker+' src="../../assets/mathexam-bridge.js"></script>\n':render(routes);
+  const insertion=html?'<script '+marker+' src="../../assets/mathexam-bridge.js"></script>\n':render(routes,file==='assets/shell.js');
   const count=raw.split(marker).length-1;
   const installed=count===1 && raw.includes(insertion);
   const unwrapped=installed ? raw.replace(insertion,'') : raw;
@@ -52,7 +52,7 @@ for (const {file,before,routes} of registry.hosts) {
 report.initial=[];
 const boot=new Set(['trainers/oge-course-shared-mode.js','trainers/oge-geometry-board-mode.js','trainers/oge-learning.js']);
 for(const {file,before,routes,deferred=[]} of registry.firstDraw) {
-  if(!boot.delete(file)||!routes.every(url=>registry.hosts.some(row=>row.routes.includes(url))))throw Error(file);
+  if(!boot.delete(file)||!routes.every(url=>deferred.includes(url)||registry.hosts.some(row=>row.routes.includes(url))))throw Error(file);
   const raw=read(file);
   let insertion='\n'+read('scripts/first-draw.template.js').replace('ROUTES',JSON.stringify(routes));
   if(deferred.length) {
