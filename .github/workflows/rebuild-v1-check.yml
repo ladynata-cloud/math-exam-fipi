@@ -10,13 +10,16 @@ on:
       - 'scripts/apply-bridge-registry.mjs'
       - 'tools/exam-return.*'
       - 'assets/mathexam-bridge.js'
+      - 'assets/oge-study-return.js'
+      - 'assets/oge-practical-week.js'
+      - 'tools/oge-study-return.browser.py'
       - '.github/workflows/rebuild-v1-check.yml'
 permissions:
   contents: read
   actions: read
 jobs:
   inventory:
-    if: github.event_name == 'push' || github.head_ref == 'rebuild/v1'
+    if: github.event_name == 'push' || (github.head_ref == 'rebuild/v1' || github.head_ref == 'rebuild/v2')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -51,7 +54,7 @@ jobs:
           git diff --exit-code
 
   browser:
-    if: github.event_name == 'pull_request' && github.head_ref == 'rebuild/v1'
+    if: github.event_name == 'pull_request' && (github.head_ref == 'rebuild/v1' || github.head_ref == 'rebuild/v2')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -68,3 +71,7 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Test direct entry, drafts, assistance, proof, teacher canvas and six downloads
         run: python3 tools/exam-return.browser.py
+
+      - name: Check seven practical worksheets and eighteen OGE starting pages
+        if: github.head_ref == 'rebuild/v2'
+        run: python3 tools/oge-study-return.browser.py
