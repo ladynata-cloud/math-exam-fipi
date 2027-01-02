@@ -1563,6 +1563,53 @@ if (typeof module !== "undefined") module.exports = N19;
   };
   return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href, LEGACY_HASH_REDIRECTS, lessonId, writtenHref});
 });
+// Hash-bound standalone drills keep their historical answer counters. Each
+// matched answer still needs written review, including after a local reload.
+;(() => {
+  if(typeof document==='undefined'||typeof window==='undefined'||window.self!==window.top||
+     window.MATHEXAM_BRIDGE_OFF||!document.addEventListener)return;
+  function setup(){
+    if(!(window.N19||window.P18)||!document.getElementById('view-drill')||
+       ['exam','board','teacher','projector','print','wl','room','embed'].some(k=>new URLSearchParams(location.search).has(k)))return;
+    const style=document.createElement('style');
+    style.textContent='@media print { [data-bridge-ui] { display: none !important; } }';
+    document.head.append(style);
+    const note=(host,match,text)=>{
+      if(!host)return;
+      const status=document.createElement('p');
+      status.dataset.bridgeUi='1';
+      status.className='small muted';
+      status.setAttribute('role','status');
+      host.after(status);
+      function show(){
+        const pending=match()&&!window.MATHEXAM_BRIDGE_OFF;
+        status.hidden=!pending;
+        status.textContent=pending?text+' Обоснование требует сверки.':'';
+        if(pending)status.dataset.proof='proof_pending';
+        else delete status.dataset.proof;
+      }
+      new MutationObserver(show).observe(host,{attributes:true,attributeFilter:['class'],childList:true});
+      show();
+    };
+    for(const key of ['dFb','tKeyFb','zVerdict']){
+      const host=document.getElementById(key);
+      note(host,()=>key==='zVerdict'?!!host.textContent:host.matches('.feedback.on.ok'),
+        key==='zVerdict'?'Зачёт относится только к коротким ответам.':'Проверен только ответ.');
+    }
+    const points=document.getElementById('tPoints');
+    if(!points)return;
+    function watchPoints(){
+      for(const box of points.querySelectorAll('.point')){
+        if(box.nextElementSibling?.dataset.bridgeUi==='1')continue;
+        note(box,()=>box.classList.contains('solved'),'Проверен ответ на пункт.');
+      }
+    }
+    new MutationObserver(watchPoints).observe(points,{childList:true});
+    watchPoints();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup,{once:true});
+  else setup();
+})();
 
 // MathExam · return and help, registry v1
 ;(() => {

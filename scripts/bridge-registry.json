@@ -30,7 +30,7 @@
     },
     {
       "file": "ege-profil/exam-map.js",
-      "before": "6e92bb9236b4e027af66e5ce727aa9b2250451bd8562a4d5602e895c7c388724",
+      "before": "76ce660f83b303398d6899d542fd579c6a3d50751406304890b8a8bad29b5c11",
       "routes": [
         "/ege-profil/",
         "/ege-profil/start/",

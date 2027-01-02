@@ -126,6 +126,8 @@ const server = http.createServer((req, res) => {
         assert.match(await page.locator('#dText').innerText(), /1, 2, 3, …, 6/);
         await page.locator('#dAnswer').fill('16');
         assert.deepEqual(await burst(page), { right: 1, wrong: 0, locked: true, finished: false });
+        await page.locator('#dFb + [data-proof="proof_pending"]').waitFor();
+        assert.match(await page.locator('#dFb + [data-proof="proof_pending"]').innerText(), /Обоснование требует сверки/);
         await page.locator('#zStart').click();
         await page.waitForTimeout(1000);
         assert.match(await page.locator('#dText').innerText(), /^1 из 8\./);
