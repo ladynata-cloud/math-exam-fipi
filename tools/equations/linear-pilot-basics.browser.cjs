@@ -38,10 +38,10 @@ async function serve() {
 
 async function assertFit(page, withinFirstScreen) {
   const viewport = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, height: innerHeight }));
-  assert.ok(viewport.documentWidth <= viewport.width, `horizontal overflow at ${viewport.width}px`);
+  assert.ok(viewport.documentWidth <= viewport.width, `horizontal overflow at ${viewport.width}px: ${JSON.stringify(viewport)}`);
   for (const selector of withinFirstScreen) {
     const box = await page.locator(selector).boundingBox();
-    assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${selector} is outside the first screen at ${viewport.width}px`);
+    assert.ok(box && box.y >= 0 && box.y + box.height <= viewport.height, `${selector} is outside the first screen at ${viewport.width}px: ${JSON.stringify(box)}`);
   }
 }
 
