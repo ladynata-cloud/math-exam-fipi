@@ -74,6 +74,9 @@ def exercise(page, url, level, n, bank, row, blocked):
         expect(work.locator('.lab-link')).to_have_attribute('href', f'{level}-{n}.html')
     fit(page)
     check_answer(page, row[2])
+    expect(page.locator('#work-feedback')).to_contain_text('Пока неверно.')
+    expect(page.locator('#work-feedback')).not_to_contain_text(row[3])
+    page.locator('#work-question').click()
     if level=='profile' and n in (13,15,19) or level=='profile' and (n,bank) in ((14,0),(18,1)):
         expect(work.locator('#work-feedback')).to_contain_text({13:'знаменатель' if bank==0 else 'серию',14:'плоскости',15:'границу',18:'корней',19:'В наборе'}[n])
     else:

@@ -1,6 +1,6 @@
 // Retain all public files, the protected checker, teacher canvas and QR targets.
 // Actual query/hash navigation and storage are exercised by exam-return.browser.py.
-import {restoreTask6Neutral} from '../tools/task6-assessment-preservation.cjs';
+import {restoreTask6Neutral,restoreTask6V2Shell} from '../tools/task6-assessment-preservation.cjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -11,7 +11,21 @@ const run=(cmd,...args)=>execFileSync(cmd,args,{cwd,encoding:'utf8',maxBuffer:64
 const read=file=>readFileSync(cwd+file,'utf8');
 const legacy='807a0b3d8596bc7ad974fcc00e825b61516848ef';
 const registry=JSON.parse(run(process.execPath,'scripts/apply-bridge-registry.mjs','--check'));
-assert.equal(registry.entries.length,4);
+assert.equal(registry.entries.length,8);
+assert.equal(createHash('sha256').update(read('assets/oge-wayfinding.js')).digest('hex'),'e82bf75f1d9337be38d87e7bb60e48b2457c957cc1da6d8d8af5c69c8b6ffbac');
+const links=registry.entries.find(e=>e.file==='assets/shell.js');
+assert.equal(new Set(links.routes).size,21);
+for(const url of links.routes)assert.ok(read(url.slice(1)).includes('/assets/assistant/navigator-widget.js'),url);
+const practical=registry.entries.find(entry=>entry.file==='assets/oge-practical-week.js');
+assert.equal(new Set(practical.routes).size,10);
+for (const route of practical.routes) {
+  assert.ok(route.startsWith('/trainers/oge-1-5-trainers/practice-1-5-'));
+  assert.ok(read(route.slice(1)).includes('/assets/oge-practical-week.js'));
+}
+assert.equal(practical.routes.filter(r=>read(r.slice(1)).includes('practical-variant.js')).length,7);
+const compact=JSON.parse(read('scripts/bridge-registry.json')).firstDraw[0].deferred;
+assert.equal(new Set(compact).size,2);
+for(const url of compact)assert.ok(read(url.slice(1)).includes('oge-course-shared-mode.js'));
 assert.ok(registry.entries.every(e=>e.status==='CURRENT'));
 assert.ok(registry.manual.some(m=>m.file==='trainers/trainer-board.html'));
 const first=run(process.execPath,'scripts/apply-bridge-registry.mjs');
@@ -34,7 +48,7 @@ if(process.argv.includes('--compare-base')){
    'trainers/oge-task6-fractions.html','trainers/oge-task15-triangles.html','trainers/oge-task24-proofs.html'];
  for(const f of core){
   if(f==='trainers/oge-task6-fractions.html'){
-   const page=read(f), engine=page.split('<script>')[1].split('</script>')[0];
+   const page=restoreTask6V2Shell(read(f)), engine=page.split('<script>')[1].split('</script>')[0];
    assert.equal(page.replace(engine,()=>restoreTask6Neutral(engine)),run('git','show',legacy+':'+f),f);
   }else assert.equal(run('git','hash-object',f).trim(),run('git','rev-parse',legacy+':'+f).trim(),f);
  }

@@ -130,6 +130,11 @@
       if(!valid(no)) return null;
       const data=current(),t=task(data,no),source=event.source||'bookHub',stage=event.stage||'solo';
       const id=event.id ? [source,stage,event.id].join(':').slice(0,180) : null;
+      if(id && (source==='lab'||source==='lesson13') && root.MathExamBridge?.enabled() &&
+         ['/books/ege/profile-13.html','/books/ege/profile-19.html'].includes(root.location?.pathname)){
+        root.MathExamBridge.mark('book:'+id,event.correct?'correct':event.assisted?'hint':'neutral',
+          {proof:true,assisted:!!event.assisted});
+      }
       const earlier=id&&t.recent.find(v=>v.id===id);
       if(earlier?.solved || earlier?.passed)return t;
       const condition=source==='extra' && Number.isInteger(event.condition) ? event.condition : null;
@@ -188,3 +193,16 @@
     root.ProfileStore=create(storage);
   }
 })(typeof window==='undefined'?globalThis:window);
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/books/ege/profile-13.html","/books/ege/profile-19.html"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
+})();

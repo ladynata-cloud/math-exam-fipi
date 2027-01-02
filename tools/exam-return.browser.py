@@ -249,37 +249,49 @@ def check_neutral_retry():
         def state():
             return p.evaluate("""()=>[currentRecord().status,streak,
               MathExamBridge.read('oge6:'+order[pos])?.status,guidedTasks.has(order[pos])]""")
+        def expect(status,count,method,guided):
+            assert state()==[status,count,None if offline else method,guided],state()
+            if offline:
+                assert p.evaluate("!MathExamBridge.enabled() && !localStorage.getItem('mathexam.ledger.v1')")
         answer('-0,62')
-        assert state()==['solved-first',1,'clean',False], state()
+        expect('solved-first',1,'clean',False)
         p.click('#check')
         for value in ['-1,8','999']:
             answer(value)
             assert p.inner_text('#mark')=='Пока неверно. Попробуй ещё раз.'
             assert not p.locator('#task6-advice').count()
-            assert state()==[None,1,'in_progress',False], state()
+            expect(None,1,'in_progress',False)
         p.reload()
         p.wait_for_function("window.MathExamBridge && document.querySelector('#task6-credit')")
-        assert state()==[None,1,'in_progress',False], state()
+        expect(None,1,'in_progress',False)
         answer('1,8')
-        assert state()==['solved-retry',2,'self_fixed',False], state()
+        expect('solved-retry',2,'self_fixed',False)
         p.click('#check')
         answer('-14,3')
         assert not p.locator('#task6-advice').count()
-        p.click('#hintToggle')
+        assert p.inner_text('#task6-ask')=='Наводящий вопрос по моему ответу'
+        p.click('#task6-ask')
+        assert p.locator('#hintPanel').is_hidden()
         assert 'знак' in p.inner_text('#task6-advice').lower()
-        assert state()==[None,2,'assisted',True],state()
-        assert p.evaluate("MathExamBridge.read('oge6:'+order[pos]).help.includes('explanation')")
+        expect(None,0,'assisted',True)
+        if not offline:
+            assert p.evaluate("['hint','explanation'].every(action=>MathExamBridge.read('oge6:'+order[pos]).help.includes(action))")
+        answer('-14,3')
+        assert 'знак' in p.inner_text('#mark')
+        p.click('#hintToggle')
         p.click('#hintToggle')
         assert not p.locator('#task6-advice').count()
         p.reload()
         p.wait_for_function("window.MathExamBridge && document.querySelector('#task6-credit')")
         answer('14,3')
-        assert state()==['supported',0,'assisted',True],state()
+        expect('supported',0,'assisted',True)
         assert not any('/likbez/course-links.js' in url for url in requested)
         fits(p)
         p.evaluate('renderSummary()')
         links=p.locator('a[href*="drobi-oge-trainer.html#practice="]').evaluate_all('a=>a.map(x=>x.href)')
-        assert sorted(links)==sorted(expected*2),links
+        assert sorted(links)==sorted(expected),links
+        practice_links=p.locator('aside[aria-label="Новые примеры с дробями"] a, .summary a').evaluate_all('a=>a.map(x=>x.href)')
+        assert sorted(practice_links)==sorted([origin+'/trainers/oge-basics/'+name+'.html' for name in ('fraction-common-denominator','decimal-add-subtract')]*2),practice_links
         p.close()
     p=page(360)
     for url,mod in zip(expected,['frac','dec']):
@@ -388,12 +400,23 @@ def check_offline():
             assert archive.testzip() is None and archive.read(path.name)==path.read_bytes()
         p=browser.new_page(offline=True,viewport={'width':360,'height':850})
         p.on('pageerror',lambda e: errors.append((p.url,str(e))))
+        p.on('request',lambda r: errors.append((group,r.url)) if r.url.startswith(('http:','https:')) else None)
+        p.on('console',lambda m: errors.append((group,m.text)) if m.type in ('error','warning') else None)
         p.goto(path.as_uri())
-        assert p.evaluate('!!window.MathExamBridge'),group
+        p.wait_for_timeout(350)
+        assert p.evaluate('!!window.MathExamBridge && !MathExamBridge.enabled()'),group
+        engine=p.locator('[data-mathexam-bridge]').get_attribute('data-engine')
+        assert engine and (root/engine[1:]).exists(),(group,engine)
+        if group=='oge-task6-fractions':
+            for source in ['oge-fractions-return.js','oge-task6-support.js']:
+                embedded=(root/'assets'/source).read_text().strip()
+                if source=='oge-fractions-return.js':
+                    embedded=embedded.replace('a[href="/trainers/oge-basics/fraction-common-denominator.html','a[href="https://mathexam.space/trainers/oge-basics/fraction-common-denominator.html')
+                assert embedded in path.read_text(),source
         assert p.locator('[data-mathexam-bridge="v1"]').count()==1
         fits(p)
         p.close()
-    print('6 HTML and ZIP packages offline, 360px')
+    print(len(groups),'HTML and ZIP packages offline, 360px')
 
 def check_crossovers():
     p=page(360)
