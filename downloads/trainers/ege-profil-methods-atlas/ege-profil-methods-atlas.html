@@ -299,8 +299,24 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
     const number = numberValue(value);
     return number == null ? null : all.find(item => item.legacyPartTwo === number) || null;
   };
-  const forLesson = id => typeof id === 'string' ? all.find(item => item.lessonIds.includes(id)) ||
-    all.find(item => item.preparationIds.includes(id)) || null : null;
+  // A public lesson number can change without changing a draft or a printed QR code.
+  // The written finance course already has a separate bank from its prerequisites.
+  const writtenFinance=['h12-monthly-balance','h12-two-stage-balance','h12-equal-annual-payments'];
+  const pairs=entries.filter(entry=>entry.part===2).flatMap(entry=>{
+    const ids=entry.number===16?writtenFinance:entry.lessonIds;
+    return ids.map(id=>[id,'t'+entry.number+'-'+id.replace(/^(?:p14|p2-15|p16|h12|p2-18|param|numbers)-/,'')]);
+  });
+  const LEGACY_HASH_REDIRECTS=Object.freeze(Object.fromEntries(
+    pairs.map(([id,alias])=>['#lesson/'+id,'#lesson/'+alias])));
+  const storedIds=new Map(pairs.map(([id,alias])=>[alias,id]));
+  const lessonId=id=>storedIds.get(id)||id;
+  const forLesson = id => typeof id==='string' ?
+    (writtenFinance.includes(lessonId(id))?get(16):all.find(item=>item.lessonIds.includes(lessonId(id))) ||
+    all.find(item=>item.preparationIds.includes(id)) || null) : null;
+  function writtenHref(id) {
+    const hash=LEGACY_HASH_REDIRECTS['#lesson/'+lessonId(id)];
+    return hash?'/ege-profil/part-two/'+hash:null;
+  }
   const label = value => { const item = resolve(value); return item ? item.number == null ? 'Дополнительная тема' : '№ ' + item.number : ''; };
   const hash = value => {
     const item = resolve(value);
@@ -310,8 +326,21 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
     const item = resolve(value);
     return item ? '/ege-profil/' + item.source + '/' + hash(item) : '';
   };
-  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href});
+  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href, LEGACY_HASH_REDIRECTS, lessonId, writtenHref});
 });
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/ege-profil/","/ege-profil/start/","/ege-profil/part-two/"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
+})();
 
 </script>
 <script data-inline-source="/ege-profil/azbuka-metodov/catalog.js">
@@ -321,7 +350,7 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
   const list = [
     {
       id: 'random-variables', title: 'Случайные величины', short: 'Случайные величины', numbers: [6],
-      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу.',
+      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу. Курс «Вероятность и статистика» и подготовка к №4–5. Отдельного задания на распределения в ЕГЭ-2027 нет.',
       skills: {
         distribution: { title: 'Собираю распределение', numbers: [6] },
         expectation: { title: 'Нахожу математическое ожидание', numbers: [6] },
@@ -382,6 +411,7 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
         'line-plane-angle': { title: 'Нахожу угол прямой с плоскостью', numbers: [3, 15] }
       },
       refs: [
+        ['От сечения к доказательству · №14а', '/ege-profil/trainers/geometry-bridges.html?task=14'],
         ['Атанасян 10–11', '/ege-profil/atanasyan-10-11/'],
         ['Сечения с нуля', '/stereo-course/sections/']
       ]
@@ -395,6 +425,7 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
         radius: { title: 'Провожу радиус к точке касания', numbers: [1, 18] }
       },
       refs: [
+        ['Три коротких доказательства · №17а', '/ege-profil/trainers/geometry-bridges.html?task=17'],
         ['Планиметрия с доказательством', '/ege-profil/trainers/planimetry-t17.html'],
         ['Атанасян 7–9', '/geometry-course/textbook/']
       ]
@@ -408,6 +439,7 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
         'bound-and-example': { title: 'Доказываю границу и даю пример', numbers: [20] }
       },
       refs: [
+        ['Глазами эксперта · найди ошибку в записи', '/ege-profil/trainers/expert-eye.html?clean=1'],
         ['Оценка плюс пример · 8 уроков', '/trainers/ege-methods.html'],
         ['Тренажёр «Проверь как эксперт»', '/ege-profil/trainers/expert.html']
       ]
@@ -466,6 +498,7 @@ h1 { font-size: clamp(1.75rem, 4.4vw, 2.9rem); line-height: 1.12; letter-spacing
         plane: { title: 'Нахожу параметры по общей области', numbers: [19] }
       },
       refs: [
+        ['Подвижные графики · три первых шага №18', '/ege-profil/trainers/parameters-visual-start.html?clean=1'],
         ['Прежний практикум по задачам с параметром', '/ege-profil/trainers/parameters-18/'],
         ['№18 · дискриминант и положительные корни', '/ege-profil/part-two/index.html#lesson/param-positive-roots'],
         ['№18 · модули и число решений', '/ege-profil/part-two/index.html#lesson/param-modules'],

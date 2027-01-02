@@ -95,6 +95,7 @@ jobs:
           python3 -m playwright install --with-deps chromium
       - name: Check A4, QR decoding, drawings, offline assistance and proof
         run: |
+          node scripts/build-trainer-downloads.mjs --check-inline
           python3 tools/verify-wave3-guards.py
           python3 tools/wave3-guards.browser.py
           python3 tools/ege-books-1028/roundtrip.py
