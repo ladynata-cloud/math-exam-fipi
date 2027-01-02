@@ -141,7 +141,15 @@ def check_lesson():
     p.locator('#verify').click()
     assert 'С подсказкой' in p.locator('#status').inner_text()
     p.locator('#steps a').nth(2).click()
+    def check_trapezoid():
+        p.locator('#shift').wait_for()
+        # Only the closed outline, without chevrons on the parallel bases.
+        assert p.locator('#graph svg polyline').count()==1
+        assert not p.locator('#graph svg [marker-end],#graph svg [marker-start]').count()
+        assert 'AB ∥ CD' in p.inner_text('#exercise')
+    check_trapezoid()
     p.locator('#shift').click()
+    check_trapezoid()
     p.locator('#draft').fill("Названы соседние углы, нужны противоположные.")
     p.locator('#verify').click()
     assert "записан" in p.locator('#reply').inner_text()

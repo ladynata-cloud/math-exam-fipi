@@ -75,9 +75,21 @@ def links(name,raw):
             target+='/'*(bool(target))+'index.html'
         yield (target,url.query,url.fragment)
 
+# Verify actual Jekyll expansion, both frozen manifests, every include and the
+# 36 referencing pairs. Raw Liquid is not itself a public browser target.
+subprocess.run([sys.executable,'tools/oge-book-directories.py'],cwd=ROOT,check=True)
+book_templates={'_layouts/oge-edition-directory.html'} | {
+    name for name in now if name.startswith('_includes/oge-directories/')}
+permalinks=set()
+for name in now:
+    if name.startswith('books/oge-directories/') and name.endswith('.html'):
+        route=next(line.split(': ',1)[1] for line in live(name).splitlines() if line.startswith('permalink: '))
+        permalinks.add(route.lstrip('/')+'index.html')
+assert len(permalinks)==6
+
 def absent(ref,files):
     path=ref[0]
-    return path not in files and path+'/index.html' not in files and path+'.html' not in files
+    return path not in permalinks and path not in files and path+'/index.html' not in files and path+'.html' not in files
 
 counts=collections.Counter()
 broken=set()
@@ -87,6 +99,9 @@ for name in sorted(now):
     if not name.lower().endswith(('.html','.htm','.css')):
         continue
     counts['pages' if not name.endswith('.css') else 'css']+=1
+    if name in book_templates:
+        counts['rendered_templates']+=1
+        continue
     refs=list(links(name,live(name)))
     if name not in before:
         old=set()
@@ -126,6 +141,7 @@ for name in sorted(changed & now):
         lost.append((name,'new storage clear'))
 
 print('Full tree',json.dumps(counts), 'files',len(now),'pre-existing unresolved',len(broken-set(regressions)))
+print('Baseline unresolved by source',collections.Counter('/'.join(n.split('/')[:2]) for n,_ in broken-set(regressions)))
 for group,title in [(sorted(broken-set(regressions)),'Existing'),(regressions,'Broken'),(lost,'Removed')]:
     for row in group:
         print(title,repr(row)[:500])
