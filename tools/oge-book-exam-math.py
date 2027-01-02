@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 from fractions import Fraction
 from oge_seo_preservation import PAGES as SEO_PAGES, restore_seo_description
 from oge_litres_edits import LITRES, restore_litres_edits
-from oge_video_models_book_context import restore_book_school, verified_context
+from oge_video_models_book_context import restore_book_school, verified_context, verified_navigation
 from oge_worked_steps_book_context import matches_worked_steps_ui
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -55,7 +55,7 @@ TRAINER_ENTRY_PREFIXES = {
 # routes still use their original placement. Accept only the served version.
 # #1437 and #1432 changed classroom and geometry navigation. Rechecked
 # collection captions, trainer links and exercises 58, 59, 67 at all three widths.
-COLLECTION_WIDGET_SHA = 'e348b2a87222f27ccf4ce6ed4d969ae4922991bb159ce7c2530ba69951db3666'
+COLLECTION_WIDGET_SHA = '29c4977d20e4b23c36d4424e1182194bcfafb85387314af139b2db74e2634a18'
 COLLECTION_ENTRIES = {
     ('58', '/trainers/oge-task16-circle.html'):
         ('Сборник ОГЭ-2026 · 4 типа задач на окружность →',
@@ -166,6 +166,23 @@ def without_trainer_entry(record, text):
             historical = restore_litres_edits(file, raw)
         page = record['resources'].get(route, {})
         prefix = label + ' ' + labels + ' '
+        # The live #6 workspace places this exact reading group below the
+        # exercise. Preserve the raw capture. Reverse only the reviewed UI,
+        # before checking every byte of the old prompt and its independent key.
+        if record['id'] == '67' and '/assets/lesson-workspace.js' in record.get('resources', {}):
+            for asset, expected in (
+                ('assets/lesson-workspace.js', 'a3b2f22f6b9acd462a70c6350b5fa6b39e18ccd30973e37aa4a4097d9a0700c7'),
+                ('assets/lesson-workspace.css', '07b6386a75f2df0fc634e15ae945c574dc6cda108ca08c2da5fc4b00d7e45791'),
+            ):
+                served = record['resources'].get('/' + asset, {})
+                if (served.get('status') != 200 or served.get('sha256') != expected or
+                        digest((ROOT / asset).read_bytes()) != expected):
+                    raise ValueError('Unreviewed fraction workspace')
+            intro = 'Перейти к заданию ' + ('ОГЭ №6 ' if record['width'] == 1280 else '') + 'Вычисления Учителю '
+            tail = ' ' + label + ' ' + labels
+            if not text.startswith(intro) or not text.endswith(tail) or text.count('Учителю') != 1:
+                raise ValueError('Unexpected task 6 heading or related reading')
+            text = prefix + 'Перейти к заданию ОГЭ №6 Вычисления ' + text[len(intro):-len(tail)]
         if (record.get('width') not in (320, 390, 1280) or
                 not isinstance(page, dict) or page.get('status') != 200 or
                 page.get('sha256') != html_sha or source.get('status') != 200 or
@@ -385,9 +402,7 @@ def exact_reviewed_context(record, oracle, fixtures):
     if navigation:
         # The recorder retains raw visible text and exact payload hashes; only
         # the separately checked two-link return bar is outside the exercise.
-        if record['prefix'] or navigation.get('kind') != 'oge-return-v1':return False
-        if navigation.get('visibleText') != '← Все темы ОГЭ Главная':return False
-        if record.get('unfilteredInitialVisibleText') != navigation['visibleText']+' '+record['initialVisibleText']:return False
+        if not verified_navigation(record):return False
         loaded = record.get('resources',{}).get(record.get('finalPath',''),{})
         if navigation.get('servedHtmlSha256') != loaded.get('sha256'):return False
         if not re.fullmatch(r'[a-f0-9]{64}',navigation.get('originalHtmlSha256','')):return False
@@ -514,6 +529,8 @@ def collection_context_selftest():
             stale['resources'][route]['sha256'] = reviewed_sha
             assert not accepted(stale, visible)
         stale_widget = copy.deepcopy(record)
+        stale_widget['resources'][widget]['sha256'] = 'e348b2a87222f27ccf4ce6ed4d969ae4922991bb159ce7c2530ba69951db3666'
+        assert not accepted(stale_widget, visible), 'Reject the old collection widget'
         stale_widget['resources'][widget]['sha256'] = '6243cf114c85b9e191562937acfcd6075b3159ad03eb9cb53ff2935453e16a5c'
         assert not accepted(stale_widget, visible), 'Reject the widget before the geometry navigation update'
         stale_widget['resources'][widget]['sha256'] = '58b65075d5ebd2fb7c9a923b4bfbe8853acffb5ac909af4f6965368fb76e83d4'

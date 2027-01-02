@@ -70,7 +70,10 @@ const server = http.createServer((req, res) => {
       for (const file of sample) {
         if (!report.covered.includes(file)) continue;
         try {
-          await page.goto(origin + '/' + file, { waitUntil: 'domcontentloaded' });
+          // On trainer pages the deferred navigator loads the shared header,
+          // moving the same-tab marker from its original link before window.load.
+          const mode = nativeLinks.has(file) && file.startsWith('trainers/') ? 'load' : 'domcontentloaded';
+          await page.goto(origin + '/' + file, { waitUntil: mode });
           // First-time trig lessons open their existing onboarding dialog.
           // Follow its normal dismiss action before testing background navigation;
           // keep the same real home click and do not bypass the modal with force.

@@ -122,6 +122,32 @@ def without_download_controls(file, raw):
     return raw.replace(DOWNLOAD_HEAD, b'', 1).replace(panels[0], b'', 1)
 
 
+def verified_navigation(record):
+    """Accept exactly the stock bar or the visible, source-bound desktop masthead."""
+    nav = record.get('publicWayfinding') or {}
+    if record.get('prefix'):
+        return False
+    if nav.get('kind') == 'oge-return-v1':
+        label = '← Все темы ОГЭ Главная'
+    elif nav.get('kind') == 'oge-shell-v1' and record.get('width') == 1280:
+        for file, expected in (
+            ('assets/shell.js', 'fdc69829642c39b3c26b50253c3b81e04d3b2c790e13072e07fe687153254212'),
+            ('assets/trainer-frame.js', '3d502eb227a8fa727253407005123a9292ff7f9b71fbf9a361918c45f4443594'),
+        ):
+            resource = record.get('resources', {}).get('/' + file, {})
+            if resource.get('status') != 200 or resource.get('sha256') != expected or sha((ROOT / file).read_bytes()) != expected:
+                return False
+        title = re.sub(r'\s*[|·—]\s*MathExam(\.space)?\s*$', '', record.get('title', ''), flags=re.I)
+        title = re.sub(r'^MathExam\s*[|·—]\s*', '', title, flags=re.I).strip()
+        if not title:
+            return False
+        label = 'Главная ОГЭ ' + ' '.join(title.replace('−', '-').split()) + ' Разделы'
+    else:
+        return False
+    return (nav.get('visibleText') == label and
+            record.get('unfilteredInitialVisibleText') == label + ' ' + record.get('initialVisibleText', ''))
+
+
 def verified_context(record):
     """Return original text/geometry, or None for any excess allowance."""
     context = record.get('videoModelContext')
@@ -132,10 +158,7 @@ def verified_context(record):
                          'nativeSha256', 'closed', 'summaryHtml', 'label', 'offsetCodePoints',
                          'beforeText', 'afterText', 'assets', 'closedSvg'}
         if set(context) != expected_keys or record['prefix'] != '': return None
-        navigation = record.get('publicWayfinding')
-        if not navigation or navigation.get('kind') != 'oge-return-v1': return None
-        if navigation.get('visibleText') != '← Все темы ОГЭ Главная': return None
-        if record.get('unfilteredInitialVisibleText') != navigation['visibleText']+' '+record['initialVisibleText']: return None
+        if not verified_navigation(record): return None
         route = context['route']
         if not isinstance(route, str) or not route.startswith('/'): return None
         file = route[1:]
