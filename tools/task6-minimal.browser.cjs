@@ -119,7 +119,7 @@ async function examModeAndSign(page,width) {
   assert.ok(await page.locator('#formatHint').isVisible());
   await page.locator('#ans').fill('31/50');
   await page.locator('#check').click();
-  assert.match(await page.locator('#mark').innerText(),/по модулю верно.*знак/);
+  assert.equal(await page.locator('#mark').innerText(),'Пока неверно. Попробуй ещё раз.');
   assert.equal(await state(page,'currentRecord().wrongAttempts'),1);
   await page.locator('#ans').fill('-62/100');
   await page.locator('#check').click();
@@ -171,7 +171,7 @@ async function isolatedLesson(browser, origin) {
       await noOverflow(page,query);
       await page.locator('#ans').fill('31/50');
       await page.locator('#check').click();
-      assert.match(await page.locator('#mark').innerText(),/знак/);
+      assert.equal(await page.locator('#mark').innerText(),'Пока неверно. Попробуй ещё раз.');
       await page.locator('#ans').fill('-31/50');
       assert.equal(await page.locator('#mark').innerText(),'');
       await page.locator('#hintToggle').click();

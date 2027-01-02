@@ -1,5 +1,6 @@
 // Retain all public files, the protected checker, teacher canvas and QR targets.
 // Actual query/hash navigation and storage are exercised by exam-return.browser.py.
+import {restoreTask6Neutral} from '../tools/task6-assessment-preservation.cjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -31,7 +32,12 @@ if(process.argv.includes('--compare-base')){
  assert.deepEqual(historical.filter(f=>!tracked.has(f)),[]);
  const core=['trainers/trainer-board.html','ege-profil/part-two/equation-answers.js',
    'trainers/oge-task6-fractions.html','trainers/oge-task15-triangles.html','trainers/oge-task24-proofs.html'];
- for(const f of core)assert.equal(run('git','hash-object',f).trim(),run('git','rev-parse',legacy+':'+f).trim(),f);
+ for(const f of core){
+  if(f==='trainers/oge-task6-fractions.html'){
+   const page=read(f), engine=page.split('<script>')[1].split('</script>')[0];
+   assert.equal(page.replace(engine,()=>restoreTask6Neutral(engine)),run('git','show',legacy+':'+f),f);
+  }else assert.equal(run('git','hash-object',f).trim(),run('git','rev-parse',legacy+':'+f).trim(),f);
+ }
  const refs=s=>[...s.matchAll(/\bhref=["']([^"'\s]*[?#][^"']+)["']/gi)].map(m=>m[1]);
  for(const p of routes.pages){
   const f=p.path.slice(1)+(p.path.endsWith('/')?'index.html':'');
@@ -40,6 +46,6 @@ if(process.argv.includes('--compare-base')){
   const links=refs(run('git','show',legacy+':'+f));
   assert.deepEqual(links.filter(u=>!current.has(u)),[],f);
  }
- console.log('Retained HTML paths:',historical.length,'and unchanged hosts:',core.length);
+ console.log('Retained HTML paths:',historical.length,'and preserved hosts:',core.length);
 }
 console.log('Profile 1–19, both finance routes, 65 pairs, registry and offline bridge OK');

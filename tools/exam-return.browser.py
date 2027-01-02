@@ -220,6 +220,70 @@ def check_schools():
     p.close()
     print('Six connected steps, model, example, proof, numeric-only check and second H1')
 
+def check_neutral_retry():
+    base='/trainers/oge-task6-fractions.html'
+    practice=origin+'/trainers/drobi-oge-trainer.html#practice='
+    expected=[practice+'fraction-mixed',practice+'decimal-mixed']
+    for offline in [False, True]:
+        p=page(360)
+        requested=[]
+        p.on('request',lambda r: requested.append(r.url))
+        if offline:
+            p.unroute('**/*')
+            p.context.set_offline(True)
+            p.goto((root/'downloads/trainers/oge-task6-fractions/oge-task6-fractions.html').as_uri())
+        else:
+            visit(p,base)
+        p.wait_for_function("window.MathExamBridge && document.querySelector('#task6-credit')")
+        def answer(s):
+            p.fill('#ans',s)
+            p.press('#ans','Enter')
+        def state():
+            return p.evaluate("""()=>[currentRecord().status,streak,
+              MathExamBridge.read('oge6:'+order[pos])?.status,guidedTasks.has(order[pos])]""")
+        answer('-0,62')
+        assert state()==['solved-first',1,'clean',False], state()
+        p.click('#check')
+        for value in ['-1,8','999']:
+            answer(value)
+            assert p.inner_text('#mark')=='Пока неверно. Попробуй ещё раз.'
+            assert not p.locator('#task6-advice').count()
+            assert state()==[None,1,'in_progress',False], state()
+        p.reload()
+        p.wait_for_function("window.MathExamBridge && document.querySelector('#task6-credit')")
+        assert state()==[None,1,'in_progress',False], state()
+        answer('1,8')
+        assert state()==['solved-retry',2,'self_fixed',False], state()
+        p.click('#check')
+        answer('-14,3')
+        assert not p.locator('#task6-advice').count()
+        p.click('#hintToggle')
+        assert 'знак' in p.inner_text('#task6-advice').lower()
+        assert state()==[None,2,'assisted',True],state()
+        assert p.evaluate("MathExamBridge.read('oge6:'+order[pos]).help.includes('explanation')")
+        p.click('#hintToggle')
+        assert not p.locator('#task6-advice').count()
+        p.reload()
+        p.wait_for_function("window.MathExamBridge && document.querySelector('#task6-credit')")
+        answer('14,3')
+        assert state()==['supported',0,'assisted',True],state()
+        assert not any('/likbez/course-links.js' in url for url in requested)
+        fits(p)
+        p.evaluate('renderSummary()')
+        links=p.locator('a[href*="drobi-oge-trainer.html#practice="]').evaluate_all('a=>a.map(x=>x.href)')
+        assert sorted(links)==sorted(expected*2),links
+        p.close()
+    p=page(360)
+    for url,mod in zip(expected,['frac','dec']):
+        visit(p,url[len(origin):])
+        p.wait_for_function("mod=>R.view==='module' && R.mod===mod && R.tab==='guided' && G.type==='all'",arg=mod)
+        assert p.url==url
+    for topic,n in [('basic',4),('compound',5)]:
+        visit(p,'/ege-profil/trainers/probability-t45.html?topic='+topic)
+        assert p.inner_text('#modeChips [aria-pressed=true]')=='задание '+str(n)
+    p.close()
+    print('OGE 6 independent streak, sign, explicit help and reload on web/file, four practice links and topic selectors')
+
 def check_fractions():
     p=page(360)
     for i in range(2):
@@ -422,6 +486,7 @@ if __name__ == '__main__':
         check_schools()
         check_guide()
         check_lesson()
+        check_neutral_retry()
         check_fractions()
         check_starters()
         browser.close()

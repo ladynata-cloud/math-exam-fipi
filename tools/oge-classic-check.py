@@ -41,7 +41,7 @@ def fractions(page):
     assert page.locator("#ans").input_value() == ""
     enter(page, "#ans", "0,62")
     assert "Пока неверно" in page.locator("#mark").inner_text()
-    assert "знак" in page.locator("#task6-advice").inner_text()
+    assert page.locator("#task6-advice").count() == 0
     enter(page, "#ans", "-0,62")
     assert page.locator("#task6-advice").count() == 0
     # The established score includes an unassisted correction; the first-try
@@ -54,6 +54,7 @@ def fractions(page):
     page.click("#settings summary")
     enter(page, "#ans", "0,62")
     page.locator("#hintToggle").click()
+    assert "знак" in page.locator("#task6-advice").inner_text()
     enter(page, "#stepAnswer", 55)
     assert "делит" in page.locator("#task6-step-advice").inner_text().lower()
     page.reload()
@@ -73,8 +74,9 @@ def fractions(page):
         el('ans').value='9271291003';
         el('check').click();
         await Promise.resolve();
-        if(!el('task6-advice')?.textContent)throw Error('Missing task advice '+pos);
+        if(el('task6-advice'))throw Error('Unrequested advice '+pos);
         el('hintToggle').click();
+        if(!el('task6-advice')?.textContent)throw Error('Missing task advice '+pos);
         const session=hintSession();
         for(const step of session.plan.steps){
           el('stepAnswer').value='9271291003';
