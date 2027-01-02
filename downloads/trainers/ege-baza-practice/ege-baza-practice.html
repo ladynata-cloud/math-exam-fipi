@@ -12594,8 +12594,14 @@ function practiceRows(id){
   // guided answer to a final answer when converting the presentation.
   l.stage=3;l.draft=u.finalDraft;
   if(u.helpOpen||u.modelOpen||u.stepsOpen){l.help=true;expose(t);}
-  const trace=(event)=>root.MathExamBridge?.mark('base:'+meta.id+':'+l.seed,event,{assisted:l.help});
-  const markHelp=()=>{if(!root.document||!host.isConnected)return;trace('help');l.help=true;expose(t);save();};
+  const tracks=()=>root.MathExamBridge?.enabled()&&!meta.grade7&&!meta.pre7;
+  const attempt='base:'+meta.id+':'+l.seed;
+  const proof=[19,21].includes(meta.pos);
+  const trace=(event)=>root.MathExamBridge?.mark(attempt,event,{assisted:l.help,corrected:l.attempted,proof});
+  const markHelp=event=>{
+   if(!root.document||!host.isConnected)return;
+   trace(event==='step'?'step':'hint');l.help=true;expose(t);save();
+  };
   const currentIndex=D.meta.filter(m=>!m.grade7&&!m.pre7&&m.pos===meta.pos);
   const journey=context.journey?.line?context.journey:null;
   const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Поиск по темам</a></nav>`:'<a class="back" href="#map">← Поиск по темам</a>';
@@ -12746,7 +12752,9 @@ function practiceRows(id){
    const prompt=$('#guidedFinalPrompt');if(prompt)prompt.hidden=true;
    // Recreate the result for older completed lessons too. A saved draft may
    // belong to a much earlier renderer, so only echo a mathematically valid one.
-   const lead=independent?'Верно с первой попытки.':'Верно.';
+   const result=tracks()&&root.MathExamBridge.read(attempt);
+   const lead=result?.method==='self_fixed'?'Верно после самостоятельного исправления.':
+    independent?'Верно с первой попытки.':'Верно.';
    if(t.id==='round' && t.params){
     const packs=D.counted(t.answer,'упаковке','упаковках','упаковках');
     const amount=D.counted(t.answer*t.params.pack,'тетрадь','тетради','тетрадей');
@@ -12760,6 +12768,7 @@ function practiceRows(id){
      || (draft.length<=80 && D.correct(t,draft)?draft:root.PathPracticeView.answerText(t));
     u.feedback=`${lead} Ответ: ${accepted}.`;
    }
+   if(proof)u.feedback+=' Обоснование требует сверки.';
    u.feedbackKind='good';
    $('#feedback').innerHTML=M(u.feedback);
    $('#feedback').className='feedback good';
@@ -12776,7 +12785,7 @@ function practiceRows(id){
    u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;
    if(!l.done && root.location?.protocol!=='file:')root.MathExamBridge?.push('base:resume','/ege-baza/path/',
     {id:meta.id,seed:l.seed,field:'answer',text:u.finalDraft});
-   if(desk&&u.feedbackKind==='bad'){
+   if((desk||tracks())&&u.feedbackKind==='bad'){
     u.feedback=u.feedbackKind='';$('#feedback').textContent='';$('#feedback').className='feedback';
     root.EgeRemediation.clear?.();
    }
@@ -12822,7 +12831,8 @@ function practiceRows(id){
     return;
    }
    const ok=D.correct(t,value),independent=!l.attempted&&!l.help&&!seen(t);
-   trace(ok?'correct':'help');
+   const neutral=tracks()&&!l.help;
+   trace(ok?'correct':neutral?'neutral':'help');
    if(desk)root.EgeProgress?.record('path-'+meta.id,{pos:meta.pos,title:meta.title,answer:value,
     status:ok?(independent?'solved_independent':'solved_with_hint'):'needs_review'});
    l.attempted=true;expose(t);
@@ -12835,8 +12845,25 @@ function practiceRows(id){
      skillMap?.refresh();
      $('#completionAction .primary').focus();
     }else{
-     feedback(independent?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.');
+     const label=tracks()&&root.MathExamBridge.read(attempt)?.method==='self_fixed'?'Верно после самостоятельного исправления.':
+      independent?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.';
+     feedback(label+(proof?' Обоснование требует сверки.':''));
     }
+   }
+   else if(neutral){
+    if(learningCycle)u.mistakes=Math.min(1000,u.mistakes+1);
+    feedback('Пока неверно. Можно исправить ответ самостоятельно.',true);
+    root.EgeRemediation.clear?.();
+    const ask=root.document.createElement('button');
+    ask.type='button';ask.className='btn';ask.id='baseRequest';
+    ask.textContent='Разобрать мою ошибку';
+    ask.onclick=()=>{
+     if(!tracks()||l.done||answer.value!==value)return;
+     ask.remove();markHelp('hint');
+     root.EgeRemediation.show({id:meta.id,meta,task:t,value,expected:t.answer,openSteps});
+     if(!$('#ege-remediation'))openSteps();
+    };
+    $('#feedback').append(root.document.createElement('br'),ask);
    }
    else{l.help=true;if(learningCycle)u.mistakes=Math.min(1000,u.mistakes+1);feedback(root.PathPracticeView.wrongFeedback(t,value,learningCycle?finalAdvice(value):'Пока неверно. Проверь, что нужно найти, знак и единицы. Если трудно, открой подсказку.') ,true);
     if(desk&&l.step===t.steps.length)root.EgeRemediation.clear?.();
@@ -13013,8 +13040,8 @@ function practiceRows(id){
   renderSteps();
   const bindDisclosure=(element,key,onOpen)=>{
    element.open=u[key];
-   element.querySelector('summary').addEventListener('click',()=>{u[key]=!element.open;if(u[key])markHelp();else save();});
-   element.ontoggle=()=>{if(!root.document||!element.isConnected)return;u[key]=element.open;if(element.open){markHelp();onOpen?.();}else save();if(element===help)element.querySelector('summary').textContent=element.open?'Скрыть подсказку':'Подсказка к задаче';};
+   element.querySelector('summary').addEventListener('click',()=>{u[key]=!element.open;if(u[key])markHelp(key==='stepsOpen'?'step':'hint');else save();});
+   element.ontoggle=()=>{if(!root.document||!element.isConnected)return;u[key]=element.open;if(element.open){markHelp(key==='stepsOpen'?'step':'hint');onOpen?.();}else save();if(element===help)element.querySelector('summary').textContent=element.open?'Скрыть подсказку':'Подсказка к задаче';};
    if(element.open)onOpen?.();
   };
   bindDisclosure(help,'helpOpen');bindDisclosure(model,'modelOpen',mountModel);bindDisclosure(steps,'stepsOpen',()=>{
@@ -13047,7 +13074,7 @@ function practiceRows(id){
    root.EgeRemediation.clear?.();
    $('#bookResumeInfo')?.remove();
    help.open=true;u.helpOpen=true;steps.open=true;u.stepsOpen=true;
-   markHelp();
+   markHelp('step');
    const field=$('#taskStepsBody [data-stepAnswer-choice]')||$('#stepAnswer')||$('#taskStepsBody [data-construct]');
    field?.focus({preventScroll:true});
    const start=desk?$('.task-first-problem'):steps;
@@ -13397,9 +13424,10 @@ if(l.stage===2){expose(t);let lastError=null;box.innerHTML=`<section class="pane
 }if($('#moreGuided'))$('#moreGuided').onclick=()=>{const target=id==='equations'?'equations-linear':id;if(target!==id)setHash('lesson='+target);fresh(target,2);};$('#gap').ontoggle=()=>{if($('#gap').open){l.help=true;save();}};}
 if(l.stage===3){box.innerHTML=`<section class="panel"><span class="badge">${t.geometryRebuild ? (id.startsWith('grade7-r-photo-proof-') ? 'Мой ответ по рисунку' : 'Мой ответ') : 'Новый вариант · без открытого разбора'}</span><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" class="feedback" role="status"></p><div class="actions"><button id="explain">Разобрать этот вариант</button><button id="new">Другие числа</button><button id="next">Объяснить своими словами →</button></div><p class="muted">Засчитывается первая верная попытка без подсказки на ранее не показанном условии. Повтор и исправление полезны, но отмечаются отдельно.</p></section>`;$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();const v=$('#answer').value;if(!v.trim())return feedback('Сначала введи ответ.',true);if(guide&&!D.rationalParts(v))return feedback('Запиши число или дробь с ненулевым знаменателем. Это ещё не попытка решения.',true);if(l.done)return feedback('Этот вариант уже проверен. Возьми другие числа.');const ok=D.correct(t,v),clean=!l.attempted&&!l.help&&!seen(t);
  const key='base:'+id+':'+l.seed;
- const method=window.MathExamBridge?.mark(key,ok?'correct':guide?'neutral':'help',{assisted:l.help,corrected:l.attempted});
+ const method=window.MathExamBridge?.mark(key,ok?'correct':guide||window.MathExamBridge?.enabled()&&!l.help?'neutral':'help',{assisted:l.help,corrected:l.attempted,proof:[19,21].includes(meta.pos)});
  l.attempted=true;expose(t);if(ok){EgeRemediation.clear();l.done=true;if(clean)l.independent=(l.independent||0)+1;l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:clean}).slice(-100);feedback(clean?'Верно с первой попытки на новом варианте.':method?.method==='self_fixed'?'Верно. Ты исправил ответ самостоятельно.':'Верно после помощи, повторного показа или исправления.');}else if(guide){
   feedback('Пока не совпало. Можно исправить ответ самостоятельно или перейти к разбору этого примера.',true);
+ }else if(window.MathExamBridge?.enabled()&&!l.help){feedback('Пока неверно. Можно исправить ответ самостоятельно.',true);
  }else{l.help=true;feedback(PathPracticeView.wrongFeedback(t,v,'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'),true);EgeRemediation.show({id,meta,task:t,value:v,expected:t.answer,openSteps:()=>$('#explain').click()});}save();};$('#explain').onclick=()=>{window.MathExamBridge?.mark('base:'+id+':'+l.seed,'help');if(guide){l.draft='';l.step=0;}l.help=true;l.stage=2;expose(t);save();render();};$('#new').onclick=()=>fresh(id);$('#next').onclick=()=>{if(guide){l.draft='';l.step=0;}l.stage=4;save();render();};}
 if(l.stage===4){box.innerHTML=`<section class="panel"><h2>Объясни ход мысли</h2><p>${guide?M(guide.question+' Объясни свой выбор и проверь его на другом примере.'):'Какую связь ты использовал? Почему действие допустимо? Как можно проверить ответ другим способом?'}</p><textarea id="note" placeholder="Я выбрал(а)… потому что… Проверил(а)…">${E(l.note||'')}</textarea><p class="muted">Текст сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает качество объяснения.</p><div class="actions"><a class="btn" href="#report">Мой отчёт</a>${guide?'<button id="study-repeat">Повторить на других числах</button>':''}${nextLesson(id)?`<a class="btn primary" href="#lesson=${nextLesson(id)}">Следующая тема →</a>`:`<a class="btn primary" href="../../grade7/geometry-rebuild/">Конец списка · выбрать, что повторить</a>`}</div></section>`;if(guide&&$('#study-repeat'))$('#study-repeat').onclick=()=>fresh(id,3);$('#note').oninput=e=>{l.note=e.target.value.slice(0,10000);save();};}if(id.startsWith('grade7-r-photo-proof-')){if($('#new'))$('#new').textContent='Повторить этот рисунок';const note=document.createElement('p');note.className='muted';note.textContent='Этот рисунок повторяется. Для нового условия выбери похожий урок в маршруте; полноту доказательства проверит преподаватель.';box.append(note);if(l.stage===2&&l.step===t.steps.length)box.querySelector('h2 + p').textContent='Теперь объясни доказательство своими словами.';}save();}
 function showPhotoProof(id,t,l){
@@ -13839,11 +13867,25 @@ window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:tru
     connectProof();
     const main=document.body;
     new MutationObserver(connectProof).observe(main,{subtree:true,childList:true});
+    let before;
+    document.addEventListener('click',e=>{
+      if(paused()||!e.target.closest('#check'))return;
+      const tr=bank?.debug().tr;
+      if(tr)before={tr,hinted:tr.hinted,count:tr.feedbackCount||0};
+    },true);
     document.addEventListener('click',e=>{
       if(paused()||!task())return;
       const input=document.getElementById('ans');
       const tr=bank?.debug().tr;
       if(!tr)return;
+      // Native #15 attributes its unsolicited diagnostic to a hint. The
+      // independent row adapter suppresses it before paint.
+      if(e.target.closest('#check')&&before?.tr===tr && !before.hinted &&
+         tr.feedbackCount>before.count && document.querySelector('[data-mx-row]') &&
+         $('fb')?.classList.contains('diag')){
+        tr.hinted=false;
+        tr.feedbackCount=before.count;
+      }
       const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
       if(tr.shown)mark(id,'step');
       else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
@@ -13852,7 +13894,7 @@ window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:tru
       const feedback=document.getElementById('fb')?.classList;
       if(e.target.closest('#check') && feedback?.contains('show')) {
         if (input?.disabled) mark(id,'correct');
-        else if (feedback.contains('diag')) mark(id,'help');
+        else if (feedback.contains('diag')) mark(id,tr.hinted?'help':'neutral');
         else if (feedback.contains('bad')) mark(id,'neutral');
       }
     });
@@ -13933,6 +13975,15 @@ window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:tru
     const study=document.createElement('script');
     study.src='/assets/oge-study-return.js';
     document.head.append(study);
+  }
+  const number=host==='/trainers/task19-trainer.html'?19:host==='/trainers/oge13-inequalities-series.html'?13:
+    Number(host.match(/^\/trainers\/oge-task(\d+)-/)?.[1]);
+  if (!paused() && ((number>=7 && number<=25) ||
+    (host.startsWith('/trainers/oge-1-5-trainers/') && !document.querySelector('.pv-question')))) {
+    const adapter=document.createElement('script');
+    adapter.src='/assets/oge-row-return.js';
+    adapter.dataset.number=String(number||0);
+    document.head.append(adapter);
   }
   if (!scope) {
     // The drawing lesson owns its mathematical state and the full draft.

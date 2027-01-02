@@ -1,0 +1,341 @@
+// Add a private return point to the current exercise. Keep the calculator,
+// chart and grader native. Never replay a submission or deserialize markup.
+(() => {
+  'use strict';
+  const bridge=window.MathExamBridge;
+  const n=Number(document.currentScript.dataset.number);
+  if(!bridge?.enabled()||self!==top||document.querySelector('.pv-question'))return;
+  const path=location.pathname, route=location.search+location.hash, key='oge:row:'+path;
+  const find=(selector,root=document)=>root?.querySelector(selector);
+  const visible=el=>!!el?.getClientRects().length && getComputedStyle(el).visibility!=='hidden';
+  const first=(selector,root=document)=>[...root.querySelectorAll(selector)].find(visible);
+  const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el;};
+  const button=(text,action)=>{
+    const el=node('button',text);el.type='button';el.onclick=action;
+    el.style.cssText='font:600 15px/1.4 system-ui;background:#eef8f3;color:#194c40;border:1px solid #9ec9b9;border-radius:10px;padding:10px 12px;min-height:44px;max-width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer';
+    return el;
+  };
+  const stable=text=>{
+    let h=2166136261;
+    for(const ch of text)h=Math.imul(h^ch.codePointAt(0),16777619);
+    return (h>>>0).toString(36);
+  };
+  const routeId=new URLSearchParams(location.search).get('route');
+  const proofTargets={circle16:'t10',tangent16:'t15',chord16:'t14',quad17:'t7',trap17:'t1',rhomb17:'t4'};
+  if(n===24 && Object.hasOwn(proofTargets,routeId) && typeof startStudy==='function')startStudy(proofTargets[routeId]);
+  const base='/trainers/oge-basics/', atlas='/geometry-course/atlas/';
+  const practice={
+    7:['Числа на прямой',base+'negative-number-line.html'],
+    8:['Порядок действий',base+'order-of-operations.html'],
+    10:['Смысл дроби',base+'fraction-meaning.html'],
+    12:['Величины и единицы',base+'units-length-time.html'],
+    13:['Координатная прямая',base+'negative-number-line.html'],
+    15:['Теорема Пифагора',atlas+'pythagoras.html'],
+    18:['Единицы площади',base+'units-area.html'],
+    20:['Решение уравнений','/trainers/oge-task9-equations.html'],
+    21:['Составить пропорцию',base+'percentages/proportion.html'],
+    22:['Графики функций','/trainers/oge-task11-graphs-trainer.html'],
+    23:['Высота, медиана, биссектриса',atlas+'cevians.html'],
+    25:['Подобие треугольников',atlas+'similarity.html']
+  };
+  const compact={
+    'percent-table-trainer':['#practice-input','#practice-feedback','Проценты',base+'percentages/'],
+    'practice-1-5-tires':['.substep-input','.substep-feedback','Округление',base+'rounding.html'],
+    'practice-1-5-plan-reading':['.options','#feedback','Единицы площади',base+'units-area.html']
+  }[path.split('/').pop().split('.')[0]];
+  // Diagnostics and final checks keep their own timed navigation.
+  if(!n&&!compact)return;
+  const map={
+    7:['#marTask','.taskline','.msg'],8:['.mtask','.expr','.fb'],9:['.task-card','.task-q','.fb'],
+    10:['#mar-root','.card','[id$="-fb"]'],11:['#m4','#m4-match','#m4-good,#m4-soft'],
+    12:['#taskArea','.story','#fb'],13:['.main','#taskText','#msg'],14:['#m-task','.task-text','#m-fb'],
+    15:['#main','#taskText','#fb'],16:['#main','.grid .task','#fb'],17:['#tzone','.qtext','#fb'],
+    18:['#main .card','.task','#fb'],19:['.exercise','#statement','#answerPanel'],
+    20:['#body .qbox','.prompt','.fb'],21:['#content .card','.problem','.fbk'],
+    22:['#app .mode-host .statement','.st-expr','.fb'],23:['.train-host .card','.q-text','.fb'],
+    24:['#view','.givens','#succ'],25:['#trFb','.cond','#trFb']
+  };
+  const [selector,promptSelector,feedbackSelector]=map[n]||[compact[0],'',compact[1]];
+  const hintSelector='.minimal-hint button:not(.oca-button),button.minimal-hint,#m4-hint,#hintToggle,#courseHintToggle,#m-solve,#ladBtn,[id^="w"][id$="-steps"],.mrow .bs,#practice-hint';
+  function rootOf(){
+    const el=n===25?find(selector):first(selector);
+    if(!el)return null;
+    if(n===22)return el.closest('.mode-host');
+    if(n===25)return el.closest('.task')||el.parentElement;
+    if(!n)return el.closest('.substep,.task-answer,.card,section')||el.parentElement;
+    return el;
+  }
+  const exclude='[data-mx-row],.oca-work,.ocp-writing,.ocr-sheet,.oca-reference,.ocg-controls,nav,.filters,.practice-settings';
+  const fields=root=>[...root.querySelectorAll('input:not([type]),input[type=text],input[type=number],input[type=tel],input[type=radio],input[type=checkbox],textarea,select')]
+    .filter(el=>!el.closest(exclude)&&visible(el));
+  function signature(root){
+    const p=promptSelector?find(promptSelector,root):find('#task-title')||root;
+    if(!p)return '';
+    const clone=p.cloneNode(true);
+    clone.querySelectorAll('button,input,select,textarea,details,.oca-owned,.ocg-owned,[id$="-steps"],[id$="-help"],[id$="-after"],[id$="-fb"],#courseHintPanel,.ocg-figure-nav,[data-mx-row],.fb,.substep-feedback,#practice-feedback').forEach(el=>el.remove());
+    const figure=[...clone.querySelectorAll('path,line,circle')].map(e=>['d','x1','x2','cx','cy'].map(k=>e.getAttribute(k)).join(',')).join('|');
+    return stable([clone.textContent.trim(),figure,root.id,n===13?find('#taskPosition')?.textContent:''].join('|'));
+  }
+  const val=el=>['radio','checkbox'].includes(el.type)?el.checked:el.value.slice(0,1024);
+  const kind=el=>[el.tagName,el.type,el.name,el.getAttribute('placeholder')].join('|');
+  const info=bridge.peek(key,path);
+  // The first three graphs are a special introduction. The quadrilateral
+  // archive deliberately rotates even with the same draw. Rebuild both from
+  // local, validated identifiers; never use saved expressions or SVG.
+  function descriptor(){
+    if(n===23)return {entry:window.MathExam23Archive?.()};
+    if(n===11 && typeof M4!=='undefined' && M4.task?.starter)return {order:[...M4.task.order]};
+    if(n===17 && typeof CUR!=='undefined' && CUR && !CUR.gen)
+      return {index:ARCHIVE.findIndex(a=>a.sub===CUR.key&&JSON.stringify(a.p)===JSON.stringify(CUR.p))};
+    if(n===16 && typeof trTask!=='undefined' && trTask)
+      return {index:ARCHIVE.findIndex(a=>a.sub===trTask.k&&JSON.stringify(a.p)===JSON.stringify(trTask.p))};
+  }
+  function resumeNative(){
+    const d=info?.native;
+    if(!d||info.route!==route)return;
+    if(n===11 && typeof M4!=='undefined' && typeof m4Starter==='function' &&
+      Array.isArray(d.order) && d.order.length===3 && [0,1,2].every(i=>d.order.includes(i))){
+      const task=m4Starter();
+      task.order=d.order;
+      task.key=[0,1,2].map(i=>d.order.indexOf(i)+1);
+      Object.assign(M4,{task,form:renderMatch(task,find('#m4-match'),'m4')});
+      find('#m4-title').textContent=task.title;
+    }
+    if((n===16||n===17)&&typeof ARCHIVE!=='undefined'&&Number.isInteger(d.index)&&ARCHIVE[d.index]&&descriptor()?.index!==d.index){
+      const a=ARCHIVE[d.index];
+      if(n===17){
+        CUR=build(a.sub,a.p,{gen:false,srcLab:srcLabel(a,true),note:S17[a.sub].note});
+        renderTrain(false);
+      }else{
+        trTask=buildArchive(a);
+        renderTrain();
+      }
+    }
+  }
+  resumeNative();
+  let active,initial,rehydrating=false,frame,previousField;
+  const eligible=()=>bridge.enabled() && route===location.search+location.hash && !rehydrating;
+  const ignore=()=>!eligible()||!active||!active.root.isConnected;
+  function save(){
+    if(ignore())return;
+    const {root,id,sig,note,help}=active;
+    const choices=n===13?[...root.querySelectorAll('#chips .chip,.choice')].map(el=>el.classList.contains('on')):[];
+    const inputs=fields(root);
+    const open=find(hintSelector,root);
+    const row={route,id,sig,help,choices,native:descriptor(),opening:!!open&&(open.getAttribute('aria-expanded')==='true'||
+      /Скрыть|Убрать/.test(open.textContent)),note:note?.value.slice(0,3000),focus:inputs.indexOf(previousField),
+      cursor:previousField?.selectionStart,values:inputs.map(el=>[kind(el),val(el)]),
+      draws:sig===initial?window.MathExamFirstDraw?.():undefined};
+    return bridge.push(key,path,row);
+  }
+  function restore(row){
+    if(!row||row.route!==route||row.id!==active.id||row.sig!==active.sig||!Array.isArray(row.values))return;
+    rehydrating=true;
+    const {root,note}=active;
+    try{
+      if(note && !note.value && typeof row.note==='string')note.value=row.note.slice(0,3000);
+      active.help=row.help===true;
+      if(row.opening===true && active.help){
+        const toggle=first(hintSelector,root);
+        if(toggle && toggle.getAttribute('aria-expanded')!=='true'&&!/Убрать|Скрыть/.test(toggle.textContent))toggle.click();
+      }
+      if(n===13&&Array.isArray(row.choices)){
+        row.choices.slice(0,8).forEach((on,i)=>{
+          const b=root.querySelectorAll('#chips .chip,.choice')[i];
+          if(on===true && b && !b.classList.contains('on'))b.click();
+        });
+
+      }
+      if(n===22 && row.values.length && !fields(root).length && row.values[0]?.[0]?.startsWith('INPUT|text|'))
+        first('.ab-add',root)?.click();
+      const inputs=fields(root);
+      if(inputs.length!==row.values.length||!inputs.every((el,i)=>kind(el)===row.values[i]?.[0]))return;
+      for(const [i,el] of inputs.entries()){
+        const value=row.values[i][1];
+        if(el.disabled||el.readOnly||typeof value!==typeof val(el)||value===val(el))continue;
+        if(typeof value==='boolean')el.checked=value;
+        else if(value.length<=1024&&!el.value&&(!el.options||[...el.options].some(x=>x.value===value)))el.value=value;
+        else continue;
+        el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));
+      }
+      const f=inputs[row.focus];
+      if(f&&visible(f)&&!f.disabled){
+        f.focus({preventScroll:true});
+        if(Number.isInteger(row.cursor)&&f.selectionStart!=null)f.setSelectionRange(row.cursor,row.cursor);
+      }
+    }finally{rehydrating=false;}
+  }
+  function mark(event){
+    if(ignore())return;
+    const a=active;
+    if(['step','hint','support','explanation'].includes(event))a.help=true;
+    const r=bridge.mark(a.id,event,{proof:n>=20,assisted:a.help});
+    if(event==='correct'&&r?.answer==='correct'){
+      const label={clean:'Самостоятельно с первой попытки.',self_fixed:'Ошибка исправлена самостоятельно.',assisted:'Решено с помощью.'};
+      a.status.textContent=label[r.method]+(n>=20?' Обоснование требует сверки.':'');
+    }
+    save();
+  }
+  function study(){
+    if(ignore()||document.querySelector('dialog[open]'))return;
+    const [,src]=active.practice;
+    const from=previousField, opener=active.open;
+    mark('support');
+    const dlg=node('dialog',''), back=button(n?'← Вернуться к своей записи':'← Вернуться к своему варианту №1–5',()=>dlg.close());
+    dlg.dataset.mxStudy='v2';
+    dlg.style.cssText='width:min(100vw,1050px);max-width:100vw;height:min(100dvh,950px);max-height:100dvh;border:0;margin:auto;padding:0;background:#fff';
+    const wrap=node('div','');wrap.style.cssText='display:flex;flex-direction:column;height:100%';
+    const iframe=node('iframe','');
+    iframe.title=active.practice[0];iframe.src=src;iframe.referrerPolicy='no-referrer';
+    iframe.style.cssText='width:100%;min-height:0;flex:1;border:0';
+    wrap.append(back,iframe);dlg.append(wrap);document.body.append(dlg);dlg.showModal();
+    const token=String(performance.now());
+    try{history.pushState({...history.state,mxRow:token},'',location.href);}catch{}
+    const pop=()=>dlg.open&&dlg.close();
+    addEventListener('popstate',pop);
+    dlg.onclose=()=>{
+      removeEventListener('popstate',pop);
+      dlg.remove();
+      if(history.state?.mxRow===token)history.back();
+      (visible(from)?from:opener).focus({preventScroll:true});
+      save();
+    };
+  }
+  const isProof=n===24&&Object.hasOwn(proofTargets,routeId);
+  function linkProof(box){
+    const topic=n===16?['circle16','tangent16','chord16']:['quad17','trap17','rhomb17'];
+    const titles=n===16?['Вписанные углы','Касательная','Общая хорда']:['Параллелограмм','Трапеция','Равные стороны'];
+    const details=node('details','');details.append(node('summary','Перейти к доказательству №24'));
+    const parts=node('div','');parts.style.cssText='display:flex;flex-wrap:wrap;gap:6px;padding-top:8px';
+    topic.forEach((t,i)=>{
+      const a=node('a',titles[i]);
+      a.href='/trainers/oge-task24-proofs.html?route='+t;
+      a.style.cssText='padding:10px;color:#135445;text-decoration:underline';
+      a.addEventListener('click',()=>{
+        if(!eligible())return;
+        save();
+        try{history.replaceState({...history.state,mxReturn:n===16?'circle16':'quad17'},'',location.href);}catch{}
+      });
+      parts.append(a);
+    });
+    details.append(parts);box.append(details);
+  }
+  function mount(){
+    if(!eligible())return;
+    const root=rootOf();
+    if(!root || !visible(root))return;
+    if(active?.root===root && active.box.isConnected && active.anchor===find(promptSelector||'input',root)
+      && (![13,19].includes(n)||signature(root)===active.sig))return;
+    const sig=signature(root);
+    if(!sig)return;
+    if(!initial)initial=sig;
+    active?.box.remove();
+    const box=node('section',''),status=node('span','');
+    box.dataset.mxRow='v2';box.className='noprint';
+    box.style.cssText='display:grid;gap:8px;max-width:100%;min-width:0;box-sizing:border-box;margin:14px 0;font:15px/1.5 system-ui;color:#204039;overflow-wrap:anywhere;text-align:left';
+    const id='oge'+(n||':'+path.split('/').pop())+':row:'+sig;
+    const row=bridge.peek(key,path);
+    active={root,box,id,sig,status,anchor:find(promptSelector||'input',root),help:!!bridge.read(id)?.assisted,choices:[]};
+    if(n===16||n===17)linkProof(box);
+    if(isProof){
+      const src=routeId.endsWith('16')?16:17;
+      box.append(button('← Вернуться к чертежу №'+src,()=>{
+        save();
+        const url='/trainers/oge-task'+src+(src===16?'-circle':'-quadrilaterals')+'.html';
+        if(document.referrer && new URL(document.referrer).origin===location.origin && new URL(document.referrer).pathname===url)history.back();
+        else location.assign(url);
+      }));
+    }
+    if(n>=20){
+      // Native workbooks already resolve competing edits in different
+      // tabs. Keep one editable draft, never replace a live notebook.
+      let note=find('.oca-work textarea,.ocp-writing textarea',root);
+      if(!note && routeId!=='bisector'){
+        const label=node('label','Запись хода решения');
+        note=node('textarea','');note.rows=3;note.maxLength=3000;
+        note.placeholder='Что из чего следует и почему?';
+        note.style.cssText='box-sizing:border-box;display:block;width:100%;min-width:0;font:inherit;margin:6px 0;padding:8px;border-radius:8px;border:1px solid #83aa9f';
+        label.append(note);box.append(label);
+      }
+      if(note){
+        note.dataset.mxProof=String(n);
+        note.addEventListener('input',save);
+        active.note=note;
+      }
+      box.append(node('small','Ответ проверяется отдельно. Обоснование требует сверки с учителем.'));
+    }
+    active.practice=practice[n]||(n?['Задание №'+n+' по шагам','/oge/skills/?topic=n'+n]:compact.slice(2));
+    active.open=button('Повторить · '+active.practice[0],study);
+    active.open.dataset.mxSupport=String(n);
+    box.append(active.open,status);
+    status.role='status';
+    root.append(box);
+    if(n===25 && typeof trS!=='undefined' && trS?.fb && !trS.surrender){
+      const result=find('#trFb',root);
+      if(trS.done && !trS.shown)mark('correct');
+      else if(!trS.done && trS.missed && !active.help && result){
+        result.textContent=neutral;
+        mark('neutral');
+      }
+    }
+    if(!location.hash||row?.route===route)restore(row);
+  }
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=null;mount();});};
+  document.addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')&&active?.root.contains(e.target))previousField=e.target;});
+  for(const event of ['input','change'])document.addEventListener(event,e=>{
+    if(!ignore()&&active.root.contains(e.target))save();
+  });
+  document.addEventListener('click',e=>{
+    if(ignore())return;
+    const b=e.target.closest('button,summary');
+    if(!b||b.closest('[data-mx-row]'))return;
+    if(b.id==='hint-btn'&&compact){mark('hint');return;}
+    if(!active.root.contains(b))return;
+
+    if(b.matches(hintSelector+',.function-help,#m4-show,#give,#giveBtn,#giveup,.oca-exploration button,.oca-work button,[id$="-hint"]')||
+       /^(Показать (шаг|ответ|решение)|Сдаюсь|Подсказка|Разобрать по шагам)/.test(b.textContent.trim()))mark('hint');
+    save();
+  });
+  if(n===13)document.addEventListener('click',e=>{
+    if(ignore()||!e.target.closest('#chips .chip,.choice'))return;
+    queueMicrotask(()=>{
+      if(ignore())return;
+
+      save();
+    });
+  },true);
+  addEventListener('pagehide',save);
+  const neutral='Пока неверно. Попробуй исправить ответ.';
+  function observe(records){
+    if(!eligible())return;
+    schedule();
+    if(ignore())return;
+    const {root}=active;
+    if(n===19)return;
+    if(n===24){
+      if(typeof ST!=='undefined'&&ST?.solvedNow && !active.status.textContent)mark('correct');
+      return;
+    }
+    for(const mutation of records){
+      const feedback=mutation.target.closest?.(feedbackSelector);
+      if(!feedback||!root.contains(feedback)||feedback.closest(exclude)||!visible(feedback))continue;
+      const message=feedback.textContent.trim();
+      if(!message||message===neutral||/^(Введи|Впиши|Заполни|Сначала|Выбер|Укажи|Запиши число|Ответ не изменился|Каждый график|Нужен числовой|В ответе|Недопустим|Формат|Запишите)/i.test(message))continue;
+      if(!feedback.matches('#m4-soft') && (feedback.matches('.ok,.good,.fb-ok,.correct,.success,#m4-good')||/^(?:✓\s*)?(?:верно|правильно|ответ принят)(?:[.!\s]|$)/i.test(message))){
+        mark('correct');break;
+      }
+      if(feedback.matches('.peek,.diag')&&/Правильный ответ|Решение показано/.test(message)){mark('step');break;}
+      if(feedback.matches('.bad,.no,.fb-bad,.warn,.error,.wrong,.soft,#m4-soft,#msg,#m-fb,#trFb,[id$="-fb"]')||
+          /неверно|ошибк|пока не|проверь|не сходится|не совпал|ещё раз/i.test(message)){
+        if(!active.help){
+          if(/Правильный ответ|Разберём решение ниже/.test(message)){mark('step');break;}
+          feedback.textContent=neutral;
+          mark('neutral');
+        }else mark('explanation');
+        break;
+      }
+    }
+  }
+  new MutationObserver(observe).observe(document.body,{subtree:true,childList:true,characterData:true});
+  mount();
+})();

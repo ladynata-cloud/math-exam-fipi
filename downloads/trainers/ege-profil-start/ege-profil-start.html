@@ -68171,11 +68171,25 @@ calm=createCalm();calm.bindToggle();window.addEventListener('hashchange',route);
     connectProof();
     const main=document.body;
     new MutationObserver(connectProof).observe(main,{subtree:true,childList:true});
+    let before;
+    document.addEventListener('click',e=>{
+      if(paused()||!e.target.closest('#check'))return;
+      const tr=bank?.debug().tr;
+      if(tr)before={tr,hinted:tr.hinted,count:tr.feedbackCount||0};
+    },true);
     document.addEventListener('click',e=>{
       if(paused()||!task())return;
       const input=document.getElementById('ans');
       const tr=bank?.debug().tr;
       if(!tr)return;
+      // Native #15 attributes its unsolicited diagnostic to a hint. The
+      // independent row adapter suppresses it before paint.
+      if(e.target.closest('#check')&&before?.tr===tr && !before.hinted &&
+         tr.feedbackCount>before.count && document.querySelector('[data-mx-row]') &&
+         $('fb')?.classList.contains('diag')){
+        tr.hinted=false;
+        tr.feedbackCount=before.count;
+      }
       const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
       if(tr.shown)mark(id,'step');
       else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
@@ -68184,7 +68198,7 @@ calm=createCalm();calm.bindToggle();window.addEventListener('hashchange',route);
       const feedback=document.getElementById('fb')?.classList;
       if(e.target.closest('#check') && feedback?.contains('show')) {
         if (input?.disabled) mark(id,'correct');
-        else if (feedback.contains('diag')) mark(id,'help');
+        else if (feedback.contains('diag')) mark(id,tr.hinted?'help':'neutral');
         else if (feedback.contains('bad')) mark(id,'neutral');
       }
     });
@@ -68265,6 +68279,15 @@ calm=createCalm();calm.bindToggle();window.addEventListener('hashchange',route);
     const study=document.createElement('script');
     study.src='/assets/oge-study-return.js';
     document.head.append(study);
+  }
+  const number=host==='/trainers/task19-trainer.html'?19:host==='/trainers/oge13-inequalities-series.html'?13:
+    Number(host.match(/^\/trainers\/oge-task(\d+)-/)?.[1]);
+  if (!paused() && ((number>=7 && number<=25) ||
+    (host.startsWith('/trainers/oge-1-5-trainers/') && !document.querySelector('.pv-question')))) {
+    const adapter=document.createElement('script');
+    adapter.src='/assets/oge-row-return.js';
+    adapter.dataset.number=String(number||0);
+    document.head.append(adapter);
   }
   if (!scope) {
     // The drawing lesson owns its mathematical state and the full draft.

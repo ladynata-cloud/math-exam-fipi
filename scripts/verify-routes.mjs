@@ -11,7 +11,10 @@ const run=(cmd,...args)=>execFileSync(cmd,args,{cwd,encoding:'utf8',maxBuffer:64
 const read=file=>readFileSync(cwd+file,'utf8');
 const legacy='807a0b3d8596bc7ad974fcc00e825b61516848ef';
 const registry=JSON.parse(run(process.execPath,'scripts/apply-bridge-registry.mjs','--check'));
-assert.equal(registry.entries.length,5);
+assert.equal(registry.entries.length,9);
+const links=registry.entries.find(e=>e.file==='assets/oge-wayfinding.js');
+assert.equal(new Set(links.routes).size,22);
+for(const url of links.routes)assert.ok(read(url.slice(1)).includes('/assets/oge-wayfinding.js'),url);
 const practical=registry.entries.find(entry=>entry.file==='assets/oge-practical-week.js');
 assert.equal(new Set(practical.routes).size,7);
 for (const route of practical.routes) {

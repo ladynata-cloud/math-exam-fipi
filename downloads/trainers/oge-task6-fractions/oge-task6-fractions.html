@@ -65,6 +65,49 @@
   root.OgeCourseSharedMode = root.MathExamLearning?.managed === true || embedded || new URLSearchParams(root.location.search).get('board') === '1';
 })(window);
 
+// Student worksheet only. During synchronous first render, keep a bounded
+// copy of the draws made by the inline lesson, never those of other scripts.
+// A different route or a fresh visit always uses the original generator.
+;(() => {
+  if(typeof document==='undefined'||typeof window==='undefined'||self!==top||
+     !/^https?:$/.test(location.protocol)||window.MathExamBookEdition||window.MathExamLearning?.managed||
+     window.OgeCourseSharedMode||window.OgeGeometryBoardMode||window.MATHEXAM_BRIDGE_OFF||
+     document.readyState!=='loading'||window.MathExamFirstDraw)return;
+  const path=location.pathname;
+  if(!["/trainers/oge-task10-probability.html","/trainers/oge-task11-graphs-trainer.html","/trainers/oge-task12-formulas-trainer.html","/trainers/oge-task14-progressions.html","/trainers/oge-task20-equations.html","/trainers/oge-task21-word-problems.html","/trainers/oge-task22-functions-graphs.html","/trainers/oge-task23-geometry-calculations.html","/trainers/oge-task24-proofs.html","/trainers/oge-task25-geometry.html"].includes(path))return;
+  const query=new URLSearchParams(location.search);
+  if([...query.keys()].some(k=>!['from','topic','route','practice'].includes(k)))return;
+  const route=location.search+location.hash;
+  const key='mathexam.return.v1';
+  let prior;
+  try{
+    const type=performance.getEntriesByType('navigation')[0]?.type;
+    const records=JSON.parse(sessionStorage.getItem(key)||'[]');
+    if(type==='reload'||type==='back_forward'||['circle16','quad17'].includes(history.state?.mxReturn)){
+      const draft=records.find(r=>r?.id==='oge:row:'+path && r.path===path)?.draft;
+      if(draft?.route===route && Array.isArray(draft.draws) && draft.draws.length<=2500 &&
+        draft.draws.every(n=>Number.isFinite(n)&&n>=0&&n<1))prior=draft.draws;
+    }
+  }catch{}
+  const original=Math.random, draws=[];
+  function draw(){
+    const script=document.currentScript;
+    if(finished||(!script&&!domBoot)||script?.src||draws.length>=2500||window.MATHEXAM_BRIDGE_OFF)return original();
+    const value=prior?.[draws.length]??original();
+    draws.push(value);
+    return value;
+  }
+  // Three engines attach their boot function to DOMContentLoaded. End
+  // the recording in the same event, after those synchronous listeners.
+  let domBoot=false,finished=false;
+  const finish=()=>{finished=true;if(Math.random===draw)Math.random=original;};
+  document.addEventListener('DOMContentLoaded',()=>{domBoot=true;},{once:true,capture:true});
+  window.addEventListener('DOMContentLoaded',finish,{once:true});
+  window.addEventListener('load',finish,{once:true});
+  window.MathExamFirstDraw=()=>draws.slice();
+  Math.random=draw;
+})();
+
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ОГЭ, задание 6: действия с дробями — тренажёр | MathExam</title>
@@ -1575,6 +1618,19 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
   }
 })();
 
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/trainers/oge-1-5-trainers/percent-table-trainer.html","/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html","/trainers/oge-1-5-trainers/practice-1-5-plan-reading.html","/trainers/oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html","/trainers/oge-1-5-trainers/practice-1-5-tires.html","/trainers/oge-task10-probability.html","/trainers/oge-task11-graphs-trainer.html","/trainers/oge-task12-formulas-trainer.html","/trainers/oge-task14-progressions.html","/trainers/oge-task16-circle.html","/trainers/oge-task17-quadrilaterals.html","/trainers/oge-task18-grid.html","/trainers/oge-task20-equations.html","/trainers/oge-task21-word-problems.html","/trainers/oge-task22-functions-graphs.html","/trainers/oge-task23-geometry-calculations.html","/trainers/oge-task25-geometry.html","/trainers/oge-task7-number-line.html","/trainers/oge-task8-powers-roots.html","/trainers/oge-task9-equations.html","/trainers/oge13-inequalities-series.html","/trainers/task19-trainer.html"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
+})();
+
 </script>
 <script data-inline-source="/assets/oge-fractions-return.js">
 /* Return from basic fraction practice to the active task and hint in OGE #6. */
@@ -2304,11 +2360,25 @@ function offer(host, trap, onOpen) {
     connectProof();
     const main=document.body;
     new MutationObserver(connectProof).observe(main,{subtree:true,childList:true});
+    let before;
+    document.addEventListener('click',e=>{
+      if(paused()||!e.target.closest('#check'))return;
+      const tr=bank?.debug().tr;
+      if(tr)before={tr,hinted:tr.hinted,count:tr.feedbackCount||0};
+    },true);
     document.addEventListener('click',e=>{
       if(paused()||!task())return;
       const input=document.getElementById('ans');
       const tr=bank?.debug().tr;
       if(!tr)return;
+      // Native #15 attributes its unsolicited diagnostic to a hint. The
+      // independent row adapter suppresses it before paint.
+      if(e.target.closest('#check')&&before?.tr===tr && !before.hinted &&
+         tr.feedbackCount>before.count && document.querySelector('[data-mx-row]') &&
+         $('fb')?.classList.contains('diag')){
+        tr.hinted=false;
+        tr.feedbackCount=before.count;
+      }
       const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
       if(tr.shown)mark(id,'step');
       else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
@@ -2317,7 +2387,7 @@ function offer(host, trap, onOpen) {
       const feedback=document.getElementById('fb')?.classList;
       if(e.target.closest('#check') && feedback?.contains('show')) {
         if (input?.disabled) mark(id,'correct');
-        else if (feedback.contains('diag')) mark(id,'help');
+        else if (feedback.contains('diag')) mark(id,tr.hinted?'help':'neutral');
         else if (feedback.contains('bad')) mark(id,'neutral');
       }
     });
@@ -2398,6 +2468,15 @@ function offer(host, trap, onOpen) {
     const study=document.createElement('script');
     study.src='/assets/oge-study-return.js';
     document.head.append(study);
+  }
+  const number=host==='/trainers/task19-trainer.html'?19:host==='/trainers/oge13-inequalities-series.html'?13:
+    Number(host.match(/^\/trainers\/oge-task(\d+)-/)?.[1]);
+  if (!paused() && ((number>=7 && number<=25) ||
+    (host.startsWith('/trainers/oge-1-5-trainers/') && !document.querySelector('.pv-question')))) {
+    const adapter=document.createElement('script');
+    adapter.src='/assets/oge-row-return.js';
+    adapter.dataset.number=String(number||0);
+    document.head.append(adapter);
   }
   if (!scope) {
     // The drawing lesson owns its mathematical state and the full draft.
