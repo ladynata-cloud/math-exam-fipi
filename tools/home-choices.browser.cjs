@@ -30,7 +30,7 @@ async function check(browser, width, height) {
   const activate = item => touch ? item.tap() : item.press('Enter');
   const focused = item => item.evaluate(e => document.activeElement === e);
   const tab = async (item,key='Tab') => { await p.keyboard.press(key); assert(await focused(item)); };
-  const open = async () => { await p.goto(origin+'/'); await summary('grades').waitFor(); };
+  const open = async () => { await p.goto(origin+'/'); await el('#home-title').click(); await summary('grades').waitFor(); };
   const hits = async (list,count=1) => assert(await list.evaluateAll((nodes,n) => nodes.length === n &&
     document.documentElement.scrollWidth <= document.documentElement.clientWidth+1 && nodes.every(e => {
       const r = e.getBoundingClientRect();
@@ -69,11 +69,14 @@ async function check(browser, width, height) {
       // Type a query, then choose another action before the book index is ready.
       let hold;
       delayedSearch = new Promise(resolve => { hold=resolve; });
+      await el('.mx-lab-heading a').click();
       const query = el('#mx-school-query');
       await query.fill('ОГЭ №15');
       const pending = p.waitForRequest(r => new URL(r.url()).pathname.endsWith('/book-search.js'));
       await query.press('Enter');
       await pending;
+      await el('#home-title').click();
+      await summary('family').waitFor();
       await summary('family').press('Enter');
       const diagnostic = el('.at-family a').first();
       await tab(diagnostic);
@@ -83,11 +86,13 @@ async function check(browser, width, height) {
       assert(!await match.isVisible(),'Late search shifted the exercise');
       assert(await focused(diagnostic) && await diagnostic.isVisible(),'Late search stole focus');
       await p.keyboard.press('Escape');
+      await el('.mx-lab-heading a').click();
       await query.focus();
       await match.waitFor();
       await open();
     }
     if (width === 390 || width === 1280) {
+      await el('.mx-lab-heading a').click();
       // The initial tangent is usable before the rest of the exam loads.
       let release;
       delayedProfile = new Promise(resolve => { release=resolve; });
@@ -101,6 +106,7 @@ async function check(browser, width, height) {
       await p.keyboard.press('Home');
       assert.match(await el('.ap-work svg[role=img]').getAttribute('aria-label'),/касательная/);
       await activate(el('#atlas-tab-5-6'));
+      await el('#home-title').click();
     }
     const links = el('.at-grades a');
     await summary('grades').press('Enter');

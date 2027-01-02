@@ -60,22 +60,26 @@ async function check(browser,width) {
     for (const [i,[kind,version,correct,wrong,word,model,groups]] of variants.entries()) {
       await page.clock.setFixedTime(date(i));
       await open('/#7-9');
+      await el('#atlas-part-7-9 .mx-related summary').click();
+      assert(await el('#atlas-part-7-9 a[href="/geometry-memory/?track=p"]').isVisible());
+      await el('#home-title').click();
       await el('.at-daily').waitFor();
       const question = await el('.at-daily-question').innerText();
       const dateLabel = await el('.at-daily small').first().textContent();
       assert.equal(await el('a[href="/widgets/#daily"]').count(),1);
       assert.match(await el('.at-daily').innerText(),/Решить/);
-      assert(await el('#atlas-part-7-9 a[href="/geometry-memory/?track=p"]').isVisible());
+
       assert.equal(await el('.at-daily-streak').innerText(),i ? 'Серия · '+i+' '+(i===1?'день':i<5?'дня':'дней') : '');
       assert(!await el('#jan-ege-2027').isVisible());
       assert.match(await el('.school-foot a[href="/partners/"]').innerText(),/рекомендовать/);
       assert.match(await el('.school-foot a[href="/lessons/demos/"]').innerText(),/без регистрации/);
       await fits();
       if (!i) {
-        await capture('entry','#atlas-entrance');
+        await capture('entry','#laboratoriya');
+        await el('.mx-lab-heading a').click();
         await el('#atlas-tab-10-11').click();
         assert.match(await el('#jan-ege-2027 a').innerText(),/4 400 ₽/);
-        await el('#atlas-tab-7-9').click();
+        await el('#home-title').click();
       }
       await press('.at-daily');
       await el('#warm-answer').waitFor();
@@ -113,11 +117,12 @@ async function check(browser,width) {
       assert.equal(new URL(page.url()).searchParams.get('kind'),kind);
       assert.deepEqual(await saved(),expected);
     }
-    await open('/');
+    await open('/#laboratoriya');
     await el('.at-daily').waitFor();
     assert.match(await el('.at-daily-solve').innerText(),/Повторить/);
     assert.equal(await el('.at-daily-streak').innerText(),'Серия · 6 дней');
     await capture('streak','.at-daily');
+    await el('.mx-lab-heading a').click();
     await el('#atlas-tab-10-11').click();
     assert(!await el('#jan-ege-2027').isVisible());
     await page.clock.setFixedTime(date(7));
@@ -161,7 +166,7 @@ async function check(browser,width) {
       assert(await el('.card[href="/books/ege/'+file+'.html"]').isVisible());
     }
     offlineModule=true;
-    await open('/');
+    await open('/#laboratoriya');
     assert(await el('.picker-more a[href="/widgets/#daily"]').isVisible());
     offlineModule=false;
     await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('blocked')}}));

@@ -47,6 +47,9 @@ async function exercise(browser,origin,width){
   page.on('pageerror',e=>errors.push(e.message));
   try{
     await page.goto(origin+'/');
+    assert.equal(await page.locator('#vybor .mx-doors > a:visible').count(),3);
+    const plan = page.locator('#vybor a[href="#learning-journey"]');
+    await keyboard(plan);
     await page.locator('#sj-details').waitFor({state:'visible'});
     await page.evaluate(k=>localStorage.setItem(k,'preserve'),legacyKey);
     await page.locator('#sj-goal').selectOption('algebra');
@@ -101,6 +104,7 @@ async function exercise(browser,origin,width){
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'pilot overflow');
     const home=page.locator('#mathexam-home-navigation').getByRole('link',{name:'На главную MathExam',exact:true});
     await Promise.all([page.waitForURL(origin+'/'),keyboard(home)]);
+    await keyboard(plan);
     await page.locator('#sj-details').waitFor({state:'visible'});
     assert.equal(await page.locator('#sj-goal').inputValue(),'algebra');
     assert.equal(await page.locator('#sj-topic').inputValue(),'linear');
@@ -138,7 +142,7 @@ async function fractionPractice(browser,origin,width){
       await input.fill(bad);await input.press('Enter');
       assert.match(await page.locator('#lessonFeedback').getAttribute('class'),/bad/);
     }
-    await input.fill('2/5');await keyboard(page.locator('#lessonQuestion .q-answer button'));
+    await input.fill('2/5');await keyboard(page.locator('#lessonQuestion .q-answer').getByRole('button',{name:'Проверить',exact:true}));
     assert.match(await page.locator('#lessonFeedback').getAttribute('class'),/good/);
     const numeric=await page.evaluate(()=>{
       const d=window.__trainerDebug;
@@ -213,6 +217,7 @@ async function noJS(browser,origin){
   await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
   try{
     const page=await context.newPage();await page.goto(origin+'/');
+    await keyboard(page.locator('#vybor a[href="#learning-journey"]'));
     assert(await page.locator('#sj-details').isHidden());
     await enterPilot(page,origin,true);
     const panel=page.locator('#fraction-bridge');

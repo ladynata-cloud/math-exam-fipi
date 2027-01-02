@@ -237,11 +237,17 @@ for (const item of catalogue) {
         assert.match(await launcher.innerText(), /Навигатор/);
         assert.equal(await panel.isVisible(), false);
         if (filename === 'index.html') {
+          assert.equal(await page.locator('#vybor .mx-doors > a:visible').count(), 3);
           assert.equal(await host.getAttribute('data-nosnippet'), '');
           assert.equal(await host.locator('.launcher-label').getAttribute('data-nosnippet'), '');
           assert.equal(await panel.getAttribute('data-nosnippet'), '');
           assert.equal(await panel.textContent(), '');
           assert.equal(await host.locator('textarea').count(), 0);
+        }
+        if (filename === 'index.html' && viewport.width<=760) {
+          await page.locator('#home-title[href="#laboratoriya"]').click();
+          await page.locator('#mxq-riddle').waitFor({state:'visible'});
+          await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         }
         const box = await assertLauncherLayout(page,filename,viewport);
         assert.equal(await launcher.getAttribute('aria-label'), filename === 'index.html'

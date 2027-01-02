@@ -1,0 +1,33 @@
+body { margin:0 }
+.mx-start {
+  color:var(--mx-ink);
+  font:1.115rem/1.55 var(--mx-sans);
+  max-width:47rem;
+  margin:clamp(1.25rem,3vw,2.5rem) auto 7rem;
+  padding:0 1rem;
+  overflow-wrap:anywhere;
+}
+.mx-start h1,.mx-start h2 { font:700 clamp(1.9rem,4vw,2.8rem)/1.12 var(--mx-serif); margin:0 0 .75rem }
+.mx-start h2 { font-size:1.55rem; margin:0 }
+.mx-start p { margin:.65rem 0 }
+.mx-start section { margin:1.3rem auto; scroll-margin-top:5rem }
+.mx-start a { color:var(--mx-green); text-underline-offset:.2em }
+.mx-note { color:var(--mx-muted); font-size:.98rem }
+.mx-pair { background:white; padding:clamp(1rem,2vw,1.5rem); border:1px solid var(--mx-line); border-radius:1rem }
+.mx-pair details { border-top:1px solid var(--mx-line) }
+.mx-pair details[open] p { margin-top:0; font-size:1.04rem }
+.mx-pair summary { cursor:pointer; color:var(--mx-green); font-size:1rem; font-weight:650; padding:.65rem 0 }
+.mx-start-nav { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem 1.2rem; margin:1rem 0; font-size:1rem }
+.mx-start-nav a { padding:.65rem 0 }
+.mx-start .mx-primary { display:inline-block; border-radius:.75rem; padding:.8rem 1.1rem; text-decoration:none; background:var(--mx-green); font-weight:700; color:white }
+.mx-start .mx-primary:hover { background:var(--mx-deep) }
+.mx-numbers { margin:.85rem 0 2.1rem; padding:0; list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem }
+.mx-numbers a { display:flex; height:100%; gap:.4rem; background:white; text-decoration:none; box-sizing:border-box; font-size:1rem; line-height:1.35; align-items:center; padding:.8rem; border:1px solid var(--mx-line); border-radius:.6rem }
+.mx-numbers a:hover { border-color:var(--mx-green) }
+.mx-numbers b { min-width:3rem; color:var(--mx-ink); font-variant-numeric:tabular-nums }
+.mx-start :is(a,summary):focus-visible { outline:3px solid var(--mx-rust); outline-offset:3px }
+@media(max-width:38rem) {
+  .mx-numbers { grid-template-columns:1fr }
+  .mx-start { font-size:1.05rem }
+  .mx-start-nav { gap:.2rem .9rem }
+}

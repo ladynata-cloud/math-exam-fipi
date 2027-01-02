@@ -53,6 +53,11 @@ async function run(browser,width) {
     for(const href of ['/trainers/','/courses/','#ekzameny','/pedagogam/','/lessons/','https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route']){
       assert.equal(await mainMenu.locator('a[href="'+href+'"]').count(),1,'Preserve '+href);
     }
+    const laboratory='#home-title[href="#laboratoriya"]';
+    assert.deepEqual(await p.locator('#vybor .mx-doors > a:visible').evaluateAll(items=>items.map(a=>a.getAttribute('href'))),
+      ['/catalog/?view=school','/catalog/?view=exam','/pedagogam/']);
+    await click(laboratory);
+    await p.locator('#laboratoriya').waitFor();
     assert.equal(await p.locator('.choices .picker-card:visible').count(),6);
     const html=fs.readFileSync(path.join(root,'courses/index.html'),'utf8');
     const grades=await p.locator('.find-class a').evaluateAll(a=>a.map(x=>x.hash.slice(1)));
@@ -94,6 +99,7 @@ async function run(browser,width) {
     await p.locator('#sj-details').waitFor();
     assert.equal(await p.locator('#sj-probe input[name="sj-q0"]').first().isChecked(),true);
     await fits();
+    await click(laboratory);
     for (const scene of ['balance','pythagoras','section3d']) {
       await click('.discover-grid a[href*="'+scene+'"]');
       await p.locator('#mx-discover #'+scene+':visible').waitFor();

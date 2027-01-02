@@ -51,6 +51,15 @@ async function checkSearchEntries(page, origin, js) {
     assert.equal(await h1.innerText(), heading);
     assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://mathexam.space' + url);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), url);
+    if (url === '/') {
+      const entries = page.locator('#vybor .mx-doors > a:visible');
+      assert.deepEqual(await entries.evaluateAll(nodes => nodes.map(a=>a.getAttribute('href'))),
+        ['/catalog/?view=school','/catalog/?view=exam','/pedagogam/']);
+      assert(await entries.evaluateAll(nodes=>nodes.every(a=>{
+        const r=a.getBoundingClientRect();
+        return r.x>=0 && r.right<=innerWidth+1 && r.height>=44 && r.bottom<=innerHeight+1;
+      })), 'Every role has an accessible first-screen entrance');
+    }
     if (url === '/' && js) {
       const button = page.locator('#atlas-part-5-6 article .at-main');
       const box = await button.boundingBox();
@@ -210,6 +219,8 @@ async function checkWorkshopEntrance(page, origin, javaScriptEnabled) {
   await checkSectionWorkshop(page, origin, path, canonical);
 
   await page.goto(origin + '/');
+  await page.locator('#home-title[href="#laboratoriya"]').click();
+  await page.locator('#mxq-riddle').waitFor({state:'visible'});
   // The original scene and the switchable home card share one practice URL.
   const practice = await page.locator('#section3d a.mx-practice').getAttribute('href');
   assert.equal(practice, path + '?topic=section&start=practice');

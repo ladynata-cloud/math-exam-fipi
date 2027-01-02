@@ -324,7 +324,73 @@
     form.append(label, input, controls, serviceChoice, status);
     const footer = element('footer', undefined, { class: 'footer' });
     const clear = element('button', 'Очистить чат', { type: 'button', class: 'clear' });
-    footer.append(element('small', 'История только на этой странице.'), clear);
+    const historyNote = element('small', 'История только на этой странице.');
+    footer.append(historyNote, clear);
+    // Keep local suggestions in this tab. Never store the original free-form
+    // question, a server reply, consent, an account link or a draft.
+    const historyKey = 'mathexam.navigator.topics.v1';
+    let recent = [];
+    function privateTab() {
+      const q = new URLSearchParams(root.location.search);
+      return /^https?:$/.test(root.location.protocol) && !root.MathExamBookEdition &&
+        !root.OgeCourseSharedMode && !root.MathExamLearning?.managed && !document.body.dataset.profileBoard &&
+        !['class','projector','print','exam'].includes(document.documentElement.dataset.viewMode) &&
+        !q.getAll('mode').some(x => ['class','projector','exam','print','board','teacher'].includes(x)) &&
+        !['wl','board','learning','groupLesson','room','projector','teacher','embed','embedded',
+          'offline','exam','print','clean','preview','challenge','selftest','practice'].some(k => q.has(k));
+    }
+    function localChoices(actions) {
+      return Array.isArray(actions) ? actions.slice(0,3).filter(a =>
+        typeof a?.label === 'string' && a.label.length <= 100 && typeof a.text === 'string' && a.text.length <= 400
+      ).map(a => ({label:a.label, text:a.text})) : [];
+    }
+    function remember(response, question) {
+      if (!privateTab() || !response || ['privacy','cabinet','unknown','welcome'].includes(response.kind)) return;
+      const index = data.catalogue;
+      const ids = (response.links || []).map(link => index.find(item => item.url === link.url && item.url.startsWith('/'))?.id).filter(Boolean);
+      const actions = localChoices(response.actions);
+      if (!ids.length && !actions.length) return;
+      const context = publicContext(response.dialog)?.dialog || {};
+      if (response.dialog?.percentTopic === true) context.percentTopic = true;
+      if (response.kind === 'clarify') context.choices = actions;
+      // Use only catalogue text or a restricted mathematical query as a label.
+      const topic = /^(?:(?:огэ|егэ|впр|мцко|проценты|дроби|графики|геометрия|деление уголком|отрицательные числа|профиль|база|задание|класс|[5-9]|1[01]|№ ?(?:[1-9]|1\d|2[0-5])) ?){1,5}$/i.test(question)
+        ? question : '';
+      recent = [...recent, {topic, ids, actions, context, text:response.text.slice(0,3000),
+        difficultyCount:response.difficultyCount, referralShown:response.referralShown}].slice(-8);
+      try {
+        root.sessionStorage.setItem(historyKey, JSON.stringify(recent));
+        historyNote.textContent = 'Последние темы и подсказки в этой вкладке.';
+      } catch (_) {
+        historyNote.textContent = 'История только на этой странице.';
+      }
+    }
+    function restoreHistory() {
+      recent = [];
+      if (!privateTab()) return;
+      try {
+        const raw = root.sessionStorage.getItem(historyKey);
+        historyNote.textContent = 'Темы и подсказки сохраняются в этой вкладке.';
+        if (!raw || raw.length > 80000) return;
+        const stored = JSON.parse(raw);
+        if (!Array.isArray(stored)) return;
+        for (const row of stored.slice(-8)) {
+          if (typeof row?.text !== 'string' || row.text.length > 3000 || !Array.isArray(row.ids)) continue;
+          const links = row.ids.slice(0,6).map(id => data.catalogue.find(item => item.id === id && item.url.startsWith('/'))).filter(Boolean);
+          const actions = localChoices(row.actions);
+          if (!links.length && !actions.length) continue;
+          const label = typeof row.topic === 'string' && row.topic.length <= 90 && row.topic;
+          const article = addMessage(label || links[0]?.title || 'Уточнение темы',true);
+          if (!label) article.querySelector('.speaker').textContent = 'Тема поиска';
+          showResponse({text:row.text, links, actions, difficultyCount:row.difficultyCount, referralShown:row.referralShown});
+          dialog = publicContext(row.context)?.dialog || {};
+          if (row.context?.percentTopic === true) dialog.percentTopic = true;
+          dialog.choices = localChoices(row.context?.choices);
+          recent.push(row);
+          greeted = true;
+        }
+      } catch (_) { historyNote.textContent = 'История только на этой странице.'; }
+    }
     shadow.append(stylesheet, panel, launcher);
     const courseSlot = /^\/geometry-memory\/(?:index\.html)?$/.test(root.location.pathname)
       ? document.querySelector('[data-geometry-navigation]')
@@ -341,7 +407,7 @@
       const article = element('article', undefined, { class: 'message ' + (visitor ? 'visitor' : 'navigator') + ' ' + privateClasses });
       article.append(element('p', visitor ? 'Вы' : 'Навигатор', { class: 'speaker' }), element('p', text, { class: 'message-text' }));
       log.append(article);
-      // Bound document memory without persisting a transcript elsewhere.
+      // The live transcript stays in memory only.
       while (log.children.length > 40) log.firstElementChild.remove();
       return article;
     }
@@ -381,7 +447,9 @@
       log.scrollTop += article.getBoundingClientRect().top - log.getBoundingClientRect().top - 12;
       return article;
     }
-    function greet() {
+    function greet(restore = true) {
+      if (greeted) return;
+      if (restore) restoreHistory();
       if (greeted) return;
       try { showResponse(data.welcome(root.location.pathname)); greeted = true; }
       catch (_) { status.textContent = 'Навигатор пока не готов. Материалы сайта доступны как обычно.'; }
@@ -438,6 +506,11 @@
       try {
         const preceding = dialog;
         const response = data.respond({ text, pathname: root.location.pathname, difficultyCount, referralShown, dialog });
+        if (response.kind === 'about') response.text = response.text.replace('История видна на этой странице до её закрытия.', historyNote.textContent);
+        if (response.kind === 'progress' && privateTab() && response.links?.[0]?.url === CABINET + '/learning/#route') {
+          response.links.unshift({title:'Мой прогресс и код переноса', url:'/progress/'});
+        }
+        remember(response, text);
         dialog = response.dialog || null;
         if (welcomeCard) {
           welcomeCard.querySelectorAll('.actions, .links').forEach(row => row.remove());
@@ -505,7 +578,7 @@
       updateServiceChoice();
       input.value = ''; log.replaceChildren(); status.textContent = '';
       greeted = false; difficultyCount = 0; referralShown = false; dialog = null; welcomeCard = null;
-      if (showWelcome) greet();
+      if (showWelcome) greet(false);
     }
     // Navigation is a local action. Preview frames may allow JavaScript while
     // blocking native form submission before a submit event ever reaches us.
@@ -518,7 +591,14 @@
     form.addEventListener('submit', handleSend);
     launcher.addEventListener('click', () => setOpen(!open));
     close.addEventListener('click', () => setOpen(false));
-    clear.addEventListener('click', () => { reset(open); input.focus(); });
+    clear.addEventListener('click', () => {
+      recent = [];
+      if (privateTab()) {
+        try { root.sessionStorage.removeItem(historyKey); } catch (_) { /* Reset in-memory chat too. */ }
+      }
+      reset(open);
+      input.focus();
+    });
     // Some existing diagram viewers listen on document in capture phase.
     // Intercept only this host's keys before those listeners; keys elsewhere
     // keep their original path and never enter the helper's shortcuts.
@@ -1692,4 +1772,18 @@
     const reader = document.querySelector('[data-oge-book-entry], [data-oge-reader-path]');
     (reader || nav).after(link);
   }
+})();
+
+// Start once after native course navigation has been installed.
+(() => {
+  const start = () => {
+    if (self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+        window.MathExamLearning?.managed || window.OgeCourseSharedMode ||
+        document.querySelector('script[src^="/assets/shell.js"]')) return;
+    const script = document.createElement('script');
+    script.src='/assets/shell.js';
+    document.head.append(script);
+  };
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
 })();

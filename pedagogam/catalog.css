@@ -213,3 +213,45 @@ body[data-atlas=hub][data-mx-school][data-persona]:not([data-theme=dark]){backgr
 }
 @media(max-width:390px){.teacher-home .route-tabs a{font-size:.88rem}}
 @media print{.lesson-shortcuts,.teacher-links{display:none}}
+
+/* First classroom example. The sheet image is the actual compact A4 PDF. */
+#primer-komplekta {
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(312px,1fr);
+  gap:16px;align-items:center;margin:14px 0;padding:12px 14px 12px 22px;
+  background:#fff;border:1px solid var(--mx-line,var(--edge));border-radius:16px;
+  scroll-margin-top:90px;overflow-wrap:anywhere
+}
+#primer-komplekta h2 {font-size:1.4rem;font-family:var(--mx-serif,var(--work-type));margin:0}
+#primer-komplekta small {display:inline-block;vertical-align:middle;color:var(--mx-teacher,#166685);font:600 .87rem var(--work-text);letter-spacing:0;white-space:nowrap;margin-left:.35em}
+#primer-komplekta p {color:var(--ink);font-size:1.12rem;max-width:55ch;margin:6px 0 12px}
+#primer-komplekta .kit-buttons {display:flex;gap:6px;flex-wrap:wrap}
+#primer-komplekta .kit-buttons :is(a,button) {
+  min-height:44px;font-size:.96rem;padding:8px 13px;border-radius:9px;
+  color:var(--mx-deep,#064f47);border:1px solid var(--mx-line,var(--edge))
+}
+#primer-komplekta .kit-buttons a {color:white;background:var(--mx-green,#086457)}
+#primer-komplekta .kit-buttons a:hover {background:var(--mx-deep,#064f47)}
+#primer-komplekta .kit-paper {
+  color:var(--mx-ink,var(--ink));font-weight:400;gap:16px;justify-content:start;line-height:1.4;text-align:left;
+  background:var(--mx-paper,#fcfaf5);border-radius:12px;padding:12px 16px;font-size:.94rem
+}
+#primer-komplekta .kit-paper img {width:82px;height:auto;box-shadow:0 3px 9px #193a4529;border:1px solid var(--mx-line,var(--edge))}
+#primer-komplekta .kit-paper strong {display:block;font-size:1rem}
+#primer-komplekta .kit-paper b {display:block;color:var(--mx-green,#086457);margin-top:6px}
+#primer-komplekta .kit-paper:hover b {text-decoration:underline;text-underline-offset:3px}
+@media (max-width:800px) {
+  #primer-komplekta {grid-template-columns:1fr;gap:10px;padding:14px}
+  #primer-komplekta .kit-paper {padding:8px 10px;gap:12px}
+  #primer-komplekta .kit-paper img {width:65px}
+}
+@media (max-width:500px) {
+  #primer-komplekta h2 {font-size:1.22rem}
+  #primer-komplekta p {font-size:1rem}
+  #primer-komplekta small {font-size:.81rem}
+  #primer-komplekta .kit-buttons {display:grid;grid-template-columns:1fr 1fr}
+  #primer-komplekta .kit-buttons :is(a,button) {padding:6px;font-size:.91rem}
+  #primer-komplekta .kit-buttons [data-kit-diary] {grid-column:1/-1}
+  #primer-komplekta .kit-paper {font-size:.86rem}
+  #primer-komplekta .kit-paper strong {font-size:.92rem}
+}
+@media print {#primer-komplekta{display:none}}

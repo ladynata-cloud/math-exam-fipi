@@ -119,7 +119,16 @@ async function checkFractionHintReturn(page, width) {
    // Legacy alias pages replace their URL after load; inspect the destination.
    if(file==='trainers/oge-task13-inequalities.html'){await page.waitForURL(base+'/trainers/oge13-inequalities-series.html');await page.waitForLoadState('load');}
    if(file==='trainers/oge-1-5-trainers/index.html'){await page.waitForURL(base+'/trainers/oge-1-5-trainers/practice-1-5-map.html');await page.waitForLoadState('load');}
-   const parent=courseParents[file],bar=page.locator('nav.oge-wayfinding');
+   const parent=courseParents[file],legacy=page.locator('nav.oge-wayfinding');
+   // The standalone shell replaces a generic OGE link with the actual parent.
+   // Assert path assignments independently of the generated manifest.
+   const standalone=routes.wayfinding.includes(file)&&/^trainers\/[^/]+\.html$/.test(file);
+   const bar=standalone?page.locator('#mx-shell nav.mx-crumbs'):legacy;
+   const stem=path.basename(file,'.html');
+   const grade6=['negative-numbers','negative-numbers-line','negative-numbers-alternative','who-is-stronger','desyatichnye-drobi-level-1'];
+   const grade7=['formuly-sokrashchennogo-umnozheniya','formuly-sokrashchennogo-umnozheniya-trainer','linear-function-lab','jsxgraph-midpoint','bisector-trainer-v2'];
+   const destination=!standalone||/^(oge|task19-|drobi-oge-)/.test(stem)?'/trainers/oge-course/':
+     grade6.includes(stem)?'/catalog/?grade=6':grade7.includes(stem)?'/catalog/?grade=7':'/trainers/';
    if(parent){
     const back=page.getByRole('link',{name:parent.label,exact:true}),home=page.getByRole('link',{name:'Главная MathExam',exact:true});
     assert.equal(await back.count(),1,file+' one exact EGE return');
@@ -139,8 +148,17 @@ async function checkFractionHintReturn(page, width) {
      assert(await a.isVisible(),file+' return link visible');const b=await a.boundingBox();
      assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,file+' usable touch target');
     }
-    assert.equal(await bar.getByRole('link',{name:'← Все темы ОГЭ',exact:true}).getAttribute('href'),'/trainers/oge-course/');
-    assert.equal(await bar.getByRole('link',{name:'Главная',exact:true}).getAttribute('href'),'/');
+    if (standalone) {
+      assert.equal(await bar.count(),1,file+' one contextual navigation');
+      assert.equal(await bar.locator('a').count(),2,file+' two keyboard targets');
+      assert.equal(await bar.locator('a').nth(0).getAttribute('href'),'/');
+      assert.equal(await bar.locator('a').nth(1).getAttribute('href'),destination,file+' correct curriculum');
+      assert((await bar.locator('[aria-current=page]').textContent()).trim(),file+' current topic');
+      assert(!(await legacy.isVisible()),file+' no duplicate navigation');
+    } else {
+      assert.equal(await bar.getByRole('link',{name:'← Все темы ОГЭ',exact:true}).getAttribute('href'),'/trainers/oge-course/');
+      assert.equal(await bar.getByRole('link',{name:'Главная',exact:true}).getAttribute('href'),'/');
+    }
     // Some existing trainers autofocus their answer after 50–60 ms. Let that
     // startup complete, then verify actual keyboard travel through both links.
     await page.waitForTimeout(120);
@@ -151,6 +169,7 @@ async function checkFractionHintReturn(page, width) {
     if(file==='index.html'){
      // The current home has a first-level exam picker. Follow the visible
      // route to its course link and keep the same direct return requirement.
+     if(await page.locator("#vybor .choices").isHidden()) await page.locator("#home-title").click();
      await page.locator('#vybor a.picker-card[href="#ekzameny"]').click();
      await page.locator('#ekzameny a[href="/trainers/oge-course/"]').waitFor({state:'visible'});
      assert.equal(new URL(page.url()).hash,'#ekzameny');
@@ -167,7 +186,10 @@ async function checkFractionHintReturn(page, width) {
      assert(await positions.evaluateAll(nodes=>nodes.every(node=>!node.closest('details'))),file+' all exam numbers are expanded');
      assert(await page.locator('[data-exam-position="1"] .exam-start').isVisible(),file+' actual preparation entry available');
     }else{
-     await bar.getByRole('link',{name:'← Все темы ОГЭ',exact:true}).click();await page.waitForURL(base+'/trainers/oge-course/');assert(await page.getByRole('heading',{name:'С чего начать?',exact:true}).isVisible());
+     await bar.locator('a[href="'+destination+'"]').click();
+     await page.waitForURL(base+destination);
+     if(destination==='/trainers/oge-course/') assert(await page.getByRole('heading',{name:'С чего начать?',exact:true}).isVisible());
+     else assert(await page.locator('main h1').first().isVisible(),file+' course catalogue heading');
     }
    }
    report.pages.push({file,width,status:'PASS'});
@@ -182,7 +204,7 @@ async function checkFractionHintReturn(page, width) {
   await page.getByRole('link',{name:'Выбрать навык →',exact:true}).click();await page.waitForURL(base+'/trainers/oge-basics/');
   await page.getByRole('link',{name:'← Все темы ОГЭ',exact:true}).click();await page.waitForURL(base+'/trainers/oge-course/');
   await page.getByRole('link',{name:'Попробовать №6 →',exact:true}).click();await page.waitForURL(base+'/trainers/oge-task6-fractions.html');
-  await page.getByRole('link',{name:'← Все темы ОГЭ',exact:true}).click();
+  await page.locator('#mx-shell .mx-crumbs a[href="/trainers/oge-course/"]').click();
   await page.getByRole('link',{name:'К развёрнутым решениям →',exact:true}).click();await page.waitForURL(base+'/trainers/oge-course/#part2');
   await page.getByRole('link',{name:'Проверить себя: интерактивный вариант',exact:true}).click();await page.waitForURL(base+'/trainers/oge-2027-analogue-1.html');
   report.cases.push({width,case:'three learner starts, instructions and complete interactive variant',status:'PASS'});

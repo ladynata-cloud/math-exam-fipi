@@ -1,0 +1,99 @@
+/* A topic, the gallery and a saved journey still have their original fragment URLs. */
+.mx-front .mx-doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 30px}
+.mx-front .mx-doors a {display:flex;align-items:center;gap:12px;min-width:0;padding:22px 16px;
+  color:var(--mx-ink);border:1px solid #bedacd;border-radius:16px;background:#e5f3e9;text-decoration:none;line-height:1.25}
+.mx-front .mx-doors a:nth-child(2){background:#eaf1fc;border-color:#cad9ea}
+.mx-front .mx-doors a:last-child{background:#fff0d9;border-color:#ecd6af}
+.mx-front .mx-doors a:hover{border-color:var(--mx-green);box-shadow:0 3px 0 #08645733}
+.mx-front #vybor .mx-doors svg{flex:0 0 18%;width:18%;height:auto;stroke:#193c49;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+.mx-front .mx-doors strong {display:block;font:700 clamp(20px,1.7vw,25px)/1.12 var(--mx-serif);letter-spacing:-.035em}
+.mx-front .mx-doors small{display:block;margin-top:6px;font:500 14px/1.38 var(--mx-sans);color:#385460}
+.mx-front .mx-front-more,.mx-front .mx-lab-heading,.mx-front .at-shortcuts,.mx-front #laboratoriya .at-choices{
+  display:flex;align-items:center;justify-content:center;gap:2px 24px;flex-wrap:wrap}
+.mx-front .mx-front-more a,.mx-front #vybor .mx-front-more #home-title,.mx-front #laboratoriya .at-shortcuts a,
+.mx-front #laboratoriya .at-sheet a,.mx-front .mx-lab-heading a {font:600 16px/1.3 var(--mx-sans);display:inline-flex;align-items:center;
+  min-height:44px;color:var(--mx-green);margin:0;padding:5px 0;letter-spacing:normal;text-decoration:underline;text-underline-offset:4px}
+.mx-front .mx-lab-heading{justify-content:space-between}
+.mx-front #laboratoriya,.mx-front #laboratoriya :target{scroll-margin-top:90px}
+.mx-front #laboratoriya .at-choices{position:relative;justify-content:start;margin:12px 0}
+.mx-front #laboratoriya summary{cursor:pointer}
+.mx-front #laboratoriya .at-sheet{position:absolute;z-index:4;background:white;top:100%;left:0;width:100%;padding:16px;border:1px solid var(--mx-line);border-radius:12px}
+.mx-front #laboratoriya .at-sheet a{margin-right:18px;min-width:28px}
+.mx-front #laboratoriya .at-choices summary{padding-block:12px;font-weight:600}
+.mx-front #laboratoriya .at-choices summary span{white-space:pre}
+@media screen {
+  .mx-front #vybor #atlas-entrance {margin:0 auto 12px}
+  .mx-front #vybor #atlas-entrance .at-tools{display:block;margin:0 0 16px}
+  .mx-front #vybor #atlas-entrance [hidden] {display:none!important}
+  .mx-front #atlas-entrance [role=tablist]{max-width:740px;margin:0 auto 16px}
+  .mx-front #atlas-entrance .at-page:not([hidden]){display:block;max-width:920px;margin:auto}
+  .mx-front #atlas-entrance #atlas-part-5-6>article,.mx-front #atlas-entrance .mx-graph{
+    display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6px 32px;align-items:center}
+  .mx-front #atlas-entrance #atlas-part-5-6>article>*{grid-column:1;min-width:0}
+  .mx-front #atlas-entrance #atlas-part-5-6>article>.at-pad{grid-column:2;grid-row:1/6;width:100%}
+  .mx-front #atlas-entrance #atlas-part-5-6>article>.at-vignette{display:none}
+  .mx-front #atlas-entrance #atlas-part-5-6>article h2{font-size:clamp(27px,3.1vw,41px);margin:3px 0}
+  .mx-front #atlas-entrance #atlas-part-5-6 .at-question,.mx-front #atlas-entrance #atlas-part-5-6 .at-form{margin:0}
+  .mx-front #atlas-entrance .at-page>.at-aside{display:none}
+  .mx-front #atlas-entrance .at-note:empty{display:none}
+  .mx-front #atlas-entrance .mx-graph svg{max-height:230px}
+  .mx-front .mx-predict{display:flex;gap:8px;flex-wrap:wrap}
+  .mx-front .mx-predict button{min-height:44px;padding:5px 15px;font-size:16px;font-weight:650;color:var(--mx-green);background:white;border:1px solid var(--mx-green);border-radius:8px;cursor:pointer}
+  .mx-front .mx-predict button[aria-pressed=true]{background:var(--mx-green);color:#fff}
+  .mx-front .mx-graph .at-continue{display:inline-flex;align-items:center;color:var(--mx-green);min-height:44px}
+  .mx-front:not(.mx-lab) #vybor:has(#atlas-entrance:not([hidden])) #laboratoriya,
+  .mx-front:not(.mx-lab):has(#atlas-entrance:not([hidden])) .discoveries,
+  .mx-front.mx-lab #vybor>:is(#atlas-entrance,.mx-front-more,#home-heading){display:none}
+  .mx-front #learning-journey:not(:target):not(:has(:target))>.container>:not(.home-directions){display:none}
+  .mx-front #learning-journey:not(:target):not(:has(:target)){padding-block:0;margin:0;background:none}
+  .mx-front #learning-journey:not(:target) .home-directions{padding:0;margin:0;border:0}
+  .mx-front #learning-journey:not(:target) #where-to-start{display:none}
+  .mx-front #learning-journey:not(:target) .fast-courses{display:flex;justify-content:center;gap:0 18px;flex-wrap:wrap;margin:0;padding:0}
+  .mx-front #learning-journey:not(:target) .fast-courses :is(article,h3,#sj-fallback){display:contents}
+  .mx-front #learning-journey:not(:target) .fast-courses a{display:inline-flex;align-items:center;min-height:44px;font:550 14px/1.3 var(--mx-sans);color:var(--mx-muted);background:none;border:none;padding:4px 0;margin:0}
+  .mx-front .lesson-entry{padding-block:28px}
+  .mx-front #mission{padding-block:14px}
+  .mx-front .site-footer{padding-block:24px}
+  .mx-front .school-foot a{padding-block:4px}
+  .mx-front #mx-front-search:empty{display:none}
+}
+@media screen and (max-width:960px) {
+  .mx-front .mx-doors {gap:8px;margin-bottom:16px}
+  .mx-front .mx-doors a{padding:12px;gap:8px}
+  .mx-front .mx-doors strong{font-size:19px}
+  .mx-front .mx-doors small{font-size:13px}
+}
+@media screen and (max-width:760px) {
+  .mx-front #atlas-entrance #atlas-part-5-6>article,.mx-front #atlas-entrance .mx-graph{display:block}
+  .mx-front #atlas-entrance #atlas-part-5-6 .at-form{margin-top:10px}
+  .mx-front #atlas-entrance #atlas-part-5-6 .at-question{margin-bottom:8px}
+  .mx-front .mx-doors{grid-template-columns:1fr;gap:6px}
+  .mx-front #vybor .mx-doors svg{width:43px;flex-basis:43px}
+  .mx-front .mx-doors a{padding:10px 12px;border-radius:12px;gap:10px}
+  .mx-front .mx-doors small{margin-top:3px;line-height:1.28}
+  .mx-front #atlas-entrance [role=tablist]{margin-bottom:9px}
+  .mx-front #atlas-entrance [role=tab]{font-size:14px;white-space:normal;padding:4px;min-width:0;overflow-wrap:anywhere}
+  .mx-front #vybor #atlas-entrance .at-tools{margin-bottom:10px}
+  .mx-front #atlas-entrance #atlas-part-5-6>article h2{font-size:25px}
+  .mx-front .mx-front-more{gap:0 14px}
+  .mx-front .mx-front-more a,.mx-front #vybor .mx-front-more #home-title{font-size:15px}
+}
+@media screen and (max-width:760px) and (max-height:799px) {
+  .mx-front .mx-doors{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:6px}
+  .mx-front #vybor .mx-doors svg{display:none}
+  .mx-front .mx-doors a{padding:7px 3px;justify-content:center;text-align:center}
+  .mx-front .mx-doors small{display:none}
+  .mx-front .mx-doors strong{font:650 14px/1.14 var(--mx-sans);letter-spacing:-.03em;overflow-wrap:anywhere}
+  .mx-front #atlas-entrance #atlas-part-5-6>article h2{font-size:22px}
+  .mx-front #atlas-entrance #atlas-part-5-6 .at-form,.mx-front #atlas-entrance #atlas-part-5-6 .at-question{margin-block:4px}
+  .mx-front #vybor #atlas-entrance .at-tools,.mx-front #atlas-entrance [role=tablist]{margin-bottom:5px}
+}
+@media print{.mx-front .mx-doors,.mx-front .mx-front-more{display:none}}
+.mx-front #atlas-entrance .mx-related{margin:8px auto 0;max-width:740px}
+.mx-front #atlas-entrance .mx-related summary{padding:12px 8px;color:var(--mx-green);font-weight:600;cursor:pointer;text-align:center}
+.mx-front #atlas-entrance .mx-related .at-aside h2{display:none}
+.mx-front #laboratoriya{--at-ink:var(--mx-ink);--at-sea:var(--mx-green)}
+.mx-front #laboratoriya .at-sheet :is(.at-numbers,.at-grades){display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:4px;margin-block:10px}
+.mx-front #laboratoriya .at-sheet :is(.at-numbers,.at-grades) a{margin:0;justify-content:center;border:1px solid var(--mx-line);border-radius:8px;text-align:center;font-size:15px}
+.mx-front #laboratoriya .at-numbers a:first-child{grid-column:1/-1}
+.mx-front #laboratoriya .at-choices summary{min-height:44px;box-sizing:border-box}

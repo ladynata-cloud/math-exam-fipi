@@ -36,7 +36,13 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         const routes = page.locator('#sj-fallback a:visible');
         assert.deepEqual(await routes.evaluateAll(nodes => nodes.map(a => a.getAttribute('href'))), courses);
       }
-      assert(await page.locator('#home-title').isVisible(), 'the first screen starts with the skill picker');
+      const doors = page.locator('#vybor .mx-doors > a:visible');
+      assert.deepEqual(await doors.evaluateAll(items=>items.map(el=>el.getAttribute('href'))),
+        ['/catalog/?view=school','/catalog/?view=exam','/pedagogam/'], 'three public starting points');
+      const lab = page.locator('#home-title[href="#laboratoriya"]');
+      assert(await lab.isVisible(), 'the first screen offers the laboratory');
+      await lab.click();
+      await page.locator('#laboratoriya').waitFor({state:'visible'});
       assert.equal(await page.locator('.picker-card:visible').count(), 6);
       assert(await page.locator('#mx-discover').isHidden(), 'examples open on demand');
       if (javaScriptEnabled) {
@@ -47,7 +53,8 @@ async function run(browser, origin, viewport, javaScriptEnabled, entry) {
         await page.locator('#home-view-back').click();
         await page.locator('#count-title').waitFor({state:'visible'});
         await page.locator('#schet .picker-back').click();
-        await page.locator('#home-title').waitFor({state:'visible'});
+        await lab.waitFor({state:'visible'});
+        await lab.click();
       }
       await page.locator('.examples-link').click();
       assert(await page.locator('.gallery-back').isVisible());

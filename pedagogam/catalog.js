@@ -123,6 +123,21 @@
     body.append(link(item.title,url),button('Скопировать ссылку',()=>copy(url)));
   }
 
+  // The preview reuses the catalogue prompt, student URL and share dialog.
+  // Without JavaScript both the task and the printable sheet stay accessible.
+  const sample = catalog.find(item => item.id === 'percent');
+  const kit = $('#primer-komplekta');
+  if (kit && sample?.prompt) {
+    kit.querySelector('[data-kit-prompt]').textContent = sample.prompt;
+    kit.querySelector('[data-kit-project]').href = taskUrl(sample,'projector');
+    const share = button('Ссылка и QR', () => shareTask(sample));
+    share.setAttribute('aria-haspopup','dialog');
+    kit.querySelector('[data-kit-share]').replaceWith(share);
+    const diary = kit.querySelector('[data-kit-diary]');
+    diary.onclick = () => copy(sample.diary + '\n' + new URL(taskUrl(sample,'class'),location.href));
+    diary.hidden = false;
+  }
+
   const icons = {
     share:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4m-7 4h3m4-1v1"/>',
     projector:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v5m-5 0 5-4 5 4"/>',

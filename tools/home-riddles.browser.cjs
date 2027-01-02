@@ -27,6 +27,15 @@ async function verify(width) {
       return route.fulfill({path:file});
     });
     await page.goto(origin + '/');
+    const lab = page.locator('#home-title[href="#laboratoriya"]');
+    const home = page.locator('#laboratoriya .mx-lab-heading a[href="#vybor"]');
+    const activity = id => page.locator('#laboratoriya .picker-more a[href="#'+id+'"]');
+    const openLab = async () => {
+      await lab.click();
+      await page.locator('#laboratoriya').waitFor();
+      assert(await activity('7-9').isVisible() && await activity('teacher').isVisible());
+    };
+    await openLab();
     const byId = id => page.locator('#mxq-' + id);
     const click = id => byId(id).click();
     const choose = (key, index) => byId('play').locator('[data-' + key + '="' + index + '"]').click();
@@ -63,10 +72,16 @@ async function verify(width) {
     }
     const age = id => page.locator('#atlas-tab-'+id);
     const panel = id => page.locator('#atlas-part-'+id);
+    await home.click();
     await age('5-6').press('ArrowRight');
+    assert(await panel('oge-graph').isVisible());
+    await openLab();
+    await activity('7-9').press('Enter');
+    await panel('7-9').waitFor();
     assert(await panel('7-9').isVisible());
     const area=panel('7-9');
     const week='a[href="/trainers/oge-1-5-trainers/practice-1-5-map.html#week"]';
+    await area.locator('.mx-related > summary').click();
     assert(await area.locator(week).isVisible());
     await area.locator('.at-toggle').click();
     assert.match(await area.locator('svg').getAttribute('aria-label'),/12 м на 6 м/);
@@ -79,6 +94,7 @@ async function verify(width) {
     }
     await age('10-11').click();
     const tangent=panel('10-11');
+    await tangent.locator('.mx-related > summary').click();
     for(const name of ['derivative','section3d']){
       assert(await tangent.locator('.at-aside a[href="/?discovery='+name+'#school-discovery"]').isVisible());
     }
@@ -87,11 +103,16 @@ async function verify(width) {
     await tangent.locator('[name=guess]').fill('2');
     await tangent.locator('.at-main').click();
     assert.match(await tangent.locator('.at-note').innerText(),/Верно/);
-    await age('teacher').click();
+    await openLab();
+    await activity('teacher').press('Enter');
+    await panel('teacher').waitFor();
     assert(await panel('teacher').locator(week).isVisible());
     const teacher=panel('teacher');
-    assert.equal(await teacher.locator('.at-card').count(),6);
-    assert.equal(await teacher.locator('.at-works div a').count(),7);
+    assert.deepEqual(await teacher.locator('a:visible').evaluateAll(items=>items.map(a=>a.getAttribute('href'))),[
+      '/pedagogam/', '/school-discovery/class-set.html',
+      '/trainers/oge-1-5-trainers/practice-1-5-map.html#week',
+      '/downloads/pedagogam/grid-sheet.pdf', '/pedagogam/deepseek/', '/downloads/pedagogam/MathExam-Web.zip'
+    ]);
     const drawing=teacher.locator('.at-four svg');
     const values=()=>drawing.locator('text').allTextContents();
     assert.deepEqual(await values(),['8','12','7','?','P']);
@@ -112,13 +133,22 @@ async function verify(width) {
     assert(!await teacher.locator('.at-clue').isVisible());
     assert(await panel('teacher').locator('a[href="/school-discovery/class-set.html"]').isVisible());
     for (const file of ['grid-sheet.pdf','MathExam-Web.zip']) {
-      assert(await panel('teacher').locator('a[download][href="/downloads/pedagogam/'+file+'"]').isVisible());
+      const link=teacher.locator('a[download][href="/downloads/pedagogam/'+file+'"]');
+      assert(await link.isVisible());
+      const downloaded=await link.evaluate(async a=>{
+        const response=await fetch(a.href);
+        const bytes=new Uint8Array(await response.arrayBuffer());
+        return [response.status,bytes.length,String.fromCharCode(...bytes.subarray(0,4))];
+      });
+      const size=fs.statSync(path.join(root,'downloads/pedagogam',file)).size;
+      assert.deepEqual(downloaded,[200,size,file.endsWith('.pdf')?'%PDF':'PK\x03\x04']);
     }
     assert(!await page.locator('#jan-ege-2027').isVisible());
     await fits();
     await page.reload();
     assert(await panel('teacher').isVisible());
     await age('5-6').click();
+    await openLab();
     const visualOnly = async () => {
       assert.equal(await byId('riddle').locator('form,textarea,input:not([type=range])').count(),0);
       assert.doesNotMatch(await byId('riddle').innerText(),/Верни прежнюю цену|Проверить|Нужна подсказка/);
@@ -345,9 +375,11 @@ async function verify(width) {
     const later=page.locator('.mx-puzzle-guide .percent-practice + a');
     assert.equal(await later.getAttribute('href'),'/school-discovery/percent-check.html#week');
     assert.match(await later.textContent(),/Через 5–7 дней/);
+    await home.click();
     await page.locator('#mx-school-query').fill('ОГЭ 9 уравнения');
     await page.locator('#mx-school-query').press('Enter');
     await page.locator('.mx-find a[href*="oge-task9-equations"]').first().waitFor();
+    await openLab();
     assert.match(await byId('play').innerText(),/Кто впереди после шести шагов/);
     await checkChocolate(page,width);
     await checkPractice(page,sheet);
@@ -363,6 +395,7 @@ async function verify(width) {
     await money(60,64);
     await click('next');
     await page.goto(origin+'/#vybor');
+    await openLab();
     assert.match(await byId('play').innerText(),/корн/);
     await page.goto(origin+'/#two-shops');
     await byId('play').locator('[data-try="2"]').waitFor();

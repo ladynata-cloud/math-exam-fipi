@@ -102,7 +102,14 @@ async function check(browser,width,height) {
     assert.match(await lesson.locator('.at-why p').innerText(),/4, 8, 12.*6, 12/);
     await unsolved(first);
     await activate(why);
-    await activate(page.locator('#atlas-tab-7-9'));
+    const terraceLink=async()=>{
+      await activate(page.locator('#home-title'));
+      const openTerrace=page.locator('#laboratoriya a[href="#7-9"]');
+      await openTerrace.waitFor();
+      await activate(openTerrace);
+      await page.locator('#atlas-part-7-9 article').waitFor();
+    };
+    await terraceLink();
     assert(!await panel.isVisible());
     await activate(page.locator('#atlas-tab-5-6'));
     assert.equal(await answer.inputValue(),'11/12');
@@ -141,7 +148,7 @@ async function check(browser,width,height) {
     assert.match(await submit('10/24'),/Верно/);
     await next(first,10);
     assert.match(await submit('7/12'),/Верно/);
-    await activate(page.locator('#atlas-tab-7-9'));
+    await terraceLink();
     const terrace=page.locator('#atlas-part-7-9 article');
     const plan=terrace.locator('.at-plan');
     const dimensions=terrace.locator('.at-toggle');
@@ -177,7 +184,7 @@ async function check(browser,width,height) {
     if (width===320) {
       await page.setViewportSize({width,height:256});
       for (const [id,text] of [['5-6','7/12'],['7-9','72']]) {
-        await activate(page.locator('#atlas-tab-'+id));
+        if(id==='7-9')await terraceLink();else await activate(page.locator('#atlas-tab-'+id));
         const current=page.locator('#atlas-part-'+id);
         const field=current.locator('input');
         await field.fill(text);

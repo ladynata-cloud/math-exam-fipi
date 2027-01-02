@@ -63,7 +63,11 @@ async function run(browser, width, mode) {
     const requested = full && page.waitForRequest(r => new URL(r.url()).pathname === delayed);
     await Promise.all([page.goto(origin + '/', {waitUntil:'commit'}), requested]);
     await page.locator('h1').waitFor();
-    await page.locator('#vybor a[href="#drobi"]').waitFor();
+    const doors = page.locator('#vybor .mx-doors > a:visible');
+    await doors.nth(2).waitFor();
+    await page.locator('#vybor a[href="#drobi"]').waitFor({state:'attached'});
+    assert.deepEqual(await doors.evaluateAll(links=>links.map(a=>a.getAttribute('href'))),
+      ['/catalog/?view=school','/catalog/?view=exam','/pedagogam/']);
     if (full) {
       await page.waitForFunction(() => performance.getEntriesByName('first-contentful-paint').length);
       await fits();
@@ -131,7 +135,10 @@ async function run(browser, width, mode) {
       const lessons = page.locator('[data-home-view], .picker-lesson, .mx-practice');
       assert.equal(await lessons.nth(20).getAttribute('href'), '/trainers/oge-task6-fractions.html', 'saved #otkryt-21');
     }
+    const lab = page.locator('#home-title[href="#laboratoriya"]');
     for (const id of topics) {
+      await lab.click();
+      await page.locator('#laboratoriya').waitFor();
       await page.locator('#vybor a[href="#' + id + '"]').click();
       await page.locator('#' + id + ':target a[href^="/trainers/"]:visible').first().waitFor();
       await fits();
@@ -139,12 +146,14 @@ async function run(browser, width, mode) {
     }
     await page.locator('#vybor:target h1').waitFor();
     if (full) {
+      await lab.click();
       await page.locator('.examples-link').click();
       await page.locator('#balObjects > *').first().waitFor({state:'attached'});
       const blocks = await page.locator('#balObjects > *').count();
       await page.locator('#balNext').click();
       const equation = await page.locator('#balEq').textContent();
       await page.locator('.gallery-back').click();
+      await lab.click();
       await page.locator('.examples-link').click();
       assert.equal(await page.locator('#balObjects > *').count(), blocks);
       assert.equal(await page.locator('#balEq').textContent(), equation);

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Мой прогресс и перенос результатов | MathExam</title>
+  <meta name="description" content="Вернитесь к выбранной теме, проверьте отметки Практикума и перенесите их на другое устройство с помощью кода без регистрации.">
+  <link rel="canonical" href="https://mathexam.space/progress/">
+  <link rel="stylesheet" href="/assets/design-tokens.css">
+  <script defer src="/assets/shell.js"></script>
+  <script defer src="/learning/school-journey.js"></script>
+  <script defer src="/praktika/catalog.js"></script>
+  <script defer src="/assets/local-progress.js"></script>
+  <style>
+    body{margin:0}
+    #mx-progress{width:min(830px,calc(100% - 32px));margin:2rem auto 4rem;color:var(--mx-ink);font:1rem/1.52 var(--mx-sans,system-ui);overflow-wrap:anywhere}
+    #mx-progress *{box-sizing:border-box}
+    #mx-progress [hidden]{display:none!important}
+    #mx-progress :is(h1,h2,h3,p){margin:0 0 .65rem}
+    #mx-progress :is(h1,h2,h3){font-family:var(--mx-serif,Georgia);line-height:1.15}
+    #mx-progress h1{font-size:clamp(2.15rem,6vw,3.3rem)}
+    #mx-progress h2{font-size:1.7rem;margin-top:1.5rem}
+    #mx-progress h3{font-size:1.3rem}
+    #mx-progress a{color:var(--mx-green,#165a43);text-underline-offset:.18em;font-weight:650}
+    #mx-progress a:hover{text-decoration-thickness:2px}
+    #mx-progress .mx-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:.8rem;margin:.85rem 0}
+    #mx-progress :is(article,details){background:white;border:1px solid var(--mx-line,#d5dcd4);border-radius:16px;padding:1.15rem}
+    #mx-progress article{display:flex;flex-direction:column;align-items:flex-start}
+    #mx-progress article a:first-of-type{margin-top:auto}
+    #mx-progress :is(article a,summary){min-height:44px;line-height:1.45;padding:.58rem 0}
+    #mx-progress details{margin:.75rem 0;padding:.4rem 1rem}
+    #mx-progress summary{color:var(--mx-green);font-weight:700;cursor:pointer}
+    #mx-progress details[open]{padding-bottom:1rem}
+    #mx-progress textarea{font:1rem/1.45 monospace;padding:.7rem;width:100%;resize:vertical;border:1px solid var(--mx-muted,#657266);border-radius:8px}
+    #mx-progress button{font:inherit;font-weight:600;max-width:100%;min-height:44px;cursor:pointer;padding:.6rem 1rem;border:1px solid var(--mx-green,#165a43);background:var(--mx-green,#165a43);color:white;border-radius:12px;margin:.45rem .5rem .45rem 0}
+    #mx-progress button:disabled{cursor:default;opacity:.58}
+    #mx-progress :focus-visible{outline:3px solid var(--mx-green,#165a43);outline-offset:3px}
+    #mx-progress [role=status]:not(:empty){margin:.8rem 0;padding:.75rem 1rem;background:var(--mx-paper);border-left:4px solid var(--mx-green)}
+    @media print{#mx-transfer{display:none}}
+  </style>
+</head>
+<body data-section="Мой прогресс">
+<main id="mx-progress" class="ym-hide-content ym-disable-clickmap" data-nosnippet>
+  <h1>Мой прогресс</h1>
+  <p>Здесь собраны отметки из этого браузера. Каждый курс ведёт свой учёт. Открытая тема ещё не означает, что задача решена.</p>
+  <noscript>Чтобы открыть свои отметки, включите JavaScript. <a href="/praktika/">К Практикуму</a></noscript>
+  <p id="mx-p-note" role="status"></p>
+  <section aria-label="Отметки по курсам"><div id="mx-p-results" class="mx-results"></div></section>
+  <section id="mx-transfer" hidden>
+    <h2>Перенос на другое устройство</h2>
+    <p>Код переносит выбор темы, отметки Практикума и галочки в плане профильного ЕГЭ. По ОГЭ, базовому ЕГЭ и отрицательным числам в нём только сводка. Ответы, черновики, переписка и данные кабинета остаются на месте.</p>
+    <details id="mx-p-export">
+      <summary>Получить код</summary>
+      <p>Откройте mathexam.space/progress/ на другом устройстве и выберите «Ввести код». Любой, у кого есть код, сможет увидеть эту сводку.</p>
+      <label for="mx-p-code">Код переноса</label>
+      <textarea id="mx-p-code" class="ym-disable-keys" rows="2" readonly spellcheck="false" autocomplete="off" dir="ltr"></textarea>
+      <button id="mx-p-copy" type="button">Скопировать код</button>
+      <p role="status" id="mx-p-copied"></p>
+    </details>
+    <details id="mx-p-import">
+      <summary>Ввести код</summary>
+      <label for="mx-p-input">Вставьте код, чтобы сначала посмотреть результаты</label>
+      <textarea id="mx-p-input" class="ym-disable-keys" rows="2" placeholder="MX1-…" maxlength="10000" spellcheck="false" autocomplete="off" autocapitalize="off" dir="ltr"></textarea>
+      <button id="mx-p-check" type="button">Показать сводку</button>
+      <p id="mx-p-status" role="status"></p>
+      <div id="mx-p-preview" hidden>
+        <h3>На другом устройстве</h3>
+        <div class="mx-results" id="mx-p-incoming"></div>
+        <p>Если это ваш код, закройте другие вкладки с курсами. Добавятся только недостающие отметки. Существующие отметки и выбранная здесь тема сохранятся. Сводку из кода можно смотреть и без сохранения.</p>
+        <button id="mx-p-apply" type="button">Добавить мои отметки</button>
+        <button id="mx-p-cancel" type="button">Отмена</button>
+      </div>
+    </details>
+  </section>
+  <p><a href="/catalog/">Выбрать другую тему</a> · <a href="/privacy/#practice">Где хранятся данные</a></p>
+</main>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body>
+</html>
