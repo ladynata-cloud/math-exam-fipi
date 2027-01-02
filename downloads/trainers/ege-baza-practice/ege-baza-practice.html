@@ -13776,12 +13776,11 @@ window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:tru
         take(bookmark,host);
         mark('oge6:'+n,'correct',{assisted,corrected:rec.status==='solved-retry'});
       } else if (rec.wrongAttempts>0) {
-        const input=document.getElementById('ans'), t=TASKS[n];
+        const input=document.getElementById('ans');
         if(!input || !input.hasAttribute('aria-invalid')) return;
         const v=parseInput(input.value);
         if(!v.ok)return;
-        const targeted=oppositeValue(v.value,t.n,t.mode==='numerator'?1:t.d);
-        mark('oge6:'+n,targeted?'explanation':'neutral',{assisted});
+        mark('oge6:'+n,assisted?'help':'neutral',{assisted});
       }
     };
     document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});

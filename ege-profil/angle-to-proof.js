@@ -23,7 +23,6 @@ function doubleArc(d){
 function trap(d){
  const a=[45,250],b=[345,250],c=[d.shift+260,80],e=[d.shift+130,80];
  let s=line([a,b,c,e,a])+angle(a,b,e,31,teal)+angle(b,c,a,31,teal)+angle(c,e,b,30,violet);
- for(let y of [80,250]){const x=y===80?195+d.shift:195;s+=line([[x-5,y-6],[x+4,y],[x-5,y+6]],teal,2)}
  return svg(s+label(a,'A',-15,20)+label(b,'B',14,20)+label(c,'C',11,-11)+label(e,'D',-12,-11),d.shift?'Трапеция с параллельными основаниями. Верхнее основание сдвинуто.':'Равнобедренная трапеция ABCD. Основания AB и CD параллельны.');
 }
 function last(d,show=false){

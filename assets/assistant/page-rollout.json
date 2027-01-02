@@ -3532,10 +3532,10 @@
       "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "732eaccb7747e3de90a666977ec8710dd125c8a61946fd93ddc1eaa411a13d04",
-      "afterSha256": "ead3b8648bee28723247d1a68336086c739ac5a1dc999c033a2390c79aab96b8",
+      "beforeSha256": "68de651cccb207bc5fe0fb260932e3d8d697ff2d6bc55416f7d5db8482b98a2c",
+      "afterSha256": "ef510e67b6d5fbc5aa1e0c5f8117912bd319d2ab15daf6719533db8a883b3dfd",
       "placement": "before-head-close",
-      "sourceSha": "f90ed393d00e7f24c451b738750876afd356fbe2"
+      "sourceSha": "2d9cdb9f407c46ea2123d06002d6b6aecd6fc54d"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -17461,6 +17461,22 @@
           "afterSha256": "cccd1793f0068c14f7228dc00a40908838a5b16589a2ddbb15a72f3266452df4",
           "placement": "before-head-close",
           "sourceSha": "3cee0f929b934ec28d3b40a50b1a8190bf02d69b"
+        }
+      },
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "sourceBaseSha": "2d9cdb9f407c46ea2123d06002d6b6aecd6fc54d",
+      "task": "docs/tasks/EXAM_RETURN_20270102.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBindings": {
+        "trainers/oge-task6-fractions.html": {
+          "beforeSha256": "732eaccb7747e3de90a666977ec8710dd125c8a61946fd93ddc1eaa411a13d04",
+          "afterSha256": "ead3b8648bee28723247d1a68336086c739ac5a1dc999c033a2390c79aab96b8",
+          "placement": "before-head-close",
+          "sourceSha": "f90ed393d00e7f24c451b738750876afd356fbe2"
         }
       },
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
