@@ -420,7 +420,7 @@ RETURN_UI = {
     '71': ('task19-trainer', 'Другое утверждение →', 'Повторить · Задание №19 по шагам'),
 }
 ROW_ASSETS = {
-    '/assets/oge-row-return.js': '9447a6a5c27124281d994349b4d08d770568cd5bc72190f2930f88f6de6cdc2d',
+    '/assets/oge-row-return.js': 'f552bd67c38aeb2d11944c0c23e45d522ca23d2c2bb847a5a730d875a8cbf6ad',
     '/assets/mathexam-bridge.js': '4ece870110040f808487f85b7882919bbb838dea1b91d5da3ba08f7659953e5a',
 }
 

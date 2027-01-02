@@ -6436,6 +6436,16 @@ const api={topicCards,sheetCards,getTopic};root.OgeCourseReference=api;if(typeof
       const feedback=mutation.target.closest?.(feedbackSelector);
       if(!feedback||!root.contains(feedback)||feedback.closest(exclude)||!visible(feedback))continue;
       const message=feedback.textContent.trim();
+      // Keep the neutral aggregate from the three-way match, never the
+      // misplaced letters, family, graph feature or native automatic hint.
+      if(n===11 && feedback.id==='m4-soft' && !active.help && message.startsWith('Верно 1 из 3.')){
+        const signal='Верно 1 из 3. '+neutral;
+        if(message!==signal){
+          feedback.textContent=signal;
+          mark('neutral');
+        }
+        break;
+      }
       if(n===8&&/^(Знаменатель не может|Между цифрами|Запись слишком длинная)/.test(message))continue;
       if(n===12&&/^(Килограммы измеряют|Найди в условии единицу|Проверь единицы по вопросу)/.test(message)){
         feedback.textContent='Введи только число, без обозначения единицы измерения.';

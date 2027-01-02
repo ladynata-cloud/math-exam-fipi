@@ -62,6 +62,32 @@ def written(browser):
     p.close()
 
 
+def oge_numbers(browser):
+    # Reuse the exact seed and public input controls of the web tests. No draft
+    # or written explanation is supplied in these offline checks.
+    row=runpy.run_path(str(Path(__file__).with_name('oge-row.browser.py')))
+    for n in (20,21,22,23,24,25):
+        p=browser.new_page(offline=True,viewport={'width':360,'height':850})
+        p.add_init_script(row['seed'])
+        local(p,Path(row['url'](n)).stem)
+        if n==24:
+            p.locator('#courseSettings > summary').click()
+            p.locator('#tabs').get_by_role('button',name='Разбор',exact=True).click()
+            p.locator('#view .mcard').filter(has_text='Подобие треугольников в трапеции').press('Enter')
+            for i in range(p.evaluate('curTask().steps.length')):
+                p.locator(f"""button[onclick="pickCard({{type:'s',i:{i}}})"]""").click()
+        else:
+            p.locator('[data-mx-proof]').first.wait_for(state='attached')
+            row['put'](p,n,True)
+        p.wait_for_function("""n=>{
+          const rows=JSON.parse(window.name.slice('MathExam/v3/'.length)||'{}')['mathexam.ledger.v1'];
+          return rows?.some(r=>r.id.startsWith('oge'+n+':')&&r.answer==='correct'&&
+            r.status==='proof_pending'&&r.streak===0);
+        }""",arg=n)
+        p.close()
+        print('file:// OGE',n,'proof pending',flush=True)
+
+
 def revisit(browser):
     with browser.new_context() as ctx:
         ctx.route('**/*',serve)
@@ -138,7 +164,7 @@ def folder(browser):
 if __name__=='__main__':
     with sync_playwright() as pw:
         browser=env['browser']=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_BIN'))
-        for check in [manual,written,revisit,book,folder]:
+        for check in [manual,written,oge_numbers,revisit,book,folder]:
             if check==book:book()
             else:check(browser)
             print(check.__name__,'OK',flush=True)

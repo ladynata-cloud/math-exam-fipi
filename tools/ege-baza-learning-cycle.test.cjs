@@ -6,7 +6,10 @@ function create(saved,hash='lesson=round'){
  const dom=new JSDOM(fs.readFileSync(path.join(root,'ege-baza/path/index.html'),'utf8'),{url:'https://course.test/ege-baza/path/index.html#'+hash,runScripts:'outside-only',virtualConsole:vc}),w=dom.window;
  w.structuredClone=structuredClone;w.matchMedia=()=>({matches:true});w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
  if(saved)w.localStorage.setItem('mathexam.ege-baza.path.v1',saved);
- for(const script of w.document.querySelectorAll('script'))w.eval(fs.readFileSync(path.join(root,new URL(script.src).pathname),'utf8'));
+ for(const script of w.document.querySelectorAll('script')){
+  if(script.type==='application/ld+json'){JSON.parse(script.textContent);continue;}
+  w.eval(fs.readFileSync(path.join(root,new URL(script.src).pathname),'utf8'));
+ }
  return {w,d:w.document};
 }
 function submit(w,d,prefix,value){const field=d.querySelector('#'+prefix);field.value=String(value);field.dispatchEvent(new w.Event('input',{bubbles:true}));d.querySelector('#'+prefix+'Form').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));}

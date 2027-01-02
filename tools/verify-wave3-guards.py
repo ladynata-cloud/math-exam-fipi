@@ -20,8 +20,8 @@ UI = ('Наводящий вопрос', 'Разобрать мою ошибку
       'Вернуться к заданию', 'Проверить ответ', 'Подсказка', 'Сдаюсь', 'data-bridge-ui')
 # Include marker attributes set via JavaScript, Canvas helpers and the common
 # hand-drawn arrowhead with two lineTo calls either side of the shaft angle.
-ARROW = re.compile(r'marker[-_]?(?:start|mid|end)\b|\b(?:arrow(?:[hH]ead|[tT]ip)?|drawArrow(?:Head)?|\w+Arrow(?:Head)?|drawHead)\s*\('
-                   r'|\.lineTo\([^;\n]{0,180}Math\.(?:cos|sin)\([^)]*[-+]\s*Math\.PI\s*/\s*[4568]', 0)
+ARROW = re.compile(r'(?i:marker[-_]?(?:start|mid|end))\b|\b(?:[aA]rrow(?:[hH]ead|[tT]ip)?|drawArrow(?:Head)?|\w+Arrow(?:Head)?|drawHead)\s*\('
+                   r'|\.lineTo\([^;\n]{0,180}Math\.(?:cos|sin)\([^)]*[-+]\s*Math\.PI\s*/\s*[4568]')
 
 
 def arrows():
@@ -121,7 +121,8 @@ def main():
     actual=arrows()
     if actual!=pins:
         raise ValueError('Проверить стрелки SVG/Canvas '+str(set(actual.items())^set(pins.items())))
-    assert all(ARROW.search(s) for s in ['marker-end="url(#r)"','ctx.drawArrow(x,y)','arrowHead(p)'])
+    assert all(ARROW.search(s) for s in ['marker-end="url(#r)"','ctx.drawArrow(x,y)','arrowHead(p)','node.style.markerEnd=url',
+                                       'ctx.lineTo(x-Math.cos(a-Math.PI/6),y)'])
     assert not any('/dist/commercial-release/' in u or '/docs/review' in u for u in PUBLIC)
     sample=example(canonical(SAMPLE))
     if check_pdf(sample)!=[SAMPLE]:
