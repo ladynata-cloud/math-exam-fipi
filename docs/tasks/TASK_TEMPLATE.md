@@ -48,6 +48,7 @@ assumptions and model suggestions.
 
 ### Trainer design and learning (grades 1–11, when applicable)
 
+- [ ] Use the [trainer mechanics standard](../TRAINER_MECHANICS.md). Choose the learner actions and explain changes within a series. Name the decision left to the learner, likely and ambiguous errors, the next question, how help is recorded and the independent follow-up. Identify the applicable checks.
 - [ ] Describe the grade, the first screen and what makes MathExam recognizable
   without its logo. Specify the action, visible response, discovery and replay.
   Who would show this to whom, and why?
