@@ -8,7 +8,17 @@ const {restoreFractionMultiplicationStep}=require('./task6-numerator-instruction
 const model=require('../oge/learning-map.js');
 const read=file=>fs.readFileSync(path.resolve(__dirname,'..',file),'utf8');
 const digest=text=>createHash('sha256').update(text,'utf8').digest('hex');
-const html=read('trainers/oge-task6-fractions.html');
+const file='trainers/oge-task6-fractions.html';
+const live=read(file);
+const {beforeMetadata}=require('./seo-preservation.cjs');
+const html=beforeMetadata(file,live).toString('utf8');
+test('only the exact SEO revision can invert the live task 6 head',()=>{
+  assert.notEqual(live,html);
+  assert.equal(digest(html),require('../assets/assistant/page-rollout.json').addedPages[file].afterSha256);
+  const extra=live.replace('</head>','<script>void 0</script></head>');
+  assert.notEqual(extra,live);
+  assert.equal(beforeMetadata(file,extra).toString('utf8'),extra);
+});
 const engine=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 const support=read('assets/oge-fractions-return.js');
 test('the assessment inverse restores the complete 0d367a3 page and support script',()=>{
