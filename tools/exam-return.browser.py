@@ -72,6 +72,12 @@ def check_starters():
         else:
             visit(p,"/zadaniya/")
             p.locator(".mx-recent").click()
+        # The return link navigates to a fragment in another document. Wait
+        # for the destination and validate restoration before testing F5.
+        p.wait_for_url(lambda url: urlsplit(url).path == path, wait_until="load")
+        first.locator("textarea").wait_for(state="visible")
+        assert first.locator("textarea").input_value()=="Моя запись "+path, path
+        assert "открыт" in first.inner_text(), path
         p.reload()
         assert first.locator("textarea").is_visible() and first.locator("textarea").input_value()=="Моя запись "+path
         assert "открыт" in first.inner_text() and second.locator("textarea").input_value()==""
