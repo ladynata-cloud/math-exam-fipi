@@ -60,6 +60,7 @@ Remove unused provenance fields when external review is not required.
 
 ## Checklist
 
+- [ ] For trainers, apply the [mechanics standard](https://github.com/ladynata-cloud/math-exam-fipi/blob/main/docs/TRAINER_MECHANICS.md). Describe how the learner’s task changes beyond the numbers. Record one wrong input, feedback, help and result after return, then the new independent task. Separate simulated checks from observations in class.
 - [ ] The diff matches one task specification, one branch, and one PR.
 - [ ] Code and tests/gates agree with the approved scope and accepted ADRs.
 - [ ] For trainers, follow the [design standard](https://github.com/ladynata-cloud/math-exam-fipi/blob/main/docs/TRAINER_PRESENTATION_PRINCIPLES.md).
