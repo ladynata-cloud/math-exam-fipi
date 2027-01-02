@@ -449,13 +449,17 @@
       host.querySelectorAll('[data-geometry-group]').forEach(node=>node.classList.toggle('t19-linked-active',!!group&&node.dataset.geometryGroup===group));
     };
     // Focusing a diagram can scroll a different element under the mouse.
-    // Keep the focused pair lit when the pointer is over empty space.
-    const highlight=event=>setHighlight(groupOf(event.target)||
-      (event.type==='pointerover'&&groupOf(doc.activeElement)));
+    // A stationary pointer must not select the newly uncovered pair.
+    // Real movement or a click takes control back from the keyboard.
+    const highlight=event=>{
+      if(event.type==='pointermove' && !event.movementX && !event.movementY)return;
+      const focused=groupOf(doc.activeElement);
+      setHighlight(event.type==='pointerover'&&focused?focused:groupOf(event.target));
+    };
     const clearHighlight=event=>{
       if(!host.contains(event.relatedTarget))setHighlight(event.type==='pointerout'&&groupOf(doc.activeElement));
     };
-    for(const type of ['pointerover','focusin','click']){host.addEventListener(type,highlight);listeners.push([host,type,highlight]);}
+    for(const type of ['pointerover','pointermove','focusin','click']){host.addEventListener(type,highlight);listeners.push([host,type,highlight]);}
     for(const type of ['pointerout','focusout']){host.addEventListener(type,clearHighlight);listeners.push([host,type,clearHighlight]);}
     draw();publish();
     return ()=>{active=false;listeners.forEach(([element,type,listener])=>element.removeEventListener(type,listener));host.replaceChildren();};

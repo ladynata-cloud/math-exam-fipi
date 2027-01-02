@@ -224,6 +224,11 @@ def extras():
     # Scrolling to the focused angle can put an unlabelled row under the pointer.
     p.locator('.t19-model-readout').dispatch_event('pointerover')
     assert p.locator('#visualHost .t19-linked-active[data-geometry-group="opposite-A"]').count()==6
+    other=p.locator('#visualHost .t19-model-control[data-geometry-group="opposite-B"]').first
+    other.dispatch_event('pointerover')
+    assert p.locator('#visualHost .t19-linked-active[data-geometry-group="opposite-A"]').count()==6
+    other.dispatch_event('pointermove',{'movementX':2})
+    assert p.locator('#visualHost .t19-linked-active[data-geometry-group="opposite-B"]').count()==6
     p.locator('#hintToggle').focus()
     assert p.locator('#visualHost .t19-linked-active').count()==0
     p.close()
