@@ -469,9 +469,18 @@ function renderHtml(entry) {
       ? exportStandalone(root, html.trimEnd() + "\n", entry)
       : inlineTrainerAssets(fixLocalAssetLinks(html), entry);
 
-  return entry.mode === "single" && !entry.standaloneSource
+  const result = entry.mode === "single" && !entry.standaloneSource
     ? standaloneLinks(exported, entry.sourceHtml)
     : exported;
+  const registry = JSON.parse(fs.readFileSync(path.join(root, "scripts/bridge-registry.json"), "utf8"));
+  if (!registry.offline.includes(entry.slug)) return result;
+  const engine = entry.sourceHtml.replace(/index[.]html$/, "");
+  if (!registry.hosts.some(row => row.routes.includes(engine))) throw Error("Unregistered engine: " + engine);
+  const asset = fs.readFileSync(path.join(root, "assets/mathexam-bridge.js"), "utf8");
+  const marker = '<script data-mathexam-bridge="v1" data-engine="' + engine + '">';
+  const end = result.lastIndexOf("</body>");
+  if (end < 0 || result.includes(marker) || asset.includes("</script")) throw Error("Unsafe bridge inclusion: " + entry.slug);
+  return result.slice(0,end) + marker + "\n" + asset + "</script>\n" + result.slice(end);
 }
 
 // Use the actual exporter, including its escaping, embedded images and link rules.

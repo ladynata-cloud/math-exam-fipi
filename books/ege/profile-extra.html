@@ -97,6 +97,7 @@
     }
   </style>
 <script defer src="/learning/site-return.js"></script>
+<script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
 </head>
 <body class="profile">
 <main>
@@ -387,6 +388,12 @@
     }
     choose(true);
   }
+  function trace(event) {
+    if (mode==='variant') return;
+    window.MathExamBridge?.mark('profile-extra:'+no+':'+attempt.id,event,{
+      assisted:attempt.assisted,corrected:attempt.corrected,proof:no>=13
+    });
+  }
   function record(result) {
     const first = !attempt.tries;
     // Read both journals again: another tab can submit or open a hint.
@@ -439,9 +446,11 @@
     }
     for (const el of controls()) el.setAttribute('aria-invalid',String(!check.ok[el.name]));
     record(check);
+    trace(check.isCorrect?'correct':'neutral');
     const credited = `В зачёт ${attempt.credit} из ${task.max} б.`;
     if (check.isCorrect) {
       tell('Верно. '+(attempt.assisted?'Решено с опорой. ':attempt.corrected?'После исправления без подсказки. ':'')+credited,'ok');
+      if (no>=13) $('feedback').append(' Обоснование требует сверки.');
       finish();
       showSolution();
     } else {
@@ -456,7 +465,7 @@
   $('show-model').onclick = () => {
     if (!attempt.done) {
       attempt.assisted=true;
-      remember('extraHelp');
+      remember('extraHelp'); trace('help');
       if (!attempt.tries) record({isCorrect:false,score:0});
       finish();
     }
@@ -465,7 +474,7 @@
   };
   $('hint').onclick = () => {
     attempt.assisted=true;
-    remember('extraHelp');
+    remember('extraHelp'); trace('help');
     tell(task.hint+' Попытка с опорой.');
     $('feedback').scrollIntoView({block:'nearest'});
   };

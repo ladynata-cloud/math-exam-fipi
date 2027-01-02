@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "hosts": [
+    {
+      "file": "assets/shell.js",
+      "before": "5c3eba149939d7d29c29b521ec53d4686640f9838a87e4c417639ce8a091bef8",
+      "routes": [
+        "/trainers/oge-task6-fractions.html",
+        "/trainers/oge-task15-triangles.html",
+        "/trainers/oge-task24-proofs.html"
+      ]
+    },
+    {
+      "file": "ege-profil/exam-map.js",
+      "before": "6e92bb9236b4e027af66e5ce727aa9b2250451bd8562a4d5602e895c7c388724",
+      "routes": [
+        "/ege-profil/",
+        "/ege-profil/start/",
+        "/ege-profil/part-two/"
+      ]
+    },
+    {
+      "file": "ege-baza/exam-map.js",
+      "before": "6426f06a6a85dcd2d1fa31edd0a9722fa476982e7c6e7e110b5c11b18917a28d",
+      "routes": [
+        "/ege-baza/",
+        "/ege-baza/path/"
+      ]
+    },
+    {
+      "file": "books/ege/profile-extra.html",
+      "before": "5553f8a75822f6f792ea0923ff6387c6e7be39e7786e5f66d7dec080ceaacfe1",
+      "routes": [
+        "/books/ege/profile-extra.html"
+      ]
+    }
+  ],
+  "offline": [
+    "oge-task6-fractions",
+    "oge-task15-triangles",
+    "oge-task24-proofs",
+    "ege-baza-practice",
+    "ege-profil-start",
+    "ege-profil-part-two"
+  ],
+  "manualReview": [
+    "trainers/trainer-board.html"
+  ]
+}

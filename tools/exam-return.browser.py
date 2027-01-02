@@ -24,7 +24,7 @@ def page(width):
     p = browser.new_page(viewport={"width":width,"height":850}, reduced_motion="reduce")
     p.set_default_timeout(3500)
     p.route("**/*", serve)
-    p.on("pageerror",lambda e: errors.append((p.url,str(e))))
+    p.on("pageerror",lambda e: errors.append((p.url,e.stack or str(e))))
     return p
 
 def visit(p, path):
@@ -90,7 +90,7 @@ def check_starters():
     print("65/65 drafts, returns and reloads, help isolation, board and blocked storage")
 
 def check_guide():
-    for width in (320,390,1280):
+    for width in (320,360,390,1280):
         p = page(width)
         visit(p, "/ege-profil/")
         assert p.locator(".profile-numbers a").count()==19
@@ -113,7 +113,7 @@ def check_guide():
         assert p.locator(".profile-numbers").is_visible()
         fits(p)
         p.close()
-    print('7 probes x 3 widths, error, self-correction and guided retry')
+    print('7 probes x 4 widths, error, self-correction and guided retry')
 
 def check_lesson():
     p=page(390)
@@ -162,7 +162,7 @@ def check_lesson():
     p.emulate_media(media='screen')
     p.locator('#another').click()
     assert not p.locator('#draft').input_value() and not p.locator('.sol').count()
-    for w in (320,390,768,1280):
+    for w in (320,360,390,768,1280):
         p.set_viewport_size({'width':w,'height':862})
         for i in range(4):
             p.locator('#steps a').nth(i).click()
@@ -172,7 +172,7 @@ def check_lesson():
     print('geometry 4 steps, exact angles, print, new problem and resume')
 
 def check_schools():
-    p=page(390)
+    p=page(360)
     visit(p,'/ege-profil/')
     p.locator('.guide-journeys a').last.click()
     links=p.locator('#schools a').evaluate_all('aa=>aa.map(a=>a.href)')
@@ -187,12 +187,16 @@ def check_schools():
             p.locator('#x-answer').fill('70')
             p.locator('.x-hyp').get_by_role('button',name='Проверить',exact=True).click()
             assert 'возможен' in p.locator('.x-hyp [data-verdict]').inner_text()
+            p.locator('#x-answer').fill('74')
+            p.locator('.x-hyp').get_by_role('button',name='Проверить',exact=True).click()
+            assert p.evaluate("MathExamBridge.read('work19:H1:model')?.status")=='proof_pending'
         if route==3:
             p.fill('#bd-answer','74')
             p.press('#bd-answer','Enter')
             p.fill('[data-vector]','12 10 74')
             p.press('[data-vector]','Enter')
             assert 'Осталось обосновать' in p.locator('[data-result]').first.inner_text()
+            assert p.evaluate("MathExamBridge.read('work19:more/H12')?.status")=='proof_pending'
         p.locator('.school-steps a').last.click()
     p.wait_for_url(links[5])
     assert not p.locator('.school-steps').count()
@@ -200,6 +204,7 @@ def check_schools():
     p.press('dialog #result','Enter')
     assert 'письменное обоснование' in p.locator('dialog #confirmed').inner_text()
     assert not p.locator('dialog #teacher').is_checked()
+    assert p.evaluate("MathExamBridge.read('profile:practice:N26')?.status")=='proof_pending'
     visit(p,'/ege-profil/part-two/index.html#work19/more/H1')
     assert 'Пять вагонов' in p.locator('main').first.inner_text()
     assert not p.locator('.school-steps').count()
@@ -207,7 +212,7 @@ def check_schools():
     print('Six connected steps, model, example, proof, numeric-only check and second H1')
 
 def check_fractions():
-    p=page(390)
+    p=page(360)
     for i in range(2):
         visit(p,"/trainers/oge-task6-fractions.html")
         p.locator('#ans').fill("5/1")
@@ -221,12 +226,82 @@ def check_fractions():
         assert p.locator('#taskHeading').inner_text()==problem
         assert p.locator('#ans').input_value()=="5/1" and p.locator('#stepAnswer').input_value()=="7"
         assert p.locator('#stepAnswer').is_visible()
+        p.wait_for_function("window.MathExamBridge?.read('oge6:'+order[pos])?.status==='assisted'")
+        fits(p)
     print('OGE 6 both prerequisite returns, current input and hint field')
     p.close()
+
+def check_bridge():
+    p=page(360)
+    visit(p,'/books/ege/profile-extra.html?task=1')
+    p.wait_for_function("!!window.MathExamBridge")
+    p.evaluate("localStorage.setItem('mathexam.original.example', 'preserved')")
+    for method in ['self_fixed','assisted']:
+        answer=p.evaluate("""ProfileBank.generate(1,document.querySelector('#difficulty').value,
+            Number(document.querySelector('#task-text').dataset.seed)).answer""")
+        if method=='self_fixed':
+            p.fill('#short-answer','999998')
+            p.click('#check-short')
+            assert p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].error")
+        else:
+            p.click('#hint')
+        p.fill('#short-answer',str(answer))
+        p.click('#check-short')
+        assert p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].status")==method, p.inner_text('#feedback')
+        fits(p)
+        p.click('#next')
+    visit(p,'/trainers/oge-task15-triangles.html')
+    link=p.locator('[data-mx-proof-route]')
+    link.wait_for()
+    fits(p)
+    p.fill('#ans','17')
+    condition=p.inner_text('#taskText')
+    p.context.route('**/*',serve)
+    with p.expect_popup() as popup:
+        link.click()
+    q=popup.value
+    q.on("pageerror",lambda e: errors.append((q.url,str(e))))
+    q.wait_for_function("!!window.MathExamBridge")
+    assert '№15 остаётся' in q.inner_text('body')
+    fits(q)
+    q.close()
+    assert p.inner_text('#taskText')==condition and p.input_value('#ans')=='17'
+    p.click('#ladBtn')
+    p.wait_for_function("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].id.startsWith('oge15:')")
+    assert p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1'))[0].status")== 'assisted'
+    visit(p,'/ege-baza/path/index.html')
+    p.wait_for_function("!!window.MathExamBridge")
+    fits(p)
+    assert p.evaluate("localStorage.getItem('mathexam.original.example')")=='preserved'
+    visit(p,'/trainers/oge-task15-triangles.html?board=1')
+    assert p.evaluate('!window.MathExamBridge && !document.querySelector("[data-mx-proof-route]")')
+    p.add_init_script('window.MATHEXAM_BRIDGE_OFF=true')
+    visit(p,'/trainers/oge-task15-triangles.html')
+    assert p.evaluate('!window.MathExamBridge && !document.querySelector("[data-mx-proof-route]")')
+    p.close()
+    print('Book self-correction vs help, OGE 15 → 24 with the original diagram, base, board and kill switch')
+
+def check_offline():
+    import json, zipfile
+    groups=json.loads((root/'scripts/bridge-registry.json').read_text())['offline']
+    for group in groups:
+        path=root/'downloads/trainers'/group/(group+'.html')
+        with zipfile.ZipFile(path.parent/(group+'-package.zip')) as archive:
+            assert archive.testzip() is None and archive.read(path.name)==path.read_bytes()
+        p=browser.new_page(offline=True,viewport={'width':360,'height':850})
+        p.on('pageerror',lambda e: errors.append((p.url,str(e))))
+        p.goto(path.as_uri())
+        assert p.evaluate('!!window.MathExamBridge'),group
+        assert p.locator('[data-mathexam-bridge="v1"]').count()==1
+        fits(p)
+        p.close()
+    print('6 HTML and ZIP packages offline, 360px')
 
 if __name__ == '__main__':
     with sync_playwright() as engine:
         browser = engine.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        check_bridge()
+        check_offline()
         check_direct()
         check_schools()
         check_guide()

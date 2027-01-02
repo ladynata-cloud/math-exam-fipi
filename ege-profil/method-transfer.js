@@ -257,6 +257,8 @@
    state[step?'step':'final']=input.value;
    const expected=step?row[1]:t.answer;
    const error=check(input.value,expected,step);
+   if(!step && input.value.trim()) root.MathExamBridge?.mark('profile:practice:'+t.id,error?'neutral':'correct',{
+    assisted:!!(state.level||state.steps||state.shown||state.byMethod),corrected:state.errors>0,proof:true});
    if(error){
     if(course===18){
      if(!step){state.matched=false;get('#confirmed')?.remove()}

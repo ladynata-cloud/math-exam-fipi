@@ -54,3 +54,16 @@
   }
   root.EgeBazaExamMap = Object.freeze({ catalog, forLesson, nextLesson });
 })(typeof globalThis === 'object' ? globalThis : this);
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/ege-baza/","/ege-baza/path/"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
+})();

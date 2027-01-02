@@ -140,6 +140,7 @@ function experiment(el,t,a,detail){
  const next=pick(a.tasks,a.read,t.id);
  mark(t,a);
  const done=!!draft.done;
+ const trace=event=>root.MathExamBridge?.mark('work19:'+t.id+':model',event,{assisted:true,proof:true});
  el.innerHTML='<div class="path">'+back()+link(problem,'К задаче '+a.number(t)+' · '+a.letters[requested]+')')+'</div>'+
   '<div class="x-lab"><div class="x-head"><div><p class="crumb">Опыт к задаче '+a.number(t)+'</p><h1>'+html(t.title)+'</h1></div>'+
   '<div class="line"><button class="chip x-mobile" data-jump>К догадке ↓</button>'+link(route(t,'idea'),'Как догадаться?')+'</div></div>'+
@@ -175,8 +176,9 @@ function experiment(el,t,a,detail){
  note.value=txt(draft.note);
  note.oninput=persist;
  const result=q('.x-hyp [data-verdict]');
- const input=bindField(q('.x-hyp'),l.answer,v=>{checked=true;persist();return l.error(v,s)},()=>{
-  already=true;checked=true;persist();return 'Верно. Проверь, объясняет ли твой довод все случаи.';
+ const input=bindField(q('.x-hyp'),l.answer,v=>{checked=true;persist();trace('help');return l.error(v,s)},()=>{
+  already=true;checked=true;persist();trace('correct');
+  return 'Верно. Проверь, объясняет ли твой довод все случаи.'+(t.id==='H1'?' Обоснование требует сверки.':'');
  },()=>{checked=false;persist()});
  input.value=txt(draft.value,32);
  const steps=q('[data-steps]'),proof=q('[data-proof]');

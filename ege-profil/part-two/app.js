@@ -1375,6 +1375,8 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const mistake=is15&&!correct?(openResult?.mistake||'field-'+results.indexOf(false)):undefined;
   const updated=await store.attempt(task.id,{kind:'final',answers:values,correct,mode,independentEligible,openFinal:!!openFinal,saveFinalDraft:true,mistake});
   if(!isCurrent())return;
+  root.MathExamBridge?.mark('profile:written:'+task.id,correct?'correct':'neutral',{
+   proof:true,assisted:!!updated?.helped,corrected:updated?.attempts?.some(wrongFinal)});
   if(correct){
    await taskView(item,mode,viewVersion);if(!isCurrent())return;
    const message=blind?'Множество решений верно. Обоснование проверит учитель.':review?'Ответы верны.':task.proof?'Ответы верны. Сохраните обоснование и проверьте его с преподавателем.':'Ответы верны. Можно перейти к другому условию.';

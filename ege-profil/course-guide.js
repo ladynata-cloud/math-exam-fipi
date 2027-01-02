@@ -294,7 +294,7 @@
     try {
       const list = JSON.parse(sessionStorage.getItem('mathexam.return.v1'));
       const hit = Array.isArray(list) && list.find(r => typeof r?.path==='string' &&
-        /^\/ege-profil\/(?:angle-to-proof\.html|(?:[1-9]|1[0-9])-[a-z0-9-]+\/#mx-note-[123])$/.test(r.path));
+        /^\/ege-profil\/(?:angle-to-proof\.html|(?:start|part-two)\/index\.html(?:\?practice=[NP]\d{2}|#(?:task|lesson|work19|calm|fipi)\/[a-zA-Z0-9/_-]{1,110})|(?:[1-9]|1[0-9])-[a-z0-9-]+\/#mx-note-[123])$/.test(r.path));
       if (!hit) return;
       resume.href = hit.path;
       resume.textContent = 'Продолжить запись · '+hit.label;

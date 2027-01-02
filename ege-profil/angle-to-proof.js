@@ -165,6 +165,8 @@ function render(i){
   d.done=true;
   d.attempt=d.help?'assisted':d.errors?'self_fixed':'clean';
   if(i!==0)d.proof='proof_pending';
+  window.MathExamBridge?.mark('angles:'+i+':'+(i===3?state.variant:0),'correct',{
+    assisted:!!d.help,corrected:!!d.errors,proof:i!==0});
   d.outcome=i===2?(d.help?'Довод записан с подсказкой':'Довод записан без подсказки'):status(d);d.feedback=describe(i,d);d.style=i===2?'':'yes';refresh()
  };
  if($('tip'))$('tip').onclick=()=>{
