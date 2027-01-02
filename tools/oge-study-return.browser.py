@@ -71,6 +71,41 @@ def worksheets():
         p.close()
         print(path,'5 questions',flush=True)
 
+def five_drafts():
+    for path in sheets:
+        p=page(360)
+        visit(p,path)
+        p.wait_for_load_state('networkidle')
+        cards=p.locator('.pv-question')
+        fields=cards.locator('[data-pv-field]')
+        for i,f in enumerate(fields.all()):
+            if f.evaluate("e=>e.tagName==='SELECT'"):
+                f.select_option(index=1)
+            else:
+                f.fill(str(980+i))
+        snapshot=lambda:fields.evaluate_all('a=>a.map(el=>el.value)')
+        expected=snapshot()
+        assert len(expected)>=5 and all(expected)
+        c=cards.nth(3)
+        c.locator('.pv-help-button').click()
+        detour(p,c.locator(button))
+        p.reload()
+        p.wait_for_load_state('networkidle')
+        assert snapshot()==expected and c.locator('.pv-help-panel').is_visible(),path
+        other=cards.nth(1)
+        other.locator('.pv-check').click()
+        other.locator('.pv-feedback').get_by_text('Пока неверно. Попробуй исправить ответ.',exact=True).wait_for()
+        assert not other.locator('.pv-help-panel').is_visible()
+        assert not other.locator('.pv-original').count()
+        if other.locator('[aria-label="Исправленный ответ"]').count():
+            scores=p.evaluate('localStorage.getItem("mathExamCourseProgress.v1")')
+            other.locator('[aria-label="Исправленный ответ"]').fill('991234')
+            other.get_by_text('Проверить без зачёта').click()
+            other.get_by_text('Пока неверно. Попробуй ещё раз.',exact=True).wait_for()
+            assert scores==p.evaluate('localStorage.getItem("mathExamCourseProgress.v1")')
+        p.close()
+    print('7 complete sheets, all drafts, help and neutral retry')
+
 def starts():
     for n in [1,2,3,4,5,*range(7,15),20,21,22,23,25]:
         p=page(360)
@@ -149,6 +184,7 @@ if __name__=='__main__':
         env['browser']=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         try:
             worksheets()
+            five_drafts()
             starts()
             isolation()
             exclusions()

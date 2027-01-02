@@ -477,6 +477,8 @@ function renderHtml(entry) {
     : exported;
   if (!registry.offline.includes(entry.slug)) return result;
   if (entry.slug === 'oge-task6-fractions') {
+    const mixed = '/trainers/drobi-oge-trainer.html#practice=';
+    result = result.split('href="' + mixed).join('href="https://mathexam.space' + mixed);
     // The completion template is JavaScript, outside the normal link resolver.
     for (const lesson of ['fraction-common-denominator','decimal-add-subtract']) {
       const target = '/trainers/oge-basics/' + lesson + '.html"';

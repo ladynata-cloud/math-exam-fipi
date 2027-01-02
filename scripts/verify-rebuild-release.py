@@ -118,7 +118,7 @@ for name in sorted(now):
         target,q,h=ref
         counts['internal']+=1
         counts['hash']+=bool(h)
-        for key in ['practice','topic','route']:
+        for key in ['practice','topic','route','from','mode','edition','board']:
             if q.startswith(key+'=') or '&'+key+'=' in q:
                 counts[key]+=1
         if absent(ref,now):

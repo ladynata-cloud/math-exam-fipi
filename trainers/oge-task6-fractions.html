@@ -264,6 +264,8 @@ function startSet(){
 function catLabel(key){return (CATS.find(item=>item[0]===key)||['',''])[1];}
 function statusLabel(record){return STATUS_TEXT[record?.status]||'○ ещё не пройдено';}
 function renderTask(){
+  const links=$('card').querySelector?.('a[href*="#practice=fraction-mixed"]')?.closest('details');
+  if(links)document.querySelector('aside[aria-label="Новые примеры с дробями"]')?.after(links);
   if(pos>=order.length){renderSummary();return;}
   answeredCur=false;
   const task=TASKS[order[pos]],record=currentRecord(),special=task.mode==='numerator';
@@ -408,12 +410,14 @@ function renderNavigation(){
   select.value=pos<order.length?String(pos):'';
 }
 function renderSummary(){
+  const mixed=document.querySelector?.('aside[aria-label="Новые примеры с дробями"] + details') || $('card').querySelector?.('a[href*="#practice=fraction-mixed"]')?.closest('details');
   const count=summarizeRecords(order,records);
   $('card').innerHTML='<div class="summary"><h2 id="taskHeading" tabindex="-1">Раздел завершён</h2>'+
     '<div class="bigscore">'+count.independent+' / '+count.total+'</div><p>Самостоятельно '+count.independent+' из '+count.total+'.</p>'+
     '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · ◇ с помощью: '+count.supported+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+
     '<button type="button" class="b-primary" id="again">Повторить задания банка</button><p>Хочешь другие числа? Продолжай по одному действию:</p><p><a href="/trainers/oge-basics/fraction-common-denominator.html" target="_blank" rel="noopener">Общий знаменатель</a></p><p><a href="/trainers/oge-basics/decimal-add-subtract.html" target="_blank" rel="noopener">Сложение и вычитание десятичных дробей</a></p></div>';
   $('again').onclick=startSet;renderStats();renderNavigation();$('taskHeading').focus();
+  if(mixed)$('card').append(mixed);
 }
 const Task6Hints = (() => {
   'use strict';

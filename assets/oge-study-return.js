@@ -69,14 +69,39 @@
     if (Number.isInteger(caret) && field.selectionStart!=null) field.setSelectionRange(caret,caret);
     field.scrollIntoView({block:'center',behavior:'instant'});
   }
+  const sheetsOnPage=()=>[...document.querySelectorAll('.pv-question')];
+  const editable=card=>question(card)&&card.dataset.result!=='correct' &&
+    [...question(card).fields.values()].every(input=>!input.disabled);
+  const number=v=>typeof v==='string' && v.length<=64 && /^[0-9.,+/\s−-]*$/.test(v);
+  function snapshot(card){
+    const q=question(card);
+    const {helpOpen,details,answers}=q.capture();
+    if(!Object.values(answers).every(number))return null;
+    return {id:identity(card),prompt:prompt(card),answers,helpOpen,details};
+  }
+  function recover(card,row){
+    if(!editable(card) || !row || row.id!==identity(card) || row.prompt!==prompt(card))return;
+    const q=question(card);
+    if(!row.answers || Object.keys(row.answers).length!==q.fields.size ||
+      ![...q.fields].every(([k,f])=>number(row.answers[k]) && (!f.value || f.value===row.answers[k]) &&
+        (f.tagName!=='SELECT'||!row.answers[k]||[...f.options].some(o=>o.value===row.answers[k]))))return;
+    for(const [k,f] of q.fields)if(!f.value&&row.answers[k]){
+      f.value=row.answers[k];
+      f.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    if(row.helpOpen===true && card.querySelector('.pv-help-panel')?.hidden){
+      card.querySelector('.pv-help-button').click();
+      card.querySelectorAll('.pv-help-panel details').forEach((d,i)=>{if(row.details?.[i]===true)d.open=true;});
+    }
+  }
   function save(card) {
-    if(!bridge.enabled() || !identity(card) || card.dataset.result)return;
+    if(!bridge.enabled() || !identity(card) || !editable(card))return;
     const field=fieldOf(card), q=question(card);
     if(!field || field.disabled)return;
     const entries=[...q.fields].map(([key,f])=>[key,f.value]);
     if(entries.some(([,v])=>v.length>64 || !/^[0-9.,+/\s−-]*$/.test(v)))return false;
     return bridge.push(bookmark,path,{id:identity(card),prompt:prompt(card),entries,
-      active:field.dataset.pvField,caret:field.selectionStart});
+      active:field.dataset.pvField,caret:field.selectionStart,rows:sheetsOnPage().filter(editable).map(snapshot)});
   }
   function resume() {
     // Defer to the worksheet's own replay. Never write over an existing
@@ -86,7 +111,7 @@
     if(!row || !Array.isArray(row.entries))return;
     const card=[...document.querySelectorAll('.pv-question')].find(c=>identity(c)===row.id);
     const q=question(card);
-    if(!q || !row.id || card.dataset.result || prompt(card)!==row.prompt ||
+    if(!q || !row.id || !editable(card) || prompt(card)!==row.prompt ||
        row.entries.length!==q.fields.size || !q.fields.has(row.active))return;
     if (!row.entries.every((pair,i)=>{
       if(!Array.isArray(pair))return false;
@@ -94,6 +119,7 @@
       return f && [...q.fields.keys()][i]===k && !f.disabled && typeof v==='string' &&
         v.length<=64 && /^[0-9.,+/\s−-]*$/.test(v) && (!f.value || f.value===v);
     }))return;
+    if(Array.isArray(row.rows))for(const c of sheetsOnPage())recover(c,row.rows.find(r=>r?.id===identity(c)));
     for(const [key,value] of row.entries){
       const field=q.fields.get(key);
       if(!field.value && value){
@@ -118,7 +144,7 @@
     wrap.style.cssText='display:flex;flex-direction:column;height:100%';
     const close=document.createElement('button');
     close.type='button';
-    close.textContent=card?'Вернуться к вопросу №'+question(card).options.number:'Вернуться к задаче';
+    close.textContent=card?'← Вернуться к своему варианту №1–5':'Вернуться к задаче';
     close.style.cssText='width:100%;min-height:48px;padding:9px;color:white;background:#16493f;font:600 16px/1.4 system-ui;cursor:pointer;border:0';
     wrap.append(close);
     if(stored===false){
@@ -149,7 +175,7 @@
       window.removeEventListener('popstate',back);
       dlg.remove();
       if(pushed && history.state?.mxStudy===token)history.back();
-      if(card && stored)bridge.take(bookmark,path);
+      if(card && stored)save(card);
       restoreFocus(field?.getClientRects().length?field:link,caret);
     },{once:true});
   }
@@ -176,26 +202,103 @@
   for(const type of ['focusin','input','change'])document.addEventListener(type,e=>{
     if(e.target.matches('[data-pv-field]') && cardOf(e.target))active.set(cardOf(e.target),e.target);
   });
-  async function recordHint(card,id){
+  async function record(card,id,event,assisted=false){
     // Label the attempt without retaining question text or field contents
     // in the persistent journal. The native worksheet still owns credit.
     const o=question(card).options;
     const bytes=new TextEncoder().encode(JSON.stringify([id,prompt(card)]));
     const digest=await crypto.subtle.digest('SHA-256',bytes);
     const suffix=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-    bridge.mark('oge:sheet:'+o.page+':'+o.number+':'+suffix,'hint');
+    bridge.mark('oge:sheet:'+o.page+':'+o.number+':'+suffix,event,{assisted});
   }
   function onHint(card){
     const o=question(card)?.options, panel=card?.querySelector('.pv-help-panel');
     if (!o || !panel || panel.hidden || !bridge.enabled())return;
     const id=identity(card);
-    if(id && !card.dataset.result && window.crypto?.subtle)recordHint(card,id);
+    if(id && card.dataset.result!=='correct' && window.crypto?.subtle)record(card,id,'hint');
     const route=o.helpType==='diag' ? pythagoras : sheets[o.page]?.[o.number-1];
     offer(panel,route,card);
   }
   document.addEventListener('click',e=>{
     if(e.target.closest('.pv-help-button'))onHint(cardOf(e.target));
   });
-  document.querySelectorAll('.pv-question').forEach(onHint);
+  // Two legacy sheets deliberately close a submitted answer. Keep that mark
+  // immutable. A second, ungraded check uses the same native engine in its
+  // storage-free board mode. Never send the answer in a URL.
+  async function retry(card,raw,output){
+    const engine=window.PracticalNativeVariant, descriptor=engine.get();
+    const frame=document.createElement('iframe');
+    frame.hidden=true;
+    try{
+      await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('timeout')),8000);
+        frame.onload=()=>{clearTimeout(timer);resolve();};
+        frame.src=path+'?board=1';
+        document.body.append(frame);
+      });
+      const w=frame.contentWindow;
+      if(!w.OgeCourseSharedMode || !w.PracticalNativeVariant || !bridge.enabled() || !card.isConnected)return;
+      w.PracticalNativeVariant.set(descriptor);
+      const d=w.document;
+      d.getElementById('task-tabs').children[question(card).options.number-1].click();
+      const input=d.getElementById('in');
+      if(input.disabled || descriptor.variant!==engine.get().variant)throw Error('stale');
+      input.value=raw;
+      d.getElementById('check-btn').click();
+      if(!input.disabled)throw Error('format');
+      const ok=d.getElementById('fb').classList.contains('good');
+      record(card,identity(card),ok?'correct':'neutral',question(card).capture().helpUsed);
+      output.textContent=ok?'Исправлено. Для зачёта реши новый вариант.':'Пока неверно. Попробуй ещё раз.';
+    }catch{output.textContent='Проверь запись числа или начни новый вариант.';}
+    finally{frame.remove();}
+  }
+  function correction(card){
+    if(!['tariffs','land'].includes(question(card).options.page))return;
+    const box=document.createElement('div'), input=document.createElement('input'), btn=document.createElement('button'), out=document.createElement('p');
+    input.setAttribute('aria-label','Исправленный ответ');
+    input.maxLength=64;
+    input.style.cssText='max-width:100%;width:8em;font:inherit';
+    btn.type='button';btn.textContent='Проверить без зачёта';
+    out.role='status';
+    btn.onclick=async()=>{
+      if(!number(input.value)||!input.value.trim()||btn.disabled)return;
+      btn.disabled=true;await retry(card,input.value,out);btn.disabled=false;
+    };
+    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click();}};
+    box.append(input,btn,out);
+    card.querySelector('.pv-follow').prepend(box);
+  }
+  // Observe the native verdict before the browser paints. The existing
+  // one-attempt rule, typed fields, recovery and positive grading stay native.
+  const watched=new WeakSet();
+  let last;
+  function watch(card){
+    if(watched.has(card)||!question(card))return;
+    watched.add(card);
+    onHint(card);
+    new MutationObserver(()=>{
+      if(!bridge.enabled()||!card.isConnected||!card.dataset.result)return;
+      const ok=card.dataset.result==='correct', assisted=question(card).capture().helpUsed;
+      if(window.crypto?.subtle)record(card,identity(card),ok?'correct':'neutral',assisted);
+      if(!ok&&!assisted){
+        card.querySelector('.pv-feedback').textContent='Пока неверно. Попробуй исправить ответ.';
+        card.querySelector('.pv-original')?.remove();
+        const related=card.querySelector('.pv-recovery');
+        if(related)related.querySelector('summary').textContent='Потренироваться на похожей задаче';
+        correction(card);
+      }
+    }).observe(card,{attributes:true,attributeFilter:['data-result']});
+  }
+  for(const type of ['focusin','input','change','submit','click'])document.addEventListener(type,e=>{
+    const c=cardOf(e.target);
+    if(!c||!question(c))return;
+    watch(c);
+    if(editable(c))last=c;
+    if(type==='click' && e.target.closest('.pv-recovery summary') && c.querySelector('.pv-recovery').open &&
+       window.crypto?.subtle)record(c,identity(c),'step');
+    if(type==='input'||type==='change'||type==='click')save(c);
+  });
+  addEventListener('pagehide',()=>{if(last?.isConnected)save(last);});
+  sheetsOnPage().forEach(watch);
   requestAnimationFrame(resume);
 })();

@@ -101,8 +101,11 @@ function restoreTask6V2Shell(html){
   ]);
 }
 function restoreTask6V2Engine(script){
-  assert.equal(hash(script),'bfe87427b549a8971ff13adf95681fe0428c7f8eb0b82b3d9d57e167b3e1b4a8','Current task 6 requested guidance');
+  assert.equal(hash(script),'29b027373f9137d8ca4f1381aa695e8826ae24351e382b58fc8e1d0f2bf04484','Current task 6 requested guidance');
   return reverseExact(script,[
+    ["  const links=$('card').querySelector?.('a[href*=\"#practice=fraction-mixed\"]')?.closest('details');\n  if(links)document.querySelector('aside[aria-label=\"Новые примеры с дробями\"]')?.after(links);\n", ""],
+    ["  const mixed=document.querySelector?.('aside[aria-label=\"Новые примеры с дробями\"] + details') || $('card').querySelector?.('a[href*=\"#practice=fraction-mixed\"]')?.closest('details');\n", ""],
+    ["  if(mixed)$('card').append(mixed);\n", ""],
     ["  guidedTasks.add(id);\n  streak=0;\n  saveProgress();\n  if($('stats'))renderStats();", "  guidedTasks.add(id);\n  saveProgress();"],
     ["  if(guidedTasks.has(order[pos])&&oppositeValue(value,task.n,numerator?1:task.d)){", "  if(oppositeValue(value,task.n,numerator?1:task.d)){"],
     ["  return guidedTasks.has(order[pos])?'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.':'Пока неверно. Попробуй ещё раз.';", "  return 'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.';"],
