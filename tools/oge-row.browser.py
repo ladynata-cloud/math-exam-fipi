@@ -18,7 +18,8 @@ def ready(p):
 def row(p):return p.locator(selector).first.locator('..')
 def rows(p):return p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1')||'[]')")
 def status(p,n):
-    return next((r for r in rows(p) if r['id'].startswith('oge'+str(n)+':row:')),None)
+    prefix='oge19:statement:' if n==19 else 'oge'+str(n)+':row:'
+    return next((r for r in rows(p) if r['id'].startswith(prefix)),None)
 def question(p,n):
     return row(p).inner_text().split('Повторить ·')[0].split('Хочешь подсказку?')[0][:70]
 def note(p,n):
@@ -84,7 +85,8 @@ def self_fix(n):
             assert not p.inner_text('#answerExplanation')
             assert 'Пока неверно' in p.inner_text('#resultTitle')
         else:
-            assert 'Пока неверно. Попробуй исправить ответ.' in row(p).inner_text(),row(p).inner_text()[-420:]
+            prefix='Пока не совпадает.' if n in (13,22) else 'Пока неверно.'
+            assert prefix+' Попробуй исправить ответ.' in row(p).inner_text(),row(p).inner_text()[-420:]
             a=status(p,n)
             assert a and a.get('error') and not a.get('assisted'),rows(p)
         p.reload();ready(p)

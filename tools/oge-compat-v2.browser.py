@@ -133,6 +133,73 @@ def courses():
         assert len(p.inner_text('body').strip())>50,f
     p.close()
     print(len(files),'prerequisite pages at 360px')
+def extras():
+    p=student()
+    visit(p,next(r for r in routes if r.startswith('/trainers/oge-task9-')))
+    card=p.locator('[data-mx-row]').first.locator('..')
+    card.locator('input:visible').first.fill('41')
+    card.locator('button.minimal-hint').first.click()
+    card.locator('input.ans.mini:visible').first.fill('12')
+    card.locator('[data-mx-support]').first.click()
+    p.locator('dialog[data-mx-study] button').first.click()
+    p.wait_for_timeout(200)
+    p.reload();p.locator('[data-mx-row]').first.wait_for()
+    assert card.locator('input:visible').first.input_value()=='41'
+    assert card.locator('input.ans.mini:visible').first.input_value()=='12'
+    card.locator('input:visible').first.fill('-32')
+    card.get_by_text('Проверить',exact=True).filter(visible=True).first.click()
+    p.wait_for_timeout(120)
+    assert ledger(p)[0].get('answer')=='correct' and ledger(p)[0]['method']=='assisted',ledger(p)
+    p.close()
+    p=student()
+    route=next(r for r in routes if r.startswith('/trainers/oge-task11-'))
+    visit(p,route+'?from=lessons')
+    p.locator('[data-mx-row]').first.wait_for()
+    p.click('#task11-more summary')
+    p.click('button[data-m="m1"]')
+    p.locator('#m1-opts button').first.wait_for()
+    wrong=p.evaluate('M1.q.opts.findIndex(x=>!x.ok)')
+    right=p.evaluate('M1.q.opts.findIndex(x=>x.ok)')
+    p.locator('#m1-opts button').nth(wrong).click()
+    assert p.inner_text('#m1-soft')=='Пока неверно. Попробуй исправить ответ.'
+    assert not p.locator('#m1-hintbox').is_visible()
+    p.click('#m1-hint');p.locator('#m1-opts button').nth(right).click()
+    assert ledger(p)[0]['method']=='assisted' and ledger(p)[0]['answer']=='correct'
+    assert p.url.endswith('?from=lessons')
+    p.close()
+    p=student()
+    visit(p,next(r for r in routes if r.startswith('/trainers/oge-task22-')))
+    p.locator('[data-mx-row]').first.wait_for()
+    host=p.locator('[data-mx-row]').first.locator('..')
+    host.get_by_role('button',name='+ отдельное значение',exact=True).click()
+    host.locator('.v-tog').first.click()
+    host.locator('.v-num').first.fill('11');host.locator('.v-den').first.fill('17')
+    host.get_by_role('button',name='+ промежуток',exact=True).click()
+    host.locator('.ab-bracket').first.select_option('(')
+    host.locator('.v-dec:visible').first.fill('1');host.locator('.v-dec:visible').last.fill('3')
+    p.reload();p.locator('[data-mx-row]').first.wait_for()
+    assert host.locator('.ab-row').count()==2
+    assert host.locator('.v-num').first.input_value()=='11' and host.locator('.v-den').first.input_value()=='17'
+    assert host.locator('.ab-bracket').first.input_value()=='('
+    assert host.locator('.v-dec:visible').last.input_value()=='3'
+    p.close()
+    p=student()
+    visit(p,next(r for r in routes if r.startswith('/trainers/oge-task8-')))
+    card=p.locator('[data-mx-row]').first.locator('..')
+    card.locator('input:visible').first.fill('1/0')
+    card.get_by_text('Проверить',exact=True).filter(visible=True).last.click()
+    assert 'Знаменатель не может' in card.inner_text() and not ledger(p),ledger(p)
+    p.close()
+    p=student()
+    visit(p,'/trainers/task19-trainer.html')
+    p.locator('[data-mx-support]').first.click()
+    p.locator('[data-mx-study] button').first.click()
+    p.wait_for_timeout(120)
+    truth=p.evaluate('Task19Data.cards.find(c=>c.id===JSON.parse(localStorage.getItem("mathExam.task19.visualHints.v1")).current.id).truth')
+    p.locator('#btnTrue' if truth else '#btnFalse').click()
+    assert ledger(p)[0]['answer']=='correct' and ledger(p)[0]['method']=='assisted',ledger(p)
+    p.close()
+    print('Warm-up, invalid fraction, fractional graph and statement help')
 def review():
     import subprocess
     assert subprocess.check_output(['git','hash-object','index.html'],cwd=root,text=True).strip()=='19d7e91d5f2f26dd5181b1c33ddc1f612dcd2d58'
@@ -152,7 +219,7 @@ def review():
 if __name__=='__main__':
     with env['sync_playwright']() as pw:
         env['browser']=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for fn in [compact,modes,courses,review]:
+        for fn in [compact,modes,courses,review,extras]:
             if len(sys.argv)==1 or fn.__name__ in sys.argv[1:]:fn()
         env['browser'].close()
     assert not(env['errors'] or env['missing'] or warnings),(env['errors'][:2],env['missing'],warnings[:3])

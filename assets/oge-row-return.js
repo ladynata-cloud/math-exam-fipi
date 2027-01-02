@@ -4,7 +4,10 @@
   'use strict';
   const bridge=window.MathExamBridge;
   const n=Number(document.currentScript.dataset.number);
-  if(!bridge?.enabled()||self!==top||document.querySelector('.pv-question'))return;
+  // In a browser without modal dialogs the return button cannot work.
+  // Keep that browser on the native worksheet, as for the other OGE sheets.
+  if(!bridge?.enabled()||self!==top||!window.HTMLDialogElement?.prototype?.showModal||
+     document.querySelector('.pv-question'))return;
   const path=location.pathname, route=location.search+location.hash, key='oge:row:'+path;
   const find=(selector,root=document)=>root?.querySelector(selector);
   const visible=el=>!!el?.getClientRects().length && getComputedStyle(el).visibility!=='hidden';
@@ -64,7 +67,7 @@
     writing.after(node('small','Черновик остаётся в этой вкладке при обновлении страницы. Обоснование требует сверки с учителем.'));
     return;
   }
-  const neutral='Пока неверно. Попробуй исправить ответ.';
+  const neutral=(n===13||n===22?'Пока не совпадает.':'Пока неверно.')+' Попробуй исправить ответ.';
   if(path.endsWith('/practice-1-5-tires.html')){tires();return;}
   const percent=path.endsWith('/percent-table-trainer.html'), reading=path.endsWith('/practice-1-5-plan-reading.html');
   const compact={
@@ -155,7 +158,9 @@
     const pieces=n===22?[...root.querySelectorAll('.abuilder')].filter(visible).map(group=>
       [...group.querySelectorAll('.ab-row')].map(part=>part.querySelector('.ab-bracket')?'interval':'point')):undefined;
     const selected=reading?[...root.querySelectorAll('.option')].map(el=>el.classList.contains('selected')):undefined;
-    const row={route,id,sig,help,choices,pieces,selected,native:descriptor(),openNote:note?.closest('.ocp-writing')?.open,opening:!!open&&(open.getAttribute('aria-expanded')==='true'||
+    const fractions=n===22?[...root.querySelectorAll('.abuilder .vinput')].filter(visible)
+      .map(el=>visible(find('.v-num',el))):undefined;
+    const row={route,id,sig,help,choices,pieces,fractions,selected,native:descriptor(),openNote:note?.closest('.ocp-writing')?.open,opening:!!open&&(open.getAttribute('aria-expanded')==='true'||
       /Скрыть|Убрать/.test(open.textContent)),note:note?.value.slice(0,3000),focus:inputs.indexOf(previousField),
       cursor:previousField?.selectionStart,values:inputs.map(el=>[kind(el),val(el)]),
       draws:sig===initial?window.MathExamFirstDraw?.():undefined};
@@ -169,7 +174,10 @@
     try{
       if(note && !note.value && typeof row.note==='string')note.value=row.note.slice(0,3000);
       active.help=row.help===true;
-      if(row.opening===true && active.help){
+      // Reading the function reference alone is not an answer draft.
+      // A fresh graph opens with one portrait, as in the original book.
+      const openHelp=n!==11||row.values.some(([kind,value])=>kind.startsWith('INPUT|text|')&&value);
+      if(openHelp&&row.opening===true && active.help){
         const toggle=first(hintSelector,percent?document:root);
         if(toggle && toggle.getAttribute('aria-expanded')!=='true'&&!/Убрать|Скрыть/.test(toggle.textContent))toggle.click();
       }
@@ -196,6 +204,11 @@
           }
           group.querySelectorAll('select.ab-bracket').forEach(el=>fresh.add(el));
         });
+        if(Array.isArray(row.fractions)){
+          [...root.querySelectorAll('.abuilder .vinput')].filter(visible).forEach((el,i)=>{
+            if(row.fractions[i]===true&&visible(find('.v-dec',el)))find('.v-tog',el)?.click();
+          });
+        }
       }
       const inputs=fields(root);
       if(inputs.length!==row.values.length||!inputs.every((el,i)=>kind(el)===row.values[i]?.[0]))return;
@@ -217,7 +230,16 @@
   function mark(event){
     if(ignore())return;
     const a=active;
-    if(['step','hint','support','explanation'].includes(event))a.help=true;
+    if(['step','hint','support','explanation'].includes(event)){
+      a.help=true;
+      // The original credit adapters also receive the explicit excursion.
+      if(n===15&&window.__oge15){
+        const t=window.__oge15.debug().tr?.t;
+        if(t)bridge.mark('oge15:'+t.variantId+':'+JSON.stringify(t.p),event);
+      }
+      if(n===24&&typeof ST!=='undefined'&&ST?.queue?.[ST.qi]!=null)
+        bridge.mark('oge24:'+ST.queue[ST.qi],event);
+    }
     const r=bridge.mark(a.id,event,{proof:n>=20,assisted:a.help});
     if(event==='correct'&&r?.answer==='correct'){
       const label={clean:'Самостоятельно с первой попытки.',self_fixed:'Ошибка исправлена самостоятельно.',assisted:'Решено с помощью.'};
@@ -360,7 +382,8 @@
     const box=node('section',''),status=node('span','');
     box.dataset.mxRow='v2';box.className='noprint';
     box.style.cssText='display:grid;gap:8px;max-width:100%;min-width:0;box-sizing:border-box;margin:14px 0;font:15px/1.5 system-ui;color:#204039;overflow-wrap:anywhere;text-align:left';
-    const id='oge'+(n||':'+path.split('/').pop())+':row:'+sig;
+    const statement=n===19&&window.Task19Data?.cards.find(c=>c.text===find('#statement')?.textContent);
+    const id=statement?'oge19:statement:'+statement.id:'oge'+(n||':'+path.split('/').pop())+':row:'+sig;
     const row=resuming?bridge.peek(key,path):null;
     active={root,box,id,sig,status,anchor:find(promptSelector||'input',root),help:!!bridge.read(id)?.assisted,choices:[]};
     if(n===16||n===17)linkProof(box);
@@ -424,7 +447,7 @@
 
     if(b.matches(hintSelector+',.function-help,#m4-show,#give,#giveBtn,#giveup,.oca-exploration button,.oca-work button,[id$="-hint"]')||
        /^(Показать (шаг|ответ|решение)|Сдаюсь|Подсказка|Разобрать по шагам)/.test(b.textContent.trim()))mark('hint');
-    if(active?.edited||b.matches('.ab-add,.ab-rm'))save();
+    if(active?.edited||b.matches('.ab-add,.ab-rm,.v-tog'))save();
   });
   if(n===13)document.addEventListener('click',e=>{
     if(ignore()||!e.target.closest('#chips .chip,.choice'))return;
@@ -434,6 +457,22 @@
       save();
     });
   },true);
+  // The graph-reading warm-up is a different exercise from the default
+  // matching task. Do not transfer a hint or a failed choice between them.
+  if(n===11)document.addEventListener('click',e=>{
+    if(!eligible()||typeof M1==='undefined'||!M1.q)return;
+    const b=e.target.closest('#m1-opts button,#m1-hint');
+    if(!b)return;
+    const id='oge11:warmup:'+stable(M1.q.title+'|'+M1.q.svg);
+    if(b.id==='m1-hint'){bridge.mark(id,'hint');return;}
+    if(b.classList.contains('good'))bridge.mark(id,'correct',{assisted:M1.hintStep>0});
+    else if(b.classList.contains('picked')){
+      if(!M1.hintStep){
+        find('#m1-soft').textContent=neutral;
+        bridge.mark(id,'neutral');
+      }else bridge.mark(id,'explanation');
+    }
+  });
   addEventListener('pagehide',()=>{if(active?.edited)save();});
   // This one-shot worksheet already stores the first check. A retry
   // compares the new selection with the original grader's marked choices,
@@ -481,6 +520,11 @@
       const feedback=mutation.target.closest?.(feedbackSelector);
       if(!feedback||!root.contains(feedback)||feedback.closest(exclude)||!visible(feedback))continue;
       const message=feedback.textContent.trim();
+      if(n===8&&/^(Знаменатель не может|Между цифрами|Запись слишком длинная)/.test(message))continue;
+      if(n===12&&/^(Килограммы измеряют|Найди в условии единицу|Проверь единицы по вопросу)/.test(message)){
+        feedback.textContent='Введи только число, без обозначения единицы измерения.';
+        continue;
+      }
       if(reading&&message.startsWith('Исправлено.'))continue;
       if(reading&&feedback.id==='feedback'&&message.startsWith('Подсказка')){mark('hint');break;}
       if(reading&&message.includes('Сначала выберите или введите'))continue;
