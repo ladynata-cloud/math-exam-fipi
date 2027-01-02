@@ -132,7 +132,7 @@ function applyTaskEvent(record,kind){
   const next={...record};
   let independentCredit=false, resetStreak=false;
   if(kind==='wrong'){
-    next.wrongAttempts++; resetStreak=true;
+    next.wrongAttempts++;
   }else if(kind==='correct'||kind==='guided-correct'){
     if(!isIndependent(next.status)&&next.status!=='supported'){
       if(next.answerWasRevealed || next.status==='revealed') next.status='revealed';
@@ -360,7 +360,7 @@ function check(){
     else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Самостоятельно после ошибок.'),true);
     finishAnswer();
   }else{
-    applyCurrent('wrong');showMessage(answerMismatch(task,parsed.value),false);input.setAttribute('aria-invalid','true');input.select();
+    applyCurrent('wrong');showMessage(hintSessions[order[pos]]?.open ? answerMismatch(task,parsed.value) : 'Пока неверно. Попробуй ещё раз.',false);input.setAttribute('aria-invalid','true');input.select();
   }
   renderStats();renderNavigation();$('taskState').textContent=statusLabel(currentRecord());
 }
