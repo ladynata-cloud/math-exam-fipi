@@ -930,7 +930,10 @@
       follow.addEventListener('click', preserveDraft);
       nav.append(follow);
     }
-    wrap.append(form,feed,actions,help,work,nav);
+    const controls=el('div','','links');
+    controls.dataset.bridgeUi='1';
+    for(const ui of [actions,form,help,feed])ui.dataset.bridgeUi='1';
+    wrap.append(form,feed,controls,actions,help,work,nav);
     if(pro)wrap.append(formats);
     if (pro && number===13) rootSelection(s,bank,title,nav);
     function rationale() {
@@ -994,7 +997,7 @@
     function markText() {return s.shown?'после разбора':s.hints?'с помощью':s.retry?'после исправления':'без подсказки';}
     function success() {
       form.hidden=true; actions.replaceChildren();help.hidden=true;
-      feed.textContent=(free?'Ответ верен · '+s.input:'Число верно · '+a)+' · '+markText()+'.';
+      feed.textContent=(free?'Ответ верен · '+s.input:'Число верно · '+a)+' · '+markText()+'.'+((pro?number>=13:[19,21].includes(number))?' Обоснование требует сверки.':'');
       if (pro && number>=13) feed.textContent+=' Обоснование автоматически не проверено.';
       if (step===1&&!s.shown&&!s.paper){
         work.replaceChildren(el('h3','Теперь на бумаге'),el('p',r[11]));
@@ -1048,7 +1051,7 @@
     });reveal.id='work-show';
     actions.append(mini,reveal);
     field.addEventListener('input',()=>{
-      s.input=field.value; feed.textContent='';save();
+      s.input=field.value; controls.replaceChildren();feed.textContent='';save();
     });
     form.addEventListener('submit', e=>{
       e.preventDefault();
@@ -1057,6 +1060,7 @@
         open(number,2);
         return;
       }
+      controls.replaceChildren();
       const result=pro?profile.check(number,bank,step,field.value,a):null;
       if (pro?!result.ok:norm(field.value)===null) {feed.textContent=pro?result.message:'Введите одно целое число или десятичную дробь. Можно использовать запятую или точку.';return;}
       if(pro)recordProgress(number,{source:'bookHub',id:bank+'-'+number+'-'+step+(s.early?'-early':''),
@@ -1077,10 +1081,10 @@
           const ask=button('Наводящий вопрос',()=>{
             if(s.correct)return;
             s.hints=true;trace('hint');save();
-            feed.textContent=question;
+            controls.replaceChildren();feed.textContent=question;
           });
           ask.id='work-question';
-          feed.append(document.createElement('br'),ask);
+          controls.append(ask);
         }
       } else if (free) {
         feed.textContent=result.message;

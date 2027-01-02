@@ -67,7 +67,7 @@ def exercise(page, url, level, n, bank, row, blocked):
     row=answers(level,n,bank,row)
     label = f'№{n} · {"Б" if bank else "А"} · Первая попытка'
     expect(work.locator('.kicker')).to_have_text(label.replace('Первая попытка', 'Самостоятельно') if level=='profile' else label)
-    expect(work.locator('.problem')).not_to_be_empty()
+    assert work.locator('.problem').text_content()==row[0]
     expect(work.locator('a[data-book]')).to_have_attribute('href', chapter.locator('a[data-book]').get_attribute('href'))
     expect(work.locator('a.study')).to_have_attribute('href', chapter.locator('a.study').get_attribute('href'))
     if (level,n) in [('profile',19),('base',20)]:

@@ -1338,7 +1338,8 @@ function practiceRows(id){
    $('#feedback').innerHTML=M(u.feedback);
    $('#feedback').className='feedback good';
   }
-  const feedback=(text,bad=false)=>{u.feedback=text;u.feedbackKind=bad?'bad':'good';$('#feedback').innerHTML=M(text);$('#feedback').className='feedback '+u.feedbackKind;refreshLearning();save();skillMap?.refresh();};
+  function clearRequest(){host.querySelector('[data-base-request]')?.remove();}
+  const feedback=(text,bad=false)=>{clearRequest();u.feedback=text;u.feedbackKind=bad?'bad':'good';$('#feedback').innerHTML=M(text);$('#feedback').className='feedback '+u.feedbackKind;refreshLearning();save();skillMap?.refresh();};
   $('#feedback').innerHTML=M(u.feedback);$('#feedback').className='feedback '+u.feedbackKind;
   function bindChoices(prefix,change) {
    const input=$('#'+prefix),buttons=host.querySelectorAll('[data-'+prefix+'-choice]');
@@ -1347,8 +1348,9 @@ function practiceRows(id){
   }
   const writeFinal=value=>{
    if(learningCycle && l.done)return;
+   clearRequest();
    u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;
-   if(!l.done && root.location?.protocol!=='file:')root.MathExamBridge?.push('base:resume','/ege-baza/path/',
+   if(!l.done && tracks())root.MathExamBridge.push('base:resume:'+meta.id,'/ege-baza/path/',
     {id:meta.id,seed:l.seed,field:'answer',text:u.finalDraft});
    if((desk||tracks())&&u.feedbackKind==='bad'){
     u.feedback=u.feedbackKind='';$('#feedback').textContent='';$('#feedback').className='feedback';
@@ -1399,12 +1401,12 @@ function practiceRows(id){
    const neutral=tracks()&&!l.help;
    trace(ok?'correct':neutral?'neutral':'help');
    if(desk)root.EgeProgress?.record('path-'+meta.id,{pos:meta.pos,title:meta.title,answer:value,
-    status:ok?(independent?'solved_independent':'solved_with_hint'):'needs_review'});
+    status:ok&&!proof?(independent?'solved_independent':'solved_with_hint'):'needs_review'});
    l.attempted=true;expose(t);
    if(ok){
     root.EgeRemediation.clear?.();l.done=true;
-    if(independent)l.independent++;
-    l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent}).slice(-100);
+    if(independent&&!proof)l.independent++;
+    l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:independent&&!proof}).slice(-100);
     if(learningCycle){
      refreshLearning();
      skillMap?.refresh();
@@ -1429,7 +1431,11 @@ function practiceRows(id){
      root.EgeRemediation.show({id:meta.id,meta,task:t,value,expected:t.answer,openSteps});
      if(!$('#ege-remediation'))openSteps();
     };
-    $('#feedback').append(root.document.createElement('br'),ask);
+    const controls=root.document.createElement('div');
+    controls.dataset.bridgeUi='1';
+    controls.dataset.baseRequest='1';
+    controls.append(ask);
+    $('#feedback').after(controls);
    }
    else{l.help=true;if(learningCycle)u.mistakes=Math.min(1000,u.mistakes+1);feedback(root.PathPracticeView.wrongFeedback(t,value,learningCycle?finalAdvice(value):'Пока неверно. Проверь, что нужно найти, знак и единицы. Если трудно, открой подсказку.') ,true);
     if(desk&&l.step===t.steps.length)root.EgeRemediation.clear?.();

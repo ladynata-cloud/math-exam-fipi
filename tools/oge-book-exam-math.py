@@ -420,8 +420,8 @@ RETURN_UI = {
     '71': ('task19-trainer', 'Другое утверждение →', 'Повторить · Задание №19 по шагам'),
 }
 ROW_ASSETS = {
-    '/assets/oge-row-return.js': '97dcb74192b0fcb8fc6a460bc270abb0ac4724524c72e7e21dbb4abd53fa11a1',
-    '/assets/mathexam-bridge.js': '9470bf1713f0d3ac7556e1b3a0a8c35c1005edc85473a49d2e2e67f62ed9246e',
+    '/assets/oge-row-return.js': '9447a6a5c27124281d994349b4d08d770568cd5bc72190f2930f88f6de6cdc2d',
+    '/assets/mathexam-bridge.js': '4ece870110040f808487f85b7882919bbb838dea1b91d5da3ba08f7659953e5a',
 }
 
 
@@ -517,15 +517,7 @@ def exact_reviewed_context(record, oracle, fixtures):
         elif text.endswith(' '+banner):text = text[:-len(banner)-1]
         else:return False
     item={'prompt':oracle['prompt'], 'expected':oracle['expected']}
-    # These four first readings include the entire exercise card in the
-    # recorder. No later mathematical question contains a return button.
-    if (not record['prefix'] and record['id'] in ('54', '63', '65', '68') and
-            '/assets/oge-row-return.js' in record.get('resources', {}) and
-            record.get('oracles') and oracle == record['oracles'][0]):
-        _, anchor, label = RETURN_UI[record['id']]
-        if not item['prompt'].endswith(anchor + ' ' + label):
-            return False
-        item['prompt'] = item['prompt'].removesuffix(' ' + label)
+    # The complete mathematical prompt is immutable, including its last character.
     if not record['prefix'] and record['id'] in FIGURE_PAGES and record['width'] in (320, 390):
         return (geom(native_geometry) == fixture['geometrySha256'] and item in fixture['oracles']
                 and matches_figure_overview(record, text, fixture['visibleText']))

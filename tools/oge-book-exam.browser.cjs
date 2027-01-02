@@ -94,7 +94,9 @@ async function captureInitialVisibleText(page,report){
  const previous=restoreSeoDescription(relative,raw);
  if(previous!==raw){
   assert.equal(raw.split(navigatorSnippet).length,2);
-  assert.equal(beforeNavigator,raw.replace(navigatorSnippet,''),'verified live navigator');
+  const projected=require('./seo-preservation.cjs').beforeMetadata(relative,raw).toString('utf8');
+  assert.equal(projected.split(navigatorSnippet).length,2);
+  assert.equal(beforeNavigator,projected.replace(navigatorSnippet,''),'verified live navigator');
   assert.equal(previous.split(navigatorSnippet).length,2);
   beforeNavigator=previous.replace(navigatorSnippet,'');
  }

@@ -86,6 +86,7 @@
   note.id = 'task6-credit';
   note.className = 'session-note';
   note.textContent = 'Самостоятельно можно решить с первой попытки или исправить ошибку без подсказки. Оба результата входят в серию. Пошаговая подсказка и показ ответа учитываются отдельно.';
+  note.dataset.bridgeUi='1';
   byId('stats').after(note);
 
   // Bundle the optional offer so a partial export never requests a missing module.
@@ -116,7 +117,13 @@ const routes = {
 // Keep the original page mounted, including unsaved answers and open hints.
 function openSession(url, title) {
   const dialog = document.createElement('dialog');
+  dialog.dataset.bridgeUi='1';
   dialog.setAttribute('aria-label', title);
+  let pushed=false;
+  function leave() {
+    pushed=false;
+    dialog.close();
+  }
   dialog.style.cssText = 'margin:auto;padding:0;border:0;background:#fafdfb;width:min(100vw,1000px);max-width:100vw;height:100vh;height:min(100dvh,960px);max-height:100vh;overflow:hidden;box-shadow:0 0 0 100vmax #122a3966';
   const close = document.createElement('button');
   close.type = 'button';
@@ -143,12 +150,19 @@ function openSession(url, title) {
   }
   window.addEventListener('message', onReturn);
   dialog.addEventListener('close', () => {
+    window.removeEventListener('popstate',leave);
+    if(pushed && history.state?.task6Overlay)history.back();
     window.removeEventListener('message', onReturn);
     dialog.remove();
   }, {once:true});
   dialog.append(close, frame);
   document.body.append(dialog);
   dialog.showModal();
+  try{
+    history.pushState({...history.state,task6Overlay:true},'');
+    pushed=true;
+    window.addEventListener('popstate',leave,{once:true});
+  }catch{}
 }
 
 function offer(host, trap, onOpen) {
@@ -184,6 +198,22 @@ function offer(host, trap, onOpen) {
     return offer;
   })();
 
+  const controls=document.createElement('div');
+  controls.dataset.bridgeUi='1';
+  byId('card').after(controls);
+  const manual=document.createElement('button');
+  manual.dataset.bridgeUi='1';
+  manual.type='button';
+  manual.id='task6-manual-help';
+  manual.className='b-ghost';
+  manual.textContent='Показать опору к этой задаче';
+  manual.onclick=()=>{
+    if(!window.MathExamBridge?.enabled() || answeredCur)return;
+    if(byId('hintPanel').hidden)byId('hintToggle').click();
+    byId('hintPanel').scrollIntoView({block:'nearest'});
+  };
+  if(!window.MATHEXAM_BRIDGE_OFF && !task6Lesson)byId('settings')?.append(manual);
+
   function update(feedback, step) {
     const id = step ? 'task6-step-advice' : 'task6-advice';
     const field = byId(step ? 'stepAnswer' : 'ans');
@@ -196,6 +226,7 @@ function offer(host, trap, onOpen) {
       byId('task6-ask')?.remove();
       if (error && !guidedTasks.has(taskId)) {
         const ask=document.createElement('button');
+        ask.dataset.bridgeUi='1';
         ask.id='task6-ask';
         ask.type='button';
         ask.className='b-ghost';
@@ -208,7 +239,7 @@ function offer(host, trap, onOpen) {
           field.focus({preventScroll:true});
           byId('task6-advice')?.scrollIntoView({block:'nearest'});
         });
-        feedback.after(ask);
+        controls.append(ask);
       }
     }
     if (error && (step ? hintSessions[taskId]?.open && !byId('hintPanel')?.hidden : guidedTasks.has(taskId))) {
@@ -228,7 +259,8 @@ function offer(host, trap, onOpen) {
     tip.id = id;
     tip.className = 'session-note';
     tip.setAttribute('role', 'status');
-    if (!tip.isConnected) feedback.after(tip);
+    tip.dataset.bridgeUi='1';
+    if (!tip.isConnected) { if(step)feedback.after(tip);else controls.append(tip); }
     tip.textContent = text;
     const [n,d] = step ? item.expected : plan.answer;
     const opposite = n !== 0n && eqFrac(parsed.value, -n, d);

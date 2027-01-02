@@ -15,7 +15,9 @@ selector='[data-mx-row]:visible'
 def ready(p):
     p.locator(selector).first.wait_for()
     p.wait_for_timeout(110)
-def row(p):return p.locator(selector).first.locator('..')
+def row(p):
+    controls=p.locator(selector).first
+    return controls.locator('xpath=preceding-sibling::*[1]') if controls.locator('[data-mx-support]:is([data-mx-support="7"],[data-mx-support="11"],[data-mx-support="22"],[data-mx-support="24"])').count() else controls.locator('..')
 def rows(p):return p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1')||'[]')")
 def status(p,n):
     prefix='oge19:statement:' if n==19 else 'oge'+str(n)+':row:'
@@ -136,7 +138,7 @@ def support(n):
         r=row(p);prompt=question(p,n)
         if n in [8,9,10,12,14,16,17,18,20,21,23]:numeric(p,n).first.fill('911')
         if n>=20:note(p,n).fill('Моя запись')
-        r.locator('[data-mx-support]').click()
+        p.locator(selector).first.locator('[data-mx-support]').click()
         d=p.locator('dialog[data-mx-study]')
         d.wait_for()
         assert len(d.frame_locator('iframe').locator('body').inner_text().strip())>24

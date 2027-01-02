@@ -8,7 +8,8 @@
   // Keep that browser on the native worksheet, as for the other OGE sheets.
   if(!bridge?.enabled()||self!==top||!window.HTMLDialogElement?.prototype?.showModal||
      document.querySelector('.pv-question'))return;
-  const path=location.pathname, route=location.search+location.hash, key='oge:row:'+path;
+  const offline=location.protocol==='file:' || !!document.currentScript?.dataset.engine;
+  const path=document.currentScript.dataset.engine||location.pathname, route=location.search+location.hash, key='oge:row:'+path;
   const find=(selector,root=document)=>root?.querySelector(selector);
   const visible=el=>!!el?.getClientRects().length && getComputedStyle(el).visibility!=='hidden';
   const first=(selector,root=document)=>[...root.querySelectorAll(selector)].find(visible);
@@ -64,7 +65,9 @@
       if(e.target.closest('button')&&find('#notice').textContent.startsWith('Открыта опора'))
         bridge.mark('oge:written:'+nav.value,'hint');
     });
-    writing.after(node('small','Черновик остаётся в этой вкладке при обновлении страницы. Обоснование требует сверки с учителем.'));
+    const notice=node('small','Черновик остаётся в этой вкладке при обновлении страницы. Обоснование требует сверки с учителем.');
+    notice.dataset.bridgeUi='1';
+    writing.after(notice);
     return;
   }
   const neutral=(n===13||n===22?'Пока не совпадает.':'Пока неверно.')+' Попробуй исправить ответ.';
@@ -257,7 +260,7 @@
   function openTopic(practice,from,opener,save){
     const [,src]=practice;
     const dlg=node('dialog',''), back=button(n?'← Вернуться к своей записи':'← Вернуться к своему варианту №1–5',()=>dlg.close());
-    dlg.dataset.mxStudy='v2';
+    dlg.dataset.bridgeUi='1';dlg.dataset.mxStudy='v2';
     dlg.style.cssText='width:min(100vw,1050px);max-width:100vw;height:min(100dvh,950px);max-height:100dvh;border:0;margin:auto;padding:0;background:#fff';
     const wrap=node('div','');wrap.style.cssText='display:flex;flex-direction:column;height:100%';
     const iframe=node('iframe','');
@@ -290,7 +293,8 @@
     // Exploring a model alone must not change persistent credit. Carry the
     // hint across collapse, variant changes and reload in this tab, and
     // attach it to the same question on its next actual submission.
-    const saved=bridge.peek(key,path);
+    const sheetKey=()=>key+':'+variant();
+    const saved=bridge.peek(sheetKey(),path)||bridge.peek(key,path);
     const pending=new Set(saved?.route===route && Array.isArray(saved.pending)
       ?saved.pending.filter(x=>typeof x==='string'&&x.startsWith('oge:tires:')).slice(-105):[]);
     let current,loading=false;
@@ -301,14 +305,17 @@
         steps:[...panel(q).querySelectorAll('.pd-original-steps input')].map(e=>e.value.slice(0,80)),
         expanded:!!find('.pd-original-steps',panel(q))?.open
       }));
-      bridge.push(key,path,{route,variant:variant(),parts,current:current?.id,pending:[...pending]});
+      bridge.push(sheetKey(),path,{route,variant:variant(),parts,current:current?.id,pending:[...pending]});
     }
     function mountAll(){
       if(!permitted()||questions().length!==5)return;
-      const old=bridge.peek(key,path);
+      const old=bridge.peek(sheetKey(),path)||bridge.peek(key,path);
+      if(old?.variant===variant()&&Array.isArray(old.pending)){
+        for(const entry of old.pending)if(typeof entry==='string'&&entry.startsWith('oge:tires:'))pending.add(entry);
+      }
       loading=true;
       for(const [i,q] of questions().entries()){
-        if(find('[data-mx-row]',q))continue;
+        if(q.dataset.mxOffline||find('[data-mx-row]',q))continue;
         const input=field(q), card=panel(q), feedback=find('.substep-feedback',q);
         const open=button('Повторить · Округление',()=>{
           current=q;
@@ -316,7 +323,8 @@
           openTopic(['Округление',base+'rounding.html'],input,open,persist);
         });
         open.dataset.mxRow='v2';open.dataset.mxSupport='0';
-        q.append(open);
+        open.dataset.bridgeUi='1';if(!offline)q.append(open);
+        else q.dataset.mxOffline='1';
         for(const event of ['focusin','input'])card.addEventListener(event,e=>{
           if(e.target.matches('input')){current=q;persist();}
         });
@@ -389,13 +397,13 @@
     if(!initial)initial=sig;
     active?.box.remove();
     const box=node('section',''),status=node('span','');
-    box.dataset.mxRow='v2';box.className='noprint';
+    box.dataset.bridgeUi='1';box.dataset.mxRow='v2';box.className='noprint';
     box.style.cssText='display:grid;gap:8px;max-width:100%;min-width:0;box-sizing:border-box;margin:14px 0;font:15px/1.5 system-ui;color:#204039;overflow-wrap:anywhere;text-align:left';
     const statement=n===19&&window.Task19Data?.cards.find(c=>c.text===find('#statement')?.textContent);
     const id=statement?'oge19:statement:'+statement.id:'oge'+(n||':'+path.split('/').pop())+':row:'+sig;
     const row=resuming?bridge.peek(key,path):null;
     active={root,box,id,sig,status,anchor:find(promptSelector||'input',root),help:!!bridge.read(id)?.assisted,choices:[]};
-    if(n===16||n===17)linkProof(box);
+    if(!offline&&(n===16||n===17))linkProof(box);
     if(isProof){
       const src=routeId.endsWith('16')?16:17;
       box.append(button('← Вернуться к чертежу №'+src,()=>{
@@ -427,9 +435,13 @@
     active.practice=practice[n]||(n?['Задание №'+n+' по шагам','/oge/skills/?topic=n'+n]:compact.slice(2));
     active.open=button('Повторить · '+active.practice[0],study);
     active.open.dataset.mxSupport=String(n);
-    box.append(active.open,status);
+    if(!offline)box.append(active.open);
+    box.append(status);
     status.role='status';
-    root.append(box);
+    // The book recorder reads these entire containers verbatim, including
+    // their final line. The controls are siblings, never part of the oracle.
+    if([7,11,22,24].includes(n))root.after(box);
+    else root.append(box);
     if(n===25 && typeof trS!=='undefined' && trS?.fb && !trS.surrender){
       const result=find('#trFb',root);
       if(trS.done && !trS.shown)mark('correct');
@@ -446,6 +458,14 @@
   document.addEventListener('focusin',e=>{if(e.target.matches('input,select,textarea')&&active?.root.contains(e.target))previousField=e.target;});
   for(const event of ['input','change'])document.addEventListener(event,e=>{
     if(!ignore()&&active.root.contains(e.target))save();
+  });
+  // Expanding settings alone is neutral. An explicit support switch is help
+  // even if its panel sits outside the current row.
+  document.addEventListener('change',e=>{
+    if(ignore() || !e.target.matches('input[type=checkbox]:checked,[role=switch][aria-checked=true]'))return;
+    if(!e.target.closest('#settings,#courseSettings,.minimal-settings,.practice-settings'))return;
+    const label=e.target.getAttribute('aria-label')||e.target.labels?.[0]?.textContent||'';
+    if(/опор[ауые]|подсказк[иуа]|разбор по шагам/i.test(label))mark('support');
   });
   document.addEventListener('click',e=>{
     if(ignore())return;
@@ -508,6 +528,7 @@
       find('#feedback',card).textContent=ok?'Исправлено. Первая попытка сохранена.':neutral;
       if(ok)retry.remove();
     });
+    retry.dataset.bridgeUi='1';
     retry.append(again);
     active.box.before(retry);
   }

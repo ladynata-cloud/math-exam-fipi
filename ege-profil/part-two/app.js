@@ -134,10 +134,11 @@ function inequalityStatus(r){
  return r.completed?'Решено с опорой':r.helped?'Продолжить с опорой':'';
 }
 function status(task,record){
+ if(record.completed && root.MathExamBridge?.enabled())return '<span class="tag help" data-proof="proof_pending">Ответ принят. Обоснование требует сверки</span>';
  if(inequality(task)&&inequalityStatus(record))return `<span class="tag ${record.independent?'ok':'help'}">${inequalityStatus(record)}</span>`;
  if(record.independent)return `<span class="tag ok">${correctedWithoutHelp(record)?'Исправлено без подсказки':'Ответы самостоятельно'}</span>`;if(record.completed)return '<span class="tag help">Ответы с опорой</span>';if(record.constructionStep>0||record.attemptCount||record.drafts.proof||record.drafts.openFinal?.trim()||record.drafts.final.some(Boolean)||record.drafts.steps.some(Boolean)||record.solvedSteps.length)return '<span class="tag">Продолжить работу</span>';return '<span class="tag">Можно начать</span>';}
-function stats(items){const out={total:0,completed:0,independent:0,helped:0,pending:0};items.forEach(l=>l.tasks.forEach(task=>{const r=store.read(task.id);out.total++;if(r.completed)out.completed++;if(r.independent)out.independent++;else if(r.completed)out.helped++;if(r.completed&&task.proof)out.pending++;}));return out;}
-function badges(s){return `<div class="stats"><span class="tag">${s.total} условий</span><span class="tag ok">Самостоятельные ответы: ${s.independent}</span><span class="tag help">С опорой: ${s.helped}</span></div>`;}
+function stats(items){const out={total:0,completed:0,independent:0,helped:0,pending:0};items.forEach(l=>l.tasks.forEach(task=>{const r=store.read(task.id);out.total++;if(r.completed)out.completed++;if(r.independent)out.independent++;else if(r.completed)out.helped++;if(r.completed)out.pending++;}));return out;}
+function badges(s){return `<div class="stats"><span class="tag">${s.total} условий</span><span class="tag ok">Самостоятельные ответы: ${s.independent}</span><span class="tag help">С опорой: ${s.helped}</span>${s.pending?'<span class="tag help">Обоснование требует сверки · '+s.pending+'</span>':''}</div>`;}
 function resume(items=allLessons){let best=null;for(const lesson of items)for(let index=0;index<lesson.tasks.length;index++){const task=lesson.tasks[index],r=store.read(task.id);if(r.updatedAt&&!r.completed&&(!best||r.updatedAt>best.r.updatedAt))best={lesson,task,index,r};}return best;}
 function courseCard(entry){
  if(!entry.legacyPartTwo){
@@ -871,7 +872,7 @@ function completion(item,r,mode,nextIndependent,review,equation){
   nextIndependent&&offerFresh?practiceLink(nextIndependent):
   nextTask?`<a class="button" href="${taskURL(nextTask.id,modeFor(index+1))}">Следующее условие →</a>`:
   nextLesson?`<a class="button" href="#lesson/${nextLesson.id}">Следующая тема →</a>`:'';
- return `<section class="panel complete" id="completion"><h2>Ответы приняты</h2><p>${inequality(task)?inequalityStatus(r)+'. Принят ответ, обоснование проверит учитель.':correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после первой попытки.':r.independent?'Вычислительная часть решена самостоятельно.':'Это работа с опорой или повтор учебного условия.'}${task.proof&&!inequality(task)?' Письменное обоснование требует проверки.':''}</p><div class="actions">${lesson.exam===20&&root.Profile19Route?root.Profile19Route.after(lesson,r,mode,nextLink):nextLink}<a class="button quiet" href="${lessonGroupURL(lesson)}">Все темы · ${esc(lessonLabel(lesson))}</a></div>${!nextIndependent?'<p class="caption">Новые самостоятельные условия этой темы закончились. Повтор знакомого условия не увеличивает счётчик.</p>':''}</section>`;
+ return `<section class="panel complete" id="completion"><h2>Ответы приняты</h2><p>${inequality(task)?inequalityStatus(r)+'. Принят ответ, обоснование проверит учитель.':correctedWithoutHelp(r)?'Ответ исправлен самостоятельно после первой попытки.':r.independent?'Вычислительная часть решена самостоятельно.':'Это работа с опорой или повтор учебного условия.'}${root.MathExamBridge?.enabled()?' Обоснование требует сверки.':task.proof&&!inequality(task)?' Письменное обоснование требует проверки.':''}</p><div class="actions">${lesson.exam===20&&root.Profile19Route?root.Profile19Route.after(lesson,r,mode,nextLink):nextLink}<a class="button quiet" href="${lessonGroupURL(lesson)}">Все темы · ${esc(lessonLabel(lesson))}</a></div>${!nextIndependent?'<p class="caption">Новые самостоятельные условия этой темы закончились. Повтор знакомого условия не увеличивает счётчик.</p>':''}</section>`;
 }
 function equationFeedback(status){
  if(status==='correct')return 'Ответ верен.';
@@ -977,12 +978,15 @@ function bindEquationForm(equation,context){
    return;
   }
   if(outcome==='correct'||outcome==='duplicate'){
+   root.MathExamBridge?.mark('profile:written:'+id,'correct',{proof:true,assisted:!!updated.helped,
+    corrected:updated.attempts.some(a=>a.kind==='final'&&!a.correct)});
    await taskView(item,mode,viewVersion);
    if(!isCurrent())return;
-   feedback('Ответы верны. Сохраните обоснование и проверьте его с преподавателем.','ok');
+   feedback('Ответы верны. Обоснование требует сверки. Сохраните обоснование и проверьте его с преподавателем.','ok');
    document.getElementById('completion')?.scrollIntoView?.({block:'nearest',behavior:'auto'});
    return;
   }
+  root.MathExamBridge?.mark('profile:written:'+id,'neutral');
   feedback('Проверьте поля с замечаниями. Результаты каждого ответа сохранены.','error');
   const trace=document.getElementById('equation-trace'),opened=trace.querySelector('details')?.open;
   trace.innerHTML=recentTrace(updated);
@@ -1379,7 +1383,7 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
    proof:true,assisted:!!(updated.helped||updated.attempts.at(-1)?.helped),corrected:updated.attempts.some(wrongFinal)});
   if(correct){
    await taskView(item,mode,viewVersion);if(!isCurrent())return;
-   const message=blind?'Множество решений верно. Обоснование проверит учитель.':review?'Ответы верны.':task.proof?'Ответы верны. Сохраните обоснование и проверьте его с преподавателем.':'Ответы верны. Можно перейти к другому условию.';
+   const message=blind?'Множество решений верно. Обоснование проверит учитель.':review?'Ответы верны.':task.proof?'Ответы верны. Обоснование требует сверки. Сохраните обоснование и проверьте его с преподавателем.':'Ответы верны. Можно перейти к другому условию.';
    feedback(message+' Обоснование требует сверки.','ok');
    if(review)document.getElementById('final-form').querySelector('button[type="submit"]').focus();
    else document.getElementById('completion')?.scrollIntoView?.({block:'nearest',behavior:'auto'});

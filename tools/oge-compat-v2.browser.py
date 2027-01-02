@@ -186,7 +186,7 @@ def extras():
     p=student()
     visit(p,next(r for r in routes if r.startswith('/trainers/oge-task22-')))
     p.locator('[data-mx-row]').first.wait_for()
-    host=p.locator('[data-mx-row]').first.locator('..')
+    host=p.locator('[data-mx-row]').first.locator('xpath=preceding-sibling::*[1]')
     host.get_by_role('button',name='+ отдельное значение',exact=True).click()
     host.locator('.v-tog').first.click()
     host.locator('.v-num').first.fill('11');host.locator('.v-den').first.fill('17')

@@ -250,9 +250,9 @@ def check_neutral_retry():
             return p.evaluate("""()=>[currentRecord().status,streak,
               MathExamBridge.read('oge6:'+order[pos])?.status,guidedTasks.has(order[pos])]""")
         def expect(status,count,method,guided):
-            assert state()==[status,count,None if offline else method,guided],state()
+            assert state()==[status,count,method,guided],state()
             if offline:
-                assert p.evaluate("!MathExamBridge.enabled() && !localStorage.getItem('mathexam.ledger.v1')")
+                assert p.evaluate("MathExamBridge.enabled() && !localStorage.getItem('mathexam.ledger.v1')")
         answer('-0,62')
         expect('solved-first',1,'clean',False)
         p.click('#check')
@@ -404,7 +404,7 @@ def check_offline():
         p.on('console',lambda m: errors.append((group,m.text)) if m.type in ('error','warning') else None)
         p.goto(path.as_uri())
         p.wait_for_timeout(350)
-        assert p.evaluate('!!window.MathExamBridge && !MathExamBridge.enabled()'),group
+        assert p.evaluate('!!window.MathExamBridge && MathExamBridge.enabled()'),group
         engine=p.locator('[data-mathexam-bridge]').get_attribute('data-engine')
         assert engine and (root/engine[1:]).exists(),(group,engine)
         if group=='oge-task6-fractions':

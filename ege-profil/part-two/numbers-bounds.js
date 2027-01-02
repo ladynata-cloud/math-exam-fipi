@@ -274,6 +274,7 @@ function lesson(el,t,a,blind){
   function verdict(error){
    msg.className=error?'oops':'ok';
    msg.innerHTML=error?math(error):t.id==='F11'?'В этом наборе из 21 карточки нет нужной четвёрки. Объясни, почему 22 карточки уже дают гарантию.':mixed(t)?'Пример проверен. Объясни, какой вывод он доказывает.':'Пример проверен. Он достигает границы. Осталось обосновать, почему её нельзя улучшить.';
+   if(!error)msg.append(' Обоснование требует сверки.');
   }
   function draw(){
    const {v,error}=parse(list.value);

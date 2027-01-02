@@ -42,8 +42,9 @@
     stoves:[units,units,arithmetic,discount,pythagoras]
   };
 
-  const path=location.pathname.replace(/\/index\.html$/, '/');
-  const bookmark='oge:practice:'+path;
+  const bundled=!!document.currentScript?.dataset.engine;
+  const path=document.currentScript?.dataset.engine||location.pathname.replace(/\/index\.html$/, '/');
+  const bookmark=()=>'oge:practice:'+path+':'+(window.PracticalNativeVariant?.get()?.variant??'main');
   const active=new WeakMap();
   const cardOf=el=>el.closest('.pv-question');
   const question=card=>card?.__practicalQuestion;
@@ -100,14 +101,14 @@
     if(!field || field.disabled)return;
     const entries=[...q.fields].map(([key,f])=>[key,f.value]);
     if(entries.some(([,v])=>v.length>64 || !/^[0-9.,+/\s−-]*$/.test(v)))return false;
-    return bridge.push(bookmark,path,{id:identity(card),prompt:prompt(card),entries,
+    return bridge.push(bookmark(),path,{id:identity(card),prompt:prompt(card),entries,
       active:field.dataset.pvField,caret:field.selectionStart,rows:sheetsOnPage().filter(editable).map(snapshot)});
   }
   function resume() {
     // Defer to the worksheet's own replay. Never write over an existing
     // value or restore a different variant, submitted card or an old deep link.
     if (location.hash || !bridge.enabled())return;
-    const row=bridge.peek(bookmark,path);
+    const row=bridge.peek(bookmark(),path)||bridge.peek('oge:practice:'+path,path);
     if(!row || !Array.isArray(row.entries))return;
     const card=[...document.querySelectorAll('.pv-question')].find(c=>identity(c)===row.id);
     const q=question(card);
@@ -127,7 +128,7 @@
         field.dispatchEvent(new Event('input',{bubbles:true}));
       }
     }
-    bridge.take(bookmark,path);
+    bridge.take('oge:practice:'+path,path);
     restoreFocus(q.fields.get(row.active),row.caret);
   }
 
@@ -137,6 +138,7 @@
     const caret=field?.selectionStart;
     const stored=card ? save(card) : true;
     const dlg=document.createElement('dialog');
+    dlg.dataset.bridgeUi='1';
     dlg.dataset.ogeStudy='v1';
     dlg.setAttribute('aria-label',lesson[0]);
     dlg.style.cssText='margin:auto;padding:0;border:0;max-width:100vw;width:min(100vw,1050px);height:min(100dvh,980px);max-height:100dvh;background:#f7fbf9;box-shadow:0 0 0 100vmax #152b3abb;overflow:hidden';
@@ -181,9 +183,10 @@
   }
 
   function offer(panel,lesson,card) {
-    if(!lesson || !panel || panel.querySelector('[data-oge-study-open]'))return;
+    if(bundled || location.protocol==='file:' || !lesson || !panel || panel.querySelector('[data-oge-study-open]'))return;
     const button=document.createElement('button');
     button.type='button';
+    button.dataset.bridgeUi='1';
     button.dataset.ogeStudyOpen='v1';
     button.className='noprint';
     button.textContent='Повторить · '+lesson[0];
@@ -265,6 +268,7 @@
       btn.disabled=true;await retry(card,input.value,out);btn.disabled=false;
     };
     input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();btn.click();}};
+    box.dataset.bridgeUi='1';
     box.append(input,btn,out);
     card.querySelector('.pv-follow').prepend(box);
   }
