@@ -430,6 +430,8 @@ class GeneratorTests(unittest.TestCase):
     def _startup_home(self):
         # Exercise all pre-layout contracts on the exact reviewed predecessor.
         current = (ROOT / "index.html").read_bytes()
+        self.assertEqual(hashlib.sha256(current).hexdigest(), builder.PUBLIC_DIVISION_HOME_SHA)
+        current = builder._undo_home_front(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(), builder.PUBLIC_SEARCH_HOME_SHA)
         current = builder._undo_home_search(current.decode("utf-8")).encode()
         self.assertEqual(hashlib.sha256(current).hexdigest(), builder.PUBLIC_MCKO_HOME_SHA)
@@ -468,8 +470,26 @@ class GeneratorTests(unittest.TestCase):
                          "2fb30abcddad55791c02fa2d06a0679acb069790cb6c375865f6028a4c5a4b3c")
         return previous
 
-    def test_search_heading_and_stylesheet_must_match(self):
+    def test_front_and_division_link_are_public_only(self):
         live = (ROOT / "index.html").read_text(encoding="utf-8")
+        front = live.replace(builder.PUBLIC_DIVISION_LINK, "", 1)
+        self.assertEqual(builder.sha(front.encode()), builder.PUBLIC_FRONT_HOME_SHA)
+        search = builder._undo_home_front(front)
+        self.assertEqual(builder.sha(search.encode()), builder.PUBLIC_SEARCH_HOME_SHA)
+        self.assertEqual(builder._undo_home_front(live), search)
+        self.assertEqual(builder.strip_public_school_home(front), builder.strip_public_school_home(live))
+        for fragment in (builder.PUBLIC_DIVISION_LINK, 'class="mx-doors"', 'id="mx-front-search"',
+                         'src="/assets/shell.js"', 'atlas-entrance.js?v=20270102roles', 'href="/assets/school-front.css"'):
+            self.assertEqual(live.count(fragment), 1)
+            for value in (fragment + '!', fragment * 2):
+                with self.subTest(fragment=fragment), self.assertRaises(ValueError):
+                    builder.strip_public_school_home(live.replace(fragment, value, 1))
+        with patch.object(builder, 'PUBLIC_FRONT_DELTA', ()):
+            with self.assertRaisesRegex(ValueError, 'front did not restore search'):
+                builder.strip_public_school_home(live)
+
+    def test_search_heading_and_stylesheet_must_match(self):
+        live = builder._undo_home_front((ROOT / "index.html").read_text(encoding="utf-8"))
         mcko = builder._undo_home_search(live)
         self.assertEqual(builder.sha(mcko.encode()),
                          "9e51707c54c4b0f1c8122436b0579232c2ecb9fcdaf558df6c1cd5ecb8ff4933")

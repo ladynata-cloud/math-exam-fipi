@@ -100,7 +100,7 @@ const save=process.env.ENTRY_SHOTS;
       // Wider fallback fonts must not push the progress and teacher links off screen.
       const wide = await p.addStyleTag({content:'.top {font-family: "DejaVu Sans", monospace; letter-spacing: .04em}'});
       await fit();
-      for (const link of ['.brand','.base-home','.top-links [data-nav=progress]','.top-links [data-nav=teacher]']) {
+      for (const link of ['#mx-shell a.logo[href="/"]:visible, .brand:visible','.base-home','.top-links [data-nav=progress]','.top-links [data-nav=teacher]']) {
         const box = await el(link).boundingBox();
         assert(box && box.x >= 0 && box.width > 0 && box.x + box.width <= 321,link);
       }
