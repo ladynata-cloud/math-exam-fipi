@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
 ;(() => {
   if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
       window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
-  const paths=["/trainers/oge-1-5-trainers/practice-1-5-apartments.html","/trainers/oge-1-5-trainers/practice-1-5-land-plots.html","/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html","/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html","/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html","/trainers/oge-1-5-trainers/practice-1-5-stoves.html","/trainers/oge-1-5-trainers/practice-1-5-tariffs.html"];
+  const paths=["/trainers/oge-1-5-trainers/practice-1-5-apartments.html","/trainers/oge-1-5-trainers/practice-1-5-land-plots.html","/trainers/oge-1-5-trainers/practice-1-5-paper-sheets.html","/trainers/oge-1-5-trainers/practice-1-5-roads-grid.html","/trainers/oge-1-5-trainers/practice-1-5-roads-schema.html","/trainers/oge-1-5-trainers/practice-1-5-stoves.html","/trainers/oge-1-5-trainers/practice-1-5-tariffs.html","/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html","/trainers/oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html","/trainers/oge-1-5-trainers/practice-1-5-tires.html"];
   if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
      document.querySelector('script[data-mathexam-bridge="v1"]')) return;
   const script=document.createElement('script');

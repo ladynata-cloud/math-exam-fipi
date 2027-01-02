@@ -11,17 +11,21 @@ const run=(cmd,...args)=>execFileSync(cmd,args,{cwd,encoding:'utf8',maxBuffer:64
 const read=file=>readFileSync(cwd+file,'utf8');
 const legacy='807a0b3d8596bc7ad974fcc00e825b61516848ef';
 const registry=JSON.parse(run(process.execPath,'scripts/apply-bridge-registry.mjs','--check'));
-assert.equal(registry.entries.length,9);
-const links=registry.entries.find(e=>e.file==='assets/oge-wayfinding.js');
-assert.equal(new Set(links.routes).size,22);
-for(const url of links.routes)assert.ok(read(url.slice(1)).includes('/assets/oge-wayfinding.js'),url);
+assert.equal(registry.entries.length,8);
+assert.equal(createHash('sha256').update(read('assets/oge-wayfinding.js')).digest('hex'),'e82bf75f1d9337be38d87e7bb60e48b2457c957cc1da6d8d8af5c69c8b6ffbac');
+const links=registry.entries.find(e=>e.file==='assets/shell.js');
+assert.equal(new Set(links.routes).size,21);
+for(const url of links.routes)assert.ok(read(url.slice(1)).includes('/assets/assistant/navigator-widget.js'),url);
 const practical=registry.entries.find(entry=>entry.file==='assets/oge-practical-week.js');
-assert.equal(new Set(practical.routes).size,7);
+assert.equal(new Set(practical.routes).size,10);
 for (const route of practical.routes) {
   assert.ok(route.startsWith('/trainers/oge-1-5-trainers/practice-1-5-'));
-  const source=read(route.slice(1));
-  assert.ok(source.includes('/assets/oge-practical-week.js') && source.includes('practical-variant.js'));
+  assert.ok(read(route.slice(1)).includes('/assets/oge-practical-week.js'));
 }
+assert.equal(practical.routes.filter(r=>read(r.slice(1)).includes('practical-variant.js')).length,7);
+const compact=JSON.parse(read('scripts/bridge-registry.json')).firstDraw[0].deferred;
+assert.equal(new Set(compact).size,2);
+for(const url of compact)assert.ok(read(url.slice(1)).includes('oge-course-shared-mode.js'));
 assert.ok(registry.entries.every(e=>e.status==='CURRENT'));
 assert.ok(registry.manual.some(m=>m.file==='trainers/trainer-board.html'));
 const first=run(process.execPath,'scripts/apply-bridge-registry.mjs');

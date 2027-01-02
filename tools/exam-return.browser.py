@@ -400,12 +400,23 @@ def check_offline():
             assert archive.testzip() is None and archive.read(path.name)==path.read_bytes()
         p=browser.new_page(offline=True,viewport={'width':360,'height':850})
         p.on('pageerror',lambda e: errors.append((p.url,str(e))))
+        p.on('request',lambda r: errors.append((group,r.url)) if r.url.startswith(('http:','https:')) else None)
+        p.on('console',lambda m: errors.append((group,m.text)) if m.type in ('error','warning') else None)
         p.goto(path.as_uri())
-        assert p.evaluate('!!window.MathExamBridge'),group
+        p.wait_for_timeout(350)
+        assert p.evaluate('!!window.MathExamBridge && !MathExamBridge.enabled()'),group
+        engine=p.locator('[data-mathexam-bridge]').get_attribute('data-engine')
+        assert engine and (root/engine[1:]).exists(),(group,engine)
+        if group=='oge-task6-fractions':
+            for source in ['oge-fractions-return.js','oge-task6-support.js']:
+                embedded=(root/'assets'/source).read_text().strip()
+                if source=='oge-fractions-return.js':
+                    embedded=embedded.replace('a[href="/trainers/oge-basics/fraction-common-denominator.html','a[href="https://mathexam.space/trainers/oge-basics/fraction-common-denominator.html')
+                assert embedded in path.read_text(),source
         assert p.locator('[data-mathexam-bridge="v1"]').count()==1
         fits(p)
         p.close()
-    print('6 HTML and ZIP packages offline, 360px')
+    print(len(groups),'HTML and ZIP packages offline, 360px')
 
 def check_crossovers():
     p=page(360)

@@ -292,7 +292,7 @@
       if(n==null || ST.mode==='exam')return;
       const id='oge24:'+n;
       queueMicrotask(()=>{
-        if(ST.solvedNow && ST.queue?.[ST.qi]===n)
+        if(ST.solvedNow && !ST.gaveUp && ST.queue?.[ST.qi]===n)
           mark(id,'correct',{proof:true,assisted:typeof selfSolved==='function' && !selfSolved(ST)});
       });
       if(['surrender()','useHint()','hintPlace()'].includes(control?.getAttribute('onclick')))mark(id,'help');
@@ -336,7 +336,7 @@
   }
   const number=host==='/trainers/task19-trainer.html'?19:host==='/trainers/oge13-inequalities-series.html'?13:
     Number(host.match(/^\/trainers\/oge-task(\d+)-/)?.[1]);
-  if (!paused() && ((number>=7 && number<=25) ||
+  if (!paused() && (host==='/trainers/oge-written-practice.html' || (number>=7 && number<=25) ||
     (host.startsWith('/trainers/oge-1-5-trainers/') && !document.querySelector('.pv-question')))) {
     const adapter=document.createElement('script');
     adapter.src='/assets/oge-row-return.js';

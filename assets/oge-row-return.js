@@ -38,6 +38,32 @@
     23:['Высота, медиана, биссектриса',atlas+'cevians.html'],
     25:['Подобие треугольников',atlas+'similarity.html']
   };
+  // Written work has no automatic grade. Restore only text, never recreate
+  // an accepted first submission, a revealed solution or a teacher verdict.
+  if(path==='/trainers/oge-written-practice.html'){
+    const nav=find('#nav'), writing=find('#writing');
+    if(!nav||!writing)return;
+    const old=bridge.peek(key,path);
+    const signature=()=>stable(nav.value+'|'+find('#condition').textContent);
+    const save=()=>bridge.push(key,path,{route,task:nav.value,sig:signature(),draft:writing.value.slice(0,6000)});
+    if(!location.hash && old?.route===route && typeof old.draft==='string' &&
+      [...nav.options].some(o=>o.value===old.task) && !writing.value){
+      if(nav.value!==old.task){nav.value=old.task;nav.dispatchEvent(new Event('change'));}
+      if(old.sig===signature()&&!writing.value){
+        writing.value=old.draft.slice(0,6000);
+        writing.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+    }
+    writing.addEventListener('input',save);
+    nav.addEventListener('change',save);
+    for(const id of ['#next','#prev'])find(id).addEventListener('click',save);
+    find('#controls').addEventListener('click',e=>{
+      if(e.target.closest('button')&&find('#notice').textContent.startsWith('Открыта опора'))
+        bridge.mark('oge:written:'+nav.value,'hint');
+    });
+    writing.after(node('small','Черновик остаётся в этой вкладке при обновлении страницы. Обоснование требует сверки с учителем.'));
+    return;
+  }
   const compact={
     'percent-table-trainer':['#practice-input','#practice-feedback','Проценты',base+'percentages/'],
     'practice-1-5-tires':['.substep-input','.substep-feedback','Округление',base+'rounding.html'],
@@ -122,7 +148,9 @@
     const choices=n===13?[...root.querySelectorAll('#chips .chip,.choice')].map(el=>el.classList.contains('on')):[];
     const inputs=fields(root);
     const open=find(hintSelector,root);
-    const row={route,id,sig,help,choices,native:descriptor(),opening:!!open&&(open.getAttribute('aria-expanded')==='true'||
+    const pieces=n===22?[...root.querySelectorAll('.abuilder')].filter(visible).map(group=>
+      [...group.querySelectorAll('.ab-row')].map(part=>part.querySelector('.ab-bracket')?'interval':'point')):undefined;
+    const row={route,id,sig,help,choices,pieces,native:descriptor(),openNote:note?.closest('.ocp-writing')?.open,opening:!!open&&(open.getAttribute('aria-expanded')==='true'||
       /Скрыть|Убрать/.test(open.textContent)),note:note?.value.slice(0,3000),focus:inputs.indexOf(previousField),
       cursor:previousField?.selectionStart,values:inputs.map(el=>[kind(el),val(el)]),
       draws:sig===initial?window.MathExamFirstDraw?.():undefined};
@@ -146,15 +174,27 @@
         });
 
       }
-      if(n===22 && row.values.length && !fields(root).length && row.values[0]?.[0]?.startsWith('INPUT|text|'))
-        first('.ab-add',root)?.click();
+      const fresh=new Set();
+      if(n===22 && Array.isArray(row.pieces)){
+        const groups=[...root.querySelectorAll('.abuilder')].filter(visible);
+        groups.forEach((group,i)=>{
+          const parts=row.pieces[i];
+          if(group.querySelector('.ab-row')||!Array.isArray(parts)||parts.length>40)return;
+          const add=group.querySelectorAll('.ab-add');
+          for(const type of parts){
+            if(type==='point')add[0]?.click();
+            if(type==='interval')add[1]?.click();
+          }
+          group.querySelectorAll('select.ab-bracket').forEach(el=>fresh.add(el));
+        });
+      }
       const inputs=fields(root);
       if(inputs.length!==row.values.length||!inputs.every((el,i)=>kind(el)===row.values[i]?.[0]))return;
       for(const [i,el] of inputs.entries()){
         const value=row.values[i][1];
         if(el.disabled||el.readOnly||typeof value!==typeof val(el)||value===val(el))continue;
         if(typeof value==='boolean')el.checked=value;
-        else if(value.length<=1024&&!el.value&&(!el.options||[...el.options].some(x=>x.value===value)))el.value=value;
+        else if(value.length<=1024&&(!el.value||fresh.has(el))&&(!el.options||[...el.options].some(x=>x.value===value)))el.value=value;
         else continue;
         el.dispatchEvent(new Event(el.tagName==='SELECT'?'change':'input',{bubbles:true}));
       }
@@ -258,6 +298,7 @@
         label.append(note);box.append(label);
       }
       if(note){
+        if(row?.sig===sig&&row.openNote && note.closest('.ocp-writing'))note.closest('.ocp-writing').open=true;
         note.dataset.mxProof=String(n);
         note.addEventListener('input',save);
         active.note=note;
@@ -311,17 +352,22 @@
     schedule();
     if(ignore())return;
     const {root}=active;
+    if(n>=20&&n<=22){
+      const retry=find('.oca-retry',root);
+      if(retry && !active.help)retry.hidden=true;
+    }
     if(n===19)return;
     if(n===24){
-      if(typeof ST!=='undefined'&&ST?.solvedNow && !active.status.textContent)mark('correct');
+      if(typeof ST!=='undefined'&&ST?.solvedNow && !ST.gaveUp && !active.status.textContent)mark('correct');
       return;
     }
     for(const mutation of records){
       const feedback=mutation.target.closest?.(feedbackSelector);
       if(!feedback||!root.contains(feedback)||feedback.closest(exclude)||!visible(feedback))continue;
       const message=feedback.textContent.trim();
-      if(!message||message===neutral||/^(Введи|Впиши|Заполни|Сначала|Выбер|Укажи|Запиши число|Ответ не изменился|Каждый график|Нужен числовой|В ответе|Недопустим|Формат|Запишите)/i.test(message))continue;
+      if(!message||message===neutral||/^(Введи|Впиши|Заполни|Сначала (?:введи|выбер|заполни|укажи|впиш)|Выбер|Укажи|Запиши число|Ответ не изменился|Каждый график|Нужен числовой|В ответе|Недопустим|Формат|Запишите)/i.test(message))continue;
       if(!feedback.matches('#m4-soft') && (feedback.matches('.ok,.good,.fb-ok,.correct,.success,#m4-good')||/^(?:✓\s*)?(?:верно|правильно|ответ принят)(?:[.!\s]|$)/i.test(message))){
+        if(n===21 && find('.af:not(.ok)',root))continue;
         mark('correct');break;
       }
       if(feedback.matches('.peek,.diag')&&/Правильный ответ|Решение показано/.test(message)){mark('step');break;}

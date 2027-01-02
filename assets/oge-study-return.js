@@ -296,7 +296,7 @@
     if(editable(c))last=c;
     if(type==='click' && e.target.closest('.pv-recovery summary') && c.querySelector('.pv-recovery').open &&
        window.crypto?.subtle)record(c,identity(c),'step');
-    if(type==='input'||type==='change'||type==='click')save(c);
+    if(type==='input'||type==='change'||e.target.closest('.pv-help-button,.pv-help-panel'))save(c);
   });
   addEventListener('pagehide',()=>{if(last?.isConnected)save(last);});
   sheetsOnPage().forEach(watch);

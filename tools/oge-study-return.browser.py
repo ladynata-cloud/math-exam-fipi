@@ -6,6 +6,8 @@ env=runpy.run_path(str(Path(__file__).with_name('exam-return.browser.py')))['pag
 root, visit, page, fits = (env[k] for k in ('root','visit','page','fits'))
 routes=json.loads((root/'scripts/bridge-registry.json').read_text())['hosts']
 sheets=next(x['routes'] for x in routes if x['file']=='assets/oge-practical-week.js')
+sheets=[s for s in sheets if 'practical-variant.js' in (root/s[1:]).read_text()]
+assert len(sheets)==7
 button='[data-oge-study-open]'
 modal='dialog[data-oge-study]'
 def detour(p,opener,back=False):
@@ -192,3 +194,9 @@ if __name__=='__main__':
             print('Errors',env['errors'][:2],'Missing',env['missing'],flush=True)
             env['browser'].close()
     assert not env['errors'] and not env['missing']
+
+    # Exercise the other v2 adapters in the same CI job, with independent
+    # browsers and isolated storage. Propagate every failing exit code.
+    import subprocess, sys
+    for suite in ('oge-row.browser.py','base-and-books-v2.browser.py'):
+        subprocess.run([sys.executable,str(Path(__file__).with_name(suite))],cwd=root,check=True)

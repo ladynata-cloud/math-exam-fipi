@@ -596,16 +596,3 @@
     const src=create('script');src.src='/assets/oge-book-path.js';document.head.append(src);
   }
 })();
-
-// MathExam · return and help, registry v1
-;(() => {
-  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
-      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
-  const paths=["/trainers/oge-1-5-trainers/percent-table-trainer.html","/trainers/oge-1-5-trainers/practice-1-5-entry-diagnostic-2026.html","/trainers/oge-1-5-trainers/practice-1-5-plan-reading.html","/trainers/oge-1-5-trainers/practice-1-5-routes-checkpoint-2026.html","/trainers/oge-1-5-trainers/practice-1-5-tires.html","/trainers/oge-task10-probability.html","/trainers/oge-task11-graphs-trainer.html","/trainers/oge-task12-formulas-trainer.html","/trainers/oge-task14-progressions.html","/trainers/oge-task16-circle.html","/trainers/oge-task17-quadrilaterals.html","/trainers/oge-task18-grid.html","/trainers/oge-task20-equations.html","/trainers/oge-task21-word-problems.html","/trainers/oge-task22-functions-graphs.html","/trainers/oge-task23-geometry-calculations.html","/trainers/oge-task25-geometry.html","/trainers/oge-task7-number-line.html","/trainers/oge-task8-powers-roots.html","/trainers/oge-task9-equations.html","/trainers/oge13-inequalities-series.html","/trainers/task19-trainer.html"];
-  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
-     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
-  const script=document.createElement('script');
-  script.dataset.mathexamBridge='v1';
-  script.src='/assets/mathexam-bridge.js';
-  document.head.append(script);
-})();
