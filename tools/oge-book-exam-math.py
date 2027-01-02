@@ -389,6 +389,75 @@ def matches_figure_overview(record, text, original):
             text == record.get('initialVisibleText') == original.replace(anchor, label + anchor, 1))
 
 
+# Reviewed, non-mathematical return controls in the public learner view.
+# Bind the complete label to its one position on that exact page. Keep the
+# original screen, prompt, geometry, answer and independent calculation pins.
+TO_PROOF = 'Перейти к доказательству №24 '
+PENDING_NOTE = 'Ответ проверяется отдельно. Обоснование требует сверки с учителем. '
+RETURN_UI = {
+    '03': ('oge-1-5-trainers/percent-table-trainer', 'Следующая задача →', 'Повторить · Проценты'),
+    '54': ('oge-task11-graphs-trainer', 'Выбрать тему · мои результаты', 'Повторить · Задание №11 по шагам'),
+    '55': ('oge-task12-formulas-trainer', 'Следующее задание Об этом задании', 'Повторить · Величины и единицы'),
+    '57': ('oge-task14-progressions', 'Другая задача Об этом задании', 'Повторить · Задание №14 по шагам'),
+    '58': ('oge-task16-circle', 'Проверить', TO_PROOF+'Повторить · Задание №16 по шагам'),
+    '59': ('oge-task17-quadrilaterals', 'Проверить', TO_PROOF+'Повторить · Задание №17 по шагам'),
+    '60': ('oge-task18-grid', 'Проверить Другая задача →', 'Повторить · Единицы площади'),
+    '63': ('oge-task22-functions-graphs', 'Мои результаты · подтипы', PENDING_NOTE+'Повторить · Графики функций'),
+    '65': ('oge-task24-proofs', 'На ОГЭ нужно записать полное решение с обоснованием.', PENDING_NOTE+'Повторить · Задание №24 по шагам'),
+    '66': ('oge-task25-geometry', 'Записать ход решения', PENDING_NOTE+'Повторить · Подобие треугольников'),
+    '68': ('oge-task7-number-line', 'Следующая → Об этом задании', 'Повторить · Числа на прямой'),
+    '71': ('task19-trainer', 'Другое утверждение →', 'Повторить · Задание №19 по шагам'),
+}
+ROW_ASSETS = {
+    '/assets/oge-row-return.js': '97dcb74192b0fcb8fc6a460bc270abb0ac4724524c72e7e21dbb4abd53fa11a1',
+    '/assets/mathexam-bridge.js': '9470bf1713f0d3ac7556e1b3a0a8c35c1005edc85473a49d2e2e67f62ed9246e',
+}
+
+
+def without_return_controls(record, text):
+    entry = RETURN_UI.get(record['id'])
+    if not entry or record['prefix']:
+        return text
+    resources = record.get('resources', {})
+    if '/assets/oge-row-return.js' not in resources:
+        return text
+    name, anchor, label = entry
+    path = '/trainers/' + name + '.html'
+    if record['width'] not in (320, 390, 1280) or record['route'] != path or record['finalPath'] != path:
+        return None
+    for url, expected in ROW_ASSETS.items():
+        receipt = resources.get(url, {})
+        if (receipt.get('status') != 200 or receipt.get('sha256') != expected or
+                digest((ROOT / url[1:]).read_bytes()) != expected):
+            return None
+    target = anchor + ' ' + label + ' '
+    if text.count(target) != 1 or text.count(label) != 1:
+        return None
+    return text.replace(target, anchor + ' ', 1)
+
+
+def return_controls_selftest():
+    resources = {url: {'status': 200, 'sha256': pin} for url, pin in ROW_ASSETS.items()}
+    for ident, (name, anchor, label) in RETURN_UI.items():
+        path = '/trainers/' + name + '.html'
+        record = dict(id=ident, prefix='', width=360, route=path, finalPath=path, resources=resources)
+        original = 'Вычислите 7 + 11. ' + anchor + ' Ещё одна задача'
+        text = original.replace(anchor, anchor + ' ' + label)
+        # The book recorder has exactly three approved capture widths.
+        assert without_return_controls(record, text) is None
+        for width in (320, 390, 1280):
+            record['width'] = width
+            assert without_return_controls(record, text) == original
+            assert without_return_controls(record, text.replace('7 + 11', '7 + 10')) != original
+            assert without_return_controls(record, text.replace(label, label + ' ' + label)) is None
+            assert without_return_controls(record, text.replace(anchor, 'другая кнопка')) is None
+            assert without_return_controls(dict(record, finalPath='/'), text) is None
+            assert without_return_controls(dict(record, prefix=VARIANT_PREFIXES['frozen']), text) == text
+            for url in ROW_ASSETS:
+                stale = {**resources, url: {'status': 200, 'sha256': '0' * 64}}
+                assert without_return_controls(dict(record, resources=stale), text) is None
+
+
 def exact_reviewed_context(record, oracle, fixtures):
     """Replay is limited to the manually reviewed condition and visible geometry.
 
@@ -428,6 +497,8 @@ def exact_reviewed_context(record, oracle, fixtures):
     if context is None:return False
     text, native_geometry = context
     text = without_trainer_entry(record, text)
+    text = without_return_controls(record, text)
+    if text is None:return False
     if record['prefix']:
         banner = BOOK_BANNERS.get(record['prefix'])
         if banner is None:return False
@@ -435,6 +506,15 @@ def exact_reviewed_context(record, oracle, fixtures):
         elif text.endswith(' '+banner):text = text[:-len(banner)-1]
         else:return False
     item={'prompt':oracle['prompt'], 'expected':oracle['expected']}
+    # These four first readings include the entire exercise card in the
+    # recorder. No later mathematical question contains a return button.
+    if (not record['prefix'] and record['id'] in ('54', '63', '65', '68') and
+            '/assets/oge-row-return.js' in record.get('resources', {}) and
+            record.get('oracles') and oracle == record['oracles'][0]):
+        _, anchor, label = RETURN_UI[record['id']]
+        if not item['prompt'].endswith(anchor + ' ' + label):
+            return False
+        item['prompt'] = item['prompt'].removesuffix(' ' + label)
     if not record['prefix'] and record['id'] in FIGURE_PAGES and record['width'] in (320, 390):
         return (geom(native_geometry) == fixture['geometrySha256'] and item in fixture['oracles']
                 and matches_figure_overview(record, text, fixture['visibleText']))
@@ -873,6 +953,7 @@ def main():
     wayfinding_context_selftest(fixtures)
     collection_context_selftest()
     percent_entry_selftest(fixtures)
+    return_controls_selftest()
     records=[];inputs=[];coverage=[];unreviewed=[]
     for variant in args.variants:
         aggregate=path(args.reports_root)/variant/'results.json'

@@ -78,7 +78,10 @@ root.OgeLearningRegister=function(config){
   function draw(){
     const script=document.currentScript;
     if(finished||(!script&&!domBoot)||script?.src||draws.length>=2500||window.MATHEXAM_BRIDGE_OFF)return original();
-    const value=prior?.[draws.length]??original();
+    // A replay consumes the same draw as an ordinary boot. Otherwise
+    // restoring a draft changes the next independent assessment.
+    const fresh=original();
+    const value=prior?.[draws.length]??fresh;
     draws.push(value);
     return value;
   }
