@@ -4,6 +4,7 @@ import {cards,index} from './src/course.mjs'
 import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import vm from 'node:vm'
+import {enrich} from '../sync-seo-metadata.mjs'
 import {fileURLToPath} from 'node:url'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
 const read=f=>readFileSync(f,'utf-8')
@@ -67,6 +68,7 @@ for(let [token,value] of Object.entries({CSS:css,JS:js,CONTENT:JSON.stringify({c
  html=replace(html,'@@'+token+'@@',value)
 }
 assert(!/@@\w+@@/.test(html))
+html=enrich('/geometry-memory/',html).html
 if(process.argv.includes('--check')) assert.equal(read('../../geometry-memory/index.html')===html,true,'Run node tools/geometry-memory/build.mjs')
 else writeFileSync('../../geometry-memory/index.html',html)
 console.log(cards.length,'cards',cards.flatMap(c=>c.tasks).length,'tasks',Buffer.byteLength(html),'HTML bytes')

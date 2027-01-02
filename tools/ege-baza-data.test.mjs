@@ -84,5 +84,5 @@ b2.restore(preview,storage);eq(writes,[two.KEY]);eq(values.get(one.KEY),JSON.str
 eq(JSON.parse(values.get(two.KEY)),raw,'All m02 state preserved');
 const stale=b2.preview(export2,storage);values.set(two.KEY,JSON.stringify(empty()));assert.throws(()=>b2.restore(stale,storage));checks++;
 for(const file of ['content.js','visuals.js'])new vm.Script(read('trainers/ege-baza/data-course/'+file));
-for(const match of read('trainers/ege-baza/data-course/index.html').matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
+for(const match of read('trainers/ege-baza/data-course/index.html').matchAll(/<script\b(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
 console.log(`EGE_BAZA_DATA_OK: ${checks} math/stimulus/parity/isolation checks; 40 independent answer calculations.`);

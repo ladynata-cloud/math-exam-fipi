@@ -175,7 +175,7 @@ class GeneratorTests(unittest.TestCase):
         reviewed = {"oge/course-guide.css", "oge/course-guide.js"}
         sources = {record["path"]: record for record in manifest["sourceFiles"]}
         self.assertTrue(reviewed.issubset(sources[entry]["dependencies"]))
-        raw = (ROOT / entry).read_bytes()
+        raw = builder.seo.before_metadata(entry, (ROOT / entry).read_bytes())
         tags = (
             '<link rel="stylesheet" href="/oge/course-guide.css?v=20261109">',
             '<script defer src="/oge/course-guide.js?v=20261109"></script>',
@@ -282,7 +282,7 @@ class GeneratorTests(unittest.TestCase):
         output, manifest = builder.build(edition)
         entry = "trainers/oge-course/index.html"
         assets = {"assets/oge-all-topics.css", "assets/oge-entry-sections.css"}
-        raw = (ROOT / entry).read_bytes()
+        raw = builder.seo.before_metadata(entry, (ROOT / entry).read_bytes())
         sources = {record["path"]: record for record in manifest["sourceFiles"]}
         page = output[edition.prefix + entry].decode()
         bootstrap = '<script src="/' + edition.prefix + 'edition-assets/bootstrap.js"></script>'
@@ -916,7 +916,9 @@ class GeneratorTests(unittest.TestCase):
         self.assertEqual(len(builder.seo.PAGES), 31)
         for file, receipt in builder.seo.PAGES.items():
             with self.subTest(file=file):
-                raw = (ROOT / file).read_bytes()
+                current = (ROOT / file).read_bytes()
+                raw = builder.seo.before_metadata(file, current)
+                self.assertEqual(restore(file, current + b"!"), current + b"!")
                 self.assertEqual(builder.sha(raw), receipt["after"])
                 start = receipt["offset"]
                 end = start + receipt["length"]

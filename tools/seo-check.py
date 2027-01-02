@@ -302,7 +302,8 @@ def run(base=None):
             new_body = re.split(r"</head\s*>", preserved, maxsplit=1, flags=re.I)[1]
             # The initial SEO change adds this block. Later bases already
             # contain it and must retain the complete body byte for byte.
-            if relative == "index.html" and "<!-- seo-topic-links:start -->" not in old_body:
+            if (relative == "index.html" and old_body != new_body
+                    and "<!-- seo-topic-links:start -->" not in old_body):
                 new_body, count = re.subn(r"<!-- seo-topic-links:start -->.*?<!-- seo-topic-links:end -->\n\n", "", new_body, flags=re.S)
                 require(count == 1, label + "one bounded topic-links addition")
             if relative != "courses/index.html":

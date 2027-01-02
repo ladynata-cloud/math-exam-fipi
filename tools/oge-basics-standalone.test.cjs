@@ -14,7 +14,7 @@ async function mount(t,file,{search='',storage={},draws=[]}={}){
  await new Promise(resolve=>w.addEventListener('load',resolve,{once:true}));
  for(const [key,value] of Object.entries(storage))w.localStorage.setItem(key,value);
  w.eval(fs.readFileSync(path.join(base,'learning-loader.js'),'utf8').split('/* Remediation loader:')[0]);
- for(const script of [...d.scripts])if(!script.src&&script.textContent.trim())w.eval(script.textContent);
+ for(const script of [...d.scripts])if (script.type !== 'application/ld+json' && !script.src&&script.textContent.trim())w.eval(script.textContent);
  // Percentage source registers its original boot handler; call it exactly once.
  if(d.getElementById('p-q'))d.dispatchEvent(new w.Event('DOMContentLoaded'));
  w.eval(fs.readFileSync(path.join(base,'basics-help.js'),'utf8'));
@@ -105,7 +105,7 @@ test('zero checkpoint stays distinct from accumulated practice and the previous 
  t.after(()=>catalog.window.close());
  const w=catalog.window;
  w.localStorage.setItem('mathExamCourseProgress.v1',f.w.localStorage.getItem('mathExamCourseProgress.v1'));
- for(const script of w.document.scripts)if(!script.src&&script.textContent.trim())w.eval(script.textContent);
+ for(const script of w.document.scripts)if (script.type !== 'application/ld+json' && !script.src&&script.textContent.trim())w.eval(script.textContent);
  assert.equal(w.document.querySelector('[data-topic="ogeBasicsUnitsArea"] .topic-progress').textContent,'Последний · 0/5');
  assert.equal(w.document.querySelector('[data-topic="ogeBasicsDecimals"] .topic-progress').textContent,'Зачёт · —');
 });

@@ -75,6 +75,7 @@ def test_in_browser(origin, binary):
                 expect(page.locator('#home-view-link')).to_have_attribute('href', origin+'/trainers/oge-task6-fractions.html')
                 check(page.locator('#home-viewer').is_visible(),'Historical compact link #otkryt-21')
             page.goto(origin+'/',wait_until='domcontentloaded')
+            page.locator('a#home-title[href="#laboratoriya"]').click()
             page.locator('a.picker-card[href="#ekzameny"]').click()
             page.locator('#ekzameny a[href="/exam-lab/"]').click()
             if js and urlparse(page.url).fragment.startswith('otkryt-'):

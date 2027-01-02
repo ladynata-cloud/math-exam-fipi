@@ -312,6 +312,12 @@ if((event.target&&event.target.matches&&event.target.matches('script[data-number
 
 
 def page_html(packs):
+    from seo_metadata import enrich_pages
+    route = '/pedagogam/raboty/'
+    return enrich_pages({route: source_page_html(packs)})[route]
+
+
+def source_page_html(packs):
     esc = html.escape
     numbering = read_numbering()
     word_source = OUT / 'word-packs.json'

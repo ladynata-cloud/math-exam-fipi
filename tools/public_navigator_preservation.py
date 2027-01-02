@@ -12,6 +12,8 @@ assert ROLLOUT['snippet'].encode() == SNIPPET, 'Only the exact existing deferred
 
 
 def restore_public_navigator(name, raw):
+    from seo_metadata import before_online_metadata
+    raw = before_online_metadata(name, raw)
     row = ROLLOUT['addedPages'].get(str(name))
     if row is None or hashlib.sha256(raw).hexdigest() != row['afterSha256']:
         return raw  # Unknown bytes must still fail the existing historical gate.

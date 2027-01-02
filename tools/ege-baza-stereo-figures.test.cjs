@@ -60,7 +60,7 @@ assert.equal(figures.visual(D.task('round',0)),'');
 const root=path.resolve(__dirname,'..');
 const dom=new JSDOM(fs.readFileSync(path.join(root,'ege-baza/path/index.html'),'utf8'),{url:'https://course.test/ege-baza/path/index.html#lesson=practice-displacement',runScripts:'outside-only'}),w=dom.window;
 w.structuredClone=structuredClone;w.matchMedia=()=>({matches:true});w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
-for(const script of w.document.querySelectorAll('script'))w.eval(fs.readFileSync(path.join(root,new URL(script.src).pathname),'utf8'));
+for(const script of w.document.querySelectorAll('script:not([type="application/ld+json"])'))w.eval(fs.readFileSync(path.join(root,new URL(script.src).pathname),'utf8'));
 assert(w.document.querySelector('.task-first-problem>.task-support .stereo-figures'),'drawing belongs beside condition');
 assert.equal(w.document.querySelector('#taskHelp').open,false,'drawing must not open hints');
 assert.equal(w.PathCourse.state().lessons['practice-displacement'].help,false,'seeing givens is not assistance');

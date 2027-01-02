@@ -104,6 +104,10 @@ html{color-scheme:light dark}body{margin:0;padding:16px 10px;background:light-da
 page = (head + "<style>\n" + css + "\n</style>\n</head>\n<body>\n" + layout
         + "\n<script>window.OGE_DATA=" + serialized + ";</script>\n<script>\n"
         + scripts + "\n</script>\n</body>\n</html>\n")
+import sys
+sys.path.insert(0, str(ROOT.parents[1] / "tools"))
+from seo_metadata import enrich_pages
+page = enrich_pages({'/oge/skills/': page})['/oge/skills/']
 (ROOT / "index.html").write_text(page, encoding="utf-8")
 catalog = json.loads((ROOT / "series-catalog.json").read_text(encoding="utf-8"))
 print(json.dumps({

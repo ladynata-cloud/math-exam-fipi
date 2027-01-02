@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /
-Clean-param: wl&hints&projector
+Disallow: /tests/
+Disallow: /docs/review
+Disallow: /private/
+Disallow: /board-server/
+Disallow: /assistant-service/
+Clean-param: board&mode&resumeTask&oge6Task&from&embed&embedded&print&preview&offline&room&teacher&learning&groupLesson&g7-board&projector&wl&invite&token&key&c&demo&v
+Clean-param: hints
 
 Sitemap: https://mathexam.space/sitemap.xml

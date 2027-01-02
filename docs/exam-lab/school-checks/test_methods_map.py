@@ -36,7 +36,7 @@ def main(site,archive,assets,exe):
         for source,name in FILES.items():
             source_html=(site/source).read_text()
             offline_html=(extracted/name).read_text()
-            scripts=lambda text:re.findall(r'<script\b(?![^>]*\bsrc=)[^>]*>(.*?)</script\s*>',text,re.I|re.S)
+            scripts=lambda text:re.findall(r'<script\b(?![^>]*\btype="application/ld\+json")(?![^>]*\bsrc=)[^>]*>(.*?)</script\s*>',text,re.I|re.S)
             check(scripts(source_html)==scripts(offline_html),source+' lesson scripts')
             check('/assets/assistant/navigator-' not in offline_html,name+' offline assets')
             check(source_html.count('/learning/classroom.js') == 1 and '/learning/classroom.' not in offline_html,

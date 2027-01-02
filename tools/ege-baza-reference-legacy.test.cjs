@@ -25,7 +25,7 @@ function boot(file, hash = '', saved = {}, search = '') {
  w.URL.createObjectURL = () => 'blob:test';
  w.URL.revokeObjectURL = () => {};
  for (const [key, value] of Object.entries(saved)) w.localStorage.setItem(key, value);
- for (const script of w.document.querySelectorAll('script')) {
+ for (const script of w.document.querySelectorAll('script:not([type="application/ld+json"])')) {
   const source = script.src ? fs.readFileSync(path.join(root, new URL(script.src).pathname), 'utf8') : script.textContent;
   w.eval(source);
  }

@@ -7,7 +7,7 @@ Only explicitly reviewed prompt+geometry fixtures may receive a PASS.
 import argparse, datetime, hashlib, json, math, pathlib, re, subprocess, sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
-from oge_seo_preservation import PAGES as SEO_PAGES, restore_seo_description
+from oge_seo_preservation import WEB_HEADS, before_metadata, PAGES as SEO_PAGES, restore_seo_description
 from oge_litres_edits import LITRES, restore_litres_edits
 from oge_video_models_book_context import restore_book_school, verified_context, verified_navigation
 from oge_worked_steps_book_context import matches_worked_steps_ui
@@ -342,11 +342,15 @@ FIGURE_PAGES = {
 }
 # Source-page receipts after the public study notes. FIGURE_PAGES retains
 # the complete reviewed predecessor (and the version without the return bar).
-FIGURE_LIVE = {
+FIGURE_BEFORE_SEO = {
     '08': 'd3651bf5d873ed17e8ec858edd9b9d07d6ec12b44317159205a75d721be3b4ac',
     '09': 'c79b5d4dd8b13467cabfcde5e70f0abec0d1579f9be5626fe92c9a83051476f9',
     '10': '033a433087779ac997b46de43a64a881706631de05fe4a248004a7bfe6bf9d5a',
     '12': 'adc9840db56184707a306baa9e7aa2c2d0b742b9f8ae8da3febe24f36bdb14fc',
+}
+FIGURE_LIVE = {
+    ident: WEB_HEADS[f'trainers/oge-1-5-trainers/practice-1-5-{page[0]}.html'][0]
+    for ident, page in FIGURE_PAGES.items()
 }
 FIGURE_ASSETS = {
     'practical-variant.css': 'ac7f159e385a17aea03717779fbe9ae1d69f06ed1073b6cf801c6ba3cf21b41e',
@@ -367,7 +371,9 @@ def matches_figure_overview(record, text, original):
         return False
     relative = folder[1:] + name
     raw = (ROOT / relative).read_bytes()
-    if digest(raw) != html_sha or digest(restore_book_school(relative, raw)) != reviewed_sha:
+    if (digest(raw) != html_sha or
+            digest(before_metadata(relative, raw)) != FIGURE_BEFORE_SEO[record['id']] or
+            digest(restore_book_school(relative, raw)) != reviewed_sha):
         return False
     navigation = record.get('publicWayfinding') or {}
     if navigation.get('originalHtmlSha256') != original_sha:

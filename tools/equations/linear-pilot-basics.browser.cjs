@@ -36,6 +36,16 @@ async function serve() {
   return server;
 }
 
+async function topOfLesson(page) {
+  // Measure the settled first screen even after a focused control scrolled into view.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+  assert.equal(await page.evaluate(() => scrollY), 0);
+}
+
 async function assertFit(page, withinFirstScreen) {
   const viewport = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, height: innerHeight }));
   assert.ok(viewport.documentWidth <= viewport.width, `horizontal overflow at ${viewport.width}px`);
@@ -71,7 +81,7 @@ async function walkthrough(browser, base, width) {
     await page.screenshot({ path: path.join(artifacts, `basics-welcome-${width}.png`) });
     await action(page, 'begin').click();
     assert.equal(await screen.getAttribute('data-phase'), 'lesson');
-    await page.evaluate(() => scrollTo(0, 0));
+    await topOfLesson(page);
     await assertFit(page, ['[data-basics-balance]', '[data-basics-math]']);
     await page.screenshot({ path: path.join(artifacts, `basics-lesson-${width}.png`) });
 
@@ -79,7 +89,7 @@ async function walkthrough(browser, base, width) {
     let modelChecked = false;
     for (const [index, scene] of scenes.entries()) {
       assert.equal(await screen.getAttribute('data-scene'), String(index));
-      await page.evaluate(() => scrollTo(0, 0));
+      await topOfLesson(page);
       await assertFit(page, ['[data-basics-math]', '[data-basics-balance]']);
       if (scene.experiment) {
         const math = page.locator('[data-basics-math]');
@@ -93,7 +103,7 @@ async function walkthrough(browser, base, width) {
           assert.notEqual(await balance.getAttribute('aria-label'), originalLoad);
         }
         await assertFit(page, ['#basics-experiment']);
-        await page.evaluate(() => scrollTo(0, 0));
+        await topOfLesson(page);
         await assertFit(page, ['[data-basics-math]', '[data-basics-balance]']);
         if (!modelChecked) {
           await action(page, 'experiment').click();

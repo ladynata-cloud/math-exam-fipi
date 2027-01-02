@@ -9,7 +9,8 @@ function create(saved,hash='map',search='',beforeApp){
  const w=dom.window;w.structuredClone=structuredClone;w.matchMedia=()=>({matches:true});w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
  w.localStorage.setItem('legacy-course-sentinel','keep');if(saved!==undefined)w.localStorage.setItem('mathexam.ege-baza.path.v1'+(search==='?practice=recovery'?'.separate':''),saved);
  // Keep the fixture's dependencies and execution order identical to the page.
- for(const script of w.document.querySelectorAll('script')){
+ for(const script of w.document.querySelectorAll('script:not([type="application/ld+json"])')){
+  if (script.type==='application/ld+json' && !script.src) { JSON.parse(script.textContent); continue; }
   assert(!script.type||script.type==='text/javascript','unsupported script type '+script.type);
   if(!script.hasAttribute('src')){w.eval(script.textContent);continue;}
   const url=new URL(script.src);assert.equal(url.origin,w.location.origin,'external fixture script');

@@ -17,7 +17,7 @@ async function mount(t, draws = [0,55.5/78,0.75,21.5/89]) {
   const random = draws.slice();
   w.Math.random = () => random.length ? random.shift() : 0.5;
   await new Promise(resolve => w.addEventListener('load',resolve,{once:true}));
-  for (const script of d.scripts) if (!script.src && script.textContent.trim()) w.eval(script.textContent);
+  for (const script of d.scripts) if (script.type !== 'application/ld+json' && !script.src && script.textContent.trim()) w.eval(script.textContent);
   for (const file of ['basics-help.js','basics-standalone.js']) w.eval(fs.readFileSync(path.join(base,file),'utf8'));
   await tick();
   t.after(() => { assert.deepEqual(errors,[]); w.close(); });

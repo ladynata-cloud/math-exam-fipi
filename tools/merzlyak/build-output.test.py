@@ -9,7 +9,9 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[2]
 COURSE = Path('geometry-merzlyak')
 BUILD = Path('tools/merzlyak/build.py')
-INPUTS = [BUILD, BUILD.with_name('lesson_descriptions.json'), COURSE/'data/course.json', COURSE/'data/proofs.json',
+INPUTS = [Path(name) for name in (
+    'tools/seo_metadata.py', 'tools/sync-seo-metadata.mjs', 'tools/seo-topics.json',
+    'tools/exam_start_topics.json', 'tools/exam_starts.txt', 'sitemap.xml')] + [BUILD, BUILD.with_name('lesson_descriptions.json'), COURSE/'data/course.json', COURSE/'data/proofs.json',
           Path('tools/geometry-inscribed-angle/proof.html'), Path('assets/assistant/page-rollout.json')]
 
 
