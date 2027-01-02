@@ -366,6 +366,14 @@ def check_crossovers():
     p.locator('#next').click()
     p.locator('#hint').click()
     assert ledger()[0]['status']=='assisted'
+    visit(p,'/books/ege/profile-extra.html?task=8')
+    shared=p.inner_html('#task-visual')
+    p.click('#hint')
+    p.reload()
+    assert p.inner_html('#task-visual')!=shared, 'A hint without writing must allow a fresh graph'
+    p.fill('#short-answer','33')
+    p.fill('#short-answer','')
+    assert not p.evaluate("MathExamBridge.peek('book:profile:8:exam',location.pathname)")
     visit(p,'/books/ege/profile-extra.html?task=14')
     p.locator('#written-solution').fill('Плоскость проходит через три точки.')
     p.reload()

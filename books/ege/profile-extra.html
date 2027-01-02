@@ -201,11 +201,15 @@
   // Rebuild a public condition from its seed. Never trust stored HTML, verdicts or points.
   const bridge = window.MathExamBridge;
   const draftKey = () => 'book:profile:'+no+':'+task.difficulty;
+  // A hint alone is evidence of help. Only a pupil's writing is a draft.
+  function hasWriting({text,short,fields}) {
+    return no<=12 ? !!short.trim() : !!text.trim() || Object.values(fields).some(v=>v.trim());
+  }
   function saveDraft() {
     if (mode!=='topic'||attempt.done||!bridge?.enabled()) return;
     const text=$('written-solution').value, short=$('short-answer').value, fields=values();
-    if (!text&&!short&&!Object.values(fields).some(Boolean)&&!attempt.tries&&!attempt.assisted) {
-      bridge.take(draftKey());
+    if (!hasWriting({text,short,fields})) {
+      if (bridge.peek(draftKey(),location.pathname)?.seed===task.seed) bridge.take(draftKey(),location.pathname);
       return;
     }
     bridge.push(draftKey(),location.pathname,{seed:task.seed,signature:signature(task),text,short,fields});
@@ -216,7 +220,7 @@
     const saved=bridge.peek('book:profile:'+no+':'+level,location.pathname);
     if (!Number.isSafeInteger(saved?.seed)||saved.seed<0||saved.seed>4294967295||
         typeof saved.text!=='string'||typeof saved.short!=='string'||!saved.fields||
-        !Object.values(saved.fields).every(v=>typeof v==='string')) return;
+        !Object.values(saved.fields).every(v=>typeof v==='string')||!hasWriting(saved)) return;
     const problem=bank.generate(no,level,saved.seed);
     if (signature(problem)!==saved.signature) return;
     return {task:problem,text:saved.text,answers:saved.fields,short:saved.short};
