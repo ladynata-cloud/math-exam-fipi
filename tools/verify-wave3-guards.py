@@ -81,6 +81,13 @@ def example(url=SAMPLE):
     from reportlab.pdfbase import pdfmetrics
     from reportlab.pdfbase.ttfonts import TTFont
     pdfmetrics.registerFont(TTFont('Exam',str(ROOT/'pedagogam/raboty/vendor/MathExamSans.ttf')))
+    # The subset used for Russian prose lacks U+2212. Embed the existing
+    # mathematical font and fail if a missing glyph would erase an operator.
+    math=TTFont('ExamMath',str(ROOT/'trainers/logic-trainer/assets/KaTeX_Main-Regular-ypZvNtVU.ttf'))
+    expression='0,38 − 1'
+    if not all(math.face.charToGlyph.get(ord(char)) for char in expression):
+        raise ValueError('В шрифте нет символа для выражения')
+    pdfmetrics.registerFont(math)
     target=BytesIO()
     c=Canvas(target,pagesize=A4,invariant=True)
     c.setTitle('MathExam · Проверка печати')
@@ -90,8 +97,13 @@ def example(url=SAMPLE):
     c.setFont('Exam',24)
     c.drawString(48,707,'Знак разности')
     c.setFont('Exam',15)
-    c.drawString(48,655,'1. Сравните 0,38 и 1. Какой знак будет у разности?')
-    c.drawString(48,620,'2. Найдите значение выражения  0,38 − 1.')
+    for y,question in [(655,'1. Определите знак разности '),(620,'2. Вычислите ')]:
+        line=c.beginText(48,y)
+        line.setFont('Exam',15)
+        line.textOut(question)
+        line.setFont('ExamMath',16)
+        line.textOut(expression+'.')
+        c.drawText(line)
     c.drawString(48,585,'3. Объясните, как вы проверили свой ответ.')
     c.setStrokeColorRGB(.73,.79,.79)
     for y in range(525,220,-30):
@@ -125,6 +137,9 @@ def main():
                                        'ctx.lineTo(x-Math.cos(a-Math.PI/6),y)'])
     assert not any('/dist/commercial-release/' in u or '/docs/review' in u for u in PUBLIC)
     sample=example(canonical(SAMPLE))
+    with fitz.open(stream=sample,filetype='pdf') as doc:
+        if ' '.join(doc[0].get_text().split()).count('0,38 − 1')!=2:
+            raise ValueError('При печати потеряно выражение')
     if check_pdf(sample)!=[SAMPLE]:
         raise ValueError('Не совпал адрес контрольного QR')
     for bad in [SAMPLE+'#draft',SAMPLE+'?answer=1','https://mathexam.space/trainers/oge-task6-fractions.html']:
