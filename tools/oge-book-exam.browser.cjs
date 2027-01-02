@@ -68,8 +68,23 @@ async function captureInitialVisibleText(page,report){
  assert.equal(report.prefix,'','Fixed editions cannot acquire live return navigation');
  assert.equal(await bars.count(),1);
  assert.equal(await bars.evaluate(node=>node.outerHTML),WAYFINDING_BAR.trim(),'exact displayed return bar');
- const label=await text(bars);
- assert.equal(label,'← Все темы ОГЭ Главная');
+ // On wide public pages the shared masthead replaces the stock two-link
+ // row. Check the visible navigation itself; retain the exact stored markup.
+ const modern=await bars.isHidden();
+ const header=modern?page.locator('#mx-shell'):bars;
+ assert(await header.isVisible(),'one visible course return');
+ const label=await text(header);
+ if(modern){
+  assert.equal(report.width,1280);
+  const title=report.title.replace(/\s*[|·—]\s*MathExam(\.space)?\s*$/i,'').replace(/^MathExam\s*[|·—]\s*/i,'').trim();
+  assert.equal(label,clean('Главная ОГЭ '+title+' Разделы'));
+  assert.equal(await header.locator('.mx-crumbs [aria-current="page"]').innerText(),title);
+ }else assert.equal(label,'← Все темы ОГЭ Главная');
+ for(const url of ['/','/trainers/oge-course/']){
+  const link=header.locator('a[href="'+url+'"]:visible');
+  assert.equal(await link.count(),1);
+  assert((await text(link)).length>0);
+ }
  assert(full.startsWith(label+' '),'return bar is a separate leading navigation block');
  const file=path.resolve(ROOT,'.'+report.finalPath+(report.finalPath.endsWith('/')?'index.html':''));
  assert(file.startsWith(ROOT+path.sep));
@@ -126,7 +141,7 @@ async function captureInitialVisibleText(page,report){
  const historical=report.finalPath===FRACTIONS_ROUTE?restoreFractionMultiplicationStep(restoreTask6Page(original)):original;
  report.unfilteredInitialVisibleText=full;
  report.initialVisibleText=full.slice(label.length+1);
- report.publicWayfinding={kind:'oge-return-v1',visibleText:label,servedHtmlSha256:crypto.createHash('sha256').update(raw).digest('hex'),originalHtmlSha256:crypto.createHash('sha256').update(historical).digest('hex')};
+ report.publicWayfinding={kind:modern?'oge-shell-v1':'oge-return-v1',visibleText:label,servedHtmlSha256:crypto.createHash('sha256').update(raw).digest('hex'),originalHtmlSha256:crypto.createHash('sha256').update(historical).digest('hex')};
  if(report.finalPath===FRACTIONS_ROUTE)report.publicWayfinding.removedLegacyReturn='← К курсу ОГЭ';
  if(videoContext.pins.pages[relative]){
   const dom=await page.locator('#oge-video-models').evaluateAll(nodes=>{

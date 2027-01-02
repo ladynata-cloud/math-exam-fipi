@@ -64,6 +64,9 @@
   .mx-front .mx-doors small{font-size:13px}
 }
 @media screen and (max-width:760px) {
+  /* At 320px the two header rows occupy 104px, including the navigator.
+     Opening the lab must leave both rows in view, even after a late hash scroll. */
+  .mx-front.mx-lab #laboratoriya{scroll-margin-top:112px}
   .mx-front #atlas-entrance #atlas-part-5-6>article,.mx-front #atlas-entrance .mx-graph{display:block}
   .mx-front #atlas-entrance #atlas-part-5-6 .at-form{margin-top:10px}
   .mx-front #atlas-entrance #atlas-part-5-6 .at-question{margin-bottom:8px}

@@ -73,6 +73,11 @@ async function printTest(p,kind) {
   const lists=[];
   for(const title of ['Лист А4','Ответы учителю']){
     await p.getByRole('button',{name:title,exact:true}).click();
+    const modal=p.locator('.mx-print-modal');
+    assert(await modal.isVisible());
+    assert.equal(await modal.locator('article').count(),4);
+    assert.equal(await p.evaluate(()=>window.printed),undefined);
+    await modal.getByRole('button',{name:'Печать А4'}).click();
     const cards=await p.evaluate(()=>[...window.printed.querySelectorAll('article')].map(a=>({
       text:a.querySelector('.mx-paper-task').textContent, key:a.querySelector('strong')?.textContent,
       svg:!!a.querySelector('svg')
@@ -84,11 +89,36 @@ async function printTest(p,kind) {
       assert(c.key.endsWith(String(a/b)));
     }
     lists.push(cards.map(c=>c.text));
+    await p.evaluate(()=>{delete window.printed;});
+    await p.keyboard.press('Escape');
+    await modal.waitFor({state:'detached'});
+    assert(await p.locator('.mx-teacher-toggle').evaluate(b=>b===document.activeElement));
     assert.equal(await p.locator('.mx-worksheet').count(),0);
   }
   assert.deepEqual(...lists);
   await p.click('.mx-teacher-toggle');
   return link;
+}
+async function fractions(browser) {
+  const page=await open(browser,'/trainers/oge-task6-fractions.html');
+  await screens(page,'fractions','#ans');
+  await page.setViewportSize(mobile);
+  const button=await page.locator('#check').boundingBox();
+  assert(button.y+button.height<=mobile.height);
+  await page.fill('#ans','-62/100');
+  assert.equal(await page.innerText('#answerPreview .fn'),'62');
+  assert.equal(await page.innerText('#answerPreview .fd'),'100');
+  await page.press('#ans','Enter');
+  assert.match(await page.innerText('#mark'),/Сократи/);
+  assert.equal(await page.evaluate(()=>currentRecord().wrongAttempts),0);
+  await shot(page,'fractions-reduce');
+  const share=await printTest(page,'fractions');
+  assert.match(share,/mode=projector/);
+  assert.equal(await page.inputValue('#ans'),'-62/100');
+  await answer(page,'#ans','-31/50');
+  assert.equal(await page.evaluate(()=>currentRecord().status),'solved-first');
+  await page.close();
+  console.log('Fractions OK');
 }
 async function geometry(browser) {
   const p=await open(browser,oge);
@@ -195,8 +225,10 @@ async function geometry(browser) {
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
   try{
+    await fractions(browser);
     await geometry(browser);
     await division(browser);
+    await phoneEntry(browser);
     await touchKeys(browser);
     await offline(browser);
     assert.deepEqual(errors,[]);
@@ -260,7 +292,10 @@ async function division(browser) {
   await p.locator('.mx-review button').first().click();
   assert.match(await p.innerText('.mx-response'),/шаг верный/);
   await p.locator('.mx-review button').last().click();
-  assert.match(await p.innerText('.mx-response'),/22 × 2 = 44/);
+  assert.match(await p.innerText('.mx-response'),/раньше/);
+  await p.locator('.mx-review button').nth(1).click();
+  await p.locator('.mx-reasons button').filter({hasText:'полной группы'}).click();
+  assert.match(await p.locator('.mx-response').last().innerText(),/22 × 2 = 44/);
   assert.equal(await p.inputValue('#answer'),'202');
   await shot(p,'division-review');
   await p.click(next);
@@ -321,6 +356,40 @@ async function division(browser) {
   assert.equal(await p.locator('.mx-notebook:visible,.mx-home:visible').count(),0);
   await p.close();
   console.log('Division OK');
+}
+async function phoneEntry(browser) {
+  // Simulate the remaining space when a native keyboard is open. Verify
+  // hit-testing as well as the box, since a floating control can cover it.
+  for(const [route,prompt,input,action] of [
+    ['/trainers/oge-task6-fractions.html','#card>.expr','#ans','#check'],
+    [oge,'#taskText','#ans','#check'],
+    [v5+lesson,'.mx-active','#answer','#answer-form button']
+  ]){
+    const p=await browser.newPage({viewport:mobile,isMobile:true,hasTouch:true});
+    p.setDefaultTimeout(4200);
+    p.on('pageerror',e=>errors.push(String(e)));
+    await p.route('**/*',r=>r.request().url().startsWith(host+'/')?r.continue():r.abort());
+    await p.goto(host+route);
+    await p.waitForSelector('.mx-teacher-toggle');
+    assert.ok((await p.locator('.mx-teacher-toggle').boundingBox()).height>=44,route);
+    for (const height of [420,360]){
+      await p.setViewportSize(mobile);
+      await p.tap(input);
+      await p.setViewportSize({width:390,height});
+      await p.waitForFunction(({prompt,input,action,height})=>{
+        const ok=selector=>{
+          const el=document.querySelector(selector);
+          if(!el)return false;
+          const r=el.getBoundingClientRect();
+          return r.top>=0 && r.bottom<=height && r.height>0 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        };
+        return document.activeElement.matches(input) && [prompt,input,action].every(ok);
+      },{prompt,input,action,height});
+      assert.ok((await layout(p))<=1);
+    }
+    await p.close();
+    console.log('Phone entry OK',route);
+  }
 }
 async function touchKeys(browser) {
   const p=await browser.newPage({viewport:{width:768,height:844},hasTouch:true,isMobile:true});

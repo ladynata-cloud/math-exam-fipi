@@ -211,13 +211,21 @@ function answerFormatText(task){
 }
 function answerFormatIssue(task,raw){
   // This check runs only after the exact mathematical comparison succeeded.
-  if(!examFormatActive())return '';
+  if(!examFormatActive() || (task.mode!=='numerator' && !task.term)){
+    if(String(raw).includes('/')){
+      const [n,d]=parseInput(raw).value;
+      let a=n<0n?-n:n, b=d<0n?-d:d;
+      while(b)[a,b]=[b,a%b];
+      if(a>1n)return 'Значение верно. Сократи дробь до конца. На какое число делятся и числитель, и знаменатель?';
+    }
+    return '';
+  }
   if(task.mode==='numerator'&&!/^-?\d+$/.test(String(raw).trim().replace(/\u2212/g,'-')))return 'Значение верно. Для ответа запиши числитель целым числом, без дробной или десятичной записи.';
   if(task.mode!=='numerator'&&task.term&&String(raw).includes('/'))return 'Значение верно. Для бланка ОГЭ запиши это же число целым числом или конечной десятичной дробью.';
   return '';
 }
 function setupExamFormat(){
-  if(window.OgeCourseSharedMode||window.MathExamBookEdition)return;
+  if(task6Lesson||window.OgeCourseSharedMode||window.MathExamBookEdition)return;
   const label=document.createElement('label');label.className='toggle';label.id='examFormatOption';
   const option=document.createElement('input');option.type='checkbox';option.id='examFormat';
   const caption=document.createElement('span');caption.textContent='Тренировать формат бланка ОГЭ (до обновления страницы)';
@@ -286,7 +294,13 @@ function renderTask(){
   previewFraction(input,'answerPreview');input.focus({preventScroll:true});renderStats();renderNavigation();
   if(hintSessions[order[pos]]?.open){$('hintPanel').hidden=false;$('hintToggle').setAttribute('aria-expanded','true');renderHint();}
 }
-function previewFraction(input,id){const parsed=parseInput(input.value);$(id).innerHTML=input.value.includes('/')&&parsed.ok?Task6Hints.format(parsed.value):'';}
+function previewFraction(input,id){
+  const raw=input.value.trim().replace(/\u2212/g,'-');
+  const parts=raw.match(/^(-?)(\d+)\s*\/\s*(-?\d+)$/);
+  // Only the matched digits and optional minus signs enter the fraction.
+  $(id).innerHTML=parts&&parseInput(raw).ok?(parts[1]?'− ':'')+
+    '<span class="f"><span class="fn">'+parts[2]+'</span><span class="fd">'+parts[3].replace('-','−')+'</span></span>':'';
+}
 function hintSession(){const key=order[pos];return hintSessions[key]||(hintSessions[key]={plan:Task6Hints.plan(TASKS[key]),index:0,open:false,steps:{}});}
 function hintStepState(){const session=hintSession();return session.steps[session.index]||(session.steps[session.index]={draft:'',feedback:'',valid:null,labOpen:false,lab:{},simpleOpen:false,exerciseOpen:false,miniDraft:'',miniFeedback:'',miniValid:null});}
 function renderHint(){
@@ -333,6 +347,9 @@ function check(){
   if(!parsed.ok){showMessage(FORMAT_MESSAGES[parsed.error],false);input.setAttribute('aria-invalid','true');return;}
   input.removeAttribute('aria-invalid');
   const before=currentRecord();
+  if(task.mode==='numerator'&&eqFrac(parsed.value,task.n,task.d)&&task.d!==1){
+    showMessage(answerMismatch(task,parsed.value),null);saveProgress();input.select();return;
+  }
   if(eqFrac(parsed.value,task.n,task.mode==='numerator'?1:task.d)){
     const formatIssue=answerFormatIssue(task,input.value);
     if(formatIssue){showMessage(formatIssue,null);saveProgress();input.select();return;}

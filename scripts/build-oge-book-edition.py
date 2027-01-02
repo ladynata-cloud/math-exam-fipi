@@ -663,7 +663,45 @@ PUBLIC_MCKO_HOME_SHA = "9e51707c54c4b0f1c8122436b0579232c2ecb9fcdaf558df6c1cd5ec
 PUBLIC_SEARCH_HOME_SHA = "287e0cb435963db57ae3064507e1c1a446550d752734b4ecf231f648847eb50c"
 
 
+# The public front and the division link are excluded from fixed editions.
+# Restore only complete reviewed byte sequences. Keep the old search, layout
+# and fixed book checks independent of the current public navigation.
+PUBLIC_DIVISION_HOME_SHA = "2ff7f15def719c6f0e3fa5e7b67050366985e789ded338c5d946f66513f68ad7"
+PUBLIC_FRONT_HOME_SHA = "cdcc64e3dc2f31e361287b4da215321f7de68da841a14e6a2fe5e8dc3cec63af"
+PUBLIC_DIVISION_LINK = '<a href="/school/index.html?course=vilenkin5#lesson/v5f-division-column">Куда пропал ноль в частном? 404 : 2 · Виленкин, 5 класс</a>'
+PUBLIC_FRONT_DELTA = (
+    (141, 142, '    front?.after(pending);\n'),
+    (160, 161, '<script defer blocking="render" src="/assets/atlas-entrance.js?v=20270101mcko"></script>\n'),
+    (199, 201, ''),
+    (202, 203, ''),
+    (204, 205, '<body class="math-home">\n'),
+    (229, 244, ''),
+    (245, 252, ''),
+    (255, 256, '          <h2 id="home-title" tabindex="-1">Что сейчас трудно?</h2>\n'),
+    (308, 311, '        <a href="#learning-journey">Подобрать занятие</a>\n'),
+    (314, 315, ''),
+    (576, 579, ''),
+)
+
+
+def _undo_home_front(text):
+    if sha(text.encode()) == PUBLIC_DIVISION_HOME_SHA:
+        text = text.replace(PUBLIC_DIVISION_LINK, "", 1)
+        if sha(text.encode()) != PUBLIC_FRONT_HOME_SHA:
+            raise ValueError("Public school journey changed; division did not restore front")
+    if sha(text.encode()) != PUBLIC_FRONT_HOME_SHA:
+        return text
+    lines = text.splitlines(keepends=True)
+    for start, end, prior in reversed(PUBLIC_FRONT_DELTA):
+        lines[start:end] = [prior]
+    previous = "".join(lines)
+    if sha(previous.encode()) != PUBLIC_SEARCH_HOME_SHA:
+        raise ValueError("Public school journey changed; front did not restore search")
+    return previous
+
+
 def _undo_home_search(text):
+    text = _undo_home_front(text)
     # The visible page heading, picker label and stylesheet form one revision.
     if sha(text.encode()) != PUBLIC_SEARCH_HOME_SHA:
         return text
@@ -836,6 +874,9 @@ def _undo_home_layout(text):
     if sha(text.encode()) != PUBLIC_LAYOUT_HOME_SHA:
         # Preserve the workshop diagnostics on a rejected page. Exclude only
         # the public search and picker references outside the two boundaries.
+        if 'class="math-home mx-front"' in text:
+            text = text.replace('<a href="#school-discovery">Все 10 открытий</a>', '', 1)
+            text = text.replace('<a data-at-open="7-9" href="/school-discovery/grid-area.html">Площадь по плану</a>', '', 1)
         for reference in (
             "'/assets/assistant/school-discovery.js?v=20261227routes'",
             "'/assets/assistant/school-discovery.js?v=20261231lesson'",

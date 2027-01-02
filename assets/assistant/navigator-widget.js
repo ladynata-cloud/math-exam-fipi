@@ -74,7 +74,7 @@
 })();
 // End of online masthead.
 
-// Two existing public exercises share a workspace. The printed editions,
+// Three existing public exercises share a workspace. The printed editions,
 // embedded boards, other school lessons and self-tests keep their own UI.
 (function () {
   'use strict';
@@ -82,7 +82,8 @@
       window.MathExamBookEdition || window.MathExamLearning?.managed || window.OgeCourseSharedMode) return;
   const path = location.pathname.replace(/index\.html$/, '');
   const school = path === '/school/';
-  if (!school && path !== '/trainers/oge-task15-triangles.html') return;
+  const fractions = path === '/trainers/oge-task6-fractions.html';
+  if (!school && !fractions && path !== '/trainers/oge-task15-triangles.html') return;
   const params = new URLSearchParams(location.search);
   if (['board','learning','embed','embedded','room','groupLesson','exam','print','offline','preview','selftest','g7-board']
     .some(key => params.has(key)) || params.get('mode') === 'exam') return;
@@ -104,11 +105,11 @@
     if (document.querySelector('script[data-mx-workspace]')) return;
     const style = document.createElement('link');
     style.rel = 'stylesheet';
-    style.href = '/assets/lesson-workspace.css?v=20270102';
+    style.href = '/assets/lesson-workspace.css?v=20270102b';
     const script = document.createElement('script');
-    script.dataset.mxWorkspace = school ? 'division' : 'triangle';
+    script.dataset.mxWorkspace = school ? 'division' : fractions ? 'fractions' : 'triangle';
     script.dataset.shared = String(shared);
-    script.src = '/assets/lesson-workspace.js?v=20270102';
+    script.src = '/assets/lesson-workspace.js?v=20270102b';
     document.head.append(style, script);
   }
   if (school) window.addEventListener('hashchange', load);

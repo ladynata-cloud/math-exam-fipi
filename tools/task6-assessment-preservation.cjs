@@ -96,6 +96,25 @@ const answerFormatChanges=Object.freeze([
 ]);
 // Only reverse the verified lesson adapter. Keep all former engine pins.
 function restoreTask6Lesson(script){
+  assert.equal(hash(script),'d2fcbdd49e251723ae4649b2cbefc40c6bf3bc150f24da1736781cf03015d8a6','Current task 6 completion engine');
+  script=reverseExact(script,[
+    [
+      "  if(!examFormatActive() || (task.mode!=='numerator' && !task.term)){\n    if(String(raw).includes('/')){\n      const [n,d]=parseInput(raw).value;\n      let a=n<0n?-n:n, b=d<0n?-d:d;\n      while(b)[a,b]=[b,a%b];\n      if(a>1n)return 'Значение верно. Сократи дробь до конца. На какое число делятся и числитель, и знаменатель?';\n    }\n    return '';\n  }",
+      "  if(!examFormatActive())return '';"
+    ],
+    [
+      "  if(task6Lesson||window.OgeCourseSharedMode||window.MathExamBookEdition)return;\n  const label=",
+      "  if(window.OgeCourseSharedMode||window.MathExamBookEdition)return;\n  const label="
+    ],
+    [
+      "function previewFraction(input,id){\n  const raw=input.value.trim().replace(/\\u2212/g,'-');\n  const parts=raw.match(/^(-?)(\\d+)\\s*\\/\\s*(-?\\d+)$/);\n  // Only the matched digits and optional minus signs enter the fraction.\n  $(id).innerHTML=parts&&parseInput(raw).ok?(parts[1]?'− ':'')+\n    '<span class=\"f\"><span class=\"fn\">'+parts[2]+'</span><span class=\"fd\">'+parts[3].replace('-','−')+'</span></span>':'';\n}",
+      "function previewFraction(input,id){const parsed=parseInput(input.value);$(id).innerHTML=input.value.includes('/')&&parsed.ok?Task6Hints.format(parsed.value):'';}"
+    ],
+    [
+      "  const before=currentRecord();\n  if(task.mode==='numerator'&&eqFrac(parsed.value,task.n,task.d)&&task.d!==1){\n    showMessage(answerMismatch(task,parsed.value),null);saveProgress();input.select();return;\n  }\n  if(eqFrac(parsed.value",
+      "  const before=currentRecord();\n  if(eqFrac(parsed.value"
+    ]
+  ]);
   assert.equal(hash(script),'59d3b93e89303a1701321b9c2de9db23fdb966dd6938b4a500668c93140c7044','Current task 6 lesson engine');
   const start=script.indexOf('// The public lesson is temporary.');
   const end=script.indexOf('// Initialize trainer');

@@ -136,7 +136,8 @@
       // Two tabs can receive an identical task. Only a new condition counts for transfer.
       const duplicate=condition!==null && !earlier &&
         (condition===t.lastCondition || condition===t.soloCondition || condition===t.transferCondition);
-      if (condition!==null) t.lastCondition=condition;
+      if (condition!==null && (event.correct || event.assisted)) t.lastCondition=condition;
+      const corrected=condition!==null && !!(event.corrected||earlier);
       const assisted=!!(event.assisted||duplicate||earlier?.assisted||stage==='guided');
       t.sources[source]=true;
       if (!earlier) t.attempts++;
@@ -145,9 +146,11 @@
       if (event.errorTag && !t.errorTags.includes(event.errorTag)) t.errorTags.push(event.errorTag);
       if(Number.isFinite(event.score)) t.lastScore=assisted?0:Math.max(0,Math.min(event.score,t.primaryScoreMax));
       if(t.status==='unseen') t.status='in_progress';
-      const clean=event.correct===true&&!earlier&&!assisted&&!event.earlyRevisit
+      const clean=event.correct===true&&!earlier&&!assisted&&!corrected&&!event.earlyRevisit
         &&['exam','hard'].includes(event.difficulty||'exam')&&stage!=='guided';
-      if(event.correct && !clean && (earlier||assisted||event.earlyRevisit)){
+      if(event.correct && corrected && !assisted){
+        t.correctedSolves=count(t.correctedSolves)+1;
+      }else if(event.correct && !clean && (earlier||assisted||event.earlyRevisit)){
         t.assistedSolves++;
         if(t.status==='in_progress') t.status='assisted_pass';
       }

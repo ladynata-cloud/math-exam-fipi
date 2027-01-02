@@ -169,6 +169,7 @@ const messages = {
   larger:'Значение сохранено, но знаменатель вырос. При сокращении оба числа уменьшаются.',
   numerator:'Знаменатель изменился, а числитель остался прежним. Во сколько раз уменьшился знаменатель? Раздели числитель на то же число.',
   denominator:'Числитель изменился, а знаменатель остался прежним. Во сколько раз уменьшился числитель? Раздели знаменатель на то же число.',
+  divisor:'На это число делится только одна часть дроби. Подбери общий делитель числителя и знаменателя.',
   changed:'Доля изменилась. Проверь, на одно ли и то же число ты разделил числитель и знаменатель.',
   caption:'Почему закрашенных частей стало меньше, а длина отрезка осталась той же?',
   reduced:'Дробь сокращена после напоминания.',
@@ -185,8 +186,8 @@ function gcd(x,y) {
 }
 function reductionFeedback([top,bottom],x,y) {
   if (top*y===bottom*x) return x===top?'same':x<top?'partial':'larger';
-  if (x===top && bottom>y && bottom%y===0) return 'numerator';
-  if (y===bottom && x>0 && top>x && top%x===0) return 'denominator';
+  if (x===top && bottom>y && bottom%y===0) return top%(bottom/y)===0?'numerator':'divisor';
+  if (y===bottom && x>0 && top>x && top%x===0) return bottom%(top/x)===0?'denominator':'divisor';
   return 'changed';
 }
 const get = id => document.getElementById(id);

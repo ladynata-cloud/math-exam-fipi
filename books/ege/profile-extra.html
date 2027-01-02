@@ -306,25 +306,25 @@
   }
   // A hint is evidence of help even before the first submission. Store only
   // recent public condition signatures, independently of the score counters.
-  function recentHelp() {
-    const list = store.load('extraHelp',{})[no];
-    return Array.isArray(list) ? list.filter(Number.isInteger).slice(0,4) : [];
+  function recent(key) {
+    const list = store.load(key,{})[no];
+    return Array.isArray(list) ? list.filter(Number.isInteger).slice(0,50) : [];
   }
-  function rememberHelp() {
+  function remember(key) {
     const code = signature(task);
-    const list = [code,...recentHelp().filter(x=>x!==code)].slice(0,4);
-    store.save('extraHelp',{...store.load('extraHelp',{}),[no]:list});
+    const list = [code,...recent(key).filter(x=>x!==code)].slice(0,50);
+    store.save(key,{...store.load(key,{}),[no]:list});
   }
   function start(draft, initial=false) {
     const level = $('difficulty').value;
     const previous = task;
     task = draft?.task || bank.generate(no,level);
     const topic=store.get(no);
-    const seen=new Set([topic.soloCondition,topic.transferCondition,topic.lastCondition,previous&&signature(previous),...recentHelp()]);
+    const seen=new Set([topic.soloCondition,topic.transferCondition,topic.lastCondition,previous&&signature(previous),...recent('extraHelp'),...recent('extraErrors')]);
     for (let i=1;!draft && seen.has(signature(task)) && i<=32;i++)
       task = bank.generate(no,level,(task.seed+i)>>>0);
-    attempt = draft?.attempt || {id:tabId+'-'+task.seed+'-'+(++serial),stage:stageFor(no,level),tries:0,assisted:seen.has(signature(task)),done:false};
-    if (draft && recentHelp().includes(signature(task))) attempt.assisted=true;
+    attempt = draft?.attempt || {id:tabId+'-'+task.seed+'-'+(++serial),stage:stageFor(no,level),tries:0,assisted:false,done:false};
+    if (recent('extraHelp').includes(signature(task))) attempt.assisted=true;
     $('jump').value=no;
     $('topic-title').textContent=task.title;
     $('topic-group').textContent = `№${no} · ${level==='warmup'?'Разминка':stages[attempt.stage]} · до ${task.max} б.`;
@@ -389,10 +389,12 @@
   }
   function record(result) {
     const first = !attempt.tries;
-    if (first && recentHelp().includes(signature(task))) attempt.assisted=true;
+    // Read both journals again: another tab can submit or open a hint.
+    if (recent('extraHelp').includes(signature(task))) attempt.assisted=true;
+    attempt.corrected = !first || recent('extraErrors').includes(signature(task));
     const topic=store.record(no,{source:'extra',id:attempt.id,difficulty:task.difficulty,stage:attempt.stage,
       condition:signature(task),correct:result.isCorrect,assisted:attempt.assisted,
-      score:first?result.score:undefined,errorTag:result.errorTag});
+      corrected:attempt.corrected,score:first?(attempt.corrected?0:result.score):undefined,errorTag:result.errorTag});
     if (first) {
       const row=topic.recent.find(item=>item.id==='extra:'+attempt.stage+':'+attempt.id);
       if (row?.assisted) attempt.assisted=true;
@@ -404,7 +406,6 @@
       store.save('extra',{practice:history,currentId:no});
     }
     attempt.tries++;
-    if (!result.isCorrect) attempt.assisted=true;
     displayProgress();
   }
   function finish() {
@@ -440,14 +441,14 @@
     record(check);
     const credited = `В зачёт ${attempt.credit} из ${task.max} б.`;
     if (check.isCorrect) {
-      tell('Верно. '+(attempt.assisted?'Решено с опорой. ':'')+credited,'ok');
+      tell('Верно. '+(attempt.assisted?'Решено с опорой. ':attempt.corrected?'После исправления без подсказки. ':'')+credited,'ok');
       finish();
       showSolution();
     } else {
-      rememberHelp();
+      remember('extraErrors');
       const missing=(task.fields||[]).filter(f=>!check.ok[f.id]).map(f=>f.label);
       const missText = missing.length ? ' Перепроверьте поля «'+missing.join('», «')+'». ' : ' ';
-      tell('Пока неверно. '+check.message+missText+credited+' Можно исправить с опорой.','bad');
+      tell('Пока неверно. '+check.message+missText+credited+' Исправьте ответ. Баллы за первую проверку сохранятся.','bad');
       if (no<=12) $('short-answer').select();
     }
     $('feedback').scrollIntoView({block:'nearest'});
@@ -455,7 +456,7 @@
   $('show-model').onclick = () => {
     if (!attempt.done) {
       attempt.assisted=true;
-      rememberHelp();
+      remember('extraHelp');
       if (!attempt.tries) record({isCorrect:false,score:0});
       finish();
     }
@@ -464,7 +465,7 @@
   };
   $('hint').onclick = () => {
     attempt.assisted=true;
-    rememberHelp();
+    remember('extraHelp');
     tell(task.hint+' Попытка с опорой.');
     $('feedback').scrollIntoView({block:'nearest'});
   };

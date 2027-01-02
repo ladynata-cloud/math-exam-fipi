@@ -3532,10 +3532,10 @@
       "sourceSha": "2c4f27fdd0cbe738a2cf46667fdb5ab3590f792f"
     },
     "trainers/oge-task6-fractions.html": {
-      "beforeSha256": "a1e288f296dee886de770cb59e08f68214c9641a0960402b68bfb571cd7d2e95",
-      "afterSha256": "cccd1793f0068c14f7228dc00a40908838a5b16589a2ddbb15a72f3266452df4",
+      "beforeSha256": "732eaccb7747e3de90a666977ec8710dd125c8a61946fd93ddc1eaa411a13d04",
+      "afterSha256": "ead3b8648bee28723247d1a68336086c739ac5a1dc999c033a2390c79aab96b8",
       "placement": "before-head-close",
-      "sourceSha": "3cee0f929b934ec28d3b40a50b1a8190bf02d69b"
+      "sourceSha": "f90ed393d00e7f24c451b738750876afd356fbe2"
     },
     "trainers/oge-task7-number-line.html": {
       "beforeSha256": "7c4a2788375da7da39d111cda59458268c995c4cba98b4364f378c816886ae07",
@@ -17445,6 +17445,22 @@
           "afterSha256": "8d9198db3bb6cfb729690df1f8d0eb2536b8d43e4042b71d84a9c98577432b09",
           "placement": "before-head-close",
           "sourceSha": "68f1a619cdfe3eaa787610bacad991b142f7cd2f"
+        }
+      },
+      "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."
+    },
+    {
+      "sourceBaseSha": "f90ed393d00e7f24c451b738750876afd356fbe2",
+      "task": "docs/tasks/GEMINI_TWO_SITES_20270102.md",
+      "changedPaths": [
+        "trainers/oge-task6-fractions.html"
+      ],
+      "previousBindings": {
+        "trainers/oge-task6-fractions.html": {
+          "beforeSha256": "a1e288f296dee886de770cb59e08f68214c9641a0960402b68bfb571cd7d2e95",
+          "afterSha256": "cccd1793f0068c14f7228dc00a40908838a5b16589a2ddbb15a72f3266452df4",
+          "placement": "before-head-close",
+          "sourceSha": "3cee0f929b934ec28d3b40a50b1a8190bf02d69b"
         }
       },
       "boundary": "Explicit committed source identity only; not mathematical, source or publication approval."

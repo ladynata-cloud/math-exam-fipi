@@ -20,14 +20,21 @@ const origin = process.env.MCKO_ORIGIN || 'http://localhost:8183';
     for (const width of [320, 390, 768, 1280]) {
       await page.setViewportSize({width, height: 850});
       await page.click('a[href="#class7"]');
-      // The shared Back button can wrap the brand in a span after page load.
-      const home = await page.locator('header a[href="/"]').boundingBox();
+      // The shared masthead retires the old brand. Its fallback stays
+      // in the DOM, so require exactly one visible link with a usable target.
+      const visibleHome = page.locator('header a[href="/"]:visible');
+      assert.equal(await visibleHome.count(), 1);
+      const home = await visibleHome.boundingBox();
+      const masthead = await page.locator('#mx-shell').boundingBox();
       const next = await page.locator('header a[href="/trainers/#vpr"]').boundingBox();
       const nav = await page.locator('header nav[aria-label="Разделы"]').boundingBox();
-      assert.ok(home && home.width >= 70 && home.x + home.width <= next.x,
+      assert.ok(home && home.width >= 70 && home.height >= 44 && home.y + home.height <= next.y,
         'Logo and section links are separate at ' + width);
-      assert.ok(home.y >= nav.y && home.y + home.height <= nav.y + nav.height,
+      assert.ok(home.y >= masthead.y && home.y + home.height <= masthead.y + masthead.height &&
+        home.x >= masthead.x && home.x + home.width <= masthead.x + masthead.width,
         'Logo is contained in the header at ' + width);
+      assert.ok(next.y >= nav.y && next.y + next.height <= nav.y + nav.height,
+        'Section link stays inside the local navigation at ' + width);
       assert.equal(await page.locator('#catalog iframe').count(), 0);
       assert.equal(await page.locator('.exam a:visible').count(), 2);
       if (process.env.MCKO_SHOTS) {

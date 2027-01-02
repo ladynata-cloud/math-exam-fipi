@@ -223,9 +223,10 @@ test('all numerator-only tasks keep the required condition visible before help',
     ui.enter('ans', rationalText(plan.final));
     ui.get('check').click();
     assert.equal(ui.evaluate('answeredCur'), false, 'The whole fractional value is not the requested numerator');
-    ui.enter('ans', rationalText(plan.answer));
+    assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0);
+    ui.enter('ans', String(plan.answer[0]));
     ui.get('check').click();
-    assert.equal(ui.evaluate('currentRecord().status'), 'solved-retry');
+    assert.equal(ui.evaluate('currentRecord().status'), 'solved-first');
   }
 });
 
@@ -327,6 +328,12 @@ test('exam notation is optional, preserves progress, and reports equivalent frac
   ui.key('ans');
   assert.equal(ui.evaluate('pos'),1);
   checkAnswer(ui,'18/10');
+  assert.equal(ui.evaluate('answeredCur'),false);
+  assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0);
+  assert.equal(ui.get('answerPreview').querySelector('.fn').textContent,'18');
+  assert.equal(ui.get('answerPreview').querySelector('.fd').textContent,'10');
+  assert.match(ui.get('mark').textContent,/Сократи/);
+  checkAnswer(ui,'9/5');
   assert.equal(ui.evaluate('currentRecord().status'),'solved-first');
   assert.equal(ui.evaluate('streak'),2);
 });
@@ -367,6 +374,9 @@ test('all 174 answers respect exact arithmetic and requested notation with no ro
       counts.fraction++;
       assert.match(ui.get('formatHint').textContent,/учебный пример вне формата бланка/);
       checkAnswer(ui,n*2n+'/'+(d*2n));
+      assert.equal(ui.evaluate('answeredCur'),false,i);
+      assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0,i);
+      checkAnswer(ui,n+'/'+d);
     }
     assert.equal(ui.evaluate('answeredCur'),true,i);
     assert.equal(ui.evaluate('currentRecord().status'),'solved-first',i);
@@ -421,6 +431,19 @@ test('numerator prompts acknowledge correct expression value without accepting t
   checkAnswer(ui,rationalText(plan.final));
   assert.match(ui.get('mark').textContent,/Значение выражения верно.*только числитель/);
   assert.equal(ui.evaluate('answeredCur'),false);
+  assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0);
   checkAnswer(ui,String(plan.answer[0]));
-  assert.equal(ui.evaluate('currentRecord().status'),'solved-retry');
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-first');
+});
+
+test('ordinary preview preserves the learner fraction through correction',t=>{
+  const ui=boot(t);
+  checkAnswer(ui,'−62/100');
+  assert.equal(ui.get('answerPreview').querySelector('.fn').textContent,'62');
+  assert.equal(ui.get('answerPreview').querySelector('.fd').textContent,'100');
+  assert.match(ui.get('mark').textContent,/Сократи/);
+  assert.equal(ui.evaluate('currentRecord().wrongAttempts'),0);
+  assert.equal(ui.evaluate('answeredCur'),false);
+  checkAnswer(ui,'-31/50');
+  assert.equal(ui.evaluate('currentRecord().status'),'solved-first');
 });

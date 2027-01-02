@@ -14,6 +14,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"LearningResource","name":"Мастерская веб-кодинга для учителей математики","inLanguage":"ru","url":"https://mathexam.space/pedagogam/web-coding/","author":{"@type":"Person","name":"Наталья Михайловна Алябьева"},"isAccessibleForFree":true,"audience":{"@type":"EducationalAudience","educationalRole":"teacher"}}
 </script>
+<script src="/ege-profil/qr.js" defer></script>
 <script src="studio.js" defer></script>
 </head>
 <body>
@@ -45,6 +46,15 @@
   <div class="preview pane">
     <div class="eyebrow">Шаг 2 · Попробуйте за ученика</div>
     <p>Введите <b>1</b>, затем <b>5</b>. Проверьте, что исправление отмечено отдельно. Подвигайте точку с помощью ползунка.</p>
+    <details id="distribute" hidden>
+      <summary>Ссылка и QR-код для класса</summary>
+      <p>Откроется ваш вариант урока. В ссылке видны заголовок и вопрос. Не указывайте имена и личные данные. Для открытия сайта нужен интернет.</p>
+      <div id="lesson-qr"></div>
+      <a id="student-link" target="_blank" rel="noopener noreferrer">Открыть урок ученика</a>
+      <label>Адрес урока<input id="lesson-url" readonly></label>
+      <button id="copy-link" type="button">Скопировать ссылку</button>
+      <small role="status" id="link-state"></small>
+    </details>
     <iframe title="Предпросмотр задания ученика" sandbox="allow-scripts allow-forms" id="view"></iframe>
   </div>
 </section>

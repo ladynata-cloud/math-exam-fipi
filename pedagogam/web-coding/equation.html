@@ -62,6 +62,7 @@ code{overflow-wrap:anywhere}
   #work form button{flex:1 1 7em}
   .pairs form label{flex-wrap:wrap}
 }
+h1,.msg{overflow-wrap:anywhere}
 #slider{padding:0;vertical-align:middle;min-width:9em}
 #now{margin-top:14px;font-weight:600}
 [data-mathexam-home-link]{display:inline-flex;align-items:center;min-height:44px}
@@ -107,6 +108,22 @@ if(window.self!==window.top)home.closest('footer').hidden=true;
 const el = id => document.getElementById(id);
 const CONFIG = JSON.parse(el('config').textContent);
 const query = new URLSearchParams(location.search);
+// A shared lesson contains only the teacher's five settings. Ignore malformed links.
+function sharedSettings(value){
+  if(!value || value.length>2600 || !/^[A-Za-z0-9_-]+$/.test(value))return;
+  try {
+    const bytes=Uint8Array.from(atob(value.replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0));
+    const data=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    if(!Array.isArray(data)||data.length!==6)return;
+    const [version,title,limit,negative,board,question]=data;
+    const valid=(s,max)=>typeof s==='string' && s.trim() && s.length<=max;
+    if(version===1 && valid(title,60) && valid(question,240) && [5,8,15].includes(limit) &&
+        typeof negative==='boolean' && typeof board==='boolean'){
+      Object.assign(CONFIG,{title,limit,negative,board,question});
+    }
+  } catch { /* Keep the embedded template. */ }
+}
+if(location.protocol!=='file:' && window.self===window.top)sharedSettings(query.get('cfg'));
 const clean = ['class','projector'].includes(query.get('mode')) || query.get('wl') === '1';
 const rand = (lo,hi) => lo + Math.floor(Math.random()*(hi-lo+1));
 const fmt = n => String(n).replace('-', '−').replace('.', ',');
@@ -116,6 +133,7 @@ const ru = {
   syntax:'Проверь запись числа. Можно ввести минус, запятую или дробь со знаком /.',
   alone:'С первой попытки', fixed:'После исправления', helped:'С подсказкой',
   seen:'С разбором', skip:'Пропущено', next:'Другой пример', again:'Теперь самостоятельно',
+  divide:'Значение верно. Выполни деление до конца и запиши целое число.',
   yes:'Верно.', wrong:'Проверь ещё раз.', previous:'Предыдущая попытка'
 };
 function readAnswer(raw){
@@ -182,6 +200,9 @@ function register(id,task){
     const answer=readAnswer(input.value);
     if(answer.error){say(ru[answer.error],answer.error);return}
     const code=task.check(answer);
+    if(code==='ok' && input.value.includes('/')){
+      say(ru.divide,'divide');input.select();return;
+    }
     if(code==='ok'){
       const key=state.hints?'helped':state.errors?'fixed':'alone';
       finish(key);

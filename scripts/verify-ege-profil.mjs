@@ -198,15 +198,16 @@ try {
   await other.click('#check-short');
   assert.match(await other.innerText('#feedback'),/Решено с опорой. В зачёт 0 из 1/);
   assert.equal(await other.evaluate(()=>ProfileStore.get(8).cleanSolves),0);
-  // A solution or a diagnostic hint also reveals the approach. The tab with
-  // the original task stays open while two new conditions are requested.
+  // A submitted wrong value is an attempt, not a request for help.
+  // Keep the original task open in the second tab for the entire sequence.
   for (const [number,action] of [[4,'#show-model'],[5,'#check-short']]) {
     for(const tab of [page,other]) await tab.goto(book+'-extra.html?task='+number);
     const prior=await other.innerText('#task-text');
     const value=await other.evaluate(no=>ProfileBank.generate(no,'exam',+document.querySelector('#task-text').dataset.seed).answer,number);
     if(action==='#check-short')await page.fill('#short-answer','777');
     await page.click(action);
-    assert.equal(await page.evaluate(no=>ProfileStore.load('extraHelp',{})[no].length,number),1);
+    assert.equal(await page.evaluate(no=>ProfileStore.load('extraHelp',{})[no]?.length||0,number),number===4?1:0);
+    assert.equal(await page.evaluate(no=>ProfileStore.load('extraErrors',{})[no]?.length||0,number),number===5?1:0);
     await page.click('#next');
     assert.notEqual(await page.innerText('#task-text'),prior);
     await page.click('#show-model');
@@ -214,9 +215,29 @@ try {
     assert.notEqual(await page.innerText('#task-text'),prior);
     await other.fill('#short-answer',value);
     await other.click('#check-short');
-    assert.match(await other.innerText('#feedback'),/Решено с опорой. В зачёт 0 из 1/);
+    assert.match(await other.innerText('#feedback'),number===4?/Решено с опорой. В зачёт 0 из 1/:/После исправления без подсказки. В зачёт 0 из 1/);
+    const progress=await other.evaluate(no=>ProfileStore.get(no),number);
+    assert.equal(progress.assistedSolves,number===4?1:0);
+    assert.equal(progress.correctedSolves||0,number===5?1:0);
     assert.equal(await other.evaluate(no=>ProfileStore.get(no).cleanSolves,number),0);
   }
+  // Opening a fifth hint must not erase the first one.
+  for(const tab of [page,other]) await tab.goto(book+'-extra.html?task=13');
+  assert.equal(await page.innerText('#task-text'),await other.innerText('#task-text'));
+  for(let i=0;i<6;i++){
+    await page.click('#hint');
+    await page.click('#next');
+  }
+  assert.equal(await other.evaluate(()=>ProfileStore.load('extraHelp',{})[13].length),6);
+  const fields=await other.evaluate(()=>ProfileBank.generate(13,'exam',+document.querySelector('#task-text').dataset.seed).fields);
+  for(const field of fields) {
+    const input=other.locator('#answer-'+field.id);
+    if(field.options) await input.selectOption(String(field.answer));
+    else await input.fill(String(field.answer));
+  }
+  await other.click('#check-written');
+  assert.match(await other.innerText('#feedback'),/Решено с опорой. В зачёт 0 из/);
+  assert.equal(await other.evaluate(()=>ProfileStore.get(13).cleanSolves),0);
   await other.close();
   assert.deepEqual(errors,[]);
   console.log('PROFILE_2027_OK — parser, migration, delayed review, book practice, 78 written lesson routes');
