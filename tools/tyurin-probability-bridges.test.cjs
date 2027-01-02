@@ -59,12 +59,12 @@ test('two existing lessons link back to course and to one another, paper fallbac
       '/assets/assistant/navigator-data.js?v=20261105-site1',
       '/assets/assistant/navigator-widget.js?v=20261105-site1'
     ],'only optional site navigation; the mathematical runtime stays inline');
-    assert.equal([...file.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/g)].length,2,'two inline scripts: mathematics and learner UI');
+    assert.equal([...file.matchAll(/<script\b(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/g)].length,2,'two inline scripts: mathematics and learner UI');
   }
 });
 
 function attemptRegression(html, execute, assert, oldExpected=false) {
- const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+ const scripts=[...html.matchAll(/<script\b(?![^>]*\btype="application\/ld\+json")(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
  assert.equal(scripts.length,2);
  function fixture(){
   let ids=new Map();

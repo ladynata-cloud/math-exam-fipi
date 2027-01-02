@@ -9,7 +9,9 @@ const pages = require('./fixtures/oge-litres-native-edits.json');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 
 function restoreLitresEdits(file, source) {
-  if (!Object.hasOwn(pages, file) || typeof source !== 'string') return source;
+  if (typeof source !== 'string') return source;
+  source = require('./seo-preservation.cjs').beforeMetadata(file,source).toString('utf8');
+  if (!Object.hasOwn(pages, file)) return source;
   source = restoreSeoDescription(file, source);
   const rule = pages[file], bytes = Buffer.from(source, 'utf8');
   if (sha256(bytes) !== rule.afterSha256 || bytes.toString('utf8') !== source) return source;

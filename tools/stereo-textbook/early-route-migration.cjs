@@ -17,6 +17,7 @@ const phoneHashes = {
  'stereo-course/textbook/index.html': '465bf0c88595b68c350db931f0dd063991b7f8f9dc023668885bf6e342c256c6'
 };
 function beforePhone(file,raw){
+ raw=require('../seo-preservation.cjs').beforeMetadata(file,raw);
  if(!Object.hasOwn(phoneHashes,file)||hash(raw)!==phoneHashes[file])return raw;
  let text=raw.toString('utf8');
  if(file===names[1]){

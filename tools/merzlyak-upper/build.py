@@ -69,11 +69,15 @@ if __name__=='__main__':
     cli=argparse.ArgumentParser()
     cli.add_argument('--check',action='store_true')
     args=cli.parse_args()
+    import sys
+    sys.path.insert(0, str(ROOT/'tools'))
+    from seo_metadata import enrich_pages
     for slug in list(books)[1:]:
         base=SITE/f'merzlyak-{slug}'
         data=json.loads((base/'book.json').read_text())
         assert data['slug']==slug
-        code=render(slug,data)
+        url = f'/stereo-course/merzlyak-{slug}/'
+        code=enrich_pages({url: render(slug,data)})[url]
         target=base/'index.html'
         if args.check:
             assert target.read_text()==code,slug+' directory needs a rebuild'

@@ -7,7 +7,7 @@ function create(saved,hash='map'){
  w.structuredClone=structuredClone;w.matchMedia=()=>({matches:true});w.URL.createObjectURL=()=> 'blob:test';w.URL.revokeObjectURL=()=>{};
  if(saved)w.localStorage.setItem('mathexam.ege-baza.path.v1',saved);
  w.localStorage.setItem('legacy-sentinel','unchanged');
- for(const script of w.document.querySelectorAll('script'))w.eval(fs.readFileSync(path.join(root,new URL(script.src).pathname),'utf8'));
+ for(const script of w.document.querySelectorAll('script:not([type="application/ld+json"])'))w.eval(fs.readFileSync(path.join(root,new URL(script.src).pathname),'utf8'));
  return {dom,w,d:w.document};
 }
 function solution(D,t){if(t.rule==='digits22'){for(let mask=0;mask<1<<t.digits.length;mask++){const x=[...t.digits].filter((_,i)=>mask>>i&1).join('');if(D.correct(t,x))return x;}throw Error('No digit solution');}return t.a??t.solutions?.[0]??t.answer;}

@@ -36,7 +36,7 @@ assert.deepEqual(Object.keys(phoneHashes),['stereo-course/textbook/assets/style.
 for(const [name,row]of Object.entries(migration.files)){
  const bytes=fs.readFileSync(path.join(root,name));
  const reader=require('./reader-migration.json').files[name];
- if(Object.hasOwn(phoneHashes,name))assert.equal(digest(bytes),phoneHashes[name],'exact current phone layout');
+ if(Object.hasOwn(phoneHashes,name))assert.equal(digest(require('../seo-preservation.cjs').beforeMetadata(name,bytes)),phoneHashes[name],'exact current phone layout');
  assert.equal(digest(beforePhone(name,bytes)),reader?.after||row.afterSHA256);
  assert.equal(digest(require('./early-route-migration.cjs').beforeReader(name,bytes)),row.afterSHA256);
  assert.equal(digest(beforeEarlyRoute(name,bytes)),row.beforeSHA256);

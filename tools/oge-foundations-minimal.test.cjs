@@ -10,7 +10,7 @@ function mount(t,file,query='',options={}){
   const w=dom.window,d=w.document;w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};w.confirm=()=>false;
   let seed=71429;w.Math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   if(options.storage!==undefined)w.localStorage.setItem('mathExamCourseProgress.v1',options.storage);
-  for(const script of d.scripts){if(script.src){const name=new URL(script.src).pathname;w.eval(fs.readFileSync(path.join(source,name),'utf8'));}else if(script.textContent.trim()){const expose=file==='drobi-oge-trainer.html'?';window.foundationTest={tasks:TASKS,hints:Task6Hints,getHelp:()=>foundationHelp,getGuided:()=>G,getDrill:()=>DR,openNumerator:()=>{go("module","exam","drill");DR.cat="progon";startDrill();DR.pos=DR.order.findIndex(i=>TASKS[i].mode==="numerator");drillTask();}};':'';w.eval(script.textContent+expose);}}
+  for(const script of d.scripts){if(!script.src&&script.type==='application/ld+json'){JSON.parse(script.textContent);continue;}if(script.src){const name=new URL(script.src).pathname;w.eval(fs.readFileSync(path.join(source,name),'utf8'));}else if(script.textContent.trim()){const expose=file==='drobi-oge-trainer.html'?';window.foundationTest={tasks:TASKS,hints:Task6Hints,getHelp:()=>foundationHelp,getGuided:()=>G,getDrill:()=>DR,openNumerator:()=>{go("module","exam","drill");DR.cat="progon";startDrill();DR.pos=DR.order.findIndex(i=>TASKS[i].mode==="numerator");drillTask();}};':'';w.eval(script.textContent+expose);}}
   assert.deepEqual(errors,[]);t.after(()=>{assert.deepEqual(errors,[]);w.close();});return {w,d};
 }
 function submit(f,id,value,button){f.d.getElementById(id).value=String(value);f.d.getElementById(button).click();}

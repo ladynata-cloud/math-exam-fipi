@@ -2,6 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
 const {restorePublicNavigator,snippet,rollout}=require('./public-navigator-preservation.cjs');
 const root=path.resolve(__dirname,'..'),pages=require('../assets/assistant/pages.json');
+const {beforeMetadata}=require('./seo-preservation.cjs');
 const hash=raw=>crypto.createHash('sha256').update(raw).digest('hex');
 test('every inventoried public page has one exact existing navigator pair; all added pages recover original bytes',()=>{
   assert.deepEqual(pages,[...new Set(pages)].sort());
@@ -18,7 +19,7 @@ test('every inventoried public page has one exact existing navigator pair; all a
     assert.equal((text.match(/navigator-widget\.js/g)||[]).length,1,name+' no competing widget tag');
     if(!rollout.addedPages[name])continue;
     const row=rollout.addedPages[name],original=restorePublicNavigator(name,raw);
-    assert.equal(hash(raw),row.afterSha256,name+' current exact payload');
+    assert.equal(hash(beforeMetadata(name,raw)),row.afterSha256,name+' exact payload including verified SEO transition');
     assert.equal(hash(original),row.beforeSha256,name+' complete original payload');
     const sourceSha=row.sourceSha||rollout.baseSha;
     const committed=execFileSync('git',['show',sourceSha+':'+name],{cwd:root,maxBuffer:16e6});
@@ -31,7 +32,12 @@ test('every inventoried public page has one exact existing navigator pair; all a
 });
 test('normalization cannot hide altered tags, missing or duplicate scripts, extra code, math or source edits',()=>{
   for(const name of ['trainers/oge-task6-fractions.html','geometry-course/textbook/index.html','stereo-course/textbook/index.html','ege-profil/trainers/stereo-t14.html','courses/vilenkin-6-part-1/textbook.html','soviet-math/arithmetic-practice.html']){
-    const raw=fs.readFileSync(path.join(root,name)),text=raw.toString('utf8'),row=rollout.addedPages[name];
+    const published=fs.readFileSync(path.join(root,name));
+    const raw=beforeMetadata(name,published),text=raw.toString('utf8'),row=rollout.addedPages[name];
+    for (const changed of [Buffer.concat([published,Buffer.from('changed')]),Buffer.from(published.toString().replace('<title>', '<title>changed'))]) {
+      assert.equal(beforeMetadata(name,changed),changed,name+' reject mutations to the published version');
+      assert.notEqual(hash(restorePublicNavigator(name,changed)),row.beforeSha256,name+' never recover unreviewed HTML');
+    }
     for(const changed of [text.replace('defer src="/assets/assistant/navigator-data','async src="/assets/assistant/navigator-data'),text.replace(snippet,''),text.replace(snippet,snippet+snippet),text.replace('navigator-widget.js?v=20261105-site1','navigator-widget.js?v=other'),text.replace(snippet,snippet.replace('</script>','void "changed";</script>')),text+'\n<!-- changed teaching or runtime -->',text.replace('<title>','<title>Changed source '),text.replace(snippet,snippet.replace(' defer ',' onclick="changed()" defer '))]){
       assert.notEqual(changed,text,name+' effective negative probe');
       const result=restorePublicNavigator(name,Buffer.from(changed));

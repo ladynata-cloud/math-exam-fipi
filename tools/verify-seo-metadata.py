@@ -114,6 +114,8 @@ def main():
                     assert target in links, target
         if args.base:
             before = subprocess.check_output(['git', 'show', args.base + ':' + file], cwd=ROOT)
+            headings = lambda doc: re.findall(rb'<h1\b[^>]*>.*?</h1\s*>', doc, re.I | re.S)
+            assert headings(before) == headings(raw), file + ' H1'
             if frozen:
                 assert before == raw, file
             else:

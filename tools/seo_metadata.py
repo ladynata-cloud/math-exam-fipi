@@ -28,3 +28,11 @@ def before_online_metadata(name, raw):
         raw = raw[:start] + original.encode('utf-8') + raw[end:]
     assert sha256(raw).hexdigest() == entry['before']
     return raw
+
+
+def publish_course(directory, documents):
+    """Batch the public entries of one generated course through the web renderer."""
+    paths = {'/' + directory.name + '/' + name.removesuffix('index.html'): name
+             for name in documents}
+    for route, content in enrich_pages({p: documents[name] for p, name in paths.items()}).items():
+        (directory / paths[route]).write_text(content, encoding='utf-8')

@@ -139,7 +139,7 @@ for(const p of routes.pages){
  }
  if(routes.wayfinding.includes(p)||parent){
   // Adding navigation must not alter the actual exercise, saved-work keys or controls.
-  const scripts=doc=>[...doc.scripts].filter(s=>!s.src).map(s=>s.textContent.replace(/\r\n/g,'\n'));
+  const scripts=doc=>[...doc.scripts].filter(s=>!s.src && s.type!=='application/ld+json').map(s=>s.textContent.replace(/\r\n/g,'\n'));
   const taskSource=taskSources[p]?parse(execFileSync('git',['show',taskSources[p]+':'+p],{cwd:root,encoding:'utf8',maxBuffer:8e6}),p):null;
   const baseline=taskSource?taskSource.window.document:od;
   // Keep route/link checks on the live document. The historical teaching
@@ -159,7 +159,10 @@ for(const p of routes.pages){
     // hash on each side, followed by the original, separately pinned gate.
     reviewed=parse(restoredBook,p);
   }
-  const teachingDoc=reviewed?reviewed.window.document:live===rawBook?d:parse(rawBook,p).window.document;
+  // Reuse the live DOM after the individually verified signed-walk nodes have
+  // been removed when only search metadata differs from the reference.
+  const preSEO = require('./seo-preservation.cjs').beforeMetadata(p, live).toString('utf8');
+  const teachingDoc=reviewed?reviewed.window.document:preSEO===rawBook?d:parse(rawBook,p).window.document;
   const engines=scripts(teachingDoc);
   if(Object.hasOwn(independentLessons,p)){
     // Pin all three graph engines and the proof engine before inverting the

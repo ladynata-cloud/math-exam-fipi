@@ -219,7 +219,7 @@ function structuredData(blocks, path, section, title, description, image) {
       resources.find((n) => n.url === site + path) ?? (resources.length === 1 ? resources[0] : null);
     const values = {
       '@type': 'LearningResource',
-      name: label(title),
+      name: path.startsWith('/trainers/oge-1-5-trainers/') ? title : label(title),
       description,
       url: site + path,
       image,
@@ -310,7 +310,7 @@ export function enrich(path, html) {
   }
   for (const { start, end, text } of edits.sort((a, b) => b.start - a.start))
     html = html.slice(0, start) + text + html.slice(end);
-  return { html, title, description };
+  return { html, title, description, edits };
 }
 
 function catalogIndex(pages, report) {

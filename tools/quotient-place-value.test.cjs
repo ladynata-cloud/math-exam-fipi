@@ -31,7 +31,7 @@ async function mount(t, id, managed = false, book = false) {
     element.onload?.();
   };
   w.eval(source('learning-loader.js'));
-  for (const script of d.scripts) if (!script.src) w.eval(script.textContent);
+  for (const script of d.scripts) if (script.type !== 'application/ld+json' && !script.src) w.eval(script.textContent);
   await tick();
   assert.equal(w.MathExamRemediationManaged, managed);
   return {w, d, adapter};
