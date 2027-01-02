@@ -15,6 +15,8 @@ GROUPS = {
     'ege-profil': ('ЕГЭ профиль', 'EGE_PROF', 19),
 }
 DOMAIN = 'https://mathexam.space'
+YEAR = 2027
+TRAINER_DESCRIPTION = 'Бесплатный интерактивный тренажёр без регистрации.'
 
 
 def starts(root):
@@ -34,9 +36,11 @@ def starts(root):
     return groups
 
 
-def page(path, heading, intro, section, topic, content):
-    title = escape(heading + ' | MathExam')
-    desc = escape(intro)
+def page(path, heading, section, topic, content, *, seo_title, description):
+    if not 140 <= len(description) <= 160:
+        raise ValueError(f'{path}: description has {len(description)} characters, expected 140–160')
+    title = escape(seo_title + ' | MathExam')
+    desc = escape(description)
     url = DOMAIN + path
     label = f' data-topic="{escape(topic)}"' if topic else ''
     return f'''<!doctype html>
@@ -138,6 +142,7 @@ def learning_path(section, number):
 def render(root):
     extra = profile_questions(root)
     registry = json.loads((root / 'catalog/catalog.json').read_text('utf-8'))
+    topics = json.loads((root / 'tools/exam_start_topics.json').read_text('utf-8'))
     groups = starts(root)
     hub = ['''  <p>Выбери номер. Сначала реши одну задачу, затем проверь свой ход на другой. Из каждой пары можно сразу перейти к тренировке.</p>
   <nav class="mx-start-nav" aria-label="Экзамен">
@@ -159,7 +164,7 @@ def render(root):
             if section == 'oge' and number == 15:
                 model_link += '\n    <a href="/trainers/oge-task15-triangles.html?route=bisector">От угла к доказательству · №15 → №24</a>'
             heading = f'{name} № {number}. {title}'
-            intro = f'{heading}. {hint} Две задачи с разбором и переход в тренажёр MathExam.'
+            subject = f'Задание {number} {name} {YEAR} по математике'
             note = ''
             if section == 'oge' and number <= 5:
                 note = 'В № 1–5 порядок вопросов зависит от сюжета. Здесь разберём один из возможных шагов.'
@@ -187,12 +192,20 @@ def render(root):
     <a href="/{section}/">Курс · {name}</a>
     <a href="/zadaniya/">Другой экзамен</a>
   </nav>'''
-            yield route, page(route, heading, intro, name, f'№{number} · {title}', content)
+            yield route, page(
+                route, heading, name, f'№{number} · {title}', content,
+                seo_title=f'{subject}: {title} — разбор и тренажёр',
+                description=f'{subject}. {topics[route]} {TRAINER_DESCRIPTION}',
+            )
         hub.append('    </ol>\n  </section>')
     hub.append('  <p><a href="/catalog/?view=exam">Найти материалы по формату и теме</a></p>')
-    yield '/zadaniya/', page('/zadaniya/', 'Задания ОГЭ и ЕГЭ по математике по номерам',
-        'Выберите одно из 65 заданий ОГЭ, ЕГЭ базового или профильного уровня. Для каждого номера есть пример с подсказкой, самостоятельная задача и переход в тренажёр.',
-        'Задания по номерам', '', '\n'.join(hub))
+    yield '/zadaniya/', page(
+        '/zadaniya/', 'Задания ОГЭ и ЕГЭ по математике по номерам',
+        'Задания по номерам', '', '\n'.join(hub),
+        seo_title=f'Задания ОГЭ и ЕГЭ {YEAR} по математике по номерам — разборы и тренажёры',
+        description=(f'Все 65 заданий ОГЭ и ЕГЭ {YEAR} по математике с разборами по номерам. '
+                     f'Базовый и профильный уровни ЕГЭ. {TRAINER_DESCRIPTION}'),
+    )
 
 
 def main():
