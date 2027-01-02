@@ -35,7 +35,7 @@ def fits(p):
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth+1"), p.url
 
 def check_direct():
-    p=page(390)
+    p=page(360)
     for engine,n in [('start' if n<=12 else 'part-two',n) for n in range(1,20)]+[('start',16)]:
         target='/ege-profil/'+engine+'/index.html#fipi/2027/'+str(n)
         visit(p,target)
@@ -80,7 +80,7 @@ def check_starters():
     visit(p, links[-1]+"?board=1")
     assert not p.locator(".mx-draft").count()
     p.close()
-    p=page(390)
+    p=page(360)
     p.add_init_script("Object.defineProperty(window,'sessionStorage',{get(){throw Error('blocked')}})")
     visit(p,links[-1])
     p.locator("#mx-note-1 button").click()
@@ -116,7 +116,7 @@ def check_guide():
     print('7 probes x 4 widths, error, self-correction and guided retry')
 
 def check_lesson():
-    p=page(390)
+    p=page(360)
     visit(p,"/ege-profil/")
     p.locator('.guide-journeys a[href$="angle-to-proof.html"]').click()
     p.locator("#small").click()
@@ -237,6 +237,9 @@ def check_fractions():
         assert p.locator('#stepAnswer').is_visible()
         p.wait_for_function("window.MathExamBridge?.read('oge6:'+order[pos])?.status==='assisted'")
         fits(p)
+    p.reload()
+    assert p.locator('#stepAnswer').input_value()=='7'
+    assert p.locator('#ans').input_value()=='5/1'
     print('OGE 6 both prerequisite returns, current input and hint field')
     p.close()
 
@@ -320,9 +323,91 @@ def check_offline():
         p.close()
     print('6 HTML and ZIP packages offline, 360px')
 
+def check_crossovers():
+    p=page(360)
+    p.add_init_script("localStorage.setItem('legacy.keep','old');sessionStorage.setItem('legacy.tab','old')")
+    ledger = lambda: p.evaluate("JSON.parse(localStorage.getItem('mathexam.ledger.v1')||'[]')")
+    visit(p,'/oge/15-treugolniki/')
+    p.locator('a[href$="?route=bisector"]').click()
+    p.locator('a[href*="oge-task24-proofs.html?route=bisector"]').wait_for()
+    p.locator('#ans').fill("9")
+    fits(p)
+    p.locator('a[href*="oge-task24-proofs.html?route=bisector"]').click()
+    p.locator('section.noprint textarea').fill('Углы равны по определению биссектрисы.')
+    assert p.evaluate('curTask().id')=='t3'
+    fits(p)
+    p.locator('a[href$="bisector-return"]').click()
+    p.wait_for_function("document.getElementById('ans')?.value==='9'")
+    assert p.evaluate('__oge15.debug().tr.t.k')=='bisIso'
+    p.locator('a[href*="oge-task24-proofs.html?route=bisector"]').click()
+    assert p.locator('section.noprint textarea').input_value().startswith('Углы равны')
+    visit(p,'/ege-baza/path/index.html#lesson=round')
+    p.locator('#answer').fill('18')
+    p.reload()
+    assert p.locator('#answer').input_value()=='18'
+    fits(p)
+    visit(p,'/ege-baza/')
+    p.locator('a[href="path/index.html#lesson=round"]').filter(has_text='Продолжить запись').first.click()
+    assert p.locator('#answer').input_value()=='18'
+    p.locator('#startSteps').click()
+    assert any(x['id'].startswith('base:round:') and x['status']=='assisted' for x in ledger())
+    visit(p,'/books/ege/profile-extra.html?task=1')
+    q = p.locator('#task-text')
+    seed = q.get_attribute('data-seed')
+    answer = p.evaluate("s=>ProfileBank.generate(1,'exam',Number(s)).answer",seed)
+    p.locator('#short-answer').fill('999999')
+    p.locator('#check-short').click()
+    p.reload()
+    assert q.get_attribute('data-seed')==seed
+    assert p.locator('#short-answer').input_value()=='999999'
+    p.locator('#short-answer').fill(answer)
+    p.locator('#check-short').click()
+    assert ledger()[0]['status']=='self_fixed',ledger()[0]
+    p.locator('#next').click()
+    p.locator('#hint').click()
+    assert ledger()[0]['status']=='assisted'
+    visit(p,'/books/ege/profile-extra.html?task=14')
+    p.locator('#written-solution').fill('Плоскость проходит через три точки.')
+    p.reload()
+    assert p.locator('#written-solution').input_value().startswith('Плоскость')
+    task=p.evaluate("ProfileBank.generate(14,'exam',Number(document.getElementById('task-text').dataset.seed))")
+    for f in task['fields']:
+        field=p.locator('#answer-'+f['id'])
+        if f['mode']=='choice':
+            field.select_option(f['answer'])
+        else:
+            field.fill(f['answer'])
+    p.locator('#check-written').click()
+    assert ledger()[0]['status']=='proof_pending',ledger()[0]
+    assert 'требует сверки' in p.locator('#feedback').inner_text()
+    fits(p)
+    assert p.evaluate("localStorage['legacy.keep']==='old'&&sessionStorage['legacy.tab']==='old'")
+    p.close()
+    print('OGE 15 → 24 → 15, base draft and assistance, profile book, legacy storage OK')
+
+def check_lookup():
+    p=page(360)
+    prefix='/ege-profil/part-two/index.html'
+    visit(p,prefix+'#work19')
+    field=p.locator('.w19 input[type=search]')
+    for query in ('оба средних выросли','обе средние выросли','№ 051','51','85'):
+        field.fill(query)
+        assert '· 1 из 114' in p.locator('.w19 [data-count]').inner_text(),query
+        expected='more/H1' if query=='85' else 'H1/'
+        assert p.locator('.w19 a[href*="#work19/'+expected+'"]').count()>0,query
+    visit(p,prefix+'#work19/explore/H1')
+    p.locator('#x-answer').fill('74')
+    p.press('#x-answer','Enter')
+    assert p.evaluate("MathExamBridge.read('work19:H1:model')?.status")== 'proof_pending'
+    assert p.evaluate("MathExamBridge.read('work19:H1:model')?.method")== 'clean'
+    p.close()
+    print('№51/85, word forms, independent numerical answer, proof pending OK')
+
 if __name__ == '__main__':
     with sync_playwright() as engine:
         browser = engine.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        check_crossovers()
+        check_lookup()
         check_bridge()
         check_offline()
         check_direct()

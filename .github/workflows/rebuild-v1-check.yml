@@ -44,6 +44,7 @@ jobs:
           if test -f scripts/apply-bridge-registry.mjs; then node scripts/apply-bridge-registry.mjs --dry-run; fi
           node scripts/apply-bridge-registry.mjs --check
           node scripts/verify-exam-routes.mjs
+          node scripts/verify-routes.mjs --compare-base
           node tools/exam-return.test.cjs
           git diff --exit-code
 
@@ -55,6 +56,10 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Verify evidence and immutable credit independently of Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rebuild-node" --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
+          NODE_PATH="$RUNNER_TEMP/rebuild-node/node_modules" node --test tools/rebuild-pilot.test.cjs
       - name: Install Chromium for the route and offline tests
         run: |
           python3 -m pip install --disable-pip-version-check playwright==1.62.0

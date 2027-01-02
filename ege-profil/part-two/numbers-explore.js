@@ -140,7 +140,9 @@ function experiment(el,t,a,detail){
  const next=pick(a.tasks,a.read,t.id);
  mark(t,a);
  const done=!!draft.done;
- const trace=event=>root.MathExamBridge?.mark('work19:'+t.id+':model',event,{assisted:true,proof:true});
+ let restoring=true;
+ const trace=event=>{if(!restoring)root.MathExamBridge?.mark('work19:'+t.id+':model',event,
+   {assisted:!!(step||tipIndex),proof:true})};
  el.innerHTML='<div class="path">'+back()+link(problem,'К задаче '+a.number(t)+' · '+a.letters[requested]+')')+'</div>'+
   '<div class="x-lab"><div class="x-head"><div><p class="crumb">Опыт к задаче '+a.number(t)+'</p><h1>'+html(t.title)+'</h1></div>'+
   '<div class="line"><button class="chip x-mobile" data-jump>К догадке ↓</button>'+link(route(t,'idea'),'Как догадаться?')+'</div></div>'+
@@ -190,7 +192,7 @@ function experiment(el,t,a,detail){
   else proof.textContent='Следующий шаг · '+(step+1)+' из '+l.proof.length;
   if(!restore){line.setAttribute('tabindex','-1');line.focus({preventScroll:true});line.scrollIntoView({block:'nearest'});persist()}
  }
- proof.onclick=()=>showStep(false);
+ proof.onclick=()=>{trace('step');showStep(false)};
  function draw(message='',focusKey){
   ranges.forEach((r,i)=>{
    const [name,,min,max]=l.controls[i],v=s[name];
@@ -256,11 +258,12 @@ function experiment(el,t,a,detail){
   tip.disabled=tipIndex>=hints.length;
   tip.textContent=tip.disabled?'Подсказка открыта':'Ещё подсказка';
  };
- tip.onclick=()=>{revealTip();persist()};
+ tip.onclick=()=>{trace('hint');revealTip();persist()};
  replay(draft.history);
  if(Number.isInteger(draft.tipIndex))for(let n=0;n<Math.min(10,draft.tipIndex);n++)revealTip();
  if(Number.isInteger(draft.step))for(let n=0;n<Math.min(l.proof.length,draft.step);n++)showStep(true);
  if(draft.checked===true&&input.value)q('.x-hyp form').requestSubmit();
+ restoring=false;
  persist();
 }
 function render(el,[mode,id,detail],a){

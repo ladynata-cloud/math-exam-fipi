@@ -1339,6 +1339,8 @@ function practiceRows(id){
   const writeFinal=value=>{
    if(learningCycle && l.done)return;
    u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;
+   if(!l.done && root.location?.protocol!=='file:')root.MathExamBridge?.push('base:resume','/ege-baza/path/',
+    {id:meta.id,seed:l.seed,field:'answer',text:u.finalDraft});
    if(desk&&u.feedbackKind==='bad'){
     u.feedback=u.feedbackKind='';$('#feedback').textContent='';$('#feedback').className='feedback';
     root.EgeRemediation.clear?.();

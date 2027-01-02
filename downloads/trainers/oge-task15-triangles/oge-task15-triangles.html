@@ -4624,10 +4624,13 @@ main.addEventListener('keydown',checkNumberFormat,true);
       /trainer-board/.test(location.pathname) || window.MathExamBookEdition ||
       ['board','teacher','exam','clean','room','c','embed','demo','print','learning','groupLesson','mode','challenge','embedded','homework','token','invite','projector','g7-board','private','wl'].some(k => params.has(k))) return;
   const key = 'mathexam.return.v1';
+  const $ = id => document.getElementById(id);
+  const memory = new Map(), blocked = new Set();
   const read = k => {
     try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; }
   };
   const write = (k, v) => {
+    if (window.MATHEXAM_BRIDGE_OFF) return false;
     try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
   };
   function remember(path, label) {
@@ -4642,34 +4645,41 @@ main.addEventListener('keydown',checkNumberFormat,true);
   const paused = () => !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
     !!window.MathExamLearning?.managed || !!window.OgeCourseSharedMode ||
     !!window.MathExamBookEdition || !!window.EgeClassroom?.active;
-  const ledger = () => {
-    try {
-      const list = JSON.parse(localStorage.getItem(ledgerKey));
-      if (Array.isArray(list)) return list.filter(x=>x && typeof x.id==='string');
-    } catch {}
-    return [];
-  };
+  function ledger() {
+    if (!blocked.has(ledgerKey)) try {
+      const raw = localStorage.getItem(ledgerKey);
+      const list = raw===null ? [] : JSON.parse(raw);
+      if (!Array.isArray(list)) throw Error('Unknown local journal');
+      memory.set(ledgerKey,list.filter(x=>x && typeof x.id==='string'));
+    } catch { blocked.add(ledgerKey); }
+    return memory.get(ledgerKey)||[];
+  }
   function mark(id, event, options={}) {
-    if (paused() || typeof id!=='string' || !id || id.length>300) return;
+    if (paused() || typeof id!=='string' || !id || id.length>300 ||
+        !['new','neutral','help','correct','hint','step','support','explanation'].includes(event)) return;
     const list = ledger();
     const prev = list.find(x=>x.id===id);
+    // Only the host can open a new attempt. Reading an explanation after
+    // solving cannot erase an earned result or validate a written proof.
+    if (event!=='new' && prev?.answer==='correct') return {...prev};
     const row = event==='new' ? {id} : {...prev,id};
-    if (event==='neutral') {
-      row.error=true;
-      delete row.answer;
-      delete row.proof;
+    if (event==='neutral' || options.corrected) row.error=true;
+    if (event!=='new' && !['neutral','correct'].includes(event)) {
+      row.assisted=true;
+      row.help=[...new Set([...(Array.isArray(row.help)?row.help:[]),event])];
     }
-    if (event==='help' || options.assisted) row.assisted=true;
-    if (options.corrected) row.error=true;
+    if (options.assisted) row.assisted=true;
     if (event==='correct') {
       row.answer='correct';
       if (options.proof) row.proof='proof_pending';
     }
     row.method=row.assisted?'assisted':row.error && row.answer==='correct'?'self_fixed':'clean';
     row.status=row.proof || (!row.assisted && row.answer!=='correct' ? 'in_progress' : row.method);
-    try { localStorage.setItem(ledgerKey,JSON.stringify([row,...list.filter(x=>x.id!==id).slice(0,199)])); }
-    catch { /* Native progress and controls remain available. */ }
-    return row;
+    const rows=[row,...list.filter(x=>x.id!==id).slice(0,1199)];
+    memory.set(ledgerKey,rows);
+    if (!blocked.has(ledgerKey)) try { localStorage.setItem(ledgerKey,JSON.stringify(rows)); }
+    catch { blocked.add(ledgerKey); }
+    return {...row};
   }
   function stack() {
     const saved=read(key);
@@ -4677,6 +4687,8 @@ main.addEventListener('keydown',checkNumberFormat,true);
   }
   function push(id, path, draft) {
     if (paused() || !/^\/(?!\/)[a-zA-Z0-9./_-]+(?:#[a-zA-Z0-9=/_-]+)?$/.test(path)) return false;
+    if (!id || typeof id!=='string' || id.length>192) return false;
+    try { if (JSON.stringify(draft).length>64000) return false; } catch { return false; }
     const rest=stack().filter(r=>r.id!==id);
     return write(key,[{id,path,draft},...rest.slice(0,11)]);
   }
@@ -4687,12 +4699,46 @@ main.addEventListener('keydown',checkNumberFormat,true);
     write(key, rows.filter(r=>r!==entry));
     return entry.draft;
   }
-  window.MathExamBridge=Object.freeze({mark,push,take,read:id=>ledger().find(r=>r.id===id)});
+  const peek=(id,path)=>paused()?undefined:stack().find(r=>r.id===id && r.path===path)?.draft;
+  window.MathExamBridge=Object.freeze({mark,push,take,peek,enabled:()=>!paused(),
+    read:id=>paused()?undefined:ledger().find(r=>r.id===id)});
 
   // The fraction trainer owns its generated condition, current step and
   // guidance. Keep a separate tab-only fallback for a detour to a prerequisite.
   if (host==='/trainers/oge-task6-fractions.html' && !(typeof task6Lesson!=='undefined' && task6Lesson)) {
     const problem=()=>typeof order!=='undefined' && typeof pos!=='undefined' && Number.isInteger(order[pos]) ? order[pos] : null;
+    const bookmark = 'oge:6:row';
+    function capture() {
+      if (paused() || answeredCur) return;
+      const h = hintSessions[problem()];
+      const i = h?.index;
+      push(bookmark,host, {
+        task:problem(), question:TASKS[problem()].html, field:$('ans').value.slice(0,128),
+        step:i, open:h?.open, prompt:h?.plan.steps[i]?.prompt,
+        draft:$('stepAnswer')?.value.slice(0,128)
+      });
+    }
+    // The native return restores the full hint (including experiments).
+    // This fallback covers F5 on the same row without replacing a live hint.
+    const row = problem()===null ? null : peek(bookmark,host);
+    if (row && row.task === problem() && row.question === TASKS[problem()].html &&
+        row.field === $('ans')?.value && row.open && !hintSessions[problem()]?.open &&
+        Number.isInteger(row.step) && row.step >= 0 && typeof row.draft === 'string' &&
+        !currentRecord().status && guidedTasks.has(problem())) {
+      const h = hintSession();
+      if (row.step < h.plan.steps.length && row.prompt === h.plan.steps[row.step].prompt) {
+        h.index = row.step;
+        hintStepState().draft = row.draft.slice(0,128);
+        $('hintToggle').click();
+      }
+    }
+    document.addEventListener('input', e => {
+      if (['ans','stepAnswer'].includes(e.target.id)) capture();
+    });
+    document.addEventListener('click',e=>{
+      if (e.target.closest('#restart,#again,#chips .chip:not(.on),#reveal')) take(bookmark,host);
+      if (['hintToggle','stepCheck'].includes(e.target.id)) capture();
+    });
     const afterDetour=() => {
       const n=problem();
       if (paused() || n===null) return;
@@ -4713,7 +4759,7 @@ main.addEventListener('keydown',checkNumberFormat,true);
       const id='oge6:'+n;
       const link=e.target.closest('a[href]');
       if (link && /^\/trainers\/oge-basics\/fraction-(meaning|common-denominator)\.html$/.test(link.pathname)) {
-        mark(id,'help');
+        mark(id,'support');
         if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
           push(id,host,{prompt:TASKS[n].html,mode:TASKS[n].mode,
             answer:document.getElementById('ans')?.value.slice(0,128)||'',
@@ -4731,20 +4777,59 @@ main.addEventListener('keydown',checkNumberFormat,true);
       const rec=currentRecord();
       const assisted=rec.status==='supported' || (typeof guidedTasks!=='undefined' && guidedTasks.has(n));
       if (['solved-first','solved-retry','supported'].includes(rec.status)) {
+        take(bookmark,host);
         mark('oge6:'+n,'correct',{assisted,corrected:rec.status==='solved-retry'});
-      } else if (rec.wrongAttempts>0) mark('oge6:'+n,'neutral',{assisted});
+      } else if (rec.wrongAttempts>0) {
+        const input=document.getElementById('ans'), t=TASKS[n];
+        if(!input || !input.hasAttribute('aria-invalid')) return;
+        const v=parseInput(input.value);
+        if(!v.ok)return;
+        const targeted=oppositeValue(v.value,t.n,t.mode==='numerator'?1:t.d);
+        mark('oge6:'+n,targeted?'explanation':'neutral',{assisted});
+      }
     };
     document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});
     document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans')verdict()});
   }
 
+  // The fixed pair is entered only by its own link. A normal QR or a lesson
+  // on the teacher's board keeps the original selection and layout.
+  function panel(parent, label, href, action) {
+    const area = document.createElement('section');
+    area.className = 'noprint';
+    area.style.cssText = 'margin:1rem auto;max-width:44rem;padding:1rem;background:#eef8f6;color:#163345;border-radius:12px';
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    link.style.cssText = 'color:#075f62;display:inline-block;padding:12px 0;font-weight:650';
+    if (action) link.addEventListener('click', action);
+    area.append(link);
+    parent.after(area);
+    return area;
+  }
+  const route=params.get('route'), online=location.protocol!=='file:';
+  const bank = window.__oge15;
+  if (bank && !bank.boardMode && typeof bank.debug === 'function') {
+    const pair = online && ['bisector','bisector-return'].includes(route);
+    const draft = 'oge:15:bisIso';
+    if (pair && bank.SUBS.bisIso) {
+      bank.trainWith('bisIso', {...bank.SUBS.bisIso.proto});
+      const field = $('ans'), problem = bank.debug().tr.t.text;
+      const prior = peek(draft,host);
+      if (prior?.problem === problem && typeof prior.value === 'string') field.value = prior.value.slice(0,128);
+      const save = () => push(draft,host, {problem,value:field.value.slice(0,128)});
+      field.addEventListener('input',save);
+      panel($('main'),'№24 · Докажи, что в фигуре есть равные отрезки →',
+        '/trainers/oge-task24-proofs.html?route=bisector',save);
+    }
+  }
   if (host==='/trainers/oge-task15-triangles.html') {
     const task=()=>document.querySelector('#taskText');
     // Native trainer generates a new triangle on each load. The second tab
     // keeps this exact diagram, numbers, working and cursor alive in the first.
     function connectProof(){
       const question=task(), hostEl=document.querySelector('#after');
-      if (paused() || !question || !hostEl || document.querySelector('[data-mx-proof-route]')) return;
+      if (paused() || route?.startsWith('bisector') || !question || !hostEl || document.querySelector('[data-mx-proof-route]')) return;
       const link=document.createElement('a');
       link.dataset.mxProofRoute='24';
       link.href=new URL('/trainers/oge-task24-proofs.html?from=triangle15',
@@ -4761,7 +4846,12 @@ main.addEventListener('keydown',checkNumberFormat,true);
     document.addEventListener('click',e=>{
       if(paused()||!task())return;
       const input=document.getElementById('ans');
-      const id='oge15:'+task().textContent.trim().slice(0,220);
+      const tr=bank?.debug().tr;
+      if(!tr)return;
+      const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
+      if(tr.shown)mark(id,'step');
+      else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
+      else if(tr.hinted)mark(id,'explanation');
       if(e.target.closest('#ladBtn') && input?.disabled) mark(id,'help');
       const feedback=document.getElementById('fb')?.classList;
       if(e.target.closest('#check') && feedback?.contains('show')) {
@@ -4772,6 +4862,28 @@ main.addEventListener('keydown',checkNumberFormat,true);
     });
   }
   if (host==='/trainers/oge-task24-proofs.html') {
+    const pair = online && route === 'bisector';
+    if (pair) {
+      startStudy('t3');
+      const area = panel($('view'),'← Вернуться к своей записи в №15',
+        '/trainers/oge-task15-triangles.html?route=bisector-return');
+      const label = document.createElement('label');
+      label.textContent = '№24 · Какие углы равны и почему? Запиши довод до подсказки.';
+      const field = document.createElement('textarea');
+      field.rows = 3;
+      field.maxLength = 3000;
+      field.style.cssText = 'display:block;width:100%;box-sizing:border-box;font:inherit;margin-top:8px';
+      const key = 'oge:24:t3:proof', old = peek(key,host);
+      if (typeof old === 'string') field.value = old.slice(0,3000);
+      field.addEventListener('input', () => push(key,host,field.value));
+      label.append(field);
+      area.prepend(label);
+      const help = document.createElement('small');
+      help.textContent = 'Обоснование требует сверки. Запись остаётся только в этой вкладке.';
+      area.append(document.createElement('br'),help);
+      const draw = () => { area.hidden = !ST?.queue || curTask()?.id !== 't3' || ST.mode !== 'study'; };
+      new MutationObserver(draw).observe($('view'),{childList:true});
+    }
     if (params.get('from')==='triangle15') {
       const note=document.createElement('p');
       note.textContent='№15 остаётся в первой вкладке. Сформулируй, почему теорема применима, и сверь обоснование с учителем.';
@@ -4779,7 +4891,7 @@ main.addEventListener('keydown',checkNumberFormat,true);
     }
     document.addEventListener('click',e=>{
       const control=e.target.closest('button');
-      if(!control || typeof ST==='undefined' || !ST) return;
+      if(typeof ST==='undefined' || !ST) return;
       const n=ST.queue?.[ST.qi];
       if(n==null || ST.mode==='exam')return;
       const id='oge24:'+n;
@@ -4787,7 +4899,7 @@ main.addEventListener('keydown',checkNumberFormat,true);
         if(ST.solvedNow && ST.queue?.[ST.qi]===n)
           mark(id,'correct',{proof:true,assisted:typeof selfSolved==='function' && !selfSolved(ST)});
       });
-      if(['surrender()','useHint()','hintPlace()'].includes(control.getAttribute('onclick')))mark(id,'help');
+      if(['surrender()','useHint()','hintPlace()'].includes(control?.getAttribute('onclick')))mark(id,'help');
     },true);
   }
 
@@ -4919,6 +5031,7 @@ main.addEventListener('keydown',checkNumberFormat,true);
     hints.forEach((hint, j) => hint.addEventListener('toggle', () => {
       if (!hint.open) return;
       row.help = Math.max(row.help, i === 0 && j === 0 ? 1 : 2);
+      mark(scope+id,row.help===1?'hint':'step');
       persist();
     }));
     report(true);

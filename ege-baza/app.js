@@ -32,12 +32,30 @@
   first=registry.modules.find(m=>m.id===progress.meta.id);
   let raw=null,blocked=false;
   try{if(!isolated)raw=localStorage.getItem(progress.KEY);}catch(e){blocked=true;}
+  if(!isolated && route().page==='module')progress.reflectPractice?.(raw);
   const s=progress.snapshot(raw);if(blocked)s.status='blocked';
   lastRaw=raw;lastStatus=s.status;
   notice.hidden=!['unreadable','blocked'].includes(s.status);
   notice.textContent=s.status==='blocked'?'Браузер не разрешил прочитать сохранение. Карта доступна, но результаты здесь показать не удалось.':s.status==='unreadable'?'Сохранение выбранного модуля не удалось прочитать. Ниже показан начальный маршрут; сохранённые данные навигатор не изменяет.':'';
   return s;
  }
+ // The shared bridge is loaded independently of this course controller.
+ window.addEventListener('load',()=>{
+  if(isolated||!window.MathExamBridge?.enabled())return;
+  if(route().page==='module')progress.reflectPractice?.(lastRaw);
+  if(!['map','today'].includes(route().page)||location.hash)return;
+  const saved=window.MathExamBridge.peek('base:resume','/ege-baza/path/');
+  if(!saved?.text || typeof saved.id!=='string' || !/^[a-z0-9-]+$/.test(saved.id))return;
+  try{
+   const lesson=JSON.parse(localStorage.getItem('mathexam.ege-baza.path.v1'))?.lessons?.[saved.id];
+   if(!lesson || lesson.done || lesson.seed!==saved.seed || lesson.taskFirst?.finalDraft!==saved.text)return;
+   const resume=document.createElement('a');
+   resume.href='path/index.html#lesson='+saved.id;
+   resume.className='btn secondary';
+   resume.textContent='Продолжить запись в задаче';
+   main.querySelector('h1')?.after(resume);
+  }catch{}
+ },{once:true});
  function route(){const hash=location.hash.slice(1);
  if(/^(catalogue|task-([1-9]|1\d|2[01]))$/.test(hash))return {page:'map',query:new URLSearchParams(),target:hash};
  const split=hash.indexOf('?');return {page:(split<0?hash:hash.slice(0,split))||'map',query:new URLSearchParams(split<0?'':hash.slice(split+1))};}

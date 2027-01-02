@@ -156,6 +156,8 @@ def render(root):
             model = next((r for r in records if r['format'] == 'model'), None)
             main_link = escape(trainer['url'])
             model_link = f'\n    <a href="{escape(model["url"])}">Наглядная модель</a>' if model else ''
+            if section == 'oge' and number == 15:
+                model_link += '\n    <a href="/trainers/oge-task15-triangles.html?route=bisector">От угла к доказательству · №15 → №24</a>'
             heading = f'{name} № {number}. {title}'
             intro = f'{heading}. {hint} Две задачи с разбором и переход в тренажёр MathExam.'
             note = ''

@@ -38,7 +38,7 @@ for (const {file,before,routes} of registry.hosts) {
   }
   seen.add(file);
   const html=file.endsWith('.html'), raw=read(file);
-  const insertion=html?'<script defer '+marker+' src="/assets/mathexam-bridge.js"></script>\n':render(routes);
+  const insertion=html?'<script '+marker+' src="../../assets/mathexam-bridge.js"></script>\n':render(routes);
   const count=raw.split(marker).length-1;
   const installed=count===1 && raw.includes(insertion);
   const unwrapped=installed ? raw.replace(insertion,'') : raw;
