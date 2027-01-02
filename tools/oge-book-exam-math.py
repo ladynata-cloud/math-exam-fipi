@@ -140,7 +140,8 @@ def percent_entry_receipt(record):
             page.get('sha256') == navigation.get('servedHtmlSha256') == live and
             record.get('sha256') == record.get('finalHtmlSha256') == live and
             navigation.get('originalHtmlSha256') == PERCENT_WITHOUT_NAV_SHA and
-            live == SEO_PAGES[file]['after'] and live != PERCENT_REVIEWED_SHA and
+            live == WEB_HEADS[file][0] and live != PERCENT_REVIEWED_SHA and
+            digest(before_metadata(file, raw)) == SEO_PAGES[file]['after'] and
             digest(prior) == LITRES[file]['afterSha256'] and
             digest(restore_litres_edits(file, prior)) == PERCENT_REVIEWED_SHA)
 
@@ -161,10 +162,12 @@ def without_trainer_entry(record, text):
         file = route[1:]
         raw = (ROOT / file).read_bytes()
         if record['id'] == '58':
-            html_sha = digest(raw)
+            html_sha = WEB_HEADS[file][0]
             historical = restore_book_school(file, raw)
         elif record['id'] == '59':
-            html_sha = SEO_PAGES[file]['after']
+            html_sha = WEB_HEADS[file][0]
+            if digest(before_metadata(file, raw)) != SEO_PAGES[file]['after']:
+                raise ValueError('Unknown pre-SEO quadrilateral page')
             prior = restore_seo_description(file, raw)
             if digest(prior) != LITRES[file]['afterSha256']:
                 raise ValueError('Unreviewed quadrilateral lesson')
@@ -609,7 +612,14 @@ def collection_context_selftest():
         labels = TRAINER_ENTRY_PREFIXES[ident, route]
         prompt = 'Вычислите 1 + 2.'
         visible = caption + ' ' + labels + ' ' + prompt
-        assert accepted(record, visible)
+        assert accepted(record, visible), route
+        # A genuine pre-SEO receipt must not authenticate a live capture.
+        stale_head = copy.deepcopy(record)
+        stale_sha = digest(before_metadata(route[1:], (ROOT / route[1:]).read_bytes()))
+        assert stale_sha != page_sha
+        stale_head['resources'][route]['sha256'] = stale_sha
+        stale_head['publicWayfinding']['servedHtmlSha256'] = stale_sha
+        assert not accepted(stale_head, visible), route
         if ident in ('58', '59', '67'):
             # A valid old hash is not a receipt for today's served page.
             stale = copy.deepcopy(record)
