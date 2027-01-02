@@ -145,3 +145,6 @@
 .w19 .capacity .answer .quiet{border:1px solid #528478}
 .w19 [data-reason-text] .line{margin-top:8px}
 .w19 [data-followup]{margin-top:8px}
+nav.school-steps {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;max-width:65rem;margin:.6rem auto 0;padding:0 1rem;background:#e4f3ea}
+nav.school-steps a {display:flex;align-items:center;min-height:44px;color:#133f42;font-weight:650;text-underline-offset:.2em}
+@media print {nav.school-steps {display:none}}

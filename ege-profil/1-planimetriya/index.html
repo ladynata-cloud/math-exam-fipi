@@ -18,11 +18,12 @@
   <link rel="stylesheet" href="/assets/design-tokens.css">
   <link rel="stylesheet" href="/zadaniya/starts.css">
   <script defer src="/assets/shell.js"></script>
+  <script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
   <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
   <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body data-mx-entry data-section="ЕГЭ профиль" data-topic="№1 · Планиметрия">
-<main id="main" class="mx-start">
+<main id="main" class="mx-start" data-exam-start="/ege-profil/1-planimetriya/">
   <h1>ЕГЭ профиль № 1. Планиметрия</h1>
   <section class="mx-pair">
     <h2>Попробуй решить</h2>
@@ -34,9 +35,23 @@
     <h2>Теперь самостоятельно</h2>
     <p>Боковая сторона равна 13, основание равно 10. Чему равна высота к основанию?</p>
     <details><summary>Проверить себя</summary><p>Половина основания равна 5. Квадрат высоты равен 169 − 25 = 144. Высота равна 12.</p></details>
+    <details data-profile-question="1">
+      <summary>Ещё один вопрос для самопроверки</summary>
+      <p>Хорда AB отсекает меньшую дугу в 104°. Вершину C вписанного угла ACB перенесли с большей дуги на меньшую. Как изменился угол?</p>
+      <details><summary>Сверить рассуждение</summary>
+        <p>Угол опирается на дугу без своей вершины. Было 104° / 2 = 52°. Стало (360° − 104°) / 2 = 128°. Угол увеличился на 76°.</p>
+        <p><strong>Вопрос к решению.</strong> Объясни, почему сумма этих углов всегда равна 180°.</p>
+      </details>
+    </details>
   </section>
+  <aside class="mx-path" aria-label="От рисунка к доказательству">
+    <b>№ 1 → № 17 · От рисунка к доказательству</b>
+    <p>Перенеси вершину угла, испытай довод о трапеции и найди угол на новом чертеже без окружности.</p>
+    <a href="/ege-profil/angle-to-proof.html">Начать с рисунка →</a>
+  </aside>
   <nav class="mx-start-nav" aria-label="Заниматься дальше">
     <a class="mx-primary" href="/ege-profil/start/index.html#calm/1">Тренироваться по № 1</a>
+    <a href="/ege-profil/part-two/index.html#fipi/2027/17">От угла к доказательству · №17</a>
     <a href="/catalog/?view=exam&amp;exam=EGE_PROF&amp;task=1">Материалы по № 1</a>
   </nav>
   <nav class="mx-start-nav" aria-label="Другие задания">

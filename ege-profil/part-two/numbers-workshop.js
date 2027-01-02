@@ -239,6 +239,10 @@ function catalogue(el){
   const {t,tags}=c;
   const fields=c.group?[t.story,t.method,t.ask,c.group,...t.parts.map(p=>p[0])]:[t.signal,t.intro,...t.parts.map(p=>p.q),...t.methods,...groups[group(t)]];
   c.label=norm([c.number,t.id,t.title,...fields,...tags,...tags.map(m=>familyOf.get(m))].join(' '));
+  // The main bank and the extension have different tasks named H1.
+  if(!c.group&&t.id==='H1'){
+   c.label+=' оба средних выросли обе средние выросли средние двух групп перевод ученика ученик перешел в другую школу переход между группами перекладывание чисел из одной группы в другую';
+  }
  }
  function apply(){
   filters={method:method.value,search:search.value,level:level.value,status:status.value};
@@ -802,4 +806,32 @@ function render(main,route){
  else catalogue(el);
 }
 root.Profile19Workshop={entry,render};
+
+// Only explicit arrivals from the six-step school exercise. Keep the router,
+// native drafts and direct book links independent of this optional navigation.
+if(typeof document!=='undefined' && root.self===root.top && !root.MATHEXAM_BRIDGE_OFF &&
+   root.location?.pathname==='/ege-profil/part-two/index.html' && root.location.search==='?route=schools'){
+ const stages=['first','H1/learn/0','explore/H1','more/H12','proof/51'];
+ const names=['Первый ход','Условие','Опыт','Свой пример','Довод','Новая задача'];
+ const nav=document.createElement('nav');
+ nav.className='noprint school-steps';
+ nav.setAttribute('aria-label','Две школы');
+ function updatePath(){
+  nav.remove();
+  const i=stages.findIndex(s=>root.location.hash==='#work19/'+s);
+  const main=document.getElementById('main');
+  if(i<0||!main)return;
+  const all=document.createElement('a');
+  all.href='/ege-profil/19-svojstva-chisel/#schools';
+  all.textContent='Две школы · '+(i+1)+' из 6';
+  const next=document.createElement('a');
+  next.href=i+1<stages.length?'#work19/'+stages[i+1]:'?practice=N26';
+  next.textContent=names[i+1]+' →';
+  nav.replaceChildren(all,next);
+  main.before(nav);
+ }
+ root.addEventListener('hashchange',updatePath);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updatePath);
+ else updatePath();
+}
 })(globalThis);

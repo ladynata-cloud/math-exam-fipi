@@ -59,11 +59,12 @@ def page(path, heading, intro, section, topic, content):
   <link rel="stylesheet" href="/assets/design-tokens.css">
   <link rel="stylesheet" href="/zadaniya/starts.css">
   <script defer src="/assets/shell.js"></script>
+  <script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
   <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
   <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body data-mx-entry data-section="{escape(section)}"{label}>
-<main id="main" class="mx-start">
+<main id="main" class="mx-start" data-exam-start="{escape(path)}">
   <h1>{escape(heading)}</h1>
 {content}
 </main>
@@ -77,7 +78,65 @@ def math(text):
     return re.sub(r'√(\d+)', r'<math><msqrt><mn>\1</mn></msqrt></math>', escape(text))
 
 
+def profile_questions(root):
+    items = json.loads((root / 'tools/profile_questions.json').read_text('utf-8'))
+    if [r['n'] for r in items] != list(range(1, 20)):
+        raise ValueError('Expected exactly 19 numbered profile questions')
+    return items
+
+
+def extra_profile_card(item):
+    def link(title, route):
+        if not re.fullmatch(r'(start|part-two)/index\.html#[a-zA-Z0-9_/-]+', route):
+            raise ValueError('Unknown profile destination')
+        return f'<a href="/ege-profil/{escape(route)}">{escape(title)}</a>'
+    follow = '\n      ' + link(*item['more']) if item.get('more') else ''
+    return f"""
+    <details data-profile-question="{item['n']}">
+      <summary>Ещё один вопрос для самопроверки</summary>
+      <p>{math(item['q'])}</p>
+      <details><summary>Сверить рассуждение</summary>
+        <p>{math(item['why'])}</p>
+        <p><strong>Вопрос к решению.</strong> {math(item['ask'])}</p>
+      </details>{follow}
+    </details>""".rstrip(), '\n    ' + link(item['next'], item['to'])
+
+
+def learning_path(section, number):
+    if section == 'ege-profil' and number in (1, 17):
+        return """
+  <aside class="mx-path" aria-label="От рисунка к доказательству">
+    <b>№ 1 → № 17 · От рисунка к доказательству</b>
+    <p>Перенеси вершину угла, испытай довод о трапеции и найди угол на новом чертеже без окружности.</p>
+    <a href="/ege-profil/angle-to-proof.html">Начать с рисунка →</a>
+  </aside>"""
+    if section == 'ege-profil' and number == 19:
+        return """
+  <details class="mx-path" id="schools">
+    <summary>№ 19 · Две школы и один переход</summary>
+    <p>Могут ли вырасти сразу два средних балла? Попробуй на своих числах. Выбери шаг или начни с первого.</p>
+    <ol>
+      <li><a href="/ege-profil/part-two/index.html?route=schools#work19/first">Как начать рассуждение</a></li>
+      <li><a href="/ege-profil/part-two/index.html?route=schools#work19/H1/learn/0">Прочитать задачу о двух школах</a></li>
+      <li><a href="/ege-profil/part-two/index.html?route=schools#work19/explore/H1">Сравнить возможный балл с наибольшим</a></li>
+      <li><a href="/ege-profil/part-two/index.html?route=schools#work19/more/H12">Проверить свой пример</a></li>
+      <li><a href="/ege-profil/part-two/index.html?route=schools#work19/proof/51">Найти пробел в доводе</a></li>
+      <li><a href="/ege-profil/part-two/index.html?practice=N26">Решить новую задачу без подсказки</a></li>
+    </ol>
+    <p>В последней задаче введи наименьшее число. Отдельно запиши все возможные случаи и докажи, что других нет. Покажи рассуждение учителю.</p>
+  </details>"""
+    if section == 'oge' and number == 15:
+        return """
+  <aside class="mx-path">
+    <b>№ 15 → № 24 · От вычисления к доказательству</b>
+    <p>Какие данные чертежа ты использовал? Проговори, какая теорема разрешает каждый переход.</p>
+    <a href="/trainers/oge-task24-proofs.html">Попробовать доказательство →</a>
+  </aside>"""
+    return ''
+
+
 def render(root):
+    extra = profile_questions(root)
     registry = json.loads((root / 'catalog/catalog.json').read_text('utf-8'))
     groups = starts(root)
     hub = ['''  <p>Выбери номер. Сначала реши одну задачу, затем проверь свой ход на другой. Из каждой пары можно сразу перейти к тренировке.</p>
@@ -105,6 +164,7 @@ def render(root):
             elif (section == 'oge' and number >= 20) or (section == 'ege-profil' and number >= 13):
                 note = 'Это разминка к задаче с развёрнутым ответом. Запиши решение и обоснуй каждый переход.'
             lead = f'  <p class="mx-note">{note}</p>\n' if note else ''
+            card, related = extra_profile_card(extra[number-1]) if section == 'ege-profil' else ('', '')
             content = f'''{lead}  <section class="mx-pair">
     <h2>Попробуй решить</h2>
     <p>{math(task)}</p>
@@ -114,10 +174,10 @@ def render(root):
   <section class="mx-pair">
     <h2>Теперь самостоятельно</h2>
     <p>{math(follow)}</p>
-    <details><summary>Проверить себя</summary><p>{math(check)}</p></details>
-  </section>
+    <details><summary>Проверить себя</summary><p>{math(check)}</p></details>{card}
+  </section>{learning_path(section, number)}
   <nav class="mx-start-nav" aria-label="Заниматься дальше">
-    <a class="mx-primary" href="{main_link}">Тренироваться по № {number}</a>{model_link}
+    <a class="mx-primary" href="{main_link}">Тренироваться по № {number}</a>{model_link}{related}
     <a href="/catalog/?view=exam&amp;exam={code}&amp;task={number}">Материалы по № {number}</a>
   </nav>
   <nav class="mx-start-nav" aria-label="Другие задания">
