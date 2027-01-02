@@ -91,7 +91,6 @@ body.mx-number-line {
   .mx-line-progress,.mx-line-pan,.mx-line-support,.completion-card,.mx-line-outcome {display:none!important}
 }
 
-body[data-mx-trainer] .mx-reader-switch {display:block;margin-right:1rem}
 body[data-mx-trainer="desyatichnye-drobi-level-1"] {flex-wrap:wrap;align-content:flex-start}
 body[data-mx-trainer="desyatichnye-drobi-level-1"] > #mx-shell {margin-bottom:1em}
 @media screen and (max-width:980px) {
@@ -113,4 +112,12 @@ body[data-mx-trainer="desyatichnye-drobi-level-1"] > #mx-shell {margin-bottom:1e
   }
   .mx-number-line .mx-line-pan span {grid-row:1;grid-column:1 / -1}
   .mx-number-line .mx-line-pan button {grid-row:2;min-width:0}
+}
+
+/* When the book puts Σ in the course row, that exact row must remain visible
+   and adjacent to its launcher. Match the actual slot on resize as well. */
+@media screen {
+  body[data-mx-stock-nav]:has(#mx-shell) nav.oge-wayfinding:not(#maxexam-public-assistant[data-oge-inline="bar"] + nav) {display:none!important}
+  body[data-mx-book-nav] #mx-shell,
+  body[data-mx-stock-nav]:has(#maxexam-public-assistant[data-oge-inline="bar"] + nav.oge-wayfinding) #mx-shell {display:none!important}
 }

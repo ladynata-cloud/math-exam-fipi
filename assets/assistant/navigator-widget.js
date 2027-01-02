@@ -1780,6 +1780,11 @@
     if (self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
         window.MathExamLearning?.managed || window.OgeCourseSharedMode ||
         document.querySelector('script[src^="/assets/shell.js"]')) return;
+    // Leave embedded courses and lessons with a self-contained header alone.
+    const path=location.pathname.replace(/\/index\.html$/, '/');
+    const hub=/^\/(?:catalog|progress|oge|ege-profil|ege-baza|novinki|praktika|pedagogam|trainers|foundations|courses|topics|vpr|mcko|school-discovery|books|zadaniya)\/$/.test(path);
+    if (path!=='/' && !hub && !/^\/trainers\/[^/]+\.html$/.test(path) &&
+        !document.body.hasAttribute('data-mx-entry') && !document.querySelector('header.site-header .container > nav.site-nav')) return;
     const script = document.createElement('script');
     script.src='/assets/shell.js';
     document.head.append(script);

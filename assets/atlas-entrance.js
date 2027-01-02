@@ -874,6 +874,7 @@
   const partners=document.querySelector('.school-foot a[href="/partners/"]');
   if (family) family.textContent='Родителям · 12 примеров без регистрации';
   if (partners) partners.textContent='Партнёрам · как рекомендовать занятия';
+  for(const link of lab.querySelectorAll('a[data-at-open]')) link.href='#'+link.dataset.atOpen;
   root.hidden=false;
   function views(){
     const target=document.getElementById(location.hash.slice(1));

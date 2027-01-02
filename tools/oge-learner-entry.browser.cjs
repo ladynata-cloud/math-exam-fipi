@@ -123,7 +123,10 @@ async function checkFractionHintReturn(page, width) {
    // The standalone shell replaces a generic OGE link with the actual parent.
    // Assert path assignments independently of the generated manifest.
    const standalone=routes.wayfinding.includes(file)&&/^trainers\/[^/]+\.html$/.test(file);
-   const bar=standalone?page.locator('#mx-shell nav.mx-crumbs'):legacy;
+   const printedBook=/^trainers\/(oge-task9-equations|oge-task11-graphs-trainer|rounding-stepwise)\.html$/.test(file);
+   const inlineBook=standalone && (printedBook || width<=600 && await page.locator('#maxexam-public-assistant[data-oge-inline="bar"] + nav.oge-wayfinding').count()===1);
+   const bar=standalone&&!inlineBook?page.locator('#mx-shell nav.mx-crumbs'):legacy;
+   if(inlineBook)assert.equal(await page.locator('#mx-shell:visible').count(),0,file+' only the book row is visible');
    const stem=path.basename(file,'.html');
    const grade6=['negative-numbers','negative-numbers-line','negative-numbers-alternative','who-is-stronger','desyatichnye-drobi-level-1'];
    const grade7=['formuly-sokrashchennogo-umnozheniya','formuly-sokrashchennogo-umnozheniya-trainer','linear-function-lab','jsxgraph-midpoint','bisector-trainer-v2'];
@@ -148,7 +151,7 @@ async function checkFractionHintReturn(page, width) {
      assert(await a.isVisible(),file+' return link visible');const b=await a.boundingBox();
      assert(b&&b.height>=44&&b.x>=0&&b.x+b.width<=width+1,file+' usable touch target');
     }
-    if (standalone) {
+    if (standalone && !inlineBook) {
       assert.equal(await bar.count(),1,file+' one contextual navigation');
       assert.equal(await bar.locator('a').count(),2,file+' two keyboard targets');
       assert.equal(await bar.locator('a').nth(0).getAttribute('href'),'/');
@@ -204,7 +207,7 @@ async function checkFractionHintReturn(page, width) {
   await page.getByRole('link',{name:'Выбрать навык →',exact:true}).click();await page.waitForURL(base+'/trainers/oge-basics/');
   await page.getByRole('link',{name:'← Все темы ОГЭ',exact:true}).click();await page.waitForURL(base+'/trainers/oge-course/');
   await page.getByRole('link',{name:'Попробовать №6 →',exact:true}).click();await page.waitForURL(base+'/trainers/oge-task6-fractions.html');
-  await page.locator('#mx-shell .mx-crumbs a[href="/trainers/oge-course/"]').click();
+  await page.locator('#mx-shell .mx-crumbs a[href="/trainers/oge-course/"]:visible, nav.oge-wayfinding a[href="/trainers/oge-course/"]:visible').click();
   await page.getByRole('link',{name:'К развёрнутым решениям →',exact:true}).click();await page.waitForURL(base+'/trainers/oge-course/#part2');
   await page.getByRole('link',{name:'Проверить себя: интерактивный вариант',exact:true}).click();await page.waitForURL(base+'/trainers/oge-2027-analogue-1.html');
   report.cases.push({width,case:'three learner starts, instructions and complete interactive variant',status:'PASS'});

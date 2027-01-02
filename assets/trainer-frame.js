@@ -43,12 +43,12 @@
   // Keep book links, course actions, export controls and all mathematical
   // elements in place. Replace only the stock two-link bar and duplicate home.
   const old = document.querySelector('nav.oge-wayfinding');
-  // Rounding is shared with the EGE book. Preserve the edition switch, its
-  // original listener and the bar as the picker’s insertion anchor.
-  const reader = old?.querySelector('button[aria-controls="reader-levels"]');
-  if (reader) { reader.classList.add('mx-reader-switch'); old.before(reader); }
-  if (old?.childElementCount === 2 && old.querySelector('a[href="/"]') &&
-      old.querySelector('a[href="/trainers/oge-course/"]')) old.hidden = true;
+  // These printed URLs use the native Tab sequence from the last course
+  // link to the edition switch (rounding only) and then the book entry.
+  if (old && ['oge-task9-equations','oge-task11-graphs-trainer','rounding-stepwise'].includes(page))
+    body.dataset.mxBookNav = '';
+  else if (old?.childElementCount === 2 && old.querySelector('a[href="/"]') &&
+      old.querySelector('a[href="/trainers/oge-course/"]')) body.dataset.mxStockNav = '';
   for (const link of document.querySelectorAll('a[href="/"],a[href="../index.html"],a[href="/index.html"],a[href="../"],a[href="https://mathexam.space"],a[href="https://mathexam.space/"]')) {
     if (link.closest('footer, .download-panel, .site-footer, nav.oge-wayfinding, .mx-crumbs') ||
         link.hasAttribute('onclick') || link.hasAttribute('download')) continue;
