@@ -281,7 +281,8 @@ def rewrite_resources(path: Path, data: bytes) -> bytes:
 
 
 def build_members(root: Path = ROOT) -> dict[str, bytes]:
-    source = (root / PAGE).read_text(encoding="utf-8")
+    from seo_metadata import before_online_metadata
+    source = before_online_metadata(PAGE, (root / PAGE).read_bytes()).decode("utf-8")
     # The generated helper is added after dependency traversal.
     html = offline_html(source).replace('<script src="offline-links.js"></script>', "")
     pending = {PAGE: html.encode("utf-8")}

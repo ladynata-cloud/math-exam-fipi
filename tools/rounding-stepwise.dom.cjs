@@ -9,7 +9,7 @@ function mount(t,{query='',storage,blocked=false,constantRandom=false}={}){
  let random=1729;w.Math.random=constantRandom?()=>0.5:()=>{random=(Math.imul(random,1664525)+1013904223)>>>0;return random/4294967296;};
  if(storage!==undefined)w.localStorage.setItem(KEY,storage);
  if(blocked)w.Storage.prototype.setItem=function(){throw new w.DOMException('Full','QuotaExceededError')};
- for(const script of d.scripts)if(!script.src&&script.textContent.trim())w.eval(script.textContent);
+ for(const script of d.scripts)if (script.type !== 'application/ld+json' && !script.src&&script.textContent.trim())w.eval(script.textContent);
  assert.deepEqual(errors,[]);t.after(()=>w.close());return {w,d,errors};
 }
 function exact(display,p){

@@ -89,7 +89,7 @@ def test(archive,repo,tutor_test,chrome):
                 school_page = name not in LEGACY_HTML
                 src=(repo/('exam-lab/'+name if school_page else name)).read_text(encoding='utf-8')
                 bundled=(root/name).read_text(encoding='utf-8')
-                scripts=lambda doc:re.findall(r'<script\b[^>]*>(.*?)</script\s*>',doc,re.I|re.S)
+                scripts=lambda doc:re.findall(r'<script\b(?![^>]*\btype="application/ld\+json")[^>]*>(.*?)</script\s*>',doc,re.I|re.S)
                 if school_page:
                     check(src.count(NAVIGATOR)==1 and 'navigator-widget.js' not in bundled,name+' offline navigator removal')
                     src=src.replace(NAVIGATOR,'',1)

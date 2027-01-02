@@ -12,7 +12,9 @@ const {pages} = JSON.parse(fixture);
 // Only historical comparisons may remove this exact insertion. Keep the
 // original served page for navigation, resource and live content checks.
 function restoreSeoDescription(file, source) {
-  if (!Object.hasOwn(pages, file) || typeof source !== 'string') return source;
+  if (typeof source !== 'string') return source;
+  source = require('./seo-preservation.cjs').beforeMetadata(file, source).toString('utf8');
+  if (!Object.hasOwn(pages, file)) return source;
   const {before, after, offset, length} = pages[file];
   const bytes = Buffer.from(source);
   if (sha(bytes) !== after || bytes.toString('utf8') !== source) return source;

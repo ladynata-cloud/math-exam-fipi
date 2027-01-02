@@ -1,8 +1,11 @@
 """Build a source-specific geometry course from checked-in content and assets."""
 from pathlib import Path
-import json,html
+import json,html,sys
 from semester import build_semester
 ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'tools'))
+from seo_metadata import publish_course
+documents = {}
 author=Path(__file__).parent.name
 D=ROOT/('geometry-'+author); A=D/'assets'
 c=json.loads((D/'data/course.json').read_text()); P=json.loads((D/'data/proofs.json').read_text()); units=c['units']; E=html.escape
@@ -139,7 +142,7 @@ for u in units:
             '<script src="/geometry-course/assets/midline-diagram.js?v=20261114"></script><script src="../assets/lesson.js?v=20261114-midline"></script>')
     title = f'{heading} · {c["name"]} · MathExam'
     page = shell(title, body, code, up='../', metadata=lesson_metadata(lesson_id), course_fragment=course_fragment)
-    (D/'atlas'/(lesson_id+'.html')).write_text(page, encoding='utf-8')
+    documents['atlas/'+lesson_id+'.html']=page
 body='<section class="hero"><div><p class="eyebrow">'+E(c['name'])+' · 7–9 классы</p><h1>Геометрию можно<br>построить самому.</h1><p class="lead">Двигай точки, выбирай дополнительные линии, собирай доказательство и проверяй новый вариант без подсказки.</p><div class="row"><a class="button primary" href="atlas/'+units[0]['id']+'.html">Начать с основ →</a><a class="button" href="#course">Найти тему</a><a class="button" href="study/index.html">Практика по полугодиям</a><a class="button" href="textbook/">К задачам учебника 2022 →</a></div></div><div class="panel"><h2>'+str(len(units))+' учебных узла</h2><p>'+str(len(c['sources']))+' пунктов в карте источников. Объяснение, построение, рассуждение и числовая практика в каждом узле.</p><p><strong id="independent-count">0</strong> тем с самостоятельным решением в этом браузере.</p><p>Начальная версия курса: отдельные типы задач, а не весь задачник. Углублённые темы явно выделены.</p></div></section><div class="filters" id="course"><button class="on" data-grade="all">Все классы</button><button data-grade="7">7 класс</button><button data-grade="8">8 класс</button><button data-grade="9">9 класс</button><input id="search" type="search" aria-label="Найти тему" placeholder="Тема, теорема или пункт…"></div>'
 for grade in [7,8,9]:
  for track in ['base','advanced']:
@@ -150,12 +153,14 @@ for grade in [7,8,9]:
    body+='<article class="card course-card" data-id="'+u['id']+'"><p class="eyebrow">Пункт '+', '.join(map(str,u['points']))+'</p><h3><a href="atlas/'+u['id']+'.html">'+E(u['title'])+'</a></h3><p>'+E(u['investigation'].split('. ')[0])+'.</p><div class="card-bottom"><span class="status">Можно начать</span><a href="atlas/'+u['id']+'.html">Открыть →</a></div></article>'
   body+='</div></section>'
 body+='<section class="panel"><h2>Сохранить свою работу</h2><p>Скачай прогресс в верхнем меню. Для переноса выбери сохранённый файл. Более новые записи этого браузера сохранятся.</p><label>Загрузить файл прогресса<input id="import-progress" type="file" accept=".json,application/json"></label><p id="import-result" role="status"></p><a href="teacher.html">Посмотреть работы группы</a></section>'
-(D/'index.html').write_text(shell(COURSE_TITLE, body, data('CATALOG',catalog)+scripts(['store.js','catalog.js']),
-                                 metadata=course_metadata()))
+documents['index.html']=shell(COURSE_TITLE, body, data('CATALOG',catalog)+scripts(['store.js','catalog.js']),
+                                 metadata=course_metadata())
+publish_course(D, documents)
 body='<div class="lesson-head"><p class="eyebrow">Для преподавателя</p><h1>Увидеть ход мысли.</h1><p>Загрузите файлы учеников. Данные остаются в этом браузере; это локальный просмотр работ, а не облачный журнал.</p></div><section class="panel"><label>Файлы работ<input id="report-files" type="file" accept=".json,application/json" multiple></label><div class="row"><button id="local-report">Показать работу этого браузера</button><button id="clear-reports">Очистить просмотр</button></div><p id="report-error" role="alert"></p><p>Собранное по карточкам доказательство — работа с опорой. Письменный текст оценивает преподаватель. Самостоятельный числовой ответ не подтверждает освоение всей темы.</p></section><div id="reports"></div>'
 (D/'teacher.html').write_text(shell(f'Работы учеников · {c["name"]} · MathExam', body,
                                    data('CATALOG',catalog)+scripts(['store.js','teacher.js'])+'<script>document.getElementById("export-progress").hidden=true;</script>',
                                    head_scripts='<script defer src="/assets/assistant/home-link.js"></script>\n'))
 (D/'README.md').write_text('# '+c['name']+' 7–9\n\n'+c['edition']+'\n\n'+str(len(units))+' учебных узла и '+str(len(c['sources']))+' пунктов карты. Авторские уроки и задачи, не полный задачник. Письменные доказательства оценивает преподаватель. Прогресс хранится локально, отдельно от других курсов; доступен экспорт и импорт.\n\nСборка: `python tools/'+author+'/build.py`. Для автономного запуска сохраняйте всю папку курса. Исходные учебники в публикацию не входят.\n')
 build_semester(D, units)
+publish_course(D, {'semester/index.html': (D/'semester/index.html').read_text(encoding='utf-8')})
 print(author,len(units),'lessons built')

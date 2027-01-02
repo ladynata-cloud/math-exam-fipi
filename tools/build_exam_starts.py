@@ -213,7 +213,8 @@ def main():
     cli.add_argument('--check', action='store_true')
     cli.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[1])
     opts = cli.parse_args()
-    pages = dict(render(opts.root))
+    from seo_metadata import enrich_pages
+    pages = enrich_pages(dict(render(opts.root)))
     for route, document in pages.items():
         target = opts.root / route.lstrip('/') / 'index.html'
         if opts.check:

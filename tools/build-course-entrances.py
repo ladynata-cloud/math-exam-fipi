@@ -116,6 +116,10 @@ options=args.parse_args()
 check=options.check
 if options.base_only:
  outputs={p:outputs[p] for p in ('ege-baza/index.html','ege-baza/path/index.html')}
+from seo_metadata import enrich_pages
+routes = {'/' + name.removesuffix('index.html'): name for name in outputs if name.endswith('.html')}
+for route, html in enrich_pages({route: outputs[name] for route, name in routes.items()}).items():
+ outputs[routes[route]] = html
 changed=[]
 for name,content in outputs.items():
  p=ROOT/name

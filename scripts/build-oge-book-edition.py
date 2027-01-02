@@ -1176,6 +1176,7 @@ PUBLIC_PRACTICE = {
 
 
 def strip_live_practice(source, text):
+    text = seo.before_metadata(source, text.encode()).decode()
     if source not in PUBLIC_PRACTICE:
         return text
     marker, start, length, digest = PUBLIC_PRACTICE[source]
@@ -1192,7 +1193,7 @@ def strip_live_practice(source, text):
 
 def restore_online_school(source, text):
     """Undo only the reviewed online edits before older input restorations."""
-    if source in seo.PAGES:
+    if source in seo.PAGES or source in seo.WEB_HEADS:
         text = seo.restore_seo_description(source, text.encode()).decode()
     page = ONLINE_SCHOOL["pages"].get(source)
     if page is None:
@@ -1555,7 +1556,7 @@ def build(edition=Edition()):
         "generatorInputs": [{"path": p.relative_to(ROOT).as_posix(), "sha256": sha(p.read_bytes())}
                             for p in [Path(__file__), DATA / "urls.json", DATA / "number-input.json",
                                       ONLINE_SCHOOL_FILE, DATA / "bootstrap.js", DATA / "edition.css", LITRES_MODULE, litres.FIXTURE,
-                                      SEO_MODULE, seo.FIXTURE]],
+                                      SEO_MODULE, seo.FIXTURE, seo.WEB_CHANGES, seo.ROLLOUT]],
         "files": [{"path": p, "bytes": len(data), "sha256": sha(data)} for p, data in sorted(output.items())],
         "verificationLimit": "Hashes and closure do not establish learner completion; see the separate per-page audit registry."
     }

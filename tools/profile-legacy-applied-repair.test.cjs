@@ -16,7 +16,7 @@ async function page(name, query = '', saved = null) {
   w.setTimeout = fn => { timers.set(++serial, fn); return serial; };
   w.clearTimeout = id => timers.delete(id);
   w.Math.random = () => 0;
-  for (const script of w.document.querySelectorAll('script:not([src])')) w.eval(script.textContent);
+  for (const script of w.document.querySelectorAll('script:not([src]):not([type="application/ld+json"])')) w.eval(script.textContent);
   if (name === 'finance') w.init();
   return {w, dom, timers, runTimer() {const [id, fn] = timers.entries().next().value || []; assert(fn, 'a pending transition'); timers.delete(id); fn();}, close:() => dom.window.close()};
 }
