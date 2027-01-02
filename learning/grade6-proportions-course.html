@@ -51,7 +51,4 @@ function resume(){openLesson(byId[S.last]?S.last:'ratio');}
 document.addEventListener('submit',e=>{if(e.target.id==='answerForm'){e.preventDefault();check();}});document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let d=b.dataset;if(b.id==='homeBtn'||'home'in d)return home();if(b.id==='continueBtn'||'resume'in d)return resume();if(b.id==='menuToggle'){document.getElementById('sidebar').classList.toggle('open');return;}if(d.lesson)return openLesson(d.lesson);if(d.branch)return openLesson(d.branch,null,true);if('return'in d)return restore();if('task'in d)return goTask(Number(d.task));if('nexttask'in d)return goTask(ti+1);if('prevtask'in d)return goTask(ti-1);if('repeat'in d)return goTask(ti);if('check'in d)return check();if('hint'in d)return hint();if('reveal'in d)return advance(true);if('choice'in d){selected=d.choice;main.querySelectorAll('[data-choice]').forEach(x=>{x.classList.toggle('selected',x.dataset.choice===selected);x.setAttribute('aria-pressed',String(x.dataset.choice===selected));});return;}if('fraction'in d){fractionMode=!fractionMode;render();document.getElementById(fractionMode?'numerator':'answer')?.focus();return;}if('reset'in d&&confirm('Удалить все результаты этого курса в данном браузере?')){S={done:{},positions:{},last:'ratio',stack:[],hints:0,errors:0};save();home();}});
 window.addEventListener('keydown',e=>{if(e.key==='Enter'&&id&&!finish&&byId[id].tasks[ti].steps[si].k==='choice'&&selected&&e.target.tagName!=='BUTTON'){e.preventDefault();check();}});
 home();
-</script>
-<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
-<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
-</body></html>
+</script></body></html>

@@ -31,7 +31,4 @@ if(g.id==='map'){controls.innerHTML='<p class="muted">Нажми на нужну
 if(g.id==='root'){controls.innerHTML='<div class="actions"><label>Сторона (см) <input class="field" id="root-input" inputmode="decimal" placeholder="Число"></label><button class="primary" data-check>Восстановить панель</button></div>';const check=()=>Math.abs(num($('#root-input').value)-t.a)<1e-9?win(g,'Панель восстановлена! Квадрат стороны равен площади.'):msg('f-'+g.id,t.h,false);controls.querySelector('[data-check]').onclick=check;$('#root-input').onkeydown=e=>{if(e.key==='Enter')check()};}
 function win(g,text){if(s.solved)return;s.solved=true;msg('f-'+g.id,text,true);el.querySelector('[data-next]').hidden=false;el.querySelector('[data-next]').textContent=s.i===3?'Завершить миссию':'Следующий этап';controls.querySelectorAll('button,input').forEach(e=>e.disabled=true);el.querySelector('[data-hint]').disabled=true;let old=el.querySelector('.scene,.graph');if(old)old.outerHTML=scene(g,s,t);el.querySelector('.route').children[s.i].className='done';el.querySelector('.route').nextElementSibling.textContent=(s.i+1)+' из 4 этапов завершено';}
 }renderAll();
-</script>
-<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
-<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
-</body></html>
+</script></body></html>

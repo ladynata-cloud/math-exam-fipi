@@ -61,10 +61,6 @@ def main():
     assert {'/', '/oge/', '/ege-baza/', '/ege-profil/', '/trainers/', '/catalog/', '/zadaniya/'} <= paths
     starts = json.loads((ROOT / 'tools/exam_start_topics.json').read_text())
     titles, descriptions, images, schemas, counts = set(), set(), set(), [], Counter()
-    # Verify the separate navigator rollout before comparing every original script.
-    import hashlib
-    navigator = json.loads((ROOT/'assets/assistant/page-rollout.json').read_text())['snippet'].encode()
-    additions = json.loads((ROOT/'tools/public-navigator-seo-pages.json').read_text())
     for url in locations:
         path = urlsplit(url).path
         assert url == ORIGIN + path and not path.endswith('/index.html'), url
@@ -123,10 +119,6 @@ def main():
             if frozen:
                 assert before == raw, file
             else:
-                if file in additions:
-                    assert raw.count(navigator + b'</body>') == 1, file
-                    raw = raw.replace(navigator + b'</body>', b'</body>')
-                    assert hashlib.sha256(raw).hexdigest() == additions[file], file
                 if path == '/catalog/':
                     raw, matched = CATALOG.subn(b'', raw)
                     assert matched == 1

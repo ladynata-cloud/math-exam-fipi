@@ -494,7 +494,7 @@
     ["catalog-trainers-linear-inequalities-basic","Линейные неравенства: переносы и знак","/trainers/linear-inequalities-basic.html","Практика",[]],
     ["catalog-trainers-logarithm-radar-basic","Логарифмический радар — тренажёр по логарифмам","/trainers/logarithm-radar-basic.html","Практика",[]],
     ["catalog-trainers-long-division-claude","Деление уголком · дополнительная тренировка","/trainers/long-division-claude.html","Практика",[]],
-    ["catalog-trainers-motion-782","Два мотоциклиста после встречи — разбор задачи №782","/trainers/motion-782/","Практика",[]],
+    ["catalog-trainers-motion-782","Два мотоциклиста после встречи — разбор задачи №782 по математике, 5 класс","/trainers/motion-782/","Практика",[]],
     ["catalog-trainers-multiplication-table-elevator-sprint","Таблица умножения — тренажёр на скорость «Лифт»","/trainers/multiplication-table/elevator-sprint.html","Практика",[]],
     ["catalog-trainers-negative-numbers-alternative","Отрицательные числа — тренажёр с маркером на числовой прямой","/trainers/negative-numbers-alternative.html","Практика",[]],
     ["catalog-trainers-negative-numbers","Отрицательные числа — тренажёр","/trainers/negative-numbers.html","Практика",[]],
@@ -2495,7 +2495,7 @@
     if (bareGrade !== null && !namedBook && !/раздел|собран|параллел|найти|покажи|тем[ыуае]|делени|дроб|геометр|умнож/.test(t) && !(o || e)) {
       response = grade === 6 ? result('clarify', 'Что сейчас проходите в шестом классе? Напишите тему или выберите свой учебник.', ['vilenkin6','peterson6'], state, [choice('Виленкин 6 класс'),choice('Петерсон 6 класс')]) :
         result('school', 'Какую тему сейчас проходите? Можно написать её своими словами или назвать автора учебника.', ['courses'], state);
-    } else if (n !== null && goal === 'school') {
+    } else if (n !== null && goal === 'school' && !searchable.some(item => item.entry.id.startsWith('catalog-') && item.title === t)) {
       response = result('clarify', 'Из какого учебника упражнение №' + n + (grade ? ' для ' + grade + ' класса? Напишите автора.' : '? Напишите автора и класс.'), ['courses'], state);
     } else if (papersFollowup && goal === 'school') {
       response = result('clarify', 'На какую школьную тему нужна работа? Например, есть листы по дробям, процентам и уравнениям.', ['teachers'], state);

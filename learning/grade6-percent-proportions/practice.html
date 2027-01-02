@@ -268,7 +268,4 @@ function tip(t,s){
 function hint(){let s=st();s.help=true;s.notice=tip(q(),s);save();render();const fb=el('feedback');if(fb?.scrollIntoView){fb.tabIndex=-1;fb.focus({preventScroll:true});fb.scrollIntoView({block:'nearest'})}}
 el('reset').onclick=()=>{el('restart').innerHTML='<p>Сбросить ответы этого тренажёра?</p>'+btn('yes','Сбросить')+' '+btn('no','Отмена');el('yes').onclick=()=>{idx=0;summary=false;states=bank.map(fresh);save();render()};el('no').onclick=()=>{el('restart').innerHTML=''}};
 render();
-</script>
-<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
-<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
-</body></html>
+</script></body></html>
