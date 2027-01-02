@@ -55,7 +55,8 @@ details#settings{margin-top:24px;border-top:1px solid var(--line);padding:18px 2
 <p class="legend" id="taskLegend">✓ с первой · ↻ после ошибок · ◇ с помощью · 👁 ответ показан · — пропущено · ○ ещё не пройдено</p>
 <div class="dotline" id="dots" aria-hidden="true"></div><p id="taskInfo"></p>
 <aside class="help" aria-label="Повторить дроби"><a href="./oge-basics/fraction-meaning.html">Повторить смысл дроби</a><a href="./oge-basics/fraction-common-denominator.html">Потренировать общий знаменатель</a></aside>
-<aside class="help" aria-label="Новые примеры с дробями"><a href="./drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Ещё примеры с обычными дробями →</a><a href="./drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Ещё примеры с десятичными дробями →</a></aside>
+<aside class="help" aria-label="Новые примеры с дробями"><a href="/trainers/oge-basics/fraction-common-denominator.html" target="_blank" rel="noopener">Общий знаменатель</a><a href="/trainers/oge-basics/decimal-add-subtract.html" target="_blank" rel="noopener">Сложение и вычитание десятичных дробей</a></aside>
+<details><summary>Смешанные примеры</summary><a href="/trainers/drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Обыкновенные дроби</a> · <a href="/trainers/drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Десятичные дроби</a></details>
 <footer>Ответ вводите целым числом, десятичной дробью через запятую или точку либо обыкновенной дробью через /. Смешанное число сначала переведите в неправильную дробь. Если нужен числитель, запись должна быть точно равна этому целому числу.<p>Enter — проверить, ещё раз Enter — следующая задача. Источники: открытый банк заданий, «Полный прогон по заданию №6», прототипы «МояМатематика.рф».</p></footer>
 </details></main>
 
@@ -97,7 +98,9 @@ function rememberGuidance(){
   if(window.OgeCourseSharedMode||window.MathExamBookEdition||!Number.isInteger(id)||
       guidedTasks.has(id)||isIndependent(record.status)||record.answerWasRevealed)return;
   guidedTasks.add(id);
+  streak=0;
   saveProgress();
+  if($('stats'))renderStats();
 }
 const PROGRESS_KEY='mathExam.oge6.practice.v1';
 function saveProgress(){
@@ -194,11 +197,11 @@ function oppositeValue(value,n,d){
 }
 function answerMismatch(task,value){
   const numerator=task.mode==='numerator';
-  if(oppositeValue(value,task.n,numerator?1:task.d)){
+  if(guidedTasks.has(order[pos])&&oppositeValue(value,task.n,numerator?1:task.d)){
     return numerator?'Числитель по модулю верен. Проверь знак числителя несократимой дроби.':'Число по модулю верно. Проверь знак результата: какое действие и какой порядок чисел стоят в выражении?';
   }
   if(numerator&&eqFrac(value,task.n,task.d))return 'Значение выражения верно. В ответ запиши только числитель несократимой дроби.';
-  return 'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.';
+  return guidedTasks.has(order[pos])?'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.':'Пока неверно. Попробуй ещё раз.';
 }
 function examFormatActive(){return examNotation&&!window.OgeCourseSharedMode&&!window.MathExamBookEdition;}
 function answerFormatText(task){
@@ -360,7 +363,7 @@ function check(){
     else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Самостоятельно после ошибок.'),true);
     finishAnswer();
   }else{
-    applyCurrent('wrong');showMessage(hintSessions[order[pos]]?.open ? answerMismatch(task,parsed.value) : 'Пока неверно. Попробуй ещё раз.',false);input.setAttribute('aria-invalid','true');input.select();
+    applyCurrent('wrong');showMessage(answerMismatch(task,parsed.value),false);input.setAttribute('aria-invalid','true');input.select();
   }
   renderStats();renderNavigation();$('taskState').textContent=statusLabel(currentRecord());
 }
@@ -409,7 +412,7 @@ function renderSummary(){
   $('card').innerHTML='<div class="summary"><h2 id="taskHeading" tabindex="-1">Раздел завершён</h2>'+
     '<div class="bigscore">'+count.independent+' / '+count.total+'</div><p>Самостоятельно '+count.independent+' из '+count.total+'.</p>'+
     '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · ◇ с помощью: '+count.supported+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+
-    '<button type="button" class="b-primary" id="again">Повторить задания банка</button><p>Хочешь другие числа? Продолжай по одному действию:</p><p><a href="./drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Ещё примеры с обычными дробями →</a></p><p><a href="./drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Ещё примеры с десятичными дробями →</a></p></div>';
+    '<button type="button" class="b-primary" id="again">Повторить задания банка</button><p>Хочешь другие числа? Продолжай по одному действию:</p><p><a href="/trainers/oge-basics/fraction-common-denominator.html" target="_blank" rel="noopener">Общий знаменатель</a></p><p><a href="/trainers/oge-basics/decimal-add-subtract.html" target="_blank" rel="noopener">Сложение и вычитание десятичных дробей</a></p></div>';
   $('again').onclick=startSet;renderStats();renderNavigation();$('taskHeading').focus();
 }
 const Task6Hints = (() => {
