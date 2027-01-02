@@ -1,21 +1,21 @@
 /* Scoped to the standalone warm-up and its home-page question. */
-#atlas-entrance .at-daily {
+:is(#atlas-entrance,#laboratoriya) .at-daily {
   display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center;
   gap:14px 32px; margin-top:26px; padding:18px 22px; text-decoration:none;
   color:var(--at-ink); background-color:#e4f2eb; border-radius:14px;
   background-image:linear-gradient(90deg,#06665c0a 1px,transparent 1px),linear-gradient(#06665c0a 1px,transparent 1px);
   background-size:20px 20px;
 }
-#atlas-entrance .at-daily strong,#atlas-entrance .at-daily small {display:block;color:var(--at-sea)}
-#atlas-entrance .at-daily small {font-size:14px}
-#atlas-entrance .at-daily-question {font:600 clamp(18px,1.65vw,21px)/1.3 Georgia,serif}
-#atlas-entrance .at-daily-solve {color:var(--at-sea);font-weight:700}
-#atlas-entrance .at-daily:hover .at-daily-solve {text-decoration:underline;text-underline-offset:4px}
-#atlas-entrance .at-daily:focus-visible {outline:3px solid #a34b08;outline-offset:3px}
-#atlas-entrance .at-daily + .at-shortcuts {margin-top:18px}
+:is(#atlas-entrance,#laboratoriya) .at-daily strong,:is(#atlas-entrance,#laboratoriya) .at-daily small {display:block;color:var(--at-sea)}
+:is(#atlas-entrance,#laboratoriya) .at-daily small {font-size:14px}
+:is(#atlas-entrance,#laboratoriya) .at-daily-question {font:600 clamp(18px,1.65vw,21px)/1.3 Georgia,serif}
+:is(#atlas-entrance,#laboratoriya) .at-daily-solve {color:var(--at-sea);font-weight:700}
+:is(#atlas-entrance,#laboratoriya) .at-daily:hover .at-daily-solve {text-decoration:underline;text-underline-offset:4px}
+:is(#atlas-entrance,#laboratoriya) .at-daily:focus-visible {outline:3px solid #a34b08;outline-offset:3px}
+:is(#atlas-entrance,#laboratoriya) .at-daily + .at-shortcuts {margin-top:18px}
 @media(max-width:680px) {
-  #atlas-entrance .at-daily {grid-template-columns:1fr;padding:16px;gap:8px}
-  #atlas-entrance .at-daily > span:first-child {display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
+  :is(#atlas-entrance,#laboratoriya) .at-daily {grid-template-columns:1fr;padding:16px;gap:8px}
+  :is(#atlas-entrance,#laboratoriya) .at-daily > span:first-child {display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap}
 }
 #daily {scroll-margin-top:12px}
 #daily #daily-streak {margin:.6rem 0 1rem;font-size:.94rem;color:var(--accent);font-weight:650}

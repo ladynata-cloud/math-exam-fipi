@@ -121,6 +121,9 @@
     <loc>https://mathexam.space/books/ponimanie/exam/profile.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/catalog/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/courses/</loc>
   </url>
   <url>
@@ -140,6 +143,69 @@
   </url>
   <url>
     <loc>https://mathexam.space/ege-baza/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/1-okruglenie/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/10-geometriya-v-zhizni/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/11-obyomy/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/12-planimetriya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/13-stereometriya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/14-drobnye-vyrazheniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/15-procenty/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/16-stepeni-i-logarifmy/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/17-uravneniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/18-promezhutki/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/19-delimost/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/2-edinicy-izmereniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/20-srednyaya-skorost/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/21-rassuzhdeniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/3-diagrammy/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/4-raschet-po-formule/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/5-veroyatnost/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/6-vygodnyj-vybor/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/7-grafik-i-proizvodnaya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/8-logika/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-baza/9-ploshchad-na-setke/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ege-baza/contrast-7/</loc>
@@ -233,6 +299,63 @@
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/1-planimetriya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/10-tekstovye-zadachi/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/11-analiz-grafika/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/12-ekstremumy/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/13-otbor-kornej/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/14-ugol-s-ploskostyu/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/15-metod-intervalov/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/16-finansovaya-matematika/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/17-planimetriya-dokazatelstvo/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/18-parametry/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/19-svojstva-chisel/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/2-vektory/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/3-stereometriya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/4-klassicheskaya-veroyatnost/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/5-nezavisimye-sobytiya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/6-uravneniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/7-preobrazovaniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/8-proizvodnaya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/ege-profil/9-prikladnye-zadachi/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/ege-profil/atanasyan-10-11/</loc>
@@ -1507,6 +1630,81 @@
     <loc>https://mathexam.space/oge/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/oge/1-tablicy-i-plany/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/10-veroyatnost/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/11-grafiki-funkcij/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/12-formuly/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/13-neravenstva/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/14-progressii/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/15-treugolniki/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/16-okruzhnost/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/17-chetyrehugolniki/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/18-kletchataya-bumaga/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/19-utverzhdeniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/2-masshtab/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/20-uravneniya-i-neravenstva/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/21-tekstovye-zadachi/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/22-grafik-i-parametr/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/23-vychisleniya-v-geometrii/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/24-dokazatelstva/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/25-podobie-i-ploshchadi/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/3-marshrut/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/4-stoimost/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/5-vybor-varianta/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/6-drobnye-vychisleniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/7-chislovaya-pryamaya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/8-stepeni-i-korni/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/9-uravneniya/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/oge/geometry/task-15-external-angle.html</loc>
   </url>
   <url>
@@ -2498,5 +2696,8 @@
   </url>
   <url>
     <loc>https://mathexam.space/widgets/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/zadaniya/</loc>
   </url>
 </urlset>

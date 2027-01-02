@@ -7,10 +7,11 @@
 
   const key = 'mathExam.home.audience.v1';
   const ages = [
-    ['5-6','5–6 класс','5–6 класс','Дроби','Сколько ленты осталось?'],
+    ['5-6','Дроби · 5–6','5–6 класс','Дроби','Сколько ленты осталось?'],
     ['7-9','7–9 · ОГЭ','7–9 класс','Площадь по плану','Сколько плитки?'],
-    ['10-11','10–11 · ЕГЭ','10–11 класс','Производная','Какой наклон у касательной?'],
-    ['teacher','На доску']
+    ['10-11','Профиль','10–11 класс','Производная','Какой наклон у касательной?'],
+    ['teacher','На доску'],
+    ['oge-graph','Графики ОГЭ']
   ];
   const week=['7','ОГЭ №1–5 за неделю','Планы, шины и листы бумаги','/trainers/oge-1-5-trainers/practice-1-5-map.html#week'];
   const routes = [
@@ -484,6 +485,14 @@
 
   function activity(row,i) {
     const start=`<section class="at-page" id="${panel(i)}" role="tabpanel" aria-labelledby="${tab(i)}" hidden>`;
+    if(i===4)return `${start}<article class="mx-graph">
+      <div><p class="at-meta">ОГЭ · Задание 11</p><h2>Куда сдвинется прямая?</h2>
+      <p class="at-question"></p><div class="mx-predict"></div>
+      <p class="at-note" role="status"></p>
+      <button type="button" class="at-toggle" hidden>Задача наоборот</button>
+      <a class="at-continue" href="/oge/11-grafiki-funkcij/">К заданию №11 →</a></div>
+      <div class="at-pad"><div class="at-drawing"></div><label class="at-slide">Сдвиг <input type="range" min="-3" max="3" disabled><output></output></label></div>
+    </article></section>`;
     if(i===3)return `${start}${teacherHome()}</section>`;
     const [,,grade,subject,title]=row;
     const [prompt,action,,input,example]=tasks[i];
@@ -535,6 +544,69 @@
         </nav>`}
       </aside>
     </section>`;
+  }
+
+  function mountGraph(page) {
+    const q = name => page.querySelector(name);
+    const range = q('input'), note=q('.at-note'), next=q('.at-toggle');
+    const labels = ['Вверх','Вниз'];
+    const examples = [[1,-2,1],[-1,2,-1]];
+    let index=0, slope, start, target, prediction;
+    const signed = b=>b<0?' − '+Math.abs(b):b?' + '+b:'';
+    function draw(){
+      const b=Number(range.value), y=v=>110-20*v;
+      const line = (offset,color,dash='') =>
+        `<path d="M10 ${y(offset-5*slope)}L210 ${y(offset+5*slope)}" stroke="${color}" stroke-width="3" stroke-dasharray="${dash}"/>`;
+      q('output').textContent = 'b = '+b;
+      range.setAttribute('aria-valuetext','b = '+b);
+      q('.at-drawing').innerHTML = `<svg viewBox="0 0 220 220" role="img" aria-label="Прямая пересекает ось ординат в точке (0; ${b})">
+        <defs><pattern id="mx-grid" width="20" height="20" x="10" y="10" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#b6d3cd"/></pattern></defs>
+        <rect x="10" y="10" width="200" height="200" fill="url(#mx-grid)"/>
+        <path d="M6 110H215l-6-4m6 4-6 4M110 214V5l4 6m-4-6-4 6" stroke="#214356" fill="none"/>
+        ${b===start?'':line(start,'#92623f','5 4')}${line(b,'#086457')}<circle cx="110" cy="${y(b)}" r="4.5" fill="#b64b11"/>
+        <g font-size="12" fill="#122e42"><text x="204" y="100">x</text><text x="120" y="14">y</text><text x="95" y="125">0</text><text x="127" y="125">1</text><text x="94" y="94">1</text></g>
+      </svg>`;
+      if(prediction===undefined)return;
+      const reached=b===target;
+      next.hidden=!reached;
+      const direction=target>start?0:1;
+      if(!reached) {
+        if(index===0)note.textContent='Передвинь ползунок до b = '+target+'. Следи за точкой на вертикальной оси.';
+        else if(b===start)note.textContent='Теперь сдвинь прямую ползунком на 3 единицы вниз. Сравни с прогнозом.';
+        else note.textContent='Сейчас сдвиг '+(b>start?'вверх':'вниз')+' на '+Math.abs(b-start)+'. Нужен сдвиг вниз на 3.';
+        return;
+      }
+      const accurate=index===0 ? prediction===direction : prediction===target;
+      const feedback=accurate?'Предсказание верно. ':index===0?'Сравни с пунктиром. ':
+        'Твой прогноз b = '+prediction+'. Сдвиг отсчитываем от 2. Получаем 2 − 3 = −1. ';
+      note.textContent=feedback+'При x = 0 было '+start+', стало '+target+'. Вся прямая сдвинулась '+labels[direction].toLowerCase()+' на '+Math.abs(start-target)+'. Наклон сохранился.';
+    }
+    function begin(){
+      [slope,start,target]=examples[index];
+      prediction=undefined;
+      range.value=start; range.disabled=true; next.hidden=true; note.textContent='';
+      q('h2').textContent=index?'Каким станет b?':'Куда сдвинется прямая?';
+      next.textContent=index?'Ещё раз с начала':'Задача наоборот';
+      q('.at-question').textContent=index?'Прямую y = −x + 2 сдвигают на 3 единицы вниз. Выбери новое значение b в формуле y = −x + b.':
+        'В формуле y = x + b замени b = '+start+' на b = '+target+'. Сначала предскажи, куда сдвинется график.';
+      const answers=q('.mx-predict');
+      answers.replaceChildren();
+      (index ? ['1','−3','−1'] : labels).forEach((label,i)=>{
+        const button=document.createElement('button');
+        button.type='button';button.textContent=label;
+        button.addEventListener('click',()=>{
+          prediction=index ? Number(label.replace('−','-')) : i;
+          for(const item of answers.children)item.disabled=true;
+          button.setAttribute('aria-pressed','true');
+          range.disabled=false;draw();range.focus();
+        });
+        answers.append(button);
+      });
+      draw();
+    }
+    range.addEventListener('input',draw);
+    next.addEventListener('click',()=>{index=1-index;begin();q('.mx-predict button').focus();});
+    begin();
   }
 
   // Reuse the existing textbook destinations and load the OGE map only on request.
@@ -597,14 +669,14 @@
     const updateExample=()=>{
       const input=tools.querySelector('#mx-school-query');
       if(!input)return false;
-      input.placeholder='Дроби, ОГЭ №15';
+      input.placeholder='Дроби, ОГЭ №15, Виленкин';
       return true;
     };
     if(!updateExample() && tools.querySelector('.mx-find-pending')){
       const observer=new MutationObserver(()=>{
         if(updateExample() || !tools.querySelector('.mx-find-pending'))observer.disconnect();
       });
-      observer.observe(tools,{childList:true});
+      observer.observe(tools,{childList:true,subtree:true});
     }
   }
   const choices=`<nav class="at-choices" aria-label="Быстрый выбор">
@@ -635,7 +707,7 @@
     </details>
   </nav>`;
   root.innerHTML=`<div class="at-tools">${choices}</div>
-    <div role="tablist" aria-label="Выберите класс или задачу для обсуждения на доске">
+    <div role="tablist" aria-label="Попробуй сам">
     ${ages.map(([,title],i)=>`<button type="button" id="${tab(i)}" role="tab" aria-controls="${panel(i)}">${title.replace(' · ','<span class="at-separator"> · </span>')}</button>`).join('')}
     </div>
     ${ages.map(activity).join('')}
@@ -650,13 +722,22 @@
     </nav>`;
 
   const search=document.querySelector('#vybor .mx-find');
+  const lab=document.getElementById('laboratoriya');
+  const shortcuts=root.querySelector('.at-shortcuts');
+  const extras=root.querySelector('.at-choices');
+  lab.querySelector('.mx-lab-heading').after(extras);
+  lab.append(shortcuts);
   if(search)root.querySelector('.at-tools').append(search);
-  mountChoices(root.querySelector('.at-tools'));
+  mountChoices(document.getElementById('vybor'));
+  root.querySelector('.at-tools').after(document.querySelector('.mx-doors'));
   const tabs=[...root.querySelectorAll('[role="tab"]')];
   const pages=[...root.querySelectorAll('.at-page')];
+  const standard = [0,4,2];
+  const bar=root.querySelector('[role=tablist]');
+  bar.insertBefore(tabs[4],tabs[1]);
   const offer=document.getElementById('jan-ege-2027');
   if(offer){
-    pages[2].querySelector('.at-aside').append(offer);
+    pages[2].append(offer);
     const intensive=offer.querySelector('a');
     if (intensive) intensive.textContent =
       '4, 5, 8 и 9 января · ЕГЭ №13 и 15 или №18 и 19. Четыре занятия по 55 минут в группе · 4 400 ₽ за интенсив →';
@@ -670,6 +751,7 @@
     window.addEventListener('pageshow',()=>{offer.hidden=Date.now()>=expiry;});
   }
   pages.forEach((page,i)=>{
+    if(i===4)return mountGraph(page);
     if(i===0)return mountPair(page,ribbonActivity);
     if(i===1)return mountPair(page,terraceActivity);
     if(i===3)return mountTeacher(page);
@@ -720,9 +802,21 @@
       pages[2].querySelector('.at-profile-error').hidden = false;
     });
   }
+  pages.forEach(page=>{
+    const aside=page.querySelector('.at-aside');
+    if(!aside) return;
+    const group=document.createElement('details');
+    group.className='mx-related';
+    const heading=document.createElement('summary');
+    heading.textContent=aside.querySelector('h2').textContent;
+    group.append(heading);
+    aside.before(group);
+    group.append(aside);
+  });
   const fromHash=()=>ages.findIndex(([id])=>location.hash==='#'+id);
   function select(i,remember=false) {
     tabs.forEach((button,j)=>{
+      button.hidden=!standard.includes(j) && i!==j;
       button.setAttribute('aria-selected',String(i===j));
       button.tabIndex=i===j?0:-1;
       pages[j].hidden=i!==j;
@@ -738,21 +832,26 @@
   tabs.forEach((button,i)=>{
     button.addEventListener('click',()=>select(i,true));
     button.addEventListener('keydown',e=>{
-      const next={ArrowLeft:(i+3)%4,ArrowRight:(i+1)%4,Home:0,End:3}[e.key];
+      const visible=[...bar.children].filter(b=>!b.hidden);
+      const at=visible.indexOf(button), n=visible.length;
+      const next={ArrowLeft:(at+n-1)%n,ArrowRight:(at+1)%n,Home:0,End:n-1}[e.key];
       if(next===undefined)return;
       e.preventDefault();
-      select(next,true);
-      tabs[next].focus();
+      select(tabs.indexOf(visible[next]),true);
+      visible[next].focus();
     });
   });
   let active=fromHash();
   if(active<0){
     try{const choice=localStorage.getItem(key);active=ages.findIndex(([id])=>id===choice);}catch{}
   }
-  select(Math.max(0,active));
-  // Keep one ordinary link if the shared daily question is unavailable.
-  const daily=document.querySelector('#vybor .picker-more a[href="/widgets/#daily"]');
-  if (daily) {
+  select(fromHash()>=0 || standard.includes(active) ? active : 0);
+  // The rotating question belongs to the lab, outside the first three choices.
+  const daily=lab.querySelector('a[href="/widgets/#daily"]');
+  let dailyStarted=false;
+  function dailyQuestion() {
+    if (!daily || dailyStarted) return;
+    dailyStarted=true;
     const css=document.createElement('link');
     css.rel='stylesheet';
     css.href='/widgets/daily.css';
@@ -768,15 +867,26 @@
         daily.querySelector('.at-daily-solve').textContent=progress.done ? 'Повторить →' : 'Решить →';
         daily.querySelector('.at-daily-streak').textContent=progress.length ? 'Серия · '+progress.length : '';
       });
-      root.querySelector('.at-shortcuts').before(daily);
+      shortcuts.before(daily);
     }).catch(()=>{ /* Original link stays in the topic picker. */ });
   }
   const family=document.querySelector('.school-foot a[href="/lessons/demos/"]');
   const partners=document.querySelector('.school-foot a[href="/partners/"]');
   if (family) family.textContent='Родителям · 12 примеров без регистрации';
   if (partners) partners.textContent='Партнёрам · как рекомендовать занятия';
+  for(const link of lab.querySelectorAll('a[data-at-open]')) link.href='#'+link.dataset.atOpen;
   root.hidden=false;
-  document.getElementById('home-title').textContent='Темы и загадки';
+  function views(){
+    const target=document.getElementById(location.hash.slice(1));
+    const inLab=location.hash==='#two-shops' || lab.contains(target) || document.querySelector('.discoveries')?.contains(target);
+    document.body.classList.toggle('mx-lab',!!inLab);
+    if(inLab) dailyQuestion();
+    if(inLab && target) requestAnimationFrame(()=>target.scrollIntoView({block:'start'}));
+    if(fromHash()<0 && tabs.some((t,i)=>!standard.includes(i)&&t.getAttribute('aria-selected')==='true'))select(0);
+  }
+  views();
+  window.addEventListener('hashchange',views);
+  window.addEventListener('popstate',views);
   window.addEventListener('hashchange',()=>{
     const i=fromHash();
     if(i>=0){

@@ -3,10 +3,10 @@
   'use strict';
   const path = location.pathname.replace(/\/index\.html$/, '/');
   const body = document.body;
-  if (!body || path.startsWith('/lessons/') || self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+  if ((path!=='/catalog/' && new URLSearchParams(location.search).has('exam')) || !body || path.startsWith('/lessons/') || self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
       window.OgeCourseSharedMode || window.MathExamLearning?.managed || body.dataset.profileBoard ||
       body.dataset.mxShelf || new URLSearchParams(location.search).size && [...new URLSearchParams(location.search).keys()]
-        .some(key => /^(?:embed|embedded|board|print|preview|offline|room|teacher|learning|groupLesson|g7-board|exam|private|homework|edition|mode)$/i.test(key))) return;
+        .some(key => /^(?:embed|embedded|board|print|preview|offline|room|teacher|learning|groupLesson|g7-board|private|homework|edition|mode|wl|projector)$/i.test(key))) return;
 
   const node = (tag, text) => {
     const el = document.createElement(tag);
@@ -42,7 +42,7 @@
 
   function navigation() {
     const menu = document.querySelector('header.site-header .container > nav.site-nav');
-    if (path.startsWith('/trainers/') && path !== '/trainers/') return;
+    if (path.startsWith('/trainers/') && path !== '/trainers/' && !menu?.closest('#mx-shell')) return;
     if (!menu || menu.classList.contains('atlas-menu') || !menu.querySelector('a') ||
         menu.querySelector('button, input, select') || menu.querySelector(':scope > :not(a, .mx-hub-more)')) return;
     // A native return must remain a single, visible link even when the menu closes.
@@ -58,15 +58,15 @@
     const saved = new Map([...menu.querySelectorAll('a[href]')].map(a => [a.getAttribute('href'),a]));
     const cabinet = 'https://mathexam-board-ladynata.msk1.amvera.tech/learning/#route';
     const groups = [
-      [['/trainers/','Темы и классы'],['/courses/','По учебнику и классу'],['/topics/','Разборы по темам'],
+      [['/trainers/','Темы и классы'],['/catalog/','Единый каталог · все форматы'],['/praktika/','Практикум'],['/#laboratoriya','Загадки и открытия'],['/courses/','По учебнику и классу'],['/topics/','Разборы по темам'],
         ['/foundations/','Основы математики · 5–8 классы'],['/novinki/','Новинки'],['/books/','Книги']],
-      [[exam,'ОГЭ и ЕГЭ'],['/oge/','ОГЭ по математике'],[week,'Неделя ОГЭ · № 1–5'],
+      [[exam,'ОГЭ и ЕГЭ'],['/oge/','ОГЭ по математике'],['/zadaniya/','Все задания по номерам'],[week,'Неделя ОГЭ · № 1–5'],
         ['/ege-baza/','ЕГЭ · база'],['/ege-profil/','ЕГЭ · профиль'],['/vpr/','ВПР'],['/mcko/','МЦКО']],
       [[workshop,'Учителям'],[workshop+'web-coding/','Мастерская веб-кодинга'],
         [workshop+'diagnostika/','Задачи на типичные ошибки'],[workshop+'konstruktor/','Свой тренажёр без кода'],
         [set,'Собрать пятиминутку'],[workshop+'50-trenazherov/','50 тренажёров'],
         [workshop+'deepseek/','Курс веб-кодинга с DeepSeek'],[workshop+'#materialy','Материалы и файлы']],
-      [[route,'Мой маршрут'],[parent,'Диагностика из 4 задач'],['/likbez/rentgen-scheta.html','Рентген счёта · 8 примеров'],[cabinet,'Мой кабинет']],
+      [[route,'Мой маршрут'],['/progress/','Мой прогресс · перенос'],[parent,'Диагностика из 4 задач'],['/likbez/rentgen-scheta.html','Рентген счёта · 8 примеров'],[cabinet,'Мой кабинет']],
       [['/lessons/','Занятия с автором'],[parent+'#parents','Родителям · с чего начать'],
         ['/lessons/#formats','Форматы и цены']]
     ];
@@ -155,6 +155,7 @@
       if (!header.contains(e.target)) mobile.setAttribute('aria-expanded','false');
     });
   }
+  window.MathExamAtlasMenu = navigation;
   // School search enriches the header once on these five hubs. Integrate afterwards.
   const search = document.getElementById('mx-school-script');
   if (search && ['catalog','courses','teacher','topics','vpr'].includes(body.dataset.mxSchool) &&

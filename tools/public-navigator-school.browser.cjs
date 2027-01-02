@@ -29,6 +29,8 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     await tab.goto(origin+'/');
     const field=tab.locator('#mx-school-query');
     await field.waitFor();
+    assert.deepEqual(await hrefs(tab.locator('#vybor .mx-doors > a:visible')),
+      ['/catalog/?view=school','/catalog/?view=exam','/pedagogam/']);
     await check('home');
     async function checkMenu(){
       if (width>760) return;
@@ -66,6 +68,7 @@ module.exports = async function schoolRoutes(browser, origin, out) {
     await field.press('Enter');
     assert.equal(await field.inputValue(),'');
     assert.equal(await match.isVisible(),false);
+    await tab.locator('#home-title[href="#laboratoriya"]').click();
     await tab.locator('#sample-action').click();
     const sixths=tab.locator('.mx-sixths');
     await sixths.locator('button').nth(1).click();

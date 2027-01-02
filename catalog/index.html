@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Каталог занятий по математике для 5–11 классов, ОГЭ, ЕГЭ и ВПР | MathExam</title>
+  <meta name="description" content="Найдите тренажёр, разбор, наглядную модель или комплект для урока по теме, классу, учебнику и номеру задания ОГЭ, ЕГЭ или ВПР.">
+  <link rel="canonical" href="https://mathexam.space/catalog/">
+  <link rel="stylesheet" href="/assets/design-tokens.css">
+  <link rel="stylesheet" href="/catalog/catalog.css">
+  <script defer src="/assets/shell.js"></script>
+  <script defer src="/catalog/catalog.js"></script>
+</head>
+<body data-mx-entry data-section="Каталог">
+<main class="mx-catalog" id="main">
+  <h1>Каталог занятий по математике</h1>
+  <form id="catalog-filter" role="search" aria-label="Подбор занятия" autocomplete="off" hidden>
+    <div class="cat-top">
+      <div class="cat-views" role="group" aria-label="Раздел каталога">
+        <button type="button" data-view="" aria-pressed="true">Все</button>
+        <button type="button" data-view="school" aria-pressed="false">Школа</button>
+        <button type="button" data-view="exam" aria-pressed="false">Экзамены</button>
+      </div>
+      <label class="cat-search">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input type="search" name="q" aria-label="Найти тему, учебник или номер задания" maxlength="100" placeholder="Дроби, Виленкин, ОГЭ № 11…" class="ym-disable-keys ym-hide-content">
+      </label>
+    </div>
+    <div class="cat-selects">
+      <label>Класс<select name="grade"><option value="">Все классы</option></select></label>
+      <label>Экзамен<select name="exam">
+        <option value="">Все экзамены</option><option value="OGE">ОГЭ</option>
+        <option value="EGE_BASE">ЕГЭ · база</option><option value="EGE_PROF">ЕГЭ · профиль</option>
+        <option value="VPR">ВПР</option><option value="MCKO">МЦКО</option>
+      </select></label>
+      <label>Задание<select name="task"><option value="">Все номера</option></select></label>
+      <label>Учебник<select name="book"><option value="">Все учебники</option></select></label>
+      <label>Формат работы<select name="format">
+        <option value="">Любой формат</option><option value="model">Наглядная модель</option>
+        <option value="lesson">Урок или разбор</option><option value="trainer">Тренажёр</option>
+        <option value="teacher_pack">Учителю на урок</option>
+      </select></label>
+    </div>
+  </form>
+  <div class="cat-summary">
+    <p id="catalog-count" role="status" aria-live="polite" aria-atomic="true"></p>
+    <button type="button" id="catalog-reset" hidden>Сбросить фильтры</button>
+  </div>
+  <ul id="catalog-results"></ul>
+  <button type="button" id="catalog-more" hidden>Показать ещё</button>
+  <nav class="cat-fallback" aria-label="Прямые ссылки на разделы">
+    <h2>Все материалы по разделам</h2>
+    <a href="/courses/">Курсы по учебникам</a>
+    <a href="/topics/">Разборы по темам</a>
+    <a href="/foundations/">Основы математики</a>
+    <a href="/trainers/">Тренажёры</a>
+    <a href="/praktika/">Практикум</a>
+    <a href="/praktika/laboratoriya/">Наглядные модели</a>
+    <a href="/zadaniya/">Задания по номерам</a>
+    <a href="/oge/">ОГЭ</a>
+    <a href="/ege-baza/">ЕГЭ база</a>
+    <a href="/ege-profil/">ЕГЭ профиль</a>
+    <a href="/vpr/">ВПР</a>
+    <a href="/mcko/">МЦКО</a>
+    <a href="/pedagogam/">Учителям</a>
+  </nav>
+</main>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body>
+</html>

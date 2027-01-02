@@ -237,11 +237,17 @@ for (const item of catalogue) {
         assert.match(await launcher.innerText(), /Навигатор/);
         assert.equal(await panel.isVisible(), false);
         if (filename === 'index.html') {
+          assert.equal(await page.locator('#vybor .mx-doors > a:visible').count(), 3);
           assert.equal(await host.getAttribute('data-nosnippet'), '');
           assert.equal(await host.locator('.launcher-label').getAttribute('data-nosnippet'), '');
           assert.equal(await panel.getAttribute('data-nosnippet'), '');
           assert.equal(await panel.textContent(), '');
           assert.equal(await host.locator('textarea').count(), 0);
+        }
+        if (filename === 'index.html' && viewport.width<=760) {
+          await page.locator('#home-title[href="#laboratoriya"]').click();
+          await page.locator('#mxq-riddle').waitFor({state:'visible'});
+          await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
         }
         const box = await assertLauncherLayout(page,filename,viewport);
         assert.equal(await launcher.getAttribute('aria-label'), filename === 'index.html'
@@ -252,6 +258,18 @@ for (const item of catalogue) {
         const panelBox = await panel.boundingBox();
         assert.ok(panelBox.x >= 0 && panelBox.y >= 0 && panelBox.x + panelBox.width <= viewport.width && panelBox.y + panelBox.height <= viewport.height);
         const input = host.locator('textarea');
+        if (filename === 'index.html') {
+          // Each preceding journey ends with the same graph query after Clear.
+          // Verify cross-page recall first, then test two new messages in isolation.
+          if (filename !== pages[0]) {
+            assert.equal(await panel.locator('.visitor').count(), 1);
+            assert.equal(await panel.locator('.visitor .speaker').innerText(), 'Тема поиска');
+            assert.match(await panel.locator('.log').innerText(), /график/i);
+            assert.doesNotMatch(await panel.locator('.log').innerText(), /Где найти графики ОГЭ|1234/);
+            await host.locator('.clear').click();
+          }
+          assert.equal(await panel.locator('.visitor').count(), 0);
+        }
         await input.fill('Я в 6 классе, надо делить уголком');
         await input.press('Enter');
         assert.equal(await host.locator('.navigator').last().locator('a').first().getAttribute('href'), '/trainers/long-division-stepwise.html');

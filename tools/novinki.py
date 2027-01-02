@@ -181,7 +181,11 @@ def candidate(root, path, stamp):
         return None
     file = (root / path[1:] / "index.html" if path.endswith("/") else root / path[1:]).resolve()
     check(file.is_relative_to(root), path)
-    meta = Metadata(file.read_text(encoding="utf-8"))
+    html = file.read_text(encoding="utf-8")
+    # The 65 numbered starter pairs form one publication, listed at /zadaniya/.
+    if '/zadaniya/starts.css' in html and route != '/zadaniya/':
+        return None
+    meta = Metadata(html)
     title = " ".join(meta.title.split())
     title = re.sub(r"^MathExam\s*[|·:—–-]\s*|\s*[|·—–-]\s*MathExam(?:\.space)?$", "", title, flags=re.I)
     text = title + " " + meta.summary

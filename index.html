@@ -139,7 +139,7 @@
       }
     }, {once:true});
     const pending = node('div', 'mx-find mx-find-pending', 'Загружается поиск по школе…');
-    front?.after(pending);
+    one('#mx-front-search').append(pending);
     document.addEventListener('DOMContentLoaded', () => {
       function fallback() {
         if (pending.isConnected) pending.textContent = 'Поиск недоступен. Выбери тему или открой «Все тренажёры».';
@@ -158,7 +158,7 @@
 <link rel="stylesheet" href="/assets/math-home.css?v=20261105">
 <link rel="stylesheet" href="/assets/school-journey-home.css">
 <!-- Build the first task before initial paint, independently of the search catalogue. -->
-<script defer blocking="render" src="/assets/atlas-entrance.js?v=20270102board"></script>
+<script defer blocking="render" src="/assets/atlas-entrance.js?v=20270102roles"></script>
 <script defer src="/learning/division-course-map.js?v=multiplication-complete-20261019"></script>
 <script defer src="/learning/preparation-map.js?v=multiplication-complete-20261019"></script>
 <script defer src="/learning/school-journey.js?v=20261124-pilot3"></script>
@@ -197,9 +197,12 @@
 <link rel="stylesheet" href="/assets/school-entrance.css?v=27d">
 <link rel="stylesheet" href="/assets/atlas-entrance.css?v=20270101search">
 <link rel="stylesheet" href="/assets/atlas.css">
+<link rel="stylesheet" href="/assets/design-tokens.css">
+<link rel="stylesheet" href="/assets/school-front.css">
 <script defer blocking="render" src="/assets/atlas.js"></script>
+<script defer src="/assets/shell.js"></script>
 </head>
-<body class="math-home">
+<body class="math-home mx-front">
 <a class="skip-link" href="#main-content">К содержанию</a>
 
 <!-- ==================== ШАПКА (единая для всего сайта) ==================== -->
@@ -224,11 +227,33 @@
 <div class="container home-picker" id="home-picker">
     <section class="picker-home" id="vybor" aria-labelledby="home-heading">
       <h1 id="home-heading">Тренажёры по математике</h1>
+      <div id="mx-front-search"></div>
+      <nav class="mx-doors" aria-label="С чего начать">
+        <a href="/catalog/?view=school">
+          <svg viewBox="0 0 84 72" aria-hidden="true"><circle cx="36" cy="37" r="27" fill="#fff"/><path d="M36 37V10a27 27 0 1 0 27 27Z" fill="#84cfb7"/><path d="M36 37H9m27 0v27"/><path d="M43 29V2a27 27 0 0 1 27 27Z" fill="#ffca76"/></svg>
+          <span><strong>Школьная математика</strong><small>5–8 классы · по теме или учебнику</small></span>
+        </a>
+        <a href="/catalog/?view=exam">
+          <svg viewBox="0 0 84 72" aria-hidden="true"><path d="M9 54H76m-6-5 6 5-6 5M21 66V6l-5 6m5-6 5 6" fill="none"/><path d="M12 11Q38 103 68 11" stroke="#2661a2" stroke-width="4" fill="none"/><circle cx="55" cy="43" r="5" fill="#ffca76"/></svg>
+          <span><strong>Экзамены</strong><small>ОГЭ, ЕГЭ и ВПР · по номеру задания</small></span>
+        </a>
+        <a href="/pedagogam/">
+          <svg viewBox="0 0 84 72" aria-hidden="true"><path d="M42 44 26 67m16-23 16 23M42 6v52"/><rect x="11" y="10" width="62" height="43" rx="4" fill="#fff"/><path d="M22 43h36L22 19Z" fill="#ffca76"/><path d="M22 37h6v6M54 22h9m-9 6h9" fill="none"/></svg>
+          <span><strong>Учителям</strong><small>Проектор, QR и печать А4 · 4 варианта</small></span>
+        </a>
+      </nav>
       <div id="atlas-entrance" hidden></div>
+      <nav class="mx-front-more" aria-label="Другие занятия">
+        <a id="home-title" href="#laboratoriya">Лаборатория и загадки</a>
+        <a href="#learning-journey">Мой маршрут</a>
+        <a href="/pedagogam/#primer-komplekta">Пример для урока</a>
+      </nav>
+      <div id="laboratoriya">
+      <div class="mx-lab-heading"><h2>Темы и загадки</h2><a href="#vybor">К началу ↑</a></div>
       <div class="picker-introduction">
         <div>
           <p class="picker-kicker">5–11 классы · Бесплатно</p>
-          <h2 id="home-title" tabindex="-1">Что сейчас трудно?</h2>
+          <h2>Что сейчас трудно?</h2>
           <p class="picker-intro">Выбери тему или найди задание из своего учебника.</p>
           <nav class="find-class" aria-label="Учебники по классам">
             <span>Класс</span>
@@ -281,10 +306,13 @@
       </ul>
 
       <div class="picker-more">
-        <a href="#learning-journey">Подобрать занятие</a>
+        <a href="#school-discovery">Все 10 открытий</a>
+        <a data-at-open="7-9" href="/school-discovery/grid-area.html">Площадь по плану</a>
+        <a data-at-open="teacher" href="/pedagogam/#primer-komplekta">Опыт на доске</a>
         <a href="/lessons/diagnostika/">Пройти диагностику</a>
         <a href="/widgets/#daily">Задача дня</a>
         <a href="/oge/variants/2027/">Пробники ОГЭ · PDF</a>
+      </div>
       </div>
       <a id="grid-week" class="route-invite" hidden href="/school-discovery/grid-area.html#week">
         <strong>Площадь по плану · Пора проверить себя →</strong>
@@ -546,6 +574,9 @@
   <div class="container school-foot">
     <div>
       <h2>Ученикам</h2>
+      <a href="/catalog/">Каталог занятий</a>
+      <a href="/zadaniya/">ОГЭ и ЕГЭ по номерам</a>
+      <a href="/progress/">Мой прогресс</a>
       <a href="/novinki/">Новинки</a>
       <a href="/praktika/">Практикум</a>
       <a href="/topics/">Разборы по темам</a>

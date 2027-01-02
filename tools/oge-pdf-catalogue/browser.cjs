@@ -127,6 +127,8 @@ const server = http.createServer((req, res) => {
         for (const [source, section] of routes) {
           await page.goto(origin + source);
           if (section === '#ekzameny') {
+            await page.locator('.mx-front-more a[href="#laboratoriya"]').click();
+            await page.waitForURL(origin + '/#laboratoriya');
             await page.locator('.choices a[href="#ekzameny"]').click();
             await page.waitForURL(origin + '/#ekzameny');
           }

@@ -92,6 +92,8 @@ async function checkDetours(browser,origin,width){
       const context=await browser.newContext({viewport:{width,height:900}});
       await context.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
       const page=await context.newPage();await page.goto(origin+'/');await page.locator('#vybor a[href="#learning-journey"]').click();await page.locator('#sj-details').waitFor({state:'visible'});
+      assert.equal(await page.locator('#vybor .mx-doors > a:visible').count(),3);
+      const lab = page.locator('#home-title[href="#laboratoriya"]');
       // Protect the legacy showcase contract as well as progressive enhancement.
       const direct=['/foundations/','/equations/linear-pilot/','/geometry-course/','/courses/','/oge/','/ege-baza/','/ege-profil/'];
       assert(await page.locator('#sj-fallback').isVisible(),'static course links remain visible after enhancement');
@@ -104,7 +106,10 @@ async function checkDetours(browser,origin,width){
         const first=page.locator('a[href="'+href+'"]').first();
         const topic=href==='/equations/linear-pilot/';
         const compactMenu=href!=='/trainers/' && await menu.isVisible() && await first.evaluate(a=>!!a.closest('#mx-sections'));
-        if(topic)await page.locator('.picker-card[href="#uravneniya"]').click();
+        if(topic) {
+          await lab.click();
+          await page.locator('.picker-card[href="#uravneniya"]').click();
+        }
         if(compactMenu)await menu.click();
         const panel=await first.evaluate(a=>a.closest('.atlas-panel')?.id);
         if(panel)await page.locator('[aria-controls="'+panel+'"]').click();
@@ -113,6 +118,7 @@ async function checkDetours(browser,origin,width){
         if(compactMenu)await menu.click();
         if(topic)await page.locator('#uravneniya .picker-back').click();
       }
+      await lab.click();
       await page.locator('.picker-card[href="#geometriya"]').click();
       await page.locator('#geometriya a[href="/geometry-memory/"]').click();
       await page.waitForURL(origin+'/geometry-memory/');

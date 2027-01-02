@@ -54,7 +54,7 @@ for (const [url,label] of [['/oge/','ОГЭ'],['/ege-baza/','ЕГЭ'],['/ege-pro
   assert(card.textContent.includes(label),'School direction and grade-specific invitation '+url);
 }
 const schoolFooter = [
-  ['Ученикам', ['/novinki/', '/praktika/', '/topics/', '/trainers/oge-basics/', '/books/', '/books/oge-links.html']],
+  ['Ученикам', ['/catalog/', '/zadaniya/', '/progress/', '/novinki/', '/praktika/', '/topics/', '/trainers/oge-basics/', '/books/', '/books/oge-links.html']],
   ['Учителям', ['/pedagogam/konstruktor/', '/pedagogam/konstruktor/#site',
     '/kollegam/', '/school-discovery/', '/school-discovery/atlas/', '/topics/metod-arzhenikova/',
     '/trainers/oge-basics/multiplication-division/arzhenikov-map.html#journey', '/laboratory/']],

@@ -26,6 +26,12 @@ module.exports = async function schoolPaths(browser,origin,out) {
     const one = selector => tab.locator(selector);
     const visible = selector => one(selector).waitFor({state:'visible'});
     const back = one('#mx-school-return nav > a');
+    async function openLab(page) {
+      await page.locator('#home-title[href="#laboratoriya"]').click();
+      await page.locator('#laboratoriya .mx-school-roles').waitFor();
+      assert.equal(await page.locator('#vybor .mx-doors > a:visible').count(),0);
+      assert.equal(await page.locator('#vybor .mx-school-roles a[href="/courses/"]:visible').count(),1);
+    }
     async function check(tag) {
       await tab.evaluate(()=>document.fonts.ready);
       const metrics=await tab.evaluate(()=>({viewport:innerWidth,scroll:document.documentElement.scrollWidth}));
@@ -46,7 +52,9 @@ module.exports = async function schoolPaths(browser,origin,out) {
     try {
       await journey('topic',async()=>{
       await tab.goto(origin+'/');
-      await visible('.mx-school-roles');
+      await visible('#mx-school-query');
+      assert.equal(await one('#vybor .mx-doors > a:visible').count(),3);
+      assert.equal(await one('.mx-school-roles:visible').count(),0);
       await check('entrance');
       const entry=one('header .site-nav a[href="/pedagogam/"]');
       assert.equal(await entry.innerText(),'Учителям');
@@ -68,6 +76,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
         return rect.left>=0 && rect.right<=innerWidth+1 && rect.top>=0 && rect.bottom<=innerHeight+1 && rect.width>0;
       }),true,'Direct workshop link fits the teacher section');
       await tab.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+      await openLab(tab);
       assert.equal(await one('.picker-card:visible').count(),6);
       if(width<=760){
         await one('.mx-mission-button').click();
@@ -100,7 +109,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
       await journey('catalogue',async()=>{
       await tab.goto(origin+'/courses/');
       await one('header .logo').click();
-      await visible('.mx-school-roles');
+      await openLab(tab);
       await one('header.site-header a[data-home-view][href="/trainers/"]').click();
       await tab.waitForURL(origin+'/#otkryt-1');
       const shelf=tab.frameLocator('#home-view-stage iframe[data-mx-shelf="catalog"]');
@@ -151,7 +160,7 @@ module.exports = async function schoolPaths(browser,origin,out) {
       });
       await journey('grade',async()=>{
       await tab.goto(origin+'/');
-      await visible('.mx-school-roles');
+      await openLab(tab);
       await one('.mx-school-roles a[href="/courses/"]').click();
       await visible('#mx-school-return');
       await one('.mx-grade button').filter({hasText:/^7$/}).click();
@@ -179,12 +188,14 @@ module.exports = async function schoolPaths(browser,origin,out) {
       const home=await context.newPage();
       try {
         await home.goto(origin+'/');
+        await openLab(home);
         const link=home.locator('.mx-pinned a');
         await link.waitFor();
         assert.equal(await link.getAttribute('href'),intro);
         await link.click();
         await home.waitForURL(origin+intro);
         await home.goto(origin+'/');
+        await openLab(home);
         await home.locator('.mx-pinned .mx-unpin').click();
         await one('.mx-pinned').waitFor({state:'hidden'});
         assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),null);

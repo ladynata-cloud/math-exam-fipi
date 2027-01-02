@@ -205,6 +205,10 @@ async function run() {
           ['https://mathexam.test/assets/assistant/widget.css?v=20261227routes',{path:'assets/assistant/widget.css',type:'text/css'}],
           ['https://mathexam.test/assets/atlas.js',{path:'assets/atlas.js',type:'application/javascript'}],
           ['https://mathexam.test/assets/atlas-keys.js',{path:'assets/atlas-keys.js',type:'application/javascript'}],
+          ['https://mathexam.test/assets/shell.js',{path:'assets/shell.js',type:'application/javascript'}],
+          ['https://mathexam.test/assets/trainer-frame.js',{path:'assets/trainer-frame.js',type:'application/javascript'}],
+          ['https://mathexam.test/assets/trainer-frame.css',{path:'assets/trainer-frame.css',type:'text/css'}],
+          ['https://mathexam.test/assets/design-tokens.css',{path:'assets/design-tokens.css',type:'text/css'}],
           ['https://mathexam.test/assets/atlas.css',{path:'assets/atlas.css',type:'text/css'}]
         ]);
         await context.addInitScript(values => { for (const [k,v] of Object.entries(values)) localStorage.setItem(k,v); },baseline);

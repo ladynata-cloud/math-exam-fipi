@@ -1,0 +1,61 @@
+/* Public school pages. Never override a drawing, a print sheet or a board theme. */
+:root {
+  --mx-paper:#fcfaf5; --mx-ink:#122e42; --mx-muted:#455e6b; --mx-line:#ceded7;
+  --mx-green:#086457; --mx-deep:#064f47; --mx-pale:#e6f3ed; --mx-rust:#a64710;
+  --mx-serif:Georgia,"Times New Roman",serif;
+  --mx-sans:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mx-profile:#234f94; --mx-teacher:#166685;
+}
+@media screen {
+  body[data-mx-hub]:not([data-theme=dark]){
+    background:var(--mx-paper); color:var(--mx-ink); font-family:var(--mx-sans);
+  }
+  body[data-mx-hub] :where(main,.sheet,.workspace) :is(h1,h2) {font-family:var(--mx-serif);letter-spacing:-.025em}
+  body[data-mx-hub=profile] .exam-level{color:var(--mx-profile)}
+  body[data-mx-hub=teacher] .work-label{color:var(--mx-teacher)}
+  body[data-mx-hub=profile] :is(.sheet,.profile-entry,.exam-intro){background-color:var(--mx-paper)}
+  body[data-mx-hub] .mx-local-nav{position:static;background:transparent;color:var(--mx-ink);box-shadow:none;border:none}
+  body[data-mx-hub] .mx-local-nav a:not([hidden]){color:var(--mx-green)}
+  body[data-mx-hub] .mx-local-nav :is(.logo,.brand,.mx-return-brand-group){display:none!important}
+  body[data-mx-hub=base] .mx-local-nav {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;height:auto;padding:5px 12px}
+  body[data-mx-hub=base] .mx-local-nav .top-links{display:flex;flex-wrap:wrap;min-width:0}
+  body[data-mx-hub=base] .mx-local-nav .base-home span{color:inherit}
+  body[data-mx-hub=practice] .mx-local-nav nav{justify-content:center;flex-wrap:wrap}
+  body[data-mx-hub=practice] .mx-local-nav a{margin-inline:0}
+  #mx-shell, #mx-shell * {box-sizing:border-box}
+  #mx-shell{display:block;position:relative;inset:auto;z-index:50;grid-column:1/-1;flex:none;isolation:isolate;
+    width:100%;max-width:none;height:auto;margin:0;padding:0;border:0;border-bottom:1px solid var(--mx-line);
+    background:#fffefa;color:var(--mx-ink);text-align:left;box-shadow:none;color-scheme:light}
+  #mx-shell>.container{width:100%;margin:0 auto;padding-inline:clamp(12px,3vw,26px)}
+  #mx-shell .logo{text-decoration:none;padding:0;white-space:nowrap;margin:0;background:none;border:0;box-shadow:none}
+  #mx-shell nav.site-nav{background:transparent;padding:0;border:0;box-shadow:none;height:auto}
+  #mx-shell .atlas-menu button{width:auto;max-width:none;min-width:32px;cursor:pointer}
+  #mx-shell .mx-menu-toggle{width:auto;box-shadow:none;cursor:pointer}
+  #mx-shell .mx-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:0 9px;min-width:0;
+    margin:0;padding:0;background:transparent;box-shadow:none;border:0;color:var(--mx-muted);font:500 14px/1.3 var(--mx-sans)}
+  #mx-shell .mx-crumbs :is(a,span){padding:0;margin:0;background:none;border:0;display:inline-flex;align-items:center;
+    min-height:44px;color:var(--mx-green);font:650 14px/1.25 var(--mx-sans);text-decoration:none}
+  #mx-shell .mx-crumbs a:first-child:before{content:'∑';font:700 21px var(--mx-serif);margin-right:6px}
+  #mx-shell .mx-crumbs a:hover{text-decoration:underline}
+  #mx-shell .mx-crumbs :is(a+a,span):before{content:'›';margin-right:9px;color:#687d78}
+  #mx-shell .mx-crumbs span{color:var(--mx-ink);overflow-wrap:anywhere}
+  #mx-shell.mx-compact .container{display:flex;gap:4px;min-height:54px;padding-block:4px;justify-content:space-between}
+  #mx-shell.mx-compact .mx-menu-toggle{display:flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;
+    border:1px solid var(--mx-line);border-radius:8px;background:white;color:var(--mx-green);font:600 15px var(--mx-sans);margin:0;padding:6px 10px}
+  #mx-shell.mx-compact .mx-menu-toggle[aria-expanded=false]+.atlas-menu {display:none}
+  #mx-shell.mx-compact .atlas-menu{flex-basis:100%;justify-content:center}
+  @media(max-width:760px){
+    #mx-shell.mx-compact .mx-menu-toggle{font-size:0;padding:4px}
+    #mx-shell.mx-compact .mx-menu-toggle:before{content:'☰';font:22px var(--mx-sans)}
+    #mx-shell.mx-compact .mx-crumbs{max-width:calc(100% - 52px)}
+    #mx-shell.mx-compact .mx-crumbs span{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+    #mx-shell.mx-compact .atlas-menu{justify-content:start}
+    #mx-shell .atlas-menu button{width:44px}
+  }
+}
+@media print {#mx-shell{display:none!important}}
+@media screen {#mx-site-return[data-mx-replaced],body[data-mx-hub] .profile-shell[hidden]{display:none!important}}
+@media screen {
+ body[data-mx-trainer]:has(#mx-shell) #mx-site-return, body[data-mx-hub]:has(#mx-shell)>#mx-site-return{display:none!important}
+ body[data-mx-hub=teacher] .workshop-school .hero.teacher-home {background:var(--mx-paper)}
+}

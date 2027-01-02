@@ -66,9 +66,10 @@ async function check(browser,width,height,js=true){
       await opening.locator('input').fill('7/12');
       await opening.locator('input').press('Enter');
       assert.match(await opening.locator('.at-note').innerText(),/Верно/);
+      await item('#home-title').click();
       const row=item('#mxq-play [data-try]');
-      await row.first().evaluate(el=>el.scrollIntoView({block:'center'}));
       await row.first().waitFor();
+      await row.first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
       assert.equal(await row.count(),3);
       for(const choice of await row.all()){
         const r=await choice.boundingBox();
