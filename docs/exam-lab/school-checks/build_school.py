@@ -108,6 +108,14 @@ def offline_examples(html):
         raise ValueError('Expected the original sequence workshop')
     online_meta = '<title>Что такое контрпример в математике — примеры и тренажёр | MathExam</title>\n<meta name="description" content="Как опровергнуть утверждение со словом «каждый». Пример с нечётными числами, проверка своего контрпримера и задачи на доказательство.">\n'
     offline_meta = '<title>Как построить контрпример и доказать невозможность · MathExam</title>\n<meta name="description" content="Интерактивная мастерская к ЕГЭ: составляйте числовые ряды, опровергайте гипотезы и доказывайте границы. Десять шагов от опыта с карточками до новой задачи.">\n'
+    # Strip only the reviewed social metadata and JSON-LD, never lesson scripts.
+    start_meta = before.find('<meta property="og:title"')
+    if start_meta >= 0:
+        import hashlib
+        end_meta = before.index('<meta name="description"', start_meta)
+        if hashlib.sha256(before[start_meta:end_meta].encode()).hexdigest() != '638e1d2e70377000f20d9fd64ab9ca573e9e2d08c804ffdcdef0c792542bd1c7':
+            raise ValueError('Unreviewed online metadata in examples.html')
+        before = before[:start_meta] + before[end_meta:]
     if before.count(online_meta) != 1 or not before.endswith('<main>\n'):
         raise ValueError('Review the metadata and placement of the web introduction')
     return (before[:-1].replace(WEB_ASSETS, '').replace(online_meta, offline_meta) +

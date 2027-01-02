@@ -320,9 +320,9 @@ test('the exact input receipt preserves the full pinned source and rejects every
     return document.replace(heading + supportLink, heading);
   };
   const originalHash = '327b041bf929619f3ced888e576ce12c560def6fd918aa637fc967ee355504ca';
-  assert.equal(sha(restoreSource(source)), originalHash, 'all original main198 HTML bytes recovered');
+  assert.equal(sha(restoreSource(require('./seo-preservation.cjs').beforeMetadata('trainers/oge-task7-number-line.html', Buffer.from(source)).toString())), originalHash, 'all original main198 HTML bytes recovered');
   const scripts = [...source.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-    .filter(x => !(/\bsrc\s*=/.test(x[1]))).map(x => x[2]).join('\n');
+    .filter(x => !(/\bsrc\s*=/.test(x[1]))&&!/\btype="application\/ld\+json"/.test(x[1])).map(x => x[2]).join('\n');
   assert.equal(sha(restoreOge7Input(scripts)),
     '1c8377171051d6cd9582537dcfca1d270f00300b0b1a8f15fb0cd0f40f7348dc',
     'the existing full native-engine pin is unchanged');

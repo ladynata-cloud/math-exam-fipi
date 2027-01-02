@@ -51,7 +51,7 @@ function fixture({ file = 'ege-baza/path/index.html', hash = 'lesson=box', searc
     if (saved) w.localStorage.setItem('mathexam.ege-baza.path.v1', saved);
     w.localStorage.setItem('reference-unrelated-sentinel', 'preserved');
   }
-  for (const script of d.querySelectorAll('script')) {
+  for (const script of d.querySelectorAll('script:not([type="application/ld+json"])')) {
     if (!script.src) { if (script.textContent.trim()) w.eval(script.textContent); continue; }
     const url = new URL(script.src);
     assert.equal(url.origin, w.location.origin, 'fixture only loads repository scripts');

@@ -26,7 +26,7 @@ for(const s of SKILLS){
  assert.equal(ts.filter(t=>t.phase==='practice').length,4);
  assert.ok(fs.existsSync(path.resolve('trainers/ege-baza/course',s.link)),s.link);
 }
-for(const match of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
+for(const match of source.matchAll(/<script\b(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
 assert.ok(!source.includes('localStorage.clear('));
 assert.ok(!source.includes('fetch('),'No external data transmission');
 assert.ok(!source.includes('eval('));

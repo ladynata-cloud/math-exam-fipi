@@ -7,6 +7,7 @@ const pathOf = address => address.split(/[?#]/, 1)[0].replace(/\/index\.html$/, 
 const begin = '    // BEGIN public lesson index';
 const end = '    // END public lesson index';
 const captions = {
+  'motion-782': 'Два мотоциклиста после встречи — разбор задачи №782',
   'ch2-p2-t3-proof-base-angles': 'Почему равны углы при основании равнобедренного треугольника',
   'ch2-p2-t4-three-in-one': 'Биссектриса, медиана и высота равнобедренного треугольника',
   'ch2-p3-t5-quiz': 'Второй признак равенства треугольников · самопроверка',

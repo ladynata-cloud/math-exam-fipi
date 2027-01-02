@@ -343,10 +343,10 @@ FIGURE_PAGES = {
 # Source-page receipts after the public study notes. FIGURE_PAGES retains
 # the complete reviewed predecessor (and the version without the return bar).
 FIGURE_LIVE = {
-    '08': 'd3651bf5d873ed17e8ec858edd9b9d07d6ec12b44317159205a75d721be3b4ac',
-    '09': 'c79b5d4dd8b13467cabfcde5e70f0abec0d1579f9be5626fe92c9a83051476f9',
-    '10': '033a433087779ac997b46de43a64a881706631de05fe4a248004a7bfe6bf9d5a',
-    '12': 'adc9840db56184707a306baa9e7aa2c2d0b742b9f8ae8da3febe24f36bdb14fc',
+    '08': '57010ab6a5bb2198736f68699e8b738dbd3e09ae3d610aba522720b9c49fd57c',
+    '09': '651be45b13dee427a0960fd033e5be13b835bc18c70251cddf6f32d9b4a080b8',
+    '10': '0059d300e1bab0f067a2acf7b749df65c788244b61d5a2d197d3886c123a60a4',
+    '12': '1d5abda8fe6030098f167926a4c2c10fa63671991c1bbd172916a79996cb73b6',
 }
 FIGURE_ASSETS = {
     'practical-variant.css': 'ac7f159e385a17aea03717779fbe9ae1d69f06ed1073b6cf801c6ba3cf21b41e',

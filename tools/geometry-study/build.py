@@ -179,7 +179,11 @@ def generate(book):
         note=('Поиск ведёт к пунктам учебников и дополнительным материалам. Номера упражнений здесь не используются.'
               if mer else 'Номера задач относятся к конкретному параграфу. В подборку входит часть упражнений.'),
         more='' if mer else '<a href="../semester/index.html">Контрольные точки первого полугодия</a>')
-    return folder/'study/index.html', html
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from seo_metadata import enrich_pages
+    route = f'/geometry-{book}/study/'
+    return folder/'study/index.html', enrich_pages({route: html})[route]
 
 
 if __name__ == '__main__':

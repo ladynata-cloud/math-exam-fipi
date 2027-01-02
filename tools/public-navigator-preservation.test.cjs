@@ -64,6 +64,8 @@ test('sitemap coverage is complete with two dedicated learning interfaces',()=>{
   const exclusions=Object.keys(rollout.sitemap.excluded);
   for(const url of exclusions) assert.ok(urls.includes(url),'Dedicated route remains public: '+url);
   const [tag1,tag2]=snippet.trim().split('\n');
+  const reviewed = require('./public-navigator-seo-pages.json');
+  const pending = new Set(Object.keys(reviewed));
   let covered=0;
   for(const url of urls){
     if(exclusions.includes(url)){
@@ -71,15 +73,21 @@ test('sitemap coverage is complete with two dedicated learning interfaces',()=>{
       continue;
     }
     const file=url.slice(1)+(url.endsWith('/')?'index.html':'');
-    assert(!/^(?:book|b|learning|downloads|docs|tools)\//.test(file),file);
+    assert(!/^(?:book|b|downloads|docs|tools)\//.test(file),file);
+    if (file.startsWith('learning/')) assert(pending.has(file), 'Unreviewed learning page: '+file);
     assert(!Object.hasOwn(rollout.excluded,file),'Previously excluded route requires review: '+file);
     const text=fs.readFileSync(path.join(root,file),'utf8');
     assert.equal(text.split(tag1).length,2,file+' exact data include');
     assert.equal(text.split(tag2).length,2,file+' exact widget include');
     assert.equal((text.match(/navigator-data\.js/g)||[]).length,1,file+' no competing data tag');
     assert.equal((text.match(/navigator-widget\.js/g)||[]).length,1,file+' no competing widget tag');
+    if (pending.delete(file)) {
+      assert(text.includes(snippet+'</body>'),file+' position');
+      assert.equal(hash(text.replace(snippet+'</body>', '</body>')), reviewed[file],file+' original document');
+    }
     covered++;
   }
+  assert.equal(pending.size,0);
   assert.equal(covered,urls.length-exclusions.length);
 });
 

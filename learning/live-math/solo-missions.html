@@ -63,4 +63,7 @@ function check(){if(locked)return;const id=state.game,g=data[id],p=progress(id),
 function next(){if(!locked||!accepted)return;let p=progress(state.game);p.records.push(accepted);p.step++;clearTurn();save();render();window.scrollTo(0,0)};
 function renderFinal(id,g,p){const tally=new Map();for(let r of p.records){const k=r.actor+'|'+r.name;tally.set(k,(tally.get(k)||0)+1)}$('#app').innerHTML=`<div class="toolbar"><button class="btn" id="back">← Все миссии</button></div><section class="panel final"><div class="emblem">✓</div><div class="eyebrow">8 из 8 математических ходов</div><h2>Миссия завершена!</h2><p>${id==='water'?'Все четыре резервуара наполнены.':id==='map'?'Четыре маршрута открыты.':'Все четыре фрагмента шифра восстановлены.'} Ты справился самостоятельно!</p><div class="summary">${[...tally.entries()].map(([k,v])=>`<div><span>${esc(k.slice(k.indexOf('|')+1))}</span><strong>ходов: ${v}</strong></div>`).join('')}</div><p>Ходов без открытия подсказки: <strong>${p.records.filter(r=>!r.hint).length} из 8</strong>.</p><div class="actions"><button class="btn primary" id="again">Выбрать другую миссию</button><button class="btn" id="repeat">Пройти ещё раз</button></div><p class="notice">Вспомни, какие вычисления помогли тебе завершить миссию. Здесь нет рейтинга.</p></section>`;$('#back').onclick=home;$('#again').onclick=home;$('#repeat').onclick=()=>{state.progress[id]={step:0,records:[]};clearTurn();save();render()}}
 render();
-</script></body></html>
+</script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body></html>

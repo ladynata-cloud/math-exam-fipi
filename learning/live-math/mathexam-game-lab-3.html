@@ -52,4 +52,7 @@ function restoreFocus(sel){const el=$(sel);if(el&&!el.disabled)el.focus({prevent
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('[data-game]');if(!b)return;active=Number(b.dataset.game);start();restoreFocus('[data-game="'+active+'"]');});
 $('#game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const {g,t,n}=current(),a=b.dataset.action;if(a==='reset'){if(n===0||confirm('Сбросить прогресс только этой игры?')){progress[g.id]=0;save();start();}return;}if(a==='nextgame'){active=(active+1)%games.length;start();return;}if(!t)return;if(a==='next'&&solved){progress[g.id]=n+1;save();start();return;}if(solved)return;if(a==='check'){check();return;}if(a==='hint'){feedback(hint());return;}if(a==='empty'){counts.fill(0);render();restoreFocus('[data-action="empty"]');return;}if(b.dataset.pick!==undefined){const v=Number(b.dataset.pick);if(g.id==='case'){if(keys.includes(v))keys=keys.filter(x=>x!==v);else if(keys.length<2)keys.push(v);else{feedback('Сними один из двух выбранных ключей, чтобы взять другой.');return;}}else selected=v;render();restoreFocus('[data-pick="'+v+'"]');}else if(b.dataset.crate!==undefined){let i=Number(b.dataset.crate),d=Number(b.dataset.change);if((d>0&&counts.reduce((a,b)=>a+b,0)<t.total)||(d<0&&counts[i]>0)){counts[i]+=d;render();restoreFocus(`[data-crate="${i}"][data-change="${d}"]`);}}});
 start();
-</script></body></html>
+</script>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</body></html>
