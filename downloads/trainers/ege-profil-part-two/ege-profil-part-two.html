@@ -650,6 +650,9 @@
 .w19 .capacity .answer .quiet{border:1px solid #528478}
 .w19 [data-reason-text] .line{margin-top:8px}
 .w19 [data-followup]{margin-top:8px}
+nav.school-steps {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;max-width:65rem;margin:.6rem auto 0;padding:0 1rem;background:#e4f3ea}
+nav.school-steps a {display:flex;align-items:center;min-height:44px;color:#133f42;font-weight:650;text-underline-offset:.2em}
+@media print {nav.school-steps {display:none}}
 
 </style>
 
@@ -1233,8 +1236,24 @@
     const number = numberValue(value);
     return number == null ? null : all.find(item => item.legacyPartTwo === number) || null;
   };
-  const forLesson = id => typeof id === 'string' ? all.find(item => item.lessonIds.includes(id)) ||
-    all.find(item => item.preparationIds.includes(id)) || null : null;
+  // A public lesson number can change without changing a draft or a printed QR code.
+  // The written finance course already has a separate bank from its prerequisites.
+  const writtenFinance=['h12-monthly-balance','h12-two-stage-balance','h12-equal-annual-payments'];
+  const pairs=entries.filter(entry=>entry.part===2).flatMap(entry=>{
+    const ids=entry.number===16?writtenFinance:entry.lessonIds;
+    return ids.map(id=>[id,'t'+entry.number+'-'+id.replace(/^(?:p14|p2-15|p16|h12|p2-18|param|numbers)-/,'')]);
+  });
+  const LEGACY_HASH_REDIRECTS=Object.freeze(Object.fromEntries(
+    pairs.map(([id,alias])=>['#lesson/'+id,'#lesson/'+alias])));
+  const storedIds=new Map(pairs.map(([id,alias])=>[alias,id]));
+  const lessonId=id=>storedIds.get(id)||id;
+  const forLesson = id => typeof id==='string' ?
+    (writtenFinance.includes(lessonId(id))?get(16):all.find(item=>item.lessonIds.includes(lessonId(id))) ||
+    all.find(item=>item.preparationIds.includes(id)) || null) : null;
+  function writtenHref(id) {
+    const hash=LEGACY_HASH_REDIRECTS['#lesson/'+lessonId(id)];
+    return hash?'/ege-profil/part-two/'+hash:null;
+  }
   const label = value => { const item = resolve(value); return item ? item.number == null ? 'Дополнительная тема' : '№ ' + item.number : ''; };
   const hash = value => {
     const item = resolve(value);
@@ -1244,7 +1263,7 @@
     const item = resolve(value);
     return item ? '/ege-profil/' + item.source + '/' + hash(item) : '';
   };
-  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href});
+  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href, LEGACY_HASH_REDIRECTS, lessonId, writtenHref});
 });
 
 </script>
@@ -4860,7 +4879,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
   const list = [
     {
       id: 'random-variables', title: 'Случайные величины', short: 'Случайные величины', numbers: [6],
-      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу.',
+      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу. Курс «Вероятность и статистика» и подготовка к №4–5. Отдельного задания на распределения в ЕГЭ-2027 нет.',
       skills: {
         distribution: { title: 'Собираю распределение', numbers: [6] },
         expectation: { title: 'Нахожу математическое ожидание', numbers: [6] },
@@ -4921,6 +4940,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         'line-plane-angle': { title: 'Нахожу угол прямой с плоскостью', numbers: [3, 15] }
       },
       refs: [
+        ['От сечения к доказательству · №14а', '/ege-profil/trainers/geometry-bridges.html?task=14'],
         ['Атанасян 10–11', '/ege-profil/atanasyan-10-11/'],
         ['Сечения с нуля', '/stereo-course/sections/']
       ]
@@ -4934,6 +4954,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         radius: { title: 'Провожу радиус к точке касания', numbers: [1, 18] }
       },
       refs: [
+        ['Три коротких доказательства · №17а', '/ege-profil/trainers/geometry-bridges.html?task=17'],
         ['Планиметрия с доказательством', '/ege-profil/trainers/planimetry-t17.html'],
         ['Атанасян 7–9', '/geometry-course/textbook/']
       ]
@@ -4947,6 +4968,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         'bound-and-example': { title: 'Доказываю границу и даю пример', numbers: [20] }
       },
       refs: [
+        ['Глазами эксперта · найди ошибку в записи', '/ege-profil/trainers/expert-eye.html?clean=1'],
         ['Оценка плюс пример · 8 уроков', '/trainers/ege-methods.html'],
         ['Тренажёр «Проверь как эксперт»', '/ege-profil/trainers/expert.html']
       ]
@@ -5005,6 +5027,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         plane: { title: 'Нахожу параметры по общей области', numbers: [19] }
       },
       refs: [
+        ['Подвижные графики · три первых шага №18', '/ege-profil/trainers/parameters-visual-start.html?clean=1'],
         ['Прежний практикум по задачам с параметром', '/ege-profil/trainers/parameters-18/'],
         ['№18 · дискриминант и положительные корни', '/ege-profil/part-two/index.html#lesson/param-positive-roots'],
         ['№18 · модули и число решений', '/ege-profil/part-two/index.html#lesson/param-modules'],
@@ -18987,6 +19010,11 @@ function schools(m){
  const x=54+2*m,n=86-x;
  return {x,n,total:85*n+52*m,count:n+m};
 }
+const schoolClues={
+ possible:'При такой численности этот балл возможен. Как проверить, можно ли получить больше при целом общем среднем?',
+ column:'В какой строке таблицы ты видишь 70? Сравни общее среднее с изменением суммы второй школы.',
+ other:'Какие размеры школ ты взял? Проверь, что общий средний балл целый. Затем выясни, возможен ли больший результат.'
+};
 labs.H1={
  part:2,
  move:[
@@ -19011,8 +19039,12 @@ labs.H1={
   return 'Балл '+x+' возможен. Проверь все значения m выше выбранного. Есть ли там ещё случай целого общего среднего?';
  },
  ask:'Какой наибольший балл мог быть у переведённого участника, если общий средний балл целый?',answer:74,
- error(v){
-  if(v===70)return 'Это может быть средний балл всех участников. Нужна прибавка к сумме второй школы.';
+ error(v,state){
+  if(v===70){
+   if(state?.m===8)return schoolClues.possible;
+   if(state?.m===10)return schoolClues.column;
+   return schoolClues.other;
+  }
   if(v<58||v>84||v%2)return 'Балл равен 54(m + 1) − 52m. Подставь ответ и проверь, получится ли целое m от 2 до 15.';
   const m=(v-54)/2,{count,total}=schools(m);
   return total%count?'При таком балле сумма '+total+' не делится на '+count+'. Проверь, можно ли уменьшить m до первого целого среднего.':'Прибавка достижима. Увеличь m и снова проверь делимость общей суммы.';
@@ -27615,6 +27647,10 @@ function catalogue(el){
   const {t,tags}=c;
   const fields=c.group?[t.story,t.method,t.ask,c.group,...t.parts.map(p=>p[0])]:[t.signal,t.intro,...t.parts.map(p=>p.q),...t.methods,...groups[group(t)]];
   c.label=norm([c.number,t.id,t.title,...fields,...tags,...tags.map(m=>familyOf.get(m))].join(' '));
+  // The main bank and the extension have different tasks named H1.
+  if(!c.group&&t.id==='H1'){
+   c.label+=' оба средних выросли обе средние выросли средние двух групп перевод ученика ученик перешел в другую школу переход между группами перекладывание чисел из одной группы в другую';
+  }
  }
  function apply(){
   filters={method:method.value,search:search.value,level:level.value,status:status.value};
@@ -28178,6 +28214,34 @@ function render(main,route){
  else catalogue(el);
 }
 root.Profile19Workshop={entry,render};
+
+// Only explicit arrivals from the six-step school exercise. Keep the router,
+// native drafts and direct book links independent of this optional navigation.
+if(typeof document!=='undefined' && root.self===root.top && !root.MATHEXAM_BRIDGE_OFF &&
+   root.location?.pathname==='/ege-profil/part-two/index.html' && root.location.search==='?route=schools'){
+ const stages=['first','H1/learn/0','explore/H1','more/H12','proof/51'];
+ const names=['Первый ход','Условие','Опыт','Свой пример','Довод','Новая задача'];
+ const nav=document.createElement('nav');
+ nav.className='noprint school-steps';
+ nav.setAttribute('aria-label','Две школы');
+ function updatePath(){
+  nav.remove();
+  const i=stages.findIndex(s=>root.location.hash==='#work19/'+s);
+  const main=document.getElementById('main');
+  if(i<0||!main)return;
+  const all=document.createElement('a');
+  all.href='/ege-profil/19-svojstva-chisel/#schools';
+  all.textContent='Две школы · '+(i+1)+' из 6';
+  const next=document.createElement('a');
+  next.href=i+1<stages.length?'#work19/'+stages[i+1]:'?practice=N26';
+  next.textContent=names[i+1]+' →';
+  nav.replaceChildren(all,next);
+  main.before(nav);
+ }
+ root.addEventListener('hashchange',updatePath);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updatePath);
+ else updatePath();
+}
 })(globalThis);
 
 </script>
@@ -29889,7 +29953,7 @@ function stereoRouteMap(group){
   const lesson=group.find(l=>l.id===route.id),s=stats([lesson]),next=stereoFresh(lesson);
   return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p>${stereoSpaceLinks(route)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">Всего условий — ${s.total} · самостоятельных ответов — ${s.independent} из ${lesson.tasks.length-3} · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
  }).join('');
- return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2>${stereoSpaceEntry()}<div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы из №2</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Что легче найти на рисунке — проекцию, высоту или координаты точек? Если сомневаешься, попробуй диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/books/ege/second-try.html#p14">Проверить три ученических решения</a> · <a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
+ return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2>${stereoSpaceEntry()}<div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы из №2</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p><p><a href="/ege-profil/trainers/geometry-bridges.html?task=14&amp;clean=1">От сечения к доказательству · три задачи №14а →</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Что легче найти на рисунке — проекцию, высоту или координаты точек? Если сомневаешься, попробуй диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/books/ege/second-try.html#p14">Проверить три ученических решения</a> · <a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
 }
 function bindStereoRouteMap(){
  const form=document.getElementById('stereo-diagnostic-form');
@@ -30978,7 +31042,9 @@ function addVisualPractice(route){
   box.append(' ',link);
  }
 }
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');
+ if(route[0]==='lesson'&&examMap?.lessonId)route[1]=examMap.lessonId(route[1]);
+ if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
  const view=route[1]==='first'?root.Profile19First:route[1]==='bridge'?root.Profile19Route:null;
  (view||root.Profile19Workshop).render(main,route.slice(1));
 }else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
@@ -30990,7 +31056,7 @@ async function render(){const version=++routeVersion;await store.flush();if(vers
 }
 root.addEventListener('hashchange',async()=>{
  const hash=root.location.hash,[page,id]=hash.slice(1).split('/');
- const lessonId=(page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?id:'')||'';
+ const lessonId=(page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?(examMap?.lessonId?.(id)||id):'')||'';
  await render();
  if(root.location.hash===hash&&(lessonId.startsWith('p16-')||hash==='#fipi/2027/15'||hash==='#fipi/2027/17'||lessonId.startsWith('p2-18-')||page==='work19'||(page==='exam'&&id==='20')||hash==='#fipi/2027/19'||lessonId.startsWith('numbers-')||(page==='exam'&&id==='19')||(page==='fipi'&&hash==='#fipi/2027/18')||Object.hasOwn(parameterGraphs,lessonId)))root.scrollTo(0,0);
 });

@@ -116,6 +116,9 @@
           (native.dataset.mxReturn==='duplicate' || native.closest('[hidden],.mx-local-nav'))) {
         native.removeAttribute('data-mathexam-home-link');
         home.setAttribute('data-mathexam-home-link','');
+        // Preserve the accessible name when moving a native return to breadcrumbs.
+        const name=native.getAttribute('aria-label');
+        if (name && !home.hasAttribute('aria-label')) home.setAttribute('aria-label',name);
         home.target='_self';
       }
       header.dataset.mxGlobal='';

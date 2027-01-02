@@ -31,3 +31,23 @@ body { margin:0 }
   .mx-start { font-size:1.05rem }
   .mx-start-nav { gap:.2rem .9rem }
 }
+
+.mx-draft { margin:.8rem 0; scroll-margin-block:6rem }
+.mx-pair .mx-draft button { text-align:left; padding:.55rem .85rem; min-height:44px; color:var(--mx-green); cursor:pointer; border:1px solid var(--mx-line); border-radius:.55rem; background:#f4f9f6; font:600 1rem/1.45 var(--mx-sans) }
+.mx-draft button::before { content:"+ "; }
+.mx-draft button[aria-expanded=true]::before { content:"− "; }
+.mx-draft button:focus-visible { outline:3px solid var(--mx-rust); outline-offset:2px }
+.mx-draft [id$="-panel"] { padding:.65rem 0 }
+.mx-draft textarea { box-sizing:border-box; display:block; width:100%; background:#fbfdfb; padding:.75rem; border-radius:.55rem; border:1px solid var(--mx-green); font:inherit; resize:vertical; min-height:6rem }
+.mx-draft textarea:focus { outline:3px solid var(--mx-rust); outline-offset:2px }
+.mx-draft [role=status], .mx-draft small { color:var(--mx-muted); font-size:.94rem; display:block; margin:.3rem 0 }
+.mx-path, .mx-recent { padding:1rem 1.1rem; border-inline-start:4px solid var(--mx-green); background:#eaf4ee; border-radius:.25rem .8rem .8rem .25rem; margin:1rem 0 }
+.mx-path summary { cursor:pointer; font-weight:bold; color:var(--mx-green) }
+.mx-path ol { padding-inline-start:1.4rem }
+.mx-path li { margin:.55rem 0 }
+.mx-path li a { display:inline-block; padding:.4rem 0 }
+.mx-recent { display:block; font-size:1rem }
+@media print {
+  .mx-draft,.mx-recent,.mx-start details,.mx-start-nav,.mx-path { display:none !important }
+  .mx-pair { break-inside:avoid }
+}

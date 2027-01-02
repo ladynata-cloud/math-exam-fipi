@@ -18,11 +18,12 @@
   <link rel="stylesheet" href="/assets/design-tokens.css">
   <link rel="stylesheet" href="/zadaniya/starts.css">
   <script defer src="/assets/shell.js"></script>
+  <script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
   <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
   <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body data-mx-entry data-section="ЕГЭ профиль" data-topic="№5 · Независимые события">
-<main id="main" class="mx-start">
+<main id="main" class="mx-start" data-exam-start="/ege-profil/5-nezavisimye-sobytiya/">
   <h1>ЕГЭ профиль № 5. Независимые события</h1>
   <section class="mx-pair">
     <h2>Попробуй решить</h2>
@@ -34,9 +35,18 @@
     <h2>Теперь самостоятельно</h2>
     <p>Какова вероятность ровно одного попадания?</p>
     <details><summary>Проверить себя</summary><p>Возможны два порядка. Получаем 0,8 · 0,2 + 0,2 · 0,8 = 0,32.</p></details>
+    <details data-profile-question="5">
+      <summary>Ещё один вопрос для самопроверки</summary>
+      <p>Вероятность попадания при каждом из двух выстрелов равна 0,8. Независимость выстрелов не оговорена. Обязательно ли вероятность хотя бы одного попадания равна 0,96?</p>
+      <details><summary>Сверить рассуждение</summary>
+        <p>Нет. Возможна ситуация, когда с вероятностью 0,8 оба выстрела удачны, а с вероятностью 0,2 оба неудачны. Вероятность хотя бы одного попадания тогда 0,8.</p>
+        <p><strong>Вопрос к решению.</strong> Какое условие позволяет перемножить вероятности двух промахов?</p>
+      </details>
+    </details>
   </section>
   <nav class="mx-start-nav" aria-label="Заниматься дальше">
     <a class="mx-primary" href="/ege-profil/trainers/probability-t45.html?topic=compound">Тренироваться по № 5</a>
+    <a href="/ege-profil/start/index.html#fipi/2027/5">Все темы №5</a>
     <a href="/catalog/?view=exam&amp;exam=EGE_PROF&amp;task=5">Материалы по № 5</a>
   </nav>
   <nav class="mx-start-nav" aria-label="Другие задания">

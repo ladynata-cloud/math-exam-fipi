@@ -204,3 +204,106 @@
   get('level-graph').hidden = false;
   plot();
 })();
+
+// A short diagnostic is optional. Keep every direct exam link intact.
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  if (window.MATHEXAM_BRIDGE_OFF || self !== top ||
+      ['board','clean','teacher','room','exam','embed','demo','print','learning','mode','c'].some(k=>params.has(k))) return;
+  const guide = document.getElementById('guide-help');
+  const grid = document.querySelector('.profile-numbers');
+  if (!guide || !grid) return;
+  const routes = [
+    ['10-tekstovye-zadachi', 'Туда лодка шла 2 часа, обратно 3. Скорости 12 и 8 км/ч. Удастся найти среднюю скорость, просто взяв полусумму?', ['Нет','Да'],0,
+     'За 5 часов пройдено 48 км. У скоростей разное время движения. Как изменится вывод при равном времени?'],
+    ['13-otbor-kornej', 'Угол 30° даёт синус 0,5. Сколько ещё таких углов между 0° и 180°?', ['Два','Ни одного','Один'],2,
+     'На окружности горизонталь на высоте 0,5 встречает две точки. У второй точки угол 150°.'],
+    ['angle-to-proof.html','Два вписанных угла опираются на одну хорду. Вершины по разные стороны хорды. Что известно наверняка?', ['Углы равны','В сумме 180°'],1,
+     'Каждый угол равен половине своей дуги. Вместе эти дуги образуют целую окружность. Проверь, перемещая точку.'],
+    ['15-metod-intervalov','В дроби (x − 2)/(x − 2) сократили общий множитель. Можно теперь подставить 2?', ['Можно','Нельзя'],1,
+     'В исходной записи при x = 2 знаменатель равен нулю. Сокращение сохраняет это ограничение.'],
+    ['16-finansovaya-matematika','Долг 100 тыс. рублей. Внесли 30 тыс. и только затем начислили 10% на остаток. Сколько тысяч должны теперь?', ['77','80','70'],0,
+     'После взноса осталось 70 тысяч. Проценты начисляют на 70. А если бы банк сначала начислил проценты?'],
+    ['19-svojstva-chisel/#schools','Из группы со средним баллом 80 один ученик перешёл в группу со средним 45. При каком его балле оба средних вырастут?', ['90','40','70'],2,
+     'Участник с результатом между двумя средними тянул первое среднее вниз, а второе поднимет. Хватит ли этого для поиска максимума?'],
+    ['18-parametry','Сколько разных корней имеет (x − a)² = a² при a = 0?', ['Ни одного','Один','Два'],1,
+     'При a = 0 остаётся x² = 0. Два выражения для корней могут давать одно и то же число. Попробуй произвольное a.']
+  ];
+  const more = document.createElement('details');
+  const name = document.createElement('summary');
+  name.textContent = 'Путаюсь в числе корней в №18';
+  more.append(name);
+  guide.append(more);
+  const makeLink = (to,text) => {
+    const a = document.createElement('a');
+    a.href = '/ege-profil/'+to;
+    a.textContent = text;
+    return a;
+  };
+  guide.querySelectorAll(':scope > details').forEach((block,i)=>{
+    if (!routes[i]) return;
+    const [slug,task,choices,ok,why] = routes[i];
+    const trial = document.createElement('div');
+    trial.className = 'guide-probe';
+    const cue = document.createElement('p');
+    cue.textContent = task;
+    trial.append(cue);
+    const reply = document.createElement('p');
+    reply.setAttribute('role','status');
+    const explain = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Сверить рассуждение';
+    const text = document.createElement('p');
+    text.textContent = why;
+    explain.append(summary,text);
+    const cueAfterAttempt = block.querySelector(':scope > p');
+    if (cueAfterAttempt) explain.append(cueAfterAttempt);
+    let tried = false, assisted = false;
+    explain.addEventListener('toggle', () => { if (explain.open) assisted=true; });
+    const pick = choices.map((choice, n)=>{
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = choice;
+      button.setAttribute('aria-pressed','false');
+      button.onclick = () => {
+        pick.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+        if (ok === n) {
+          reply.textContent = assisted || explain.open ? 'Верно после разбора. Проверь себя на другой задаче.' :
+            tried ? 'Ты исправил ответ сам. Объясни свой выбор.' : 'Верно. Как объяснишь выбор?';
+          pick.forEach(b=>b.disabled=true);
+        } else {
+          tried = true;
+          reply.textContent = assisted || explain.open ? 'Перечитай рассуждение и попробуй ещё раз.' :
+            'Пока не сходится. Можно исправить самостоятельно.';
+        }
+      };
+      trial.append(button);
+      return button;
+    });
+    const to = slug.includes('.') || slug.includes('#') ? slug : slug+'/';
+    trial.append(reply,explain,makeLink(to, i===2 ? 'К чертежу №1 → №17' : i===5 ? 'К задаче о двух школах' : 'Попробовать ещё одну задачу'));
+    block.querySelector('summary').after(trial);
+  });
+  const nav = document.createElement('nav');
+  nav.className = 'guide-journeys';
+  nav.setAttribute('aria-label','От первого шага к доказательству');
+  const resume = document.createElement('a');
+  function update() {
+    resume.hidden = true;
+    try {
+      const list = JSON.parse(sessionStorage.getItem('mathexam.return.v1'));
+      const hit = Array.isArray(list) && list.find(r => typeof r?.path==='string' &&
+        /^\/ege-profil\/(?:angle-to-proof\.html|(?:[1-9]|1[0-9])-[a-z0-9-]+\/#mx-note-[123])$/.test(r.path));
+      if (!hit) return;
+      resume.href = hit.path;
+      resume.textContent = 'Продолжить запись · '+hit.label;
+      resume.hidden = false;
+    } catch {}
+  }
+  nav.append(resume,makeLink('angle-to-proof.html','№1 → №17 · Живой чертёж'),makeLink('19-svojstva-chisel/#schools','№19 · Две школы'));
+  grid.after(nav);
+  document.addEventListener('ege:teacher',e=>{nav.hidden=!!e.detail;});
+  update();
+  addEventListener('pageshow',update);
+})();
