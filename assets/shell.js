@@ -116,6 +116,9 @@
           (native.dataset.mxReturn==='duplicate' || native.closest('[hidden],.mx-local-nav'))) {
         native.removeAttribute('data-mathexam-home-link');
         home.setAttribute('data-mathexam-home-link','');
+        // Preserve the accessible name when moving a native return to breadcrumbs.
+        const name=native.getAttribute('aria-label');
+        if (name && !home.hasAttribute('aria-label')) home.setAttribute('aria-label',name);
         home.target='_self';
       }
       header.dataset.mxGlobal='';
@@ -125,4 +128,17 @@
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
+})();
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/trainers/oge-task6-fractions.html","/trainers/oge-task15-triangles.html","/trainers/oge-task24-proofs.html"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
 })();

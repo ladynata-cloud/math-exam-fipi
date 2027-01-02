@@ -476,8 +476,21 @@ test('navigation changes neither historical attempts nor reveal provenance', () 
   assert.equal(records[8].answerWasRevealed, true);
 });
 
-test('skip, wrong and reveal reset streak; terminal revisits cannot mint credit', () => {
-  for (const event of ['skip', 'wrong', 'reveal']) {
+test('neutral retries preserve streak until correction, skip, reveal or help', () => {
+  const retry = transition(api.createRecord(), 'wrong');
+  assert.equal(retry.resetStreak, false);
+  assert.equal(retry.independentCredit, false);
+  const corrected = transition(retry.record, 'correct');
+  assert.equal(corrected.record.status, 'solved-retry');
+  assert.equal(corrected.independentCredit, true);
+  assert.equal(corrected.resetStreak, false);
+  for (const event of ['skip', 'reveal', 'guided-correct']) {
+    assert.equal(transition(retry.record, event).resetStreak, true, event);
+  }
+});
+
+test('skip and reveal reset streak, terminal revisits cannot mint credit', () => {
+  for (const event of ['skip', 'reveal']) {
     assert.equal(transition(api.createRecord(), event).resetStreak, true, event);
   }
   for (const sequence of [['correct'], ['wrong', 'correct']]) {

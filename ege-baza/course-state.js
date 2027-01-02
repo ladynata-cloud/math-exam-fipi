@@ -46,7 +46,23 @@
   const skill=s.skills.find(x=>x.done<4&&x.diagnostic<2)||s.skills.find(x=>x.done<4);
   return action('learn','Разберитесь с ближайшим навыком',skill?.diagnostic<2?'В стартовой проверке по этому навыку были затруднения. Начните с короткого объяснения и модели.':'Стартовая проверка пройдена. Можно выбрать урок или перейти к итоговой проверке этого модуля.','#learn-'+(skill?.id||bank.skills[0]),'5–10 мин');
  }
- return {KEY,DAY,snapshot,recommend,meta,bank};
+ // Snapshot stays pure. Import only verified practice outcomes when the
+ // learner opens the module. A backup preview must not change the journal.
+ function reflectPractice(text){
+  if(!root.MathExamBridge?.enabled()||!text||snapshot(text).status!=='saved')return;
+  const practice=JSON.parse(text).practice;
+  for(const t of bank.tasks){
+   if(t.phase!=='practice')continue;
+   const r=practice?.[t.id],id='base:'+meta.id+':'+t.id;
+   if(!object(r)||root.MathExamBridge.read(id)?.answer==='correct')continue;
+   if(r.solution===true||r.hints===true)root.MathExamBridge.mark(id,r.solution?'step':'hint');
+   if(r.done===true&&Number.isInteger(r.tries)&&r.tries>0&&r.tries<=100000&&
+      typeof r.answer==='string'&&r.answer.length<=120&&correct(t,r.answer)){
+    root.MathExamBridge.mark(id,'correct',{corrected:r.tries>1});
+   }
+  }
+ }
+ return {KEY,DAY,snapshot,recommend,meta,bank,reflectPractice};
  }
  const fallback={m01:{id:'m01',key:'mathexam.ege-baza.foundation.v1',title:'Числа, деньги и проценты',path:'../trainers/ege-baza/course/',reference:root.EgeBazaFoundationReference}};
  const defs=root.EgeBazaCourseDefinitions||fallback;

@@ -1,0 +1,70 @@
+name: Rebuild v1 • measurements
+on:
+  push:
+    branches: ['rebuild/v1']
+  pull_request:
+    paths:
+      - 'scripts/rebuild-inventory.mjs'
+      - 'scripts/verify-exam-routes.mjs'
+      - 'scripts/bridge-registry.json'
+      - 'scripts/apply-bridge-registry.mjs'
+      - 'tools/exam-return.*'
+      - 'assets/mathexam-bridge.js'
+      - '.github/workflows/rebuild-v1-check.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    if: github.event_name == 'push' || github.head_ref == 'rebuild/v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Count tracked pages and compare the base
+        run: node scripts/rebuild-inventory.mjs
+      - name: Compare all internal pages, routes, storage and root with main
+        run: python3 scripts/verify-rebuild-release.py
+      - name: Time existing workflows on the verified reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=3fd152c6bf7935af7f70bb8191e959b866e59586&event=pull_request&per_page=100" --jq '.workflow_runs[] | [.id,.conclusion,.name] | @tsv' |
+          while IFS=$'\t' read -r run result name; do
+            if [ "$result" = skipped ]; then
+              echo "SKIPPED $run $name"
+            else
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '.jobs | map(select(.started_at and .completed_at and .conclusion!="skipped")) | if length>0 then ((map(.completed_at|fromdateiso8601)|max) - (map(.started_at|fromdateiso8601)|min)) else 0 end' | xargs -I{} echo "ELAPSED $run {} $result $name"
+            fi
+          done
+      - name: Read-only registry and route checks
+        run: |
+          if test -f scripts/apply-bridge-registry.mjs; then node scripts/apply-bridge-registry.mjs --dry-run; fi
+          node scripts/apply-bridge-registry.mjs --check
+          node scripts/verify-exam-routes.mjs
+          node scripts/verify-routes.mjs --compare-base
+          node tools/exam-return.test.cjs
+          git diff --exit-code
+
+  browser:
+    if: github.event_name == 'pull_request' && github.head_ref == 'rebuild/v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Verify evidence and immutable credit independently of Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rebuild-node" --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
+          NODE_PATH="$RUNNER_TEMP/rebuild-node/node_modules" node --test tools/rebuild-pilot.test.cjs
+      - name: Install Chromium for the route and offline tests
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.62.0
+          python3 -m playwright install --with-deps chromium
+      - name: Test direct entry, drafts, assistance, proof, teacher canvas and six downloads
+        run: python3 tools/exam-return.browser.py

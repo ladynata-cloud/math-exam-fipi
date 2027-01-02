@@ -95,7 +95,15 @@ const answerFormatChanges=Object.freeze([
   ]
 ]);
 // Only reverse the verified lesson adapter. Keep all former engine pins.
+function restoreTask6Neutral(script){
+  assert.equal(hash(script),'f0584771d1822bdf8d36b4b683b32a52ba988a18665cbb48bb1874268006a5cb','Current task 6 neutral retry engine');
+  return reverseExact(script,[
+    ["next.wrongAttempts++;", "next.wrongAttempts++; resetStreak=true;"],
+    ["applyCurrent('wrong');showMessage(hintSessions[order[pos]]?.open ? answerMismatch(task,parsed.value) : 'Пока неверно. Попробуй ещё раз.',false);", "applyCurrent('wrong');showMessage(answerMismatch(task,parsed.value),false);"]
+  ]);
+}
 function restoreTask6Lesson(script){
+  script=restoreTask6Neutral(script);
   assert.equal(hash(script),'d2fcbdd49e251723ae4649b2cbefc40c6bf3bc150f24da1736781cf03015d8a6','Current task 6 completion engine');
   script=reverseExact(script,[
     [
@@ -183,4 +191,4 @@ function restoreTask6Return(script){
   assert.equal(hash(previous),'85cdde870d07478670ac02f0d5e345d4eba7f5ee721d578f834481d0783973e8','Preserved pre-scoring support return');
   return previous;
 }
-module.exports={restoreTask6Lesson,restoreTask6Scoring,restoreTask6Page,restoreTask6Return,restoreTask6AnswerFormat};
+module.exports={restoreTask6Neutral,restoreTask6Lesson,restoreTask6Scoring,restoreTask6Page,restoreTask6Return,restoreTask6AnswerFormat};

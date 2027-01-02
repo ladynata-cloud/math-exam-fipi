@@ -18,11 +18,12 @@
   <link rel="stylesheet" href="/assets/design-tokens.css">
   <link rel="stylesheet" href="/zadaniya/starts.css">
   <script defer src="/assets/shell.js"></script>
+  <script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
   <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
   <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body data-mx-entry data-section="ЕГЭ профиль" data-topic="№6 · Уравнения">
-<main id="main" class="mx-start">
+<main id="main" class="mx-start" data-exam-start="/ege-profil/6-uravneniya/">
   <h1>ЕГЭ профиль № 6. Уравнения</h1>
   <section class="mx-pair">
     <h2>Попробуй решить</h2>
@@ -34,9 +35,18 @@
     <h2>Теперь самостоятельно</h2>
     <p>Реши log₃(x + 2) = 0.</p>
     <details><summary>Проверить себя</summary><p>x + 2 = 3⁰ = 1. Получаем x = −1, аргумент положителен.</p></details>
+    <details data-profile-question="6">
+      <summary>Ещё один вопрос для самопроверки</summary>
+      <p>Ученик решил log₂(x²) = 4 и получил только x = 4. Полон ли ответ?</p>
+      <details><summary>Сверить рассуждение</summary>
+        <p>Из x² = 16 получаем x = −4 и x = 4. В обоих случаях под логарифмом стоит 16. Оба корня подходят.</p>
+        <p><strong>Вопрос к решению.</strong> Почему уравнение 2 log₂ x = 4 имеет другой ответ?</p>
+      </details>
+    </details>
   </section>
   <nav class="mx-start-nav" aria-label="Заниматься дальше">
     <a class="mx-primary" href="/ege-profil/trainers/trigonometry.html?topic=equations">Тренироваться по № 6</a>
+    <a href="/ege-profil/start/index.html#fipi/2027/6">Все темы №6</a>
     <a href="/catalog/?view=exam&amp;exam=EGE_PROF&amp;task=6">Материалы по № 6</a>
   </nav>
   <nav class="mx-start-nav" aria-label="Другие задания">

@@ -36,9 +36,14 @@ async function exercise(browser, width, height) {
       assert.equal(await field.inputValue(),value);
       if (keyboard) assert.ok(await field.evaluate(e=>e===document.activeElement));
     }
+    await main.fill('31/50');
+    await main.press('Enter');
+    assert.equal(await page.innerText('#mark'),'Пока неверно. Попробуй ещё раз.');
+    assert.equal(await page.locator('#task6-advice').count(),0);
+    await page.locator('#hintToggle').click();
+    assert.match(await page.innerText('#task6-advice'),/знак разности/);
     await submit(main,'31/50','#check','#task6-advice',/знак разности/,false);
     await submit(main,'40/45','#check','#task6-advice',/знаменател/,true);
-    await page.locator('#hintToggle').click();
     await submit(step,'45','#stepCheck','#task6-step-advice',/делится ли 45/,false);
     await submit(step,'100','#stepCheck','#task6-step-advice',/взять меньше/,true);
     await main.fill('-31/50');
@@ -51,7 +56,7 @@ async function exercise(browser, width, height) {
   } finally { await context.close(); }
 }
 (async()=>{
-  const browser=await chromium.launch();
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
   try { for(const [width,height] of [[360,800],[320,568],[1280,800]])await exercise(browser,width,height); }
   finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

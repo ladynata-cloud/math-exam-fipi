@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const params = new URLSearchParams(location.search);
-  if (self !== top || location.pathname !== '/trainers/oge-task6-fractions.html' ||
+  const standalone = document.currentScript?.dataset.oge6Support === 'v1';
+  if (self !== top || (!standalone && location.pathname !== '/trainers/oge-task6-fractions.html') ||
       window.MathExamBookEdition || window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
       params.getAll('mode').some(x => ['exam','teacher'].includes(x)) ||
       ['board','teacher','learning','groupLesson','g7-board','room','exam','embed','embedded','offline','preview','print']
@@ -86,13 +87,110 @@
   note.textContent = 'Самостоятельно можно решить с первой попытки или исправить ошибку без подсказки. Оба результата входят в серию. Пошаговая подсказка и показ ответа учитываются отдельно.';
   byId('stats').after(note);
 
+  // Bundle the optional offer so a partial export never requests a missing module.
+  // The release check compares this slice to likbez/course-links.js.
+  const offerPractice = (() => {
+// Optional arithmetic practice stays separate from the assignment and its marks.
+const query = new URLSearchParams(location.search);
+const managed = ['board', 'teacher', 'learning', 'groupLesson', 'g7-board', 'room',
+  'exam', 'embed', 'embedded', 'preview', 'offline', 'print', 'selftest'];
+const restricted = self !== top || !/^https?:$/.test(location.protocol) || window.MathExamBookEdition ||
+    window.OgeCourseSharedMode || managed.some(key => query.has(key)) ||
+    query.getAll('mode').some(mode => ['exam', 'teacher'].includes(mode));
+
+const routes = {
+  'heavy-nodes': ['tablica-umnozheniya', 'Таблица умножения и деления'],
+  'zero-multiplier': ['umnozhenie-stolbikom', 'Умножение столбиком'],
+  'trial-digit': ['delenie-ugolkom', 'Деление на двузначное число'],
+  'zero-mid': ['delenie-ugolkom', 'Ноль в частном'],
+  'decimal-tail': ['delenie-ugolkom', 'Деление до десятичной дроби'],
+  'decimal-shift': ['delenie-ugolkom', 'Перенос запятой при делении'],
+  'lcm-denom': ['obyknovennye-drobi', 'Общий знаменатель'],
+  cancel: ['obyknovennye-drobi', 'Сокращение перед умножением'],
+  'minus-minus': ['otricatelnye-chisla', 'Счёт со знаками'],
+  brackets: ['otricatelnye-chisla', 'Минус перед скобками'],
+  powers: ['otricatelnye-chisla', 'Знак и степень']
+};
+
+// Keep the original page mounted, including unsaved answers and open hints.
+function openSession(url, title) {
+  const dialog = document.createElement('dialog');
+  dialog.setAttribute('aria-label', title);
+  dialog.style.cssText = 'margin:auto;padding:0;border:0;background:#fafdfb;width:min(100vw,1000px);max-width:100vw;height:100vh;height:min(100dvh,960px);max-height:100vh;overflow:hidden;box-shadow:0 0 0 100vmax #122a3966';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.style.cssText = 'display:block;width:100%;margin:0;border:0;border-radius:0;background:#163c42;color:white;font:600 16px system-ui;cursor:pointer;padding:0;height:44px;min-height:44px';
+  close.textContent = '← Вернуться к заданию';
+  close.onclick = () => dialog.close();
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'display:block;width:100%;height:calc(100% - 44px);border:0';
+  frame.name = 'likbez-lesson';
+  frame.title = title;
+  url.searchParams.set('embed', '1');
+  // Keep a working exit even if the trainer fails to load.
+  frame.onload = () => {
+    const back = frame.contentDocument?.getElementById('back');
+    const ready = back && back.href === new URL(url.searchParams.get('from'), location.origin).href;
+    close.style.display = ready ? 'none' : 'block';
+    frame.style.height = ready ? '100%' : 'calc(100% - 44px)';
+    if (ready) frame.focus();
+  };
+  frame.src = url.href;
+  function onReturn(event) {
+    if (event.origin === location.origin && event.source === frame.contentWindow &&
+        event.data?.type === 'mathexam-likbez-return') dialog.close();
+  }
+  window.addEventListener('message', onReturn);
+  dialog.addEventListener('close', () => {
+    window.removeEventListener('message', onReturn);
+    dialog.remove();
+  }, {once:true});
+  dialog.append(close, frame);
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
+function offer(host, trap, onOpen) {
+  if (restricted || !host?.isConnected || host.querySelector('[data-arithmetic]') || !Object.hasOwn(routes, trap) || window.MathExamLearning?.managed) return;
+  const [trainer, title] = routes[trap];
+  const url = new URL('/trainers/' + trainer + '-trainer.html', location.origin);
+  // Only the public lesson route can leave the course. Never pass room or learner data.
+  const route = /^#(?:(?:lesson[=/]|practice\/)[a-z0-9/-]+|math-literacy)$/i.test(location.hash) ? location.hash : '';
+  const course = query.get('course');
+  const source = ['vilenkin5','vilenkin6'].includes(course) ? '?course=' + course :
+    query.get('practice') === 'recovery' ? '?practice=recovery' : '';
+  url.searchParams.set('trap', trap);
+  if (trainer === 'otricatelnye-chisla') url.searchParams.set('mode', 'blind');
+  url.searchParams.set('count', '5');
+  url.searchParams.set('from', location.pathname + source + route);
+  const link = document.createElement('a');
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'noopener';
+  link.dataset.arithmetic = trap;
+  link.style.cssText = 'display:flex;align-items:center;box-sizing:border-box;width:fit-content;max-width:100%;min-height:44px;margin:8px 0 0;padding:8px 12px;background:#e6f3ee;border-radius:9px;color:#185742;font:600 15px/1.4 system-ui;text-decoration:underline;text-underline-offset:3px;white-space:normal';
+  link.textContent = title + (trap === 'heavy-nodes' ? ' · 5 троек →' : ' · 5 примеров →');
+  link.addEventListener('click', event => {
+    if (onOpen && onOpen() === false) return event.preventDefault();
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
+        !window.HTMLDialogElement?.prototype.showModal) return;
+    event.preventDefault();
+    openSession(new URL(url), title);
+  });
+  host.append(link);
+}
+
+    return offer;
+  })();
+
   function update(feedback, step) {
     const id = step ? 'task6-step-advice' : 'task6-advice';
     const field = byId(step ? 'stepAnswer' : 'ans');
     const parsed = field && parseInput(field.value);
     let text = '', task, plan, item;
     if (!step && feedback.classList.contains('ok')) byId('task6-step-advice')?.remove();
-    if (feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
+    if (hintSessions[order[pos]]?.open && !byId('hintPanel')?.hidden &&
+        feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
       task = TASKS[order[pos]];
       const session = hintSessions[order[pos]];
       plan = step ? session?.plan : task && Task6Hints.plan(task);
@@ -104,6 +202,8 @@
       tip.remove();
       return;
     }
+    rememberGuidance();
+    window.MathExamBridge?.mark('oge6:' + order[pos], 'explanation');
     tip.id = id;
     tip.className = 'session-note';
     tip.setAttribute('role', 'status');
@@ -118,12 +218,7 @@
       family === 'decimal' && /делимое|делитель/.test(item.prompt) ? 'decimal-shift' :
       family === 'div' && item.expected[1] !== 1n && task.term ? 'decimal-tail' :
       family === 'mul' && item.audit.args.every(([num,den]) => den === 1n && num >= 2n && num <= 9n) ? 'heavy-nodes' : null;
-    const advice = tip.firstChild;
-    if (trap) import('/likbez/course-links.js').then(({offer}) => {
-      if (!advice?.isConnected) return;
-      offer(tip, trap, rememberGuidance);
-      keepVisible();
-    }, () => {});
+    if (trap && !standalone) offerPractice(tip, trap, rememberGuidance);
     // Keep the learner's caret. Only a check from this field or its button
     // should move the page, never a restored draft or a background update.
     const button = byId(step ? 'stepCheck' : 'check');
@@ -140,6 +235,12 @@
     if (document.activeElement === field || document.activeElement === button) requestAnimationFrame(keepVisible);
   }
 
+  document.addEventListener('click', e => {
+    if (e.target.closest('#hintToggle') && byId('mark')) update(byId('mark'), false);
+  });
+  document.addEventListener('input', e => {
+    if (e.target.id === 'ans') byId('task6-advice')?.remove();
+  });
   // Both keyboard and button submissions change these two live regions.
   // Listen only to completed checks, never to typing or an empty hint panel.
   new MutationObserver(changes => {

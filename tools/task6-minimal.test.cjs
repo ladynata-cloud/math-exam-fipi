@@ -393,7 +393,8 @@ test('opposite sign feedback is exact, does not disclose the result, and counts 
   ui.evaluate(`pos=${index};renderTask()`);
   const task=JSON.parse(ui.evaluate('JSON.stringify(TASKS[order[pos]])'));
   checkAnswer(ui,(-task.n*2)+'/'+(task.d*2));
-  assert.match(ui.get('mark').textContent,/по модулю верно.*знак/);
+  assert.equal(ui.get('mark').textContent,'Пока неверно. Попробуй ещё раз.');
+  assert.match(ui.evaluate("answerMismatch(TASKS[order[pos]],parseInput($('ans').value).value)"),/по модулю верно.*знак/);
   assert.equal(ui.evaluate('currentRecord().wrongAttempts'),1);
   assert.equal(ui.evaluate('answeredCur'),false);
   assert.equal(ui.evaluate('currentRecord().answerWasRevealed'),false);

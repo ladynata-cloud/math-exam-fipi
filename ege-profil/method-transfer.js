@@ -257,6 +257,8 @@
    state[step?'step':'final']=input.value;
    const expected=step?row[1]:t.answer;
    const error=check(input.value,expected,step);
+   if(!step && input.value.trim()) root.MathExamBridge?.mark('profile:practice:'+t.id,error?'neutral':'correct',{
+    assisted:!!(state.level||state.steps||state.shown||state.byMethod),corrected:state.errors>0,proof:true});
    if(error){
     if(course===18){
      if(!step){state.matched=false;get('#confirmed')?.remove()}
@@ -456,10 +458,10 @@
    }
    s.notes=e.target.value;save();
   };
-  on('hint',()=>{s.level++;if(course===18)s.hideClue=false;save();render('clue')});
+  on('hint',()=>{root.MathExamBridge?.mark('profile:practice:'+t.id,'hint');s.level++;if(course===18)s.hideClue=false;save();render('clue')});
   if(course===18)on('toggleClue',()=>{s.hideClue=!s.hideClue;save();render(s.hideClue?'toggleClue':'clue')});
   on('walk',()=>{s.steps=true;save();render('guided')});
-  on('show',()=>{s.shown=true;save();render('sample')});
+  on('show',()=>{root.MathExamBridge?.mark('profile:practice:'+t.id,'step');s.shown=true;save();render('sample')});
   on('again',()=>{
    get('#askAgain').innerHTML='Стереть черновик этой задачи и скрыть разбор? <div class="row">'+button('reset','Начать заново')+button('cancel','Оставить')+'</div>';
    on('cancel',()=>{get('#askAgain').textContent='';focus('again')});

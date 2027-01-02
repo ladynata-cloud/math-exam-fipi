@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MathExam · Профильный ЕГЭ. От угла к доказательству</title>
+<link rel="canonical" href="https://mathexam.space/ege-profil/angle-to-proof.html">
+<meta name="description" content="Интерактивный урок для профильного ЕГЭ. Перенесите вершину вписанного угла, проверьте довод о трапеции и решите новую задачу с доказательством.">
+<script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
+<style>
+:root{--ink:#142f38;--dim:#4f676e;--teal:#06675e;--line:#d1dfda;--paper:#f6f8f4;--green:#def3e7;--amber:#ad481c;--blue:#284f91;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:17px/1.5 'Segoe UI',Arial,sans-serif;color:var(--ink)}
+h1[tabindex="-1"]:focus,.msg[tabindex="-1"]:focus{outline:none}h1,h2,h3,p,ul,ol,blockquote,figure{margin:0}p+p{margin-top:.8em}h1,h2{font-family:var(--serif);font-weight:500;line-height:1.07;letter-spacing:-.028em}h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(27px,3.4vw,38px)}h3{font-size:1.12em;line-height:1.3}
+a{color:var(--teal);text-underline-offset:.22em}a:hover{text-decoration-thickness:2px}button,input,textarea,select{font:inherit;color:inherit}button,.btn,.number{display:inline-flex;align-items:center;justify-content:center;min-height:46px;min-width:46px;padding:10px 17px;border:1px solid #b5cbc4;background:white;border-radius:11px;font-weight:600;line-height:1.28;cursor:pointer;text-decoration:none;text-align:center;font-size:16px}button:hover,.btn:hover,.number:hover{background:#e8f3ef;border-color:var(--teal);text-decoration:none}
+.primary,button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}.primary:hover,button[aria-pressed=true]:hover{background:#094c47}
+:focus-visible{outline:3px solid #d4842d;outline-offset:3px}
+[hidden]{display:none!important}
+.shell{width:min(1130px,92vw);margin-inline:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.top .brand{min-height:44px}.top,.row,.steps,.flex,.nums{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.top{min-height:78px;justify-content:space-between;padding-block:11px}.brand{font:bold 26px var(--serif);letter-spacing:-.04em;color:var(--ink);text-decoration:none}.brand i{color:var(--teal);margin-right:7px}.brand small{display:inline-block;vertical-align:middle;font:500 14px 'Segoe UI',Arial;letter-spacing:0;border-left:1px solid var(--line);padding-left:14px;margin-left:12px;color:var(--dim)}
+nav{display:flex;flex-wrap:wrap;gap:6px}nav a{padding:10px 15px;min-height:44px;text-decoration:none;color:var(--dim);font-weight:600;font-size:15px;border-radius:10px}nav a[aria-current]{color:var(--teal);background:var(--green)}
+main{padding:32px 0 44px}.tag{font-size:13px;letter-spacing:.115em;text-transform:uppercase;font-weight:700;color:var(--teal)}.muted,small,.note{color:var(--dim);font-size:15px}small{display:block}footer{border-top:1px solid var(--line);padding:22px 0 34px}
+.hero{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;gap:18px;padding:30px 44px;background:#103f43;border-radius:26px;color:white;overflow:hidden}
+.hero .tag{color:#95e7ca}.hero h1{margin:14px 0 16px;font-size:clamp(36px,4.85vw,58px)}.hero p{max-width:580px;color:#d3ece9;font-size:18px}.hero svg{width:100%;max-height:285px}.hero .btn{background:#bdf1c9;color:#103e3d;border:0}.hero .btn:hover{background:white}.hero .secondary{color:white;background:transparent;border:1px solid #609692}.hero .secondary:hover{background:#245459}
+.stack>*+*{margin-top:17px}.card{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(19px,2.6vw,32px)}
+.gap{margin-top:26px}.flex{justify-content:space-between}.nums{gap:7px}.number{padding:6px;color:var(--ink);background:#f8faf8;border-radius:12px;min-width:45px}
+.nums .long{background:#eaf3f0;color:#0e554d}.nums a:hover{background:#d3eae0}
+.band{display:grid;grid-template-columns:minmax(122px,180px) 1fr;align-items:center;gap:8px}.band+.band{margin-top:10px}.band strong{font-size:15px}
+details{border-block-start:1px solid var(--line);padding-block:3px}summary{cursor:pointer;font-weight:600;padding:15px 0;color:var(--teal)}details[open]{padding-bottom:16px}
+.path{display:grid;grid-template-columns:75px 1fr;gap:10px;padding:13px 0;border-top:1px solid var(--line)}.path p{font-size:16px}.path a{font-weight:700}
+.eyeline{margin:0 0 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--dim);font-size:15px}
+.eyeline a{text-decoration:none;padding:5px 0}
+.steps{gap:7px;margin-bottom:18px}.steps a{border-radius:10px;flex:1 1 150px;text-decoration:none;border:1px solid var(--line);color:var(--dim);font-size:15px;font-weight:600;padding:12px;background:white;min-height:46px}
+.steps a[aria-current]{background:#103f43;color:white;border-color:#103f43}.steps a span{opacity:.84;font-variant-numeric:tabular-nums;margin-right:6px}
+.exercise{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1.16fr);align-items:start;gap:clamp(16px,3.5vw,42px)}
+.panel{padding:clamp(16px,2.8vw,34px);background:white;border:1px solid var(--line);border-radius:22px}
+figure{background:radial-gradient(#d9e6df .9px,transparent 1px) 0 0 / 16px 16px,#f3f8f5;border:1px solid #dce9e3;border-radius:17px;overflow:hidden}
+figure svg{display:block;margin:auto;width:100%;max-height:353px}
+.controls{padding:12px;background:#eaf3ef;border-top:1px solid var(--line);font-size:15px}.controls button{flex:1;font-size:15px;padding:8px}.controls label{display:block}.controls input[type=range]{width:100%;accent-color:var(--teal);min-height:36px;display:block;margin:2px 0}.controls output{font-weight:bold}
+.answer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.answer label{font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+input[type=text],textarea{background:white;border:1.5px solid #90aba4;border-radius:10px;padding:10px 12px;max-width:100%;min-height:46px}
+input[type=text]{width:96px;font-size:19px}textarea{resize:vertical;width:100%;min-height:102px;display:block;margin:6px 0 0}
+form label{font-size:16px}form .row{margin-top:16px}
+.tip,.msg{padding:14px 16px;background:#eff5ff;color:#254775;border-radius:12px;font-size:16px}
+.msg:empty{display:none}.warn{background:#fdf1df;color:#80370c}.yes{background:#e4f6e9;color:#104f41}
+.sol{border:1px solid #b7d8d0;background:#f5fbf8;border-radius:14px;padding:18px;font-size:16px}
+.sol h3{margin-bottom:8px}.log{border-top:1px solid var(--line);padding-top:18px}
+#worktitle{font-size:clamp(30px,3.6vw,43px)}.proof{font:italic 20px/1.5 var(--serif);padding-left:14px;border-left:3px solid #c96635}
+dialog{width:min(510px,92vw);border:0;border-radius:20px;color:var(--ink);padding:27px}dialog::backdrop{background:#092c36a8}
+.doc{max-width:930px;margin:auto}.doc ul,.doc ol{padding-left:1.35em}.doc li+li{margin-top:10px}.doc h3{margin-bottom:5px}
+.doc a{overflow-wrap:anywhere}.doc blockquote{margin-top:20px;font:23px/1.4 var(--serif);background:#e4f3e9;color:#144943;border-left:4px solid var(--teal);padding:16px 22px}
+.item{border-top:1px solid var(--line);padding-top:17px}
+.caption{font-size:14px;color:var(--dim);margin-top:10px}
+#printable{display:none}
+@media(max-width:850px){.hero{grid-template-columns:1fr;padding:28px}.hero svg{display:none}.exercise{grid-template-columns:1fr}.band{grid-template-columns:1fr}.steps a{flex:1 1 40%}.brand small{font-size:13px}figure svg{max-height:270px}.panel{max-width:670px;margin:auto}.top{gap:8px}.controls{padding:9px 12px}.caption{margin-top:7px}.tag{font-size:12px}.exercise .stack>*+*{margin-top:13px}}
+@media(max-width:560px){body{font-size:16px}.shell{width:93vw}.brand{font-size:23px}.brand small{margin-left:8px;padding-left:8px}.top{display:block;padding-bottom:7px}nav{margin-top:8px;gap:3px}nav a{font-size:14px;padding:11px 8px}main{padding-top:16px}.hero{padding:24px 19px;border-radius:18px}.hero p{font-size:16px}.card{padding:18px}.gap{margin-top:16px}.steps{gap:5px;margin-bottom:12px}.steps a{padding:10px 7px;font-size:14px}.steps a span{margin-right:4px}.row{gap:7px}.path{grid-template-columns:54px 1fr}.panel{padding:13px}.exercise{gap:15px}.eyeline{font-size:14px;margin-bottom:10px}.answer{gap:8px}.controls button{font-size:14px}.nums{gap:6px}.number{flex:0 0 46px}figure svg{max-height:226px}#worktitle{font-size:29px}.doc .card{border-radius:13px}}
+@page{size:A4;margin:15mm}
+@media print{body{background:#fff;font:12pt/1.35 Arial;color:#111}header,footer,main,dialog{display:none!important}#printable{display:block}.sheet+.sheet{break-before:page}.sheet h1{font-size:23pt}.sheet h2{font-size:17pt}.sheet p{margin-top:6pt}.piece{break-inside:avoid;margin-top:5mm}.piece svg{display:block;width:70mm;height:49mm;margin:2mm auto}.paperlines{height:32mm;background:repeating-linear-gradient(transparent 0,transparent 7mm,#ccc 7.1mm,#ccc 7.3mm);border-bottom:1px solid #aaa}.sheet .tag{font-size:10pt}#printable .wide{height:42mm}}
+@media(prefers-reduced-motion:no-preference){
+#course:not([hidden]),#lesson:not([hidden]),#worktitle,.doc:not([hidden]){animation:enter .22s ease-out both}
+@keyframes enter{from{opacity:.88;transform:scale(.989)}to{opacity:1;transform:none}}
+}
+@media(max-width:520px){.steps a{padding-top:12px}.exercise figure svg{max-height:216px}.brand small{font-size:12px}#lesson .eyeline{margin-bottom:5px}.controls input[type=range]{min-height:44px}.exercise .caption{font-size:13px}}
+.bridge{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-left:3px solid #087366;padding:12px 16px;background:#f2f8f4;border-radius:0 12px 12px 0}
+.bridge .topic{flex:1 1 250px;font-size:15px}.bridge .topic b{display:block;color:#14574e;font-size:16px}
+.bridge button{background:#fff;white-space:normal;font-size:14px}
+.nums .number.lit{border-color:#0d6d63;background:#d9f0e3;color:#083e38;box-shadow:inset 0 -3px #087369}
+@media(max-width:520px){.bridge{padding:11px}.bridge button{padding:8px 12px}.nums{display:grid;grid-template-columns:repeat(6,1fr)}.number{min-width:0}.hero{padding:20px}.hero h1{font-size:32px}.hero p{line-height:1.4}.hero .row{margin-top:16px}.hero .btn{font-size:15px;min-height:44px}.bridge button{min-height:44px}}
+</style>
+<script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
+<script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
+</head>
+<body>
+<header><div class="shell top"><a href="/" target="_self" data-mathexam-home-link aria-label="Главная MathExam" class="brand"><i>∑</i> MathExam<small>ЕГЭ · Профиль</small></a>
+<nav aria-label="Курс"><a id="navMap" href="/ege-profil/">Карта курса</a><a href="/ege-profil/part-two/index.html#fipi/2027/17">№ 17</a></nav></div></header>
+<main class="shell" id="main">
+<noscript>Для перемещения точек понадобится JavaScript. <a href="/ege-profil/1-planimetriya/">Попробовать две задачи без скриптов</a></noscript>
+<section id="lesson" hidden>
+ <div class="eyeline"><a href="/ege-profil/">← К карте</a> / <span>Планиметрия</span> / <span>№ 1 → № 17</span></div>
+ <div class="steps" id="steps"></div>
+ <div class="panel">
+ <div id="exercise" class="exercise"></div>
+ <div class="flex gap log"><span class="muted" id="status"></span><div class="row"><button id="print">Лист для печати</button><a href="/ege-profil/" class="btn">К карте</a></div></div>
+ </div>
+ <div class="caption" id="saveStatus"></div>
+</section>
+</main>
+<footer class="shell muted">Ещё по теме · <a href="/ege-profil/start/index.html#lesson/geo-circle">Углы в окружности</a> · <a href="/ege-profil/part-two/index.html#task/p2-18-cyclic-1/guided">Разбор задачи о трапеции</a> · <a href="/ege-profil/part-two/plane-exam.html">Полная задача № 17</a></footer>
+<dialog id="hintBox" aria-labelledby="hintHead"><div class="stack"><div class="tag">Короткая опора</div><h2 id="hintHead">Вопрос к рисунку</h2><div id="hintText"></div><p class="muted">Это подсказка. Твоя запись остаётся на месте.</p><form method="dialog"><button class="primary">Вернуться к задаче</button></form></div></dialog>
+<div id="printable"></div>
+<script src="angle-to-proof.js"></script>
+</body>
+</html>

@@ -97,6 +97,7 @@
     }
   </style>
 <script defer src="/learning/site-return.js"></script>
+<script data-mathexam-bridge="v1" src="../../assets/mathexam-bridge.js"></script>
 </head>
 <body class="profile">
 <main>
@@ -196,6 +197,33 @@
     if (progress.revisitDueAt && Date.now()>=progress.revisitDueAt && !progress.revisitPassedClean) return 'revisit';
     if (progress.cleanSolves>0 && !progress.transferPassedClean) return 'transfer';
     return 'solo';
+  }
+  // Rebuild a public condition from its seed. Never trust stored HTML, verdicts or points.
+  const bridge = window.MathExamBridge;
+  const draftKey = () => 'book:profile:'+no+':'+task.difficulty;
+  // A hint alone is evidence of help. Only a pupil's writing is a draft.
+  function hasWriting({text,short,fields}) {
+    return no<=12 ? !!short.trim() : !!text.trim() || Object.values(fields).some(v=>v.trim());
+  }
+  function saveDraft() {
+    if (mode!=='topic'||attempt.done||!bridge?.enabled()) return;
+    const text=$('written-solution').value, short=$('short-answer').value, fields=values();
+    if (!hasWriting({text,short,fields})) {
+      if (bridge.peek(draftKey(),location.pathname)?.seed===task.seed) bridge.take(draftKey(),location.pathname);
+      return;
+    }
+    bridge.push(draftKey(),location.pathname,{seed:task.seed,signature:signature(task),text,short,fields});
+  }
+  function recover() {
+    if (!bridge?.enabled() || mode!=='topic') return;
+    const level=$('difficulty').value;
+    const saved=bridge.peek('book:profile:'+no+':'+level,location.pathname);
+    if (!Number.isSafeInteger(saved?.seed)||saved.seed<0||saved.seed>4294967295||
+        typeof saved.text!=='string'||typeof saved.short!=='string'||!saved.fields||
+        !Object.values(saved.fields).every(v=>typeof v==='string')||!hasWriting(saved)) return;
+    const problem=bank.generate(no,level,saved.seed);
+    if (signature(problem)!==saved.signature) return;
+    return {task:problem,text:saved.text,answers:saved.fields,short:saved.short};
   }
   function preserve() {
     if (!task || no<=12 || attempt.done) return;
@@ -337,7 +365,7 @@
     $('short-zone').hidden=no>12;
     $('written-zone').hidden=no<=12;
     $('written-solution').value=draft?.text || '';
-    $('short-answer').value='';
+    $('short-answer').value=draft?.short||'';
     $('short-answer').inputMode=task.answer.startsWith('-') ? 'text' : 'decimal';
     $('reflection').hidden=true;
     $('on-paper').checked=false;
@@ -372,7 +400,7 @@
     }
     const draft = mode==='topic' && restore ? queue().find(d=>d.task.difficulty===$('difficulty').value) : undefined;
     if (draft) drafts.set(no,queue().filter(item=>item!==draft));
-    start(draft);
+    start(draft || (mode==='topic' && restore ? recover() : undefined));
   }
   function switchMode(next,n=no) {
     preserve();
@@ -386,6 +414,12 @@
       $('difficulty').value='exam';
     }
     choose(true);
+  }
+  function trace(event) {
+    if (mode==='variant') return;
+    window.MathExamBridge?.mark('profile-extra:'+no+':'+attempt.id,event,{
+      assisted:attempt.assisted,corrected:attempt.corrected,proof:no>=13
+    });
   }
   function record(result) {
     const first = !attempt.tries;
@@ -409,6 +443,7 @@
     displayProgress();
   }
   function finish() {
+    if(mode==='topic' && bridge?.peek(draftKey(),location.pathname)?.seed===task.seed) bridge.take(draftKey(),location.pathname);
     attempt.done=true;
     for (const el of $('answers').elements) el.disabled=true;
     $('hint').disabled=true;
@@ -439,9 +474,12 @@
     }
     for (const el of controls()) el.setAttribute('aria-invalid',String(!check.ok[el.name]));
     record(check);
+    trace(check.isCorrect?'correct':'neutral');
+    if(!check.isCorrect)saveDraft();
     const credited = `В зачёт ${attempt.credit} из ${task.max} б.`;
     if (check.isCorrect) {
       tell('Верно. '+(attempt.assisted?'Решено с опорой. ':attempt.corrected?'После исправления без подсказки. ':'')+credited,'ok');
+      if (no>=13) $('feedback').append(' Обоснование требует сверки.');
       finish();
       showSolution();
     } else {
@@ -456,7 +494,7 @@
   $('show-model').onclick = () => {
     if (!attempt.done) {
       attempt.assisted=true;
-      remember('extraHelp');
+      remember('extraHelp'); trace('help');
       if (!attempt.tries) record({isCorrect:false,score:0});
       finish();
     }
@@ -465,7 +503,8 @@
   };
   $('hint').onclick = () => {
     attempt.assisted=true;
-    remember('extraHelp');
+    remember('extraHelp'); trace('help');
+    saveDraft();
     tell(task.hint+' Попытка с опорой.');
     $('feedback').scrollIntoView({block:'nearest'});
   };
@@ -497,7 +536,9 @@
   $('jump').onchange=()=>switchMode('topic',Number($('jump').value));
   for (const b of document.querySelectorAll('[data-mode]')) b.onclick=()=>switchMode(b.dataset.mode);
   window.addEventListener('storage',e=>{ if (e.key===store.key || !e.key) displayProgress(); });
-  start(null,true);
+  $('answers').addEventListener('input',saveDraft);
+  $('answers').addEventListener('change',saveDraft);
+  start(recover(),true);
 })();
 </script>
 </body>

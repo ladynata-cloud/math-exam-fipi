@@ -314,6 +314,14 @@ header.study-head{display:flex;align-items:baseline;justify-content:space-betwee
  .study-desk .task-first-help-actions{gap:8px}
 }
 
+/* For narrow lesson panes at increased text scale, put the course link
+   beneath the site mark instead of squeezing the two links into one row. */
+header {container-type:inline-size}
+@container (max-width:255px) {
+  header .reader-parent {flex-wrap:wrap!important}
+}
+[data-ege-book] a {overflow-wrap:anywhere}
+
 </style><style data-inline-source="/ege-baza/path/geometry-journey.css">
 /* Scoped presentation for the existing grade-7 geometry model. */
 .geometry-active-host{--journey-green:#246954;--journey-border:#d3dfd2;--journey-soft:#f4f8ee}
@@ -435,7 +443,27 @@ header .course-catalog small{font-size:13px;font-weight:400}
       #cards .card{scroll-margin-top:12px}
       #main .actions label:has(#import),#import{max-width:100%;min-width:0}
     </style></head><body>
-<header><nav aria-label="Учебная навигация"><span class="reader-parent"><strong><a class="path-home" href="/" aria-label="Главная MathExam">MathExam</a></strong><a href="https://mathexam.space/ege-baza/index.html">← Курс ЕГЭ база</a></span><a class="btn course-catalog" href="/ege-baza/#map" target="_blank" rel="noopener" aria-label="Каталог курса ЕГЭ база, задания с 1 по 21. Откроется в новой вкладке."><b>Каталог курса · №1–21 <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H2v11h11V8M7 9l7-7M8 2h6v6"/></svg></b><small>Задача останется в этой вкладке</small></a><details class="path-extra-nav"><summary>Ещё</summary><div><a class="btn" href="#map">Поиск по темам</a><a class="btn" href="#foundation">Дроби → проценты → пропорции</a><a class="btn" href="#diagnostic">Определить пробелы</a><a class="btn" href="#exam">Пробная работа</a><a class="btn" href="#report">Мой отчёт</a><a class="btn" href="https://mathexam.space/trainers/trainer-board.html?trainer=%2Fege-baza%2Fpath%2Findex.html%23map">Открыть на доске</a></div></details></nav></header><div id="storage" class="notice" hidden role="status"></div><main id="main" tabindex="-1"></main><footer><label><input id="reduceMotion" type="checkbox"> Без анимации</label><p>Авторские учебные задачи. Ориентир — проект демоверсии базового ЕГЭ 2027, проверен 02.10.2026. Это не полная выгрузка банка ФИПИ и не обещание полного покрытия всех подтипов. <a href="https://mathexam.space/ege-baza/sources/index.html">Источники и границы покрытия</a>.</p><p>Результаты сохраняются в этом браузере. Экспорт позволяет передать их преподавателю; автоматической синхронизации группы здесь нет.</p></footer><script data-inline-source="/ege-baza/path/data.js">
+<header><nav aria-label="Учебная навигация"><span class="reader-parent"><strong><a class="path-home" href="/" aria-label="Главная MathExam">MathExam</a></strong><a href="https://mathexam.space/ege-baza/index.html">← Курс ЕГЭ база</a></span><a class="btn course-catalog" href="/ege-baza/#map" target="_blank" rel="noopener" aria-label="Каталог курса ЕГЭ база, задания с 1 по 21. Откроется в новой вкладке."><b>Каталог курса · №1–21 <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3H2v11h11V8M7 9l7-7M8 2h6v6"/></svg></b><small>Задача останется в этой вкладке</small></a><details class="path-extra-nav"><summary>Ещё</summary><div><a class="btn" href="#map">Поиск по темам</a><a class="btn" href="#foundation">Дроби → проценты → пропорции</a><a class="btn" href="https://mathexam.space/ege-baza/diagnostics/">Короткая диагностика</a><a class="btn" href="#diagnostic">Проверить все 21 задание</a><a class="btn" href="#exam">Пробная работа</a><a class="btn" href="#report">Мой отчёт</a><a class="btn" href="https://mathexam.space/trainers/trainer-board.html?trainer=%2Fege-baza%2Fpath%2Findex.html%23map">Открыть на доске</a></div></details></nav></header><div id="storage" class="notice" hidden role="status"></div><main id="main" tabindex="-1">
+<!-- base-fallback:start -->
+<noscript><h1>Базовый ЕГЭ. Проверь догадку</h1>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№1. Покупка целых упаковок</h2><p itemprop="description">В кошельке 275 ₽. Сырок стоит 40 ₽. Сколько сырков можно купить, если взять как можно больше?</p><details><summary>Разбор</summary><p>Шесть сырков стоят 240 ₽. На седьмой не хватает 5 ₽. Здесь округляем вниз, даже если дробная часть близка к единице.</p></details><p>Блокнот стоит 45 ₽. Сколько блокнотов можно купить на 340 ₽, если взять как можно больше?</p><details><summary>Проверить решение</summary><p>7 · 45 = 315 ₽. Остатка 25 ₽ на следующий блокнот не хватит.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№4. Квадрат в формуле</h2><p itemprop="description">Чему равно E = m² − 3k при m = −4 и k = −5?</p><details><summary>Разбор</summary><p>В квадрат возводим число вместе со знаком. Получим (−4)² = 16. Вычитание 3 · (−5) добавляет ещё 15.</p></details><p>Вычисли m² − 3k при m = −5 и k = −4.</p><details><summary>Проверить решение</summary><p>(−5)² = 25, (−3) · (−4) = 12. Сумма равна 37.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№5. Противоположное событие</h2><p itemprop="description">В 7 из 25 билетов есть логарифмы. Все билеты равновероятны. Какова вероятность вытянуть билет без логарифмов?</p><details><summary>Разбор</summary><p>Без логарифмов остаётся 25 − 7 = 18 билетов. Их доля равна 18 / 25 = 0,72.</p></details><p>Из 40 билетов в 12 есть задача на проценты. Все билеты равновероятны. Какова вероятность вытянуть билет без такой задачи?</p><details><summary>Проверить решение</summary><p>Подходит 28 из 40 билетов. Вероятность равна 28 / 40 = 0,7.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№7. Наклон и производная</h2><p itemprop="description">Точка Г ниже оси Ox. При движении на 10 единиц вправо касательная в Г поднимается на 7. Чему равна производная в этой точке?</p><details><summary>Разбор</summary><p>Важен наклон касательной. На одну единицу вправо она поднимается на 7 / 10 = 0,7. Высота точки может быть отрицательной.</p></details><p>В точке A значение функции равно 4. При сдвиге на 8 единиц вправо касательная опускается на 6. Чему равна производная в A?</p><details><summary>Проверить решение</summary><p>Наклон касательной равен −6 / 8 = −0,75. Высота точки A в расчёт не входит.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№9. Наклонная сторона и высота</h2><p itemprop="description">На сетке 1 × 1 горизонтальное основание треугольника равно 4. Вершина на 3 клетки выше и на 2 клетки правее его правого конца. Какова площадь?</p><details><summary>Разбор</summary><p>Основание заканчивается через 4 клетки. Высоту 3 можно провести к продолжению основания. Площадь равна 4 · 3 / 2 = 6.</p></details><p>На сетке 1 × 1 горизонтальное основание треугольника занимает 6 клеток. Вершина на 5 клеток выше основания и на 2 клетки правее его правого конца. Найди площадь.</p><details><summary>Проверить решение</summary><p>Высота равна 5. Площадь равна 6 · 5 / 2 = 15. Горизонтальный сдвиг её не меняет.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№11. Переливание воды</h2><p itemprop="description">В цилиндре вода стоит на высоте 48 см. Её перелили в пустой цилиндр вдвое большего диаметра. На какой высоте теперь вода, в сантиметрах?</p><details><summary>Разбор</summary><p>Радиус вырос вдвое. Площадь дна πr² стала в 4 раза больше, поэтому высота уменьшилась в 4 раза.</p></details><p>В цилиндре вода стоит на высоте 72 см. Её перелили в пустой цилиндр с диаметром в 2 раза больше. Найди новый уровень воды в сантиметрах.</p><details><summary>Проверить решение</summary><p>Площадь дна стала в 4 раза больше. Объём тот же, поэтому высота равна 72 : 4 = 18 см.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№12. Средняя линия треугольника</h2><p itemprop="description">Площадь треугольника ABC равна 36. Точки D и E — середины сторон AC и BC. Чему равна площадь треугольника CDE?</p><details><summary>Разбор</summary><p>Основание и высота уменьшились вдвое. Площадь уменьшилась в 4 раза. Разложи четыре копии и посмотри, где спряталась перевёрнутая.</p></details><p>Точки D и E делят стороны AC и BC пополам. Площадь ABC равна 52. Найди площадь CDE.</p><details><summary>Проверить решение</summary><p>Четыре равных треугольника занимают всю площадь ABC. Площадь CDE равна 52 : 4 = 13.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№13. Боковая поверхность конуса</h2><p itemprop="description">У прямого кругового конуса радиус 3, высота 4. Чему равна площадь боковой поверхности, делённая на π?</p><details><summary>Разбор</summary><p>В формуле Sбок = πrℓ нужна образующая ℓ. Её длина равна √(3² + 4²) = 5. После деления на π останется 3 · 5 = 15.</p></details><p>У прямого кругового конуса радиус 5, высота 12. Раздели площадь боковой поверхности на π. Что получится?</p><details><summary>Проверить решение</summary><p>Образующая равна √(5² + 12²) = 13. Поэтому Sбок / π = 5 · 13 = 65.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№14. Деление на десятичную дробь</h2><p itemprop="description">Чему равно 1,8 + 3,2 : 0,08?</p><details><summary>Разбор</summary><p>Начни с деления. Умножь оба числа на 100. Получится 320 : 8 = 40. Теперь прибавь 1,8.</p></details><p>Вычисли 2,7 + 4,8 : 0,06.</p><details><summary>Проверить решение</summary><p>4,8 : 0,06 = 480 : 6 = 80. Прибавь 2,7 и получишь 82,7.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№15. Сколько было до изменения</h2><p itemprop="description">После дождя воды в бочке стало на 25 % больше. Теперь в ней 200 л. Сколько литров было до дождя?</p><details><summary>Разбор</summary><p>За 100 % берём воду до дождя. Теперь в бочке 125 % прежнего объёма. Делим 200 на 1,25 и получаем 160 л.</p></details><p>После скидки 20 % рюкзак стоит 2400 ₽. Сколько рублей он стоил до скидки?</p><details><summary>Проверить решение</summary><p>Новое значение составляет 80 % исходного. Делим 2400 на 0,8 и получаем 3000.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№16. Логарифм в показателе степени</h2><p itemprop="description">Вычисли 5^(1 + log₅ 6).</p><details><summary>Разбор</summary><p>Сумма в показателе превращается в произведение степеней. Получим 5¹ · 5^(log₅ 6) = 5 · 6 = 30.</p></details><p>Вычисли 2^(3 + log₂ 7).</p><details><summary>Проверить решение</summary><p>2^3 = 8, а 2^(log₂ 7) = 7. Значит, произведение равно 8 · 7 = 56.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№17. Уравнение с квадратным корнем</h2><p itemprop="description">Какое число удовлетворяет уравнению √(2x + 15) = x?</p><details><summary>Разбор</summary><p>После возведения в квадрат подходят −3 и 5. В исходном уравнении при −3 слева получается 3. Остаётся только 5.</p></details><p>Найди корень уравнения √(4x + 12) = x.</p><details><summary>Проверить решение</summary><p>Получаем (x − 6)(x + 2) = 0. Число −2 не подходит по знаку. При x = 6 получаем √36 = 6.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№18. Числа на оси</h2><p itemprop="description">Известно, что −1 &lt; a &lt; 0. Какое число левее всех на числовой прямой?</p><details><summary>Разбор</summary><p>Обратное число 1/a лежит левее −1. Числа a и a³ между −1 и нулём, а квадрат справа от нуля.</p></details><p>При −1 &lt; a &lt; 0 расставь числа по возрастанию. 1) a²   2) 1/a   3) a³   4) a. Запиши подряд номера в нужном порядке.</p><details><summary>Проверить решение</summary><p>При возведении в степень модуль уменьшается, у обратного числа он больше единицы. Квадрат положителен. Получаем 1/a &lt; a &lt; a³ &lt; a². Ответ 2431.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№20. Средняя скорость</h2><p itemprop="description">Велосипедист проехал 30 км туда со скоростью 10 км/ч и 30 км обратно со скоростью 30 км/ч. Какова средняя скорость за весь путь в км/ч?</p><details><summary>Разбор</summary><p>На медленный участок ушло 3 ч, на быстрый 1 ч. Делим 60 км на 4 ч и получаем 15 км/ч.</p></details><p>Велосипедист проехал 36 км со скоростью 12 км/ч и сразу ещё 36 км со скоростью 18 км/ч. Найди среднюю скорость за весь путь в км/ч.</p><details><summary>Проверить решение</summary><p>Поездка заняла 3 + 2 = 5 ч. Делим весь путь на всё время и получаем 72 : 5 = 14,4 км/ч.</p></details></section>
+<section itemscope itemtype="https://schema.org/LearningResource"><h2 itemprop="name">№21. Распилы и число частей</h2><p itemprop="description">По красным меткам рейка делится на 7 частей, по синим на 5. Метки не совпадают. Сколько частей получится, если распилить по всем меткам?</p><details><summary>Разбор</summary><p>Красных меток 6, синих 4. Каждый распил добавляет одну часть к той, что была в начале. Получится 1 + 6 + 4 = 11.</p></details><p>По белым меткам доска делится на 8 частей, по чёрным на 6. Все метки разные. Сколько частей дадут все распилы?</p><details><summary>Проверить решение</summary><p>Белых меток 7, чёрных 5. Итого 12 распилов и 13 частей.</p></details></section>
+<a href="https://mathexam.space/ege-baza/">Все темы курса</a></noscript>
+<!-- base-fallback:end -->
+</main><footer><label><input id="reduceMotion" type="checkbox"> Без анимации</label><p>Авторские учебные задачи. Ориентир — проект демоверсии базового ЕГЭ 2027, проверен 02.10.2026. Это не полная выгрузка банка ФИПИ и не обещание полного покрытия всех подтипов. <a href="https://mathexam.space/ege-baza/sources/index.html">Источники и границы покрытия</a>.</p><p>Результаты сохраняются в этом браузере. Экспорт позволяет передать их преподавателю; автоматической синхронизации группы здесь нет.</p></footer><script data-inline-source="/ege-baza/path/data.js">
 (function(root){'use strict';
 const F=n=>Number.isInteger(n)?String(n):String(+n.toFixed(6)).replace('.',','),S=(q,a,why)=>({q,a,why});
 const russianCounts=new Intl.PluralRules('ru');
@@ -759,6 +787,67 @@ add('graph-slope',7,'Наклон прямой по двум точкам','Из
 add('logic-order',8,'Что обязательно следует из сравнения','Цепочка A>B>C позволяет сравнить A и C. Если между величинами нет связи, нельзя домысливать её.','logic',10,k=>{let names=rotate(['Аня','Борис','Вера','Глеб'],k),[a,b,c,d]=names,claims=[`${a} выше, чем ${c}.`,`${c} ниже всех остальных.`,`${d} выше, чем ${a}.`,`${b} и ${d} одного роста.`],truth=[true,true,false,false],order=rotate([0,1,2,3],k+1),choices=order.map(i=>claims[i]),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`${a} выше, чем ${b}; ${b} выше, чем ${c}; ${d} выше, чем ${c}. Выбери утверждения, которые обязательно верны. Запиши их номера.`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1} обязательно верно? 1 — да, 0 — нет.`,truth[v]?1:0,truth[v]?'Это следует из цепочки сравнений.':'Условия не устанавливают такую связь. Возможны разные примеры.'])),'logic-order',{truth,order},{answerKind:'multi',choices,model:{kind:'statements'}});});
 add('logic-all',8,'Все, некоторые и обратное утверждение','Включение одного множества в другое не означает их равенства. Существование нельзя додумывать.','logic',10,k=>{let claims=['Каждый участник кружка умеет решать уравнения.','Каждый, кто умеет решать уравнения, посещает кружок.','Есть хотя бы один участник кружка.','Никто из участников кружка не умеет решать уравнения.'],truth=[true,false,true,false],order=rotate([0,1,2,3],k),answer=order.flatMap((v,i)=>truth[v]?[i+1]:[]).join('');return make(`Все ${8+k%17} участников математического кружка умеют решать уравнения. Какие утверждения обязательно верны?`,answer,steps(...order.map((v,i)=>[`Утверждение ${i+1}: 1 — обязательно верно, 0 — не следует.`,truth[v]?1:0,truth[v]?'Это прямо задано условием.':'Обратное включение не задано; исходное условие не разрешает такой вывод.'])),'logic-all',{truth,order},{answerKind:'multi',choices:order.map(i=>claims[i]),model:{kind:'statements'}});});
 
+// An unversioned attempt owns its original four claims, steps and answer.
+// In a new attempt vary the quantifiers themselves as well as the display order.
+function statements(reference,seed,condition,claims,extra) {
+ const order=matchingOrder(seed,reference==='logic-all'?0x191a0049:0x292b2703,false);
+ const truth=claims.map(c=>c[1]);
+ const answer=order.flatMap((id,i)=>truth[id]?[i+1]:[]).join('');
+ const rows=order.map((id,i)=>[`Обязательно ли верно утверждение ${i+1}? «${claims[id][0].slice(0,-1)}».`,Number(truth[id]),claims[id][2]]);
+ return make(condition+' Выбери утверждения, которые обязательно верны. Запиши их номера.',
+  answer,steps(...rows),reference,{...extra,polarity:seed%2,truth,order},
+  {answerKind:'multi',choices:order.map(id=>claims[id][0]),model:{kind:'statements'}});
+}
+const savedOrder=factories['practice-logic-order'],savedAll=factories['practice-logic-all'];
+factories['practice-logic-order']=(seed,original)=>{
+ if(original)return savedOrder(seed);
+ const names=matchingOrder(Math.floor(seed/2),0x185cc717,false).map(i=>['Аня','Борис','Вера','Глеб'][i]);
+ const [a,b,c,d]=names;
+ const condition=`${a} выше, чем ${b}. ${b} выше, чем ${c}. ${d} выше, чем ${c}.`;
+ const claims=seed%2?[
+  [`Среди остальных троих выше, чем ${a}, не более одного человека.`,true,`${b} и ${c} ниже. Выше может оказаться только ${d}.`],
+  [`Каждый из остальных троих выше, чем ${c}.`,true,`${b} и ${d} выше по условию. ${a} выше по цепочке через второе сравнение.`],
+  [`Среди остальных троих выше, чем ${d}, не менее двух человек.`,false,`Если ${d} выше всех, все три сравнения в условии сохраняются.`],
+  [`${b} и ${d} разного роста.`,false,`Например, ${a} — 170 см, ${b} и ${d} — по 160 см, ${c} — 150 см. Все сравнения сохраняются.`]
+ ]:[
+  [`Среди остальных троих ниже, чем ${a}, не менее двух человек.`,true,`Из первых двух сравнений следует, что ${b} и ${c} ниже, чем ${a}.`],
+  [`Никто из остальных троих не ниже, чем ${c}.`,true,`${c} ниже, чем ${b} и ${d}. А ${b} ниже, чем ${a}.`],
+  [`Среди остальных троих выше, чем ${d}, не более одного человека.`,false,`Возможен такой порядок от высокого к низкому — ${a}, ${b}, ${d}, ${c}.`],
+  [`${b} и ${d} одного роста.`,false,`При таком порядке по убыванию роста условие тоже выполнено — ${a}, ${d}, ${b}, ${c}.`]
+ ];
+ return statements('logic-order',seed,condition,claims,{names});
+};
+factories['practice-logic-all']=(seed,original)=>{
+ if(original)return savedAll(seed);
+ const total=30,n=8+Math.floor(seed/2)%13,outside=total-n;
+ const condition=`В классе 30 учеников. Математический кружок посещают ровно ${n} из них. Все участники кружка умеют решать уравнения.`;
+ const claims=seed%2?[
+  ['Хотя бы один ученик класса умеет решать уравнения.',true,`В кружке есть участники, и все ${n} умеют решать уравнения.`],
+  ['Хотя бы один ученик этого класса умеет решать уравнения, хотя не посещает кружок.',false,'Возможно, этому пока научились только участники кружка.'],
+  [`В классе не умеют решать уравнения не более ${D.counted(outside,'ученика','учеников','учеников')}.`,true,`Те, кто не умеет решать уравнения, в кружок не ходят. Число таких учеников не превосходит 30 − ${n} = ${outside}.`],
+  [`Уравнения умеют решать не более ${D.counted(n+1,'ученика','учеников','учеников')} класса.`,false,'Возможно, уравнения умеют решать все 30 учеников класса.']
+ ]:[
+  ['Каждый участник кружка умеет решать уравнения.',true,'Об этом прямо сказано в условии.'],
+  ['Все ученики класса, которые умеют решать уравнения, посещают кружок.',false,'Кто-то мог научиться решать уравнения дома и не посещать кружок.'],
+  [`В классе не менее ${n} учеников умеют решать уравнения.`,true,`Все ${n} участников кружка умеют решать уравнения. Могут уметь и другие.`],
+  [`Уравнения умеют решать не менее ${D.counted(n+2,'ученика','учеников','учеников')} класса.`,false,`Может оказаться, что решать уравнения умеют ровно ${n} участников кружка и больше никто.`]
+ ];
+ return statements('logic-all',seed,condition,claims,{n,total});
+};
+// A learner can visit other lessons between attempts, so consecutive seeds
+// cannot be assumed. Even an exhausted bank must change the previous key.
+D.nextLogicSeed=(previous,start,seen)=>{
+ let fallback;
+ for(let i=0;i<256;i++){
+  const seed=(start+i)%1000000001;
+  const next=D.task(previous.id,seed);
+  if(next.params.polarity===previous.params.polarity||next.answer===previous.answer)continue;
+  fallback??=seed;
+  if(!seen(next))return seed;
+ }
+ return fallback??start;
+};
+
 add('grid-cut',9,'Площадь фигуры с вырезом','Дострой фигуру до прямоугольника и вычти недостающий прямоугольник.','fraction',11,k=>{let w=6+k%4,h=5+k%3,a=2+k%2,b=2,pts=[[0,0],[w,0],[w,h-b],[w-a,h-b],[w-a,h],[0,h]];return make('Сторона клетки равна 1. Найди площадь закрашенной фигуры.',w*h-a*b,steps(['Площадь внешнего прямоугольника?',w*h,'Число клеток по горизонтали умножь на число клеток по вертикали.'],['Площадь выреза?',a*b,'Вычитается только отсутствующий прямоугольник.'],['Площадь фигуры?',w*h-a*b,'Внешняя площадь минус вырез.']),'grid-cut',{w,h,a,b},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
 add('grid-parallelogram',9,'Наклонная сторона и высота','Площадь зависит от основания и перпендикулярной высоты. Наклонная сторона не заменяет высоту.','fraction',11,k=>{let a=3+k%6,h=2+k%5,d=2,pts=[[0,0],[a,0],[a+d,h],[d,h]];return make('Сторона клетки равна 1. Найди площадь параллелограмма.',a*h,steps(['Длина горизонтального основания?',a,'Считай клетки вдоль основания.'],['Перпендикулярная высота?',h,'Считай вертикальные промежутки между основаниями.'],['Площадь?',a*h,'Основание умножается на высоту.']),'grid-parallelogram',{a,h},{display:{kind:'polygon',points:pts,grid:true},model:{kind:'polygon-build'}});});
 add('free-area',10,'Площадь участка без постройки','Вычитай площади, а не стороны. Все длины перед вычислением должны быть в одинаковых единицах.','units',11,k=>{let a=20+2*(k%8),b=6+k%4,c=4+k%3;return make(`Участок — квадрат со стороной ${a} м. Дом занимает прямоугольник ${b} м на ${c} м. Какова площадь свободной части участка в м²?`,a*a-b*c,steps(['Площадь участка?',a*a,'Квадрат стороны.'],['Площадь дома?',b*c,'Произведение сторон прямоугольника.'],['Свободная площадь?',a*a-b*c,'Участок минус дом.']),'free-area',{a,b,c});});
@@ -1010,7 +1099,7 @@ catalog.at(-1).trainingOnly = true;
 
 D.meta.push(...catalog);
 D.F=F;
-D.revisedFamily=id=>['probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
+D.revisedFamily=id=>['practice-logic-order','practice-logic-all','probability','motion','mixtures','practice-units-match','practice-number-match','practice-inequality-match'].includes(id);
 D.replayTask=(id,seed,version)=>version===2||!D.revisedFamily(id)?D.task(id,seed):makePractice(id,seed,true);
 D.task=(id,seed=1)=>makePractice(id,seed,false);
 function makePractice(id,seed,original){
@@ -4886,6 +4975,8 @@ function show(context){
    note.textContent='Вернись кнопкой в тренажёре. Твоя запись останется в задаче.';
   }
   box.append(link,note);
+  const trap={signs:'minus-minus',fractions:'lcm-denom',fractionDivide:'cancel',decimalDivide:'decimal-shift'}[hint.key];
+  if(trap&&!offline)import('/likbez/course-links.js').then(({offer})=>offer(box,trap),()=>{});
  }else if(context.openSteps){
   const button=document.createElement('button');
   button.type='button';
@@ -6004,6 +6095,19 @@ window.MathExamCourseExampleData = [{"id":"p6-fractions","course":"peterson6","l
   }
   root.EgeBazaExamMap = Object.freeze({ catalog, forLesson, nextLesson });
 })(typeof globalThis === 'object' ? globalThis : this);
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/ege-baza/","/ege-baza/path/"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
+})();
 
 </script><script data-inline-source="/ege-baza/path/task-hints.js">
 /* One next action per step. This catalogue reads givens, never answers or worked solutions. */
@@ -12490,7 +12594,8 @@ function practiceRows(id){
   // guided answer to a final answer when converting the presentation.
   l.stage=3;l.draft=u.finalDraft;
   if(u.helpOpen||u.modelOpen||u.stepsOpen){l.help=true;expose(t);}
-  const markHelp=()=>{if(!root.document||!host.isConnected)return;l.help=true;expose(t);save();};
+  const trace=(event)=>root.MathExamBridge?.mark('base:'+meta.id+':'+l.seed,event,{assisted:l.help});
+  const markHelp=()=>{if(!root.document||!host.isConnected)return;trace('help');l.help=true;expose(t);save();};
   const currentIndex=D.meta.filter(m=>!m.grade7&&!m.pre7&&m.pos===meta.pos);
   const journey=context.journey?.line?context.journey:null;
   const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Поиск по темам</a></nav>`:'<a class="back" href="#map">← Поиск по темам</a>';
@@ -12512,6 +12617,7 @@ function practiceRows(id){
    : `<div class="task-support">${root.PathPracticeView.markup(t)}${primaryVisual(t)}</div>`;
   const opening=practiceFigure ? support+statement : statement+support;
   host.innerHTML=`<div class="task-first-course">${lineNav}<div class="task-first-heading"><span class="eyebrow">ЕГЭ 2027 · Базовый уровень · Задание ${meta.pos}</span><h1>${E(meta.title)}</h1></div><section class="panel task-first-problem${besideFigure?' plane-problem':''}" aria-label="Условие и ответ">${opening}${inputMarkup(t,'answer',question({q:prompt}),undefined,l.seed)}<p id="feedback" class="feedback" role="status"></p>${learningCycle?'<div id="completionAction" hidden></div>':''}${learningActions}<div class="actions task-first-help-actions"><button id="startSteps" type="button">Решать по шагам</button></div><details id="taskHelp" class="task-first-help"><summary>Подсказка к задаче</summary><div class="task-first-help-body">${u.legacyDraft?`<aside class="callout"><strong>Ранее записано</strong><p>${E(u.legacyDraft)}</p><p class="muted">Эта запись сохранена из прежнего урока. Проверь, к какому шагу она относится; в ответ задачи она не подставляется.</p></aside>`:''}${learningCycle && firstQuestions[t.id]?`<p id="methodOpening" data-method-question>${M(openingQuestion(t))}</p>${besideFigure&&!desk?idea:`<details id="methodDetails"><summary>Как выполнить шаг</summary>${idea}</details>`}`:idea}<details id="taskModel"><summary>Как это увидеть на модели?</summary>${t.model.expansion?`<p>${M(t.model.expansion)}</p>`:''}<div id="model"></div></details><details id="taskSteps"><summary>Помочь решить по шагам?</summary><div id="taskStepsBody"></div>${meta.id==='equations'||D.equationPractice?.has(meta.id)?'<button type="button" id="moreGuided">Ещё похожее уравнение по шагам</button>':''}</details><button type="button" id="returnToAnswer">Вернуться к моему ответу</button></div></details><div class="actions task-first-next">${nextLink}<button id="new" type="button">Ещё задача этого типа</button><a class="btn" href="#map">Выбрать задание</a></div></section><div class="task-first-skill-map"></div><details id="taskNote" class="task-first-note"><summary>Хочешь объяснить своё решение?</summary><label for="note">Как ты получил ответ и как его проверил?</label><textarea id="note" rows="4"></textarea><p class="muted">Это общий блокнот по теме. При смене задачи запись сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает рассуждение.</p></details><details class="task-first-options"><summary>Другие типы и результаты</summary><label for="typeSelect">Какой тип задачи разобрать?</label><select id="typeSelect">${currentIndex.map(m=>`<option value="${m.id}" ${m.id===meta.id?'selected':''}>${E(m.title)}</option>`).join('')}</select><p><a href="#report">Мой отчёт</a> · <a href="../sources/index.html#p${meta.pos}">Источники и границы покрытия</a></p><p class="muted">Это авторские учебные задачи. Помощь, исправление и самостоятельное решение нового условия учитываются отдельно.</p>${context.equationPracticeLinks(meta.id)}${context.fractionPracticeLink(meta.id)}</details></div>`;
+  if(desk)root.EgeLessonExtras?.add(host,meta,t,markHelp);
   if(learningCycle && root.self===root.top && new URLSearchParams(root.location.search).get('learning')!=='1' &&
      Number.isInteger(meta.pos) && meta.pos>=1 && meta.pos<=21){
    const lab=meta.pos===20?'<a href="/books/ege/base-20.html">Средняя скорость по часам</a>':
@@ -12645,6 +12751,9 @@ function practiceRows(id){
     const packs=D.counted(t.answer,'упаковке','упаковках','упаковках');
     const amount=D.counted(t.answer*t.params.pack,'тетрадь','тетради','тетрадей');
     u.feedback=`${lead} В ${packs} ${amount} — этого хватит.`;
+   }else if(t.id==='practice-percent-reverse'){
+    const {p,after}=t.params, remainder=100-p, coefficient=D.F(remainder/100);
+    u.feedback=`${lead} До скидки товар стоил ${D.F(t.answer)} ₽. Осталось 100% − ${p}% = ${remainder}% прежней цены. На 1% приходится ${D.F(after)} : ${remainder} = ${D.F(after/remainder)} ₽. Поскольку ${remainder}% = ${coefficient}, оба способа дают одну цену. ${D.F(after)} : ${remainder} · 100 = ${D.F(after)} : ${coefficient} = ${D.F(t.answer)} ₽.`;
    }else{
     const draft=u.finalDraft.trim();
     const accepted=root.PathPracticeView.answerChoices(t)?.find(choice=>choice.value===draft)?.label
@@ -12665,6 +12774,8 @@ function practiceRows(id){
   const writeFinal=value=>{
    if(learningCycle && l.done)return;
    u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;
+   if(!l.done && root.location?.protocol!=='file:')root.MathExamBridge?.push('base:resume','/ege-baza/path/',
+    {id:meta.id,seed:l.seed,field:'answer',text:u.finalDraft});
    if(desk&&u.feedbackKind==='bad'){
     u.feedback=u.feedbackKind='';$('#feedback').textContent='';$('#feedback').className='feedback';
     root.EgeRemediation.clear?.();
@@ -12711,6 +12822,9 @@ function practiceRows(id){
     return;
    }
    const ok=D.correct(t,value),independent=!l.attempted&&!l.help&&!seen(t);
+   trace(ok?'correct':'help');
+   if(desk)root.EgeProgress?.record('path-'+meta.id,{pos:meta.pos,title:meta.title,answer:value,
+    status:ok?(independent?'solved_independent':'solved_with_hint'):'needs_review'});
    l.attempted=true;expose(t);
    if(ok){
     root.EgeRemediation.clear?.();l.done=true;
@@ -12795,7 +12909,7 @@ function practiceRows(id){
    if(!$('#stepAnswerForm'))return;
    const stepFormat=$('#stepAnswerFormat');
    if(t.answerKind==='match')stepFormat.textContent='Введи номер варианта для этого пункта.';
-   else if(t.id==='practice-logic-order')stepFormat.textContent='Введи 1, если это обязательно верно, или 0, если такого вывода сделать нельзя.';
+   else if(t.id==='practice-logic-order'||t.id==='practice-logic-all')stepFormat.textContent='Введи 1, если это обязательно верно, или 0, если такого вывода сделать нельзя.';
    else if(stepFormat.textContent.startsWith('Введи число без единиц измерения.'))stepFormat.textContent='Число без единиц. Дробь можно ввести через / или с запятой.';
    $('#stepAnswerForm').append(stepFormat);
    $('#stepWhy').before($('#stepFeedback'));
@@ -13032,8 +13146,12 @@ function practiceRows(id){
 })(window);
 
 </script><script data-inline-source="/ege-baza/path/app.js">
-(function(){'use strict';if(new URLSearchParams(location.search).get('learning')==='1')return;const D=PathData,$=s=>document.querySelector(s),root=$('#main'),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let writable=true,state={version:1,serial:11,lessons:{},seen:{},runs:[],active:null};
+(async function(){'use strict';if(new URLSearchParams(location.search).get('learning')==='1')return;const D=PathData,$=s=>document.querySelector(s),root=$('#main'),E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let writable=true,state={version:1,serial:11,lessons:{},seen:{},runs:[],active:null};
+// A classroom or challenge shared by the original workshop owns its page.
+// Do not attach the personal lesson or its save-on-pagehide handler there.
+if(window.EgeLessonExtras?.workshop && await window.EgeLessonExtras.workshop)return;
 const separatePractice=new URLSearchParams(location.search).get('practice')==='recovery';
+const isolated=window.EgeClassroom?.active||new URLSearchParams(location.search).get('challenge')==='1';
 const courseKey='mathexam.ege-baza.path.v1';
 const KEY=separatePractice?courseKey+'.separate':courseKey;
 let lastSeparateSave=null;
@@ -13047,7 +13165,7 @@ function valid(x){return x&&x.version===1&&integer(x.serial)&&x.lessons&&typeof 
 
 function readProgress(raw){const value=JSON.parse(raw);return D.practice?.expandTask21Progress?.(value)??value;}
 function writeProgress(value){return D.practice?.packTask21Progress?.(value)??value;}
-try{let raw=localStorage.getItem(KEY);if(separatePractice)lastSeparateSave=raw;if(raw){let x=readProgress(raw);if(!valid(x))throw Error();state=x;}}catch(e){writable=false;notice('Сохранение недоступно или повреждено. Исходные данные оставлены без изменений. Текущую работу можно скачать.');}
+try{let raw=isolated?null:localStorage.getItem(KEY);if(separatePractice)lastSeparateSave=raw;if(raw){let x=readProgress(raw);if(!valid(x))throw Error();state=x;}}catch(e){writable=false;notice('Сохранение недоступно или повреждено. Исходные данные оставлены без изменений. Текущую работу можно скачать.');}
 function notice(t){$('#storage').hidden=false;$('#storage').textContent=t;}
 if(separatePractice){
  const banner=document.createElement('p');
@@ -13056,7 +13174,7 @@ if(separatePractice){
  $('#storage').before(banner);
 }
 function save(){
- if(!writable)return;
+ if(isolated||!writable)return;
  try{
   if(separatePractice&&localStorage.getItem(KEY)!==lastSeparateSave){
    writable=false;notice('Эту тренировку изменили в другой вкладке. Текущие ответы можно скачать в отчёте.');return;
@@ -13192,6 +13310,8 @@ function fresh(id,stage=3){
  if(id==='practice-right-ratio'&&typeof D.rightRatioPractice==='function'){
   l.ratioVersion=2;
   l.seed=nextRatioSeed(previous,l.seed);
+ }else if((id==='practice-logic-all'||id==='practice-logic-order')&&D.nextLogicSeed){
+  l.seed=D.nextLogicSeed(previous,l.seed,seen);
  }else if(ege){
   const limit=D.equationPractice?.has(id)?D.equationPractice.count:256;
   let candidate=personalTask(id,l);
@@ -13275,9 +13395,12 @@ if(l.stage===2){expose(t);let lastError=null;box.innerHTML=`<section class="pane
  const back=document.createElement('button');back.type='button';back.id='previousStep';back.textContent='Назад на шаг';
  back.onclick=()=>{l.step--;l.draft='';l.help=true;save();render();};$('#hint').after(back);
 }if($('#moreGuided'))$('#moreGuided').onclick=()=>{const target=id==='equations'?'equations-linear':id;if(target!==id)setHash('lesson='+target);fresh(target,2);};$('#gap').ontoggle=()=>{if($('#gap').open){l.help=true;save();}};}
-if(l.stage===3){box.innerHTML=`<section class="panel"><span class="badge">${t.geometryRebuild ? (id.startsWith('grade7-r-photo-proof-') ? 'Мой ответ по рисунку' : 'Мой ответ') : 'Новый вариант · без открытого разбора'}</span><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" class="feedback" role="status"></p><div class="actions"><button id="explain">Разобрать этот вариант</button><button id="new">Другие числа</button><button id="next">Объяснить своими словами →</button></div><p class="muted">Засчитывается первая верная попытка без подсказки на ранее не показанном условии. Повтор и исправление полезны, но отмечаются отдельно.</p></section>`;$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();const v=$('#answer').value;if(!v.trim())return feedback('Сначала введи ответ.',true);if(guide&&!D.rationalParts(v))return feedback('Запиши число или дробь с ненулевым знаменателем. Это ещё не попытка решения.',true);if(l.done)return feedback('Этот вариант уже проверен. Возьми другие числа.');const ok=D.correct(t,v),clean=!l.attempted&&!l.help&&!seen(t);l.attempted=true;expose(t);if(ok){EgeRemediation.clear();l.done=true;if(clean)l.independent=(l.independent||0)+1;l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:clean}).slice(-100);feedback(clean?'Верно с первой попытки на новом варианте.':'Верно после помощи, повторного показа или исправления.');}else if(guide){
-  l.help=true;feedback('Пока не совпало. Можно исправить ответ самостоятельно или перейти к разбору этого примера.',true);
- }else{l.help=true;feedback(PathPracticeView.wrongFeedback(t,v,'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'),true);EgeRemediation.show({id,meta,task:t,value:v,expected:t.answer,openSteps:()=>$('#explain').click()});}save();};$('#explain').onclick=()=>{if(guide){l.draft='';l.step=0;}l.help=true;l.stage=2;expose(t);save();render();};$('#new').onclick=()=>fresh(id);$('#next').onclick=()=>{if(guide){l.draft='';l.step=0;}l.stage=4;save();render();};}
+if(l.stage===3){box.innerHTML=`<section class="panel"><span class="badge">${t.geometryRebuild ? (id.startsWith('grade7-r-photo-proof-') ? 'Мой ответ по рисунку' : 'Мой ответ') : 'Новый вариант · без открытого разбора'}</span><p class="task">${M(t.q)}</p>${support(t)}${answerForm(t)}<p id="feedback" class="feedback" role="status"></p><div class="actions"><button id="explain">Разобрать этот вариант</button><button id="new">Другие числа</button><button id="next">Объяснить своими словами →</button></div><p class="muted">Засчитывается первая верная попытка без подсказки на ранее не показанном условии. Повтор и исправление полезны, но отмечаются отдельно.</p></section>`;$('#answer').value=l.draft||'';PathPracticeView.bindChoices(root,value=>{l.draft=value;save();});$('#answer').oninput=e=>{l.draft=e.target.value.slice(0,10000);save();};$('#answerForm').onsubmit=e=>{e.preventDefault();const v=$('#answer').value;if(!v.trim())return feedback('Сначала введи ответ.',true);if(guide&&!D.rationalParts(v))return feedback('Запиши число или дробь с ненулевым знаменателем. Это ещё не попытка решения.',true);if(l.done)return feedback('Этот вариант уже проверен. Возьми другие числа.');const ok=D.correct(t,v),clean=!l.attempted&&!l.help&&!seen(t);
+ const key='base:'+id+':'+l.seed;
+ const method=window.MathExamBridge?.mark(key,ok?'correct':guide?'neutral':'help',{assisted:l.help,corrected:l.attempted});
+ l.attempted=true;expose(t);if(ok){EgeRemediation.clear();l.done=true;if(clean)l.independent=(l.independent||0)+1;l.checks=(l.checks||[]).concat({seed:l.seed,correct:true,independent:clean}).slice(-100);feedback(clean?'Верно с первой попытки на новом варианте.':method?.method==='self_fixed'?'Верно. Ты исправил ответ самостоятельно.':'Верно после помощи, повторного показа или исправления.');}else if(guide){
+  feedback('Пока не совпало. Можно исправить ответ самостоятельно или перейти к разбору этого примера.',true);
+ }else{l.help=true;feedback(PathPracticeView.wrongFeedback(t,v,'Пока неверно. Проверь знак, единицы и то, что спрашивается. Можно разобрать этот вариант по шагам.'),true);EgeRemediation.show({id,meta,task:t,value:v,expected:t.answer,openSteps:()=>$('#explain').click()});}save();};$('#explain').onclick=()=>{window.MathExamBridge?.mark('base:'+id+':'+l.seed,'help');if(guide){l.draft='';l.step=0;}l.help=true;l.stage=2;expose(t);save();render();};$('#new').onclick=()=>fresh(id);$('#next').onclick=()=>{if(guide){l.draft='';l.step=0;}l.stage=4;save();render();};}
 if(l.stage===4){box.innerHTML=`<section class="panel"><h2>Объясни ход мысли</h2><p>${guide?M(guide.question+' Объясни свой выбор и проверь его на другом примере.'):'Какую связь ты использовал? Почему действие допустимо? Как можно проверить ответ другим способом?'}</p><textarea id="note" placeholder="Я выбрал(а)… потому что… Проверил(а)…">${E(l.note||'')}</textarea><p class="muted">Текст сохранится для обсуждения с преподавателем. Автоматическая проверка не оценивает качество объяснения.</p><div class="actions"><a class="btn" href="#report">Мой отчёт</a>${guide?'<button id="study-repeat">Повторить на других числах</button>':''}${nextLesson(id)?`<a class="btn primary" href="#lesson=${nextLesson(id)}">Следующая тема →</a>`:`<a class="btn primary" href="../../grade7/geometry-rebuild/">Конец списка · выбрать, что повторить</a>`}</div></section>`;if(guide&&$('#study-repeat'))$('#study-repeat').onclick=()=>fresh(id,3);$('#note').oninput=e=>{l.note=e.target.value.slice(0,10000);save();};}if(id.startsWith('grade7-r-photo-proof-')){if($('#new'))$('#new').textContent='Повторить этот рисунок';const note=document.createElement('p');note.className='muted';note.textContent='Этот рисунок повторяется. Для нового условия выбери похожий урок в маршруте; полноту доказательства проверит преподаватель.';box.append(note);if(l.stage===2&&l.step===t.steps.length)box.querySelector('h2 + p').textContent='Теперь объясни доказательство своими словами.';}save();}
 function showPhotoProof(id,t,l){
  const P=PathPracticeView.photoProof,data=P.lesson(t);
@@ -13391,7 +13514,12 @@ function openSeparateLesson(hash){
  if(row&&(!row.done||missingBank)){render();return;}
  fresh(id);
 }
-function render(){let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam')startRun(h);else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
+function render(){window.EgeLessonExtras?.clear();let h=location.hash.slice(1)||'map';if(h.startsWith('practice='))return openSeparateLesson(h);if(!h.startsWith('lesson=')&&h!=='grade7')courseChrome(null);if(state.active&&!['exam','diagnostic','report'].includes(h)){state.active.assisted=true;save();}if(h.startsWith('lesson='))showLesson(h.slice(7));else if(h==='diagnostic'||h==='exam'){
+  startRun(h);
+  if(h==='diagnostic'&&!isolated&&state.active?.i===0&&!state.active.draft){
+   root.insertAdjacentHTML('beforeend','<p><a href="../diagnostics/">Выбрать короткую диагностику · 10 или 8 задач</a></p>');
+  }
+ }else if(/^review=\d{1,2}$/.test(h))reviewTask(Number(h.slice(7)));else if(h==='report')report();else if(h==='foundation')foundation();else if(h==='grade7')grade7Map();else map();}
 window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:true});});window.addEventListener('pagehide',save);window.PathCourse={state:()=>state,valid,KEY};render();})();
 
 </script>
@@ -13482,5 +13610,438 @@ window.addEventListener('hashchange',()=>{render();root.focus({preventScroll:tru
   showPosition();
 })();
 
+</script>
+<script data-mathexam-bridge="v1" data-engine="/ege-baza/path/">
+// One tab, one set of drafts. Never read or award exam points here.
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  if (window.MathExamBridge || window.MATHEXAM_BRIDGE_OFF || self !== top ||
+      /trainer-board/.test(location.pathname) || window.MathExamBookEdition ||
+      ['board','teacher','exam','clean','room','c','embed','demo','print','learning','groupLesson','mode','challenge','embedded','homework','token','invite','projector','g7-board','private','wl'].some(k => params.has(k))) return;
+  const key = 'mathexam.return.v1';
+  const $ = id => document.getElementById(id);
+  const memory = new Map(), blocked = new Set();
+  const read = k => {
+    try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; }
+  };
+  const write = (k, v) => {
+    if (window.MATHEXAM_BRIDGE_OFF) return false;
+    try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
+  };
+  function remember(path, label) {
+    const recent = read(key);
+    const list = Array.isArray(recent) ? recent.filter(r => r?.path !== path) : [];
+    return write(key, [{path, label}, ...list.slice(0, 11)]);
+  }
+  // No grades or written arguments leave this browser. A record describes one
+  // attempt. Evidence for the answer is independent of the proof review.
+  const ledgerKey = 'mathexam.ledger.v1';
+  const host = document.currentScript?.dataset.engine || location.pathname.replace(/\/index\.html$/, '/');
+  const paused = () => !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
+    !!window.MathExamLearning?.managed || !!window.OgeCourseSharedMode ||
+    !!window.MathExamBookEdition || !!window.EgeClassroom?.active;
+  function ledger() {
+    if (!blocked.has(ledgerKey)) try {
+      const raw = localStorage.getItem(ledgerKey);
+      const list = raw===null ? [] : JSON.parse(raw);
+      if (!Array.isArray(list)) throw Error('Unknown local journal');
+      memory.set(ledgerKey,list.filter(x=>x && typeof x.id==='string'));
+    } catch { blocked.add(ledgerKey); }
+    return memory.get(ledgerKey)||[];
+  }
+  function mark(id, event, options={}) {
+    if (paused() || typeof id!=='string' || !id || id.length>300 ||
+        !['new','neutral','help','correct','hint','step','support','explanation'].includes(event)) return;
+    const list = ledger();
+    const prev = list.find(x=>x.id===id);
+    // Only the host can open a new attempt. Reading an explanation after
+    // solving cannot erase an earned result or validate a written proof.
+    if (event!=='new' && prev?.answer==='correct') return {...prev};
+    const row = event==='new' ? {id} : {...prev,id};
+    if (event==='neutral' || options.corrected) row.error=true;
+    if (event!=='new' && !['neutral','correct'].includes(event)) {
+      row.assisted=true;
+      row.help=[...new Set([...(Array.isArray(row.help)?row.help:[]),event])];
+    }
+    if (options.assisted) row.assisted=true;
+    if (event==='correct') {
+      row.answer='correct';
+      if (options.proof) row.proof='proof_pending';
+    }
+    row.method=row.assisted?'assisted':row.error && row.answer==='correct'?'self_fixed':'clean';
+    row.status=row.proof || (!row.assisted && row.answer!=='correct' ? 'in_progress' : row.method);
+    const rows=[row,...list.filter(x=>x.id!==id).slice(0,1199)];
+    memory.set(ledgerKey,rows);
+    if (!blocked.has(ledgerKey)) try { localStorage.setItem(ledgerKey,JSON.stringify(rows)); }
+    catch { blocked.add(ledgerKey); }
+    return {...row};
+  }
+  function stack() {
+    const saved=read(key);
+    return Array.isArray(saved) ? saved.filter(r=>r && typeof r.path==='string') : [];
+  }
+  function push(id, path, draft) {
+    if (paused() || !/^\/(?!\/)[a-zA-Z0-9./_-]+(?:#[a-zA-Z0-9=/_-]+)?$/.test(path)) return false;
+    if (!id || typeof id!=='string' || id.length>192) return false;
+    try { if (JSON.stringify(draft).length>64000) return false; } catch { return false; }
+    const rest=stack().filter(r=>r.id!==id);
+    return write(key,[{id,path,draft},...rest.slice(0,11)]);
+  }
+  function take(id, path) {
+    if (paused()) return;
+    const rows=stack(), entry=rows.find(r=>r.id===id && r.path===path);
+    if (!entry) return;
+    write(key, rows.filter(r=>r!==entry));
+    return entry.draft;
+  }
+  const peek=(id,path)=>paused()?undefined:stack().find(r=>r.id===id && r.path===path)?.draft;
+  window.MathExamBridge=Object.freeze({mark,push,take,peek,enabled:()=>!paused(),
+    read:id=>paused()?undefined:ledger().find(r=>r.id===id)});
+
+  // The fraction trainer owns its generated condition, current step and
+  // guidance. Keep a separate tab-only fallback for a detour to a prerequisite.
+  if (host==='/trainers/oge-task6-fractions.html' && !(typeof task6Lesson!=='undefined' && task6Lesson)) {
+    const problem=()=>typeof order!=='undefined' && typeof pos!=='undefined' && Number.isInteger(order[pos]) ? order[pos] : null;
+    const bookmark = 'oge:6:row';
+    function capture() {
+      if (paused() || answeredCur) return;
+      const h = hintSessions[problem()];
+      const i = h?.index;
+      push(bookmark,host, {
+        task:problem(), question:TASKS[problem()].html, field:$('ans').value.slice(0,128),
+        step:i, open:h?.open, prompt:h?.plan.steps[i]?.prompt,
+        draft:$('stepAnswer')?.value.slice(0,128)
+      });
+    }
+    // The native return restores the full hint (including experiments).
+    // This fallback covers F5 on the same row without replacing a live hint.
+    const row = problem()===null ? null : peek(bookmark,host);
+    if (row && row.task === problem() && row.question === TASKS[problem()].html &&
+        row.field === $('ans')?.value && row.open && !hintSessions[problem()]?.open &&
+        Number.isInteger(row.step) && row.step >= 0 && typeof row.draft === 'string' &&
+        !currentRecord().status && guidedTasks.has(problem())) {
+      const h = hintSession();
+      if (row.step < h.plan.steps.length && row.prompt === h.plan.steps[row.step].prompt) {
+        h.index = row.step;
+        hintStepState().draft = row.draft.slice(0,128);
+        $('hintToggle').click();
+      }
+    }
+    document.addEventListener('input', e => {
+      if (['ans','stepAnswer'].includes(e.target.id)) capture();
+    });
+    document.addEventListener('click',e=>{
+      if (e.target.closest('#restart,#again,#chips .chip:not(.on),#reveal')) take(bookmark,host);
+      if (['hintToggle','stepCheck'].includes(e.target.id)) capture();
+    });
+    const afterDetour=() => {
+      const n=problem();
+      if (paused() || n===null) return;
+      const row=take('oge6:'+n,host);
+      if (!row || row.prompt!==TASKS[n].html || row.mode!==TASKS[n].mode) return;
+      const field=document.getElementById('ans');
+      if (field && !field.disabled && !field.value && row.answer) {
+        field.value=row.answer;
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      mark('oge6:'+n,'help');
+    };
+    afterDetour();
+    window.addEventListener('pageshow',afterDetour);
+    document.addEventListener('click',e=>{
+      const n=problem();
+      if (paused() || n===null || typeof task6Lesson!=='undefined' && task6Lesson) return;
+      const id='oge6:'+n;
+      const link=e.target.closest('a[href]');
+      if (link && /^\/trainers\/oge-basics\/fraction-(meaning|common-denominator)\.html$/.test(link.pathname)) {
+        mark(id,'support');
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+          push(id,host,{prompt:TASKS[n].html,mode:TASKS[n].mode,
+            answer:document.getElementById('ans')?.value.slice(0,128)||'',
+            step:document.getElementById('stepAnswer')?.value.slice(0,128)||''});
+        }
+      }
+      if(e.target.closest('#reveal,#hintToggle[aria-expanded="false"]')) mark(id,'help');
+      if(e.target.closest('#restart,#again')) {
+        for(const k of order) mark('oge6:'+k,'new');
+      }
+    },true);
+    const verdict=()=>{
+      const n=problem();
+      if (paused() || n===null || typeof currentRecord!=='function') return;
+      const rec=currentRecord();
+      const assisted=rec.status==='supported' || (typeof guidedTasks!=='undefined' && guidedTasks.has(n));
+      if (['solved-first','solved-retry','supported'].includes(rec.status)) {
+        take(bookmark,host);
+        mark('oge6:'+n,'correct',{assisted,corrected:rec.status==='solved-retry'});
+      } else if (rec.wrongAttempts>0) {
+        const input=document.getElementById('ans');
+        if(!input || !input.hasAttribute('aria-invalid')) return;
+        const v=parseInput(input.value);
+        if(!v.ok)return;
+        mark('oge6:'+n,assisted?'help':'neutral',{assisted});
+      }
+    };
+    document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});
+    document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans')verdict()});
+  }
+
+  // The fixed pair is entered only by its own link. A normal QR or a lesson
+  // on the teacher's board keeps the original selection and layout.
+  function panel(parent, label, href, action) {
+    const area = document.createElement('section');
+    area.className = 'noprint';
+    area.style.cssText = 'margin:1rem auto;max-width:44rem;padding:1rem;background:#eef8f6;color:#163345;border-radius:12px';
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    link.style.cssText = 'color:#075f62;display:inline-block;padding:12px 0;font-weight:650';
+    if (action) link.addEventListener('click', action);
+    area.append(link);
+    parent.after(area);
+    return area;
+  }
+  const route=params.get('route'), online=location.protocol!=='file:';
+  const bank = window.__oge15;
+  if (bank && !bank.boardMode && typeof bank.debug === 'function') {
+    const pair = online && ['bisector','bisector-return'].includes(route);
+    const draft = 'oge:15:bisIso';
+    if (pair && bank.SUBS.bisIso) {
+      bank.trainWith('bisIso', {...bank.SUBS.bisIso.proto});
+      const field = $('ans'), problem = bank.debug().tr.t.text;
+      const prior = peek(draft,host);
+      if (prior?.problem === problem && typeof prior.value === 'string') field.value = prior.value.slice(0,128);
+      const save = () => push(draft,host, {problem,value:field.value.slice(0,128)});
+      field.addEventListener('input',save);
+      panel($('main'),'№24 · Докажи, что в фигуре есть равные отрезки →',
+        '/trainers/oge-task24-proofs.html?route=bisector',save);
+    }
+  }
+  if (host==='/trainers/oge-task15-triangles.html') {
+    const task=()=>document.querySelector('#taskText');
+    // Native trainer generates a new triangle on each load. The second tab
+    // keeps this exact diagram, numbers, working and cursor alive in the first.
+    function connectProof(){
+      const question=task(), hostEl=document.querySelector('#after');
+      if (paused() || route?.startsWith('bisector') || !question || !hostEl || document.querySelector('[data-mx-proof-route]')) return;
+      const link=document.createElement('a');
+      link.dataset.mxProofRoute='24';
+      link.href=new URL('/trainers/oge-task24-proofs.html?from=triangle15',
+        location.protocol==='file:'?'https://mathexam.space':location.origin).href;
+      link.textContent='К доказательству №24 · в новой вкладке';
+      link.target='_blank';
+      link.rel='noopener';
+      link.style.cssText='display:inline-block;padding:.8rem 0;line-height:1.45;overflow-wrap:anywhere';
+      hostEl.after(link);
+    }
+    connectProof();
+    const main=document.body;
+    new MutationObserver(connectProof).observe(main,{subtree:true,childList:true});
+    document.addEventListener('click',e=>{
+      if(paused()||!task())return;
+      const input=document.getElementById('ans');
+      const tr=bank?.debug().tr;
+      if(!tr)return;
+      const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
+      if(tr.shown)mark(id,'step');
+      else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
+      else if(tr.hinted)mark(id,'explanation');
+      if(e.target.closest('#ladBtn') && input?.disabled) mark(id,'help');
+      const feedback=document.getElementById('fb')?.classList;
+      if(e.target.closest('#check') && feedback?.contains('show')) {
+        if (input?.disabled) mark(id,'correct');
+        else if (feedback.contains('diag')) mark(id,'help');
+        else if (feedback.contains('bad')) mark(id,'neutral');
+      }
+    });
+  }
+  if (host==='/trainers/oge-task24-proofs.html') {
+    const pair = online && route === 'bisector';
+    if (pair) {
+      startStudy('t3');
+      const area = panel($('view'),'← Вернуться к своей записи в №15',
+        '/trainers/oge-task15-triangles.html?route=bisector-return');
+      const label = document.createElement('label');
+      label.textContent = '№24 · Какие углы равны и почему? Запиши довод до подсказки.';
+      const field = document.createElement('textarea');
+      field.rows = 3;
+      field.maxLength = 3000;
+      field.style.cssText = 'display:block;width:100%;box-sizing:border-box;font:inherit;margin-top:8px';
+      const key = 'oge:24:t3:proof', old = peek(key,host);
+      if (typeof old === 'string') field.value = old.slice(0,3000);
+      field.addEventListener('input', () => push(key,host,field.value));
+      label.append(field);
+      area.prepend(label);
+      const help = document.createElement('small');
+      help.textContent = 'Обоснование требует сверки. Запись остаётся только в этой вкладке.';
+      area.append(document.createElement('br'),help);
+      const draw = () => { area.hidden = !ST?.queue || curTask()?.id !== 't3' || ST.mode !== 'study'; };
+      new MutationObserver(draw).observe($('view'),{childList:true});
+    }
+    if (params.get('from')==='triangle15') {
+      const note=document.createElement('p');
+      note.textContent='№15 остаётся в первой вкладке. Сформулируй, почему теорема применима, и сверь обоснование с учителем.';
+      document.querySelector('nav.oge-wayfinding')?.after(note);
+    }
+    document.addEventListener('click',e=>{
+      const control=e.target.closest('button');
+      if(typeof ST==='undefined' || !ST) return;
+      const n=ST.queue?.[ST.qi];
+      if(n==null || ST.mode==='exam')return;
+      const id='oge24:'+n;
+      queueMicrotask(()=>{
+        if(ST.solvedNow && ST.queue?.[ST.qi]===n)
+          mark(id,'correct',{proof:true,assisted:typeof selfSolved==='function' && !selfSolved(ST)});
+      });
+      if(['surrender()','useHint()','hintPlace()'].includes(control?.getAttribute('onclick')))mark(id,'help');
+    },true);
+  }
+
+  if (host==='/ege-profil/part-two/') {
+    document.addEventListener('click',e=>{
+      if(location.hash==='#work19/more/H12' &&
+         e.target.closest('[data-b="hint"],[data-b="sample"],[data-b="model"]')) mark('work19:more/H12','help');
+    });
+    document.addEventListener('submit',e=>{
+      if(e.target.querySelector('[data-vector]') && location.hash==='#work19/more/H12') {
+        const result=document.querySelector('[data-result]');
+        if(result?.classList.contains('ok'))mark('work19:more/H12','correct',{proof:true});
+      }
+    });
+  }
+  // Remember only a safe course URL, never duplicate a native written draft.
+  if (location.protocol!=='file:' && ['/ege-profil/start/','/ege-profil/part-two/'].includes(host)) {
+    document.addEventListener('input',e=>{
+      if (paused() || !e.target.matches('input:not([type=search]),textarea') ||
+          !e.target.closest('main,dialog') || e.target.closest('[data-trainer-download]')) return;
+      const practice=params.get('practice');
+      if (practice && /^[NP]\d{2}$/.test(practice)) {
+        remember(host+'index.html?practice='+practice,'Профиль · '+practice);
+      } else if (/^#(?:task|lesson|work19|calm|fipi)\/[a-zA-Z0-9/_-]{1,110}$/.test(location.hash)) {
+        const heading=document.querySelector('main h1')?.textContent.trim().slice(0,62);
+        remember(host+'index.html'+location.hash,'Профиль · '+(heading||'Задача'));
+      }
+    });
+  }
+  const scope = document.querySelector('main.mx-start[data-exam-start]')?.dataset.examStart;
+  if (!scope) {
+    // The drawing lesson owns its mathematical state and the full draft.
+    if (location.pathname === '/ege-profil/angle-to-proof.html') {
+      document.addEventListener('mx:angle', ({detail}) => {
+        if (Number.isInteger(detail) && detail >= 1 && detail <= 4) {
+          remember(location.pathname, '№ 1 → № 17 · рисунок '+detail+' из 4');
+        }
+      });
+    }
+    return;
+  }
+  if (scope === '/zadaniya/') {
+    const heading = document.querySelector('.mx-start h1');
+    function recentLink() {
+      heading.nextElementSibling?.matches('.mx-recent') && heading.nextElementSibling.remove();
+      const saved = read(key);
+      if (!Array.isArray(saved)) return;
+      const hit = saved.find(r => typeof r?.path === 'string' &&
+        [...document.querySelectorAll('.mx-numbers a')].some(a => a.getAttribute('href') === r.path.split('#')[0]) &&
+        /\/#mx-note-[123]$/.test(r.path));
+      if (!hit) return;
+      const link = document.createElement('a');
+      link.className = 'mx-recent';
+      link.href = hit.path;
+      link.textContent = 'Продолжить запись · ' + hit.label;
+      heading.after(link);
+    }
+    recentLink();
+    addEventListener('pageshow', recentLink);
+    return;
+  }
+
+  const pairs = [...document.querySelectorAll('.mx-pair, [data-profile-question]')];
+  const title = document.querySelector('.mx-start h1').textContent.split('. ')[0];
+  const ui = {
+    ru: {
+      parts: ['первая задача','самостоятельная задача','дополнительный вопрос'],
+      prompt: 'Моя запись', help: ['Открыт первый шаг','Открыто решение'],
+      empty: 'Запись останется в этой вкладке.', draft: 'Черновик сохранён в этой вкладке.',
+      failed: 'Хранение недоступно. Скопируй запись перед выходом.',
+      compare: 'Сверь свой ход с разбором. Текст не оценивается автоматически.'
+    }
+  }.ru;
+  pairs.forEach((pair, i) => {
+    const question = pair.querySelector(':scope > p');
+    const hints = [...pair.querySelectorAll(':scope > details:not([data-profile-question])')];
+    const id = 'mx-note-' + (i+1);
+    const draftKey = 'mathexam.ledger.v1:' + scope + ':' + id;
+    const previous = read(draftKey);
+    // A draft never moves to a different question at the same URL.
+    const prompt = question.textContent;
+    const row = previous?.prompt === prompt && typeof previous.text === 'string'
+      ? {prompt, text:previous.text.slice(0,3000), help:[1,2].includes(previous.help) ? previous.help : 0}
+      : {prompt, text:'', help:0};
+    const box = document.createElement('div');
+    box.id = id;
+    box.className = 'mx-draft';
+    const action = document.createElement('button');
+    const panel = document.createElement('div');
+    panel.id = id+'-panel';
+    panel.hidden = true;
+    action.type = 'button';
+    action.setAttribute('aria-controls', panel.id);
+    action.setAttribute('aria-expanded', 'false');
+    function expand(show) {
+      panel.hidden = !show;
+      action.setAttribute('aria-expanded', String(show));
+    }
+    action.onclick = () => expand(panel.hidden);
+    const field = document.createElement('textarea');
+    field.setAttribute('aria-label', ui.prompt+' · '+ui.parts[i]);
+    field.rows = 3;
+    field.maxLength = 3000;
+    field.value = row.text;
+    const status = document.createElement('div');
+    status.setAttribute('role','status');
+    const explain = document.createElement('small');
+    explain.textContent = ui.compare;
+    panel.append(field,status,explain);
+    box.append(action,panel);
+    question.after(box);
+    function report(stored) {
+      const badge = row.help ? ' · '+ui.help[row.help-1].toLowerCase() : '';
+      action.textContent = (row.text ? 'Продолжить запись' : ui.prompt) + badge;
+      const message = !stored ? ui.failed : row.text ? ui.draft : ui.empty;
+      if (status.textContent !== message) status.textContent = message;
+    }
+    function persist() {
+      const stored = write(draftKey, row);
+      if (stored && row.text.trim()) remember(scope+'#'+id, title+' · '+ui.parts[i]);
+      if (!row.text.trim()) {
+        const list = read(key);
+        if (Array.isArray(list)) write(key, list.filter(r => r?.path !== scope+'#'+id));
+      }
+      report(stored);
+    }
+    field.oninput = () => { row.text = field.value; persist(); };
+    // Only disclosure of actual support counts. The next exercise has its own record.
+    hints.forEach((hint, j) => hint.addEventListener('toggle', () => {
+      if (!hint.open) return;
+      row.help = Math.max(row.help, i === 0 && j === 0 ? 1 : 2);
+      mark(scope+id,row.help===1?'hint':'step');
+      persist();
+    }));
+    report(true);
+    function resume() {
+      if (location.hash !== '#'+id) return;
+      if (pair.tagName === 'DETAILS') pair.open = true;
+      expand(true);
+      field.focus({preventScroll:true});
+      box.scrollIntoView({block:'center'});
+    }
+    addEventListener('hashchange', resume);
+    resume();
+  });
+  const schools = document.getElementById('schools');
+  if (schools && location.hash === '#schools') schools.open = true;
+})();
 </script>
 </body></html>

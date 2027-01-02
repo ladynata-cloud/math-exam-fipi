@@ -131,7 +131,7 @@ def verified_navigation(record):
         label = '← Все темы ОГЭ Главная'
     elif nav.get('kind') == 'oge-shell-v1' and record.get('width') == 1280:
         for file, expected in (
-            ('assets/shell.js', 'fdc69829642c39b3c26b50253c3b81e04d3b2c790e13072e07fe687153254212'),
+            ('assets/shell.js', '0f6edc5314507cab5edcfb6b034383f6a179ba7b3652bab23dbff2471f4afefa'),
             ('assets/trainer-frame.js', '3d502eb227a8fa727253407005123a9292ff7f9b71fbf9a361918c45f4443594'),
         ):
             resource = record.get('resources', {}).get('/' + file, {})

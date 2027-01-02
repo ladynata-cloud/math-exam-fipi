@@ -11,6 +11,9 @@ import { prepareGeometryFolder } from "./geometry-download-offline.mjs";
 import { adaptationIncludes, adaptationPanel, adaptationPrompt, downloadPaths, guideUrl, writeAdaptationFiles } from "./trainer-download-adaptation.mjs";
 
 const root = process.cwd();
+// Some integrity checks use a temporary content root, with only one trainer.
+// Resolve the export rules alongside this exporter, just like its imports.
+const registry = JSON.parse(fs.readFileSync(new URL("./bridge-registry.json", import.meta.url), "utf8"));
 const manifestPath = path.join(root, "downloads", "trainers-manifest.json");
 const downloadsRoot = path.join(root, "downloads", "trainers");
 const tmpRoot = path.join(root, ".tmp-trainer-packages");
@@ -469,9 +472,30 @@ function renderHtml(entry) {
       ? exportStandalone(root, html.trimEnd() + "\n", entry)
       : inlineTrainerAssets(fixLocalAssetLinks(html), entry);
 
-  return entry.mode === "single" && !entry.standaloneSource
+  let result = entry.mode === "single" && !entry.standaloneSource
     ? standaloneLinks(exported, entry.sourceHtml)
     : exported;
+  if (!registry.offline.includes(entry.slug)) return result;
+  if (entry.slug === 'oge-task6-fractions') {
+    // The two links in the completion template live in JS, outside the HTML resolver.
+    for (const lesson of ['fraction-mixed','decimal-mixed']) {
+      const target = 'drobi-oge-trainer.html#practice=' + lesson + '"';
+      result = result.split('href="./' + target).join('href="https://mathexam.space/trainers/' + target);
+      if (result.split('https://mathexam.space/trainers/' + target).length !== 3) throw Error('Broken practice route ' + lesson);
+    }
+    const support = fs.readFileSync(path.join(root, 'assets/oge-task6-support.js'), 'utf8');
+    if (support.includes('</script') || result.includes('data-oge6-support')) throw Error('Unsafe OGE 6 support');
+    const at = result.lastIndexOf('</body>');
+    if (at < 0) throw Error('Missing OGE 6 body');
+    result = result.slice(0,at) + '<script data-oge6-support="v1">\n' + support + '</script>\n' + result.slice(at);
+  }
+  const engine = entry.sourceHtml.replace(/index[.]html$/, "");
+  if (!registry.hosts.some(row => row.routes.includes(engine))) throw Error("Unregistered engine: " + engine);
+  const asset = fs.readFileSync(path.join(root, "assets/mathexam-bridge.js"), "utf8");
+  const marker = '<script data-mathexam-bridge="v1" data-engine="' + engine + '">';
+  const end = result.lastIndexOf("</body>");
+  if (end < 0 || result.includes(marker) || asset.includes("</script")) throw Error("Unsafe bridge inclusion: " + entry.slug);
+  return result.slice(0,end) + marker + "\n" + asset + "</script>\n" + result.slice(end);
 }
 
 // Use the actual exporter, including its escaping, embedded images and link rules.

@@ -650,6 +650,9 @@
 .w19 .capacity .answer .quiet{border:1px solid #528478}
 .w19 [data-reason-text] .line{margin-top:8px}
 .w19 [data-followup]{margin-top:8px}
+nav.school-steps {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem .75rem;max-width:65rem;margin:.6rem auto 0;padding:0 1rem;background:#e4f3ea}
+nav.school-steps a {display:flex;align-items:center;min-height:44px;color:#133f42;font-weight:650;text-underline-offset:.2em}
+@media print {nav.school-steps {display:none}}
 
 </style>
 
@@ -1233,8 +1236,24 @@
     const number = numberValue(value);
     return number == null ? null : all.find(item => item.legacyPartTwo === number) || null;
   };
-  const forLesson = id => typeof id === 'string' ? all.find(item => item.lessonIds.includes(id)) ||
-    all.find(item => item.preparationIds.includes(id)) || null : null;
+  // A public lesson number can change without changing a draft or a printed QR code.
+  // The written finance course already has a separate bank from its prerequisites.
+  const writtenFinance=['h12-monthly-balance','h12-two-stage-balance','h12-equal-annual-payments'];
+  const pairs=entries.filter(entry=>entry.part===2).flatMap(entry=>{
+    const ids=entry.number===16?writtenFinance:entry.lessonIds;
+    return ids.map(id=>[id,'t'+entry.number+'-'+id.replace(/^(?:p14|p2-15|p16|h12|p2-18|param|numbers)-/,'')]);
+  });
+  const LEGACY_HASH_REDIRECTS=Object.freeze(Object.fromEntries(
+    pairs.map(([id,alias])=>['#lesson/'+id,'#lesson/'+alias])));
+  const storedIds=new Map(pairs.map(([id,alias])=>[alias,id]));
+  const lessonId=id=>storedIds.get(id)||id;
+  const forLesson = id => typeof id==='string' ?
+    (writtenFinance.includes(lessonId(id))?get(16):all.find(item=>item.lessonIds.includes(lessonId(id))) ||
+    all.find(item=>item.preparationIds.includes(id)) || null) : null;
+  function writtenHref(id) {
+    const hash=LEGACY_HASH_REDIRECTS['#lesson/'+lessonId(id)];
+    return hash?'/ege-profil/part-two/'+hash:null;
+  }
   const label = value => { const item = resolve(value); return item ? item.number == null ? 'Дополнительная тема' : '№ ' + item.number : ''; };
   const hash = value => {
     const item = resolve(value);
@@ -1244,8 +1263,21 @@
     const item = resolve(value);
     return item ? '/ege-profil/' + item.source + '/' + hash(item) : '';
   };
-  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href});
+  return Object.freeze({YEAR, entries, extras, get, topic, fromLegacyStart, fromLegacyPartTwo, forLesson, label, hash, href, LEGACY_HASH_REDIRECTS, lessonId, writtenHref});
 });
+
+// MathExam · return and help, registry v1
+;(() => {
+  if(typeof document==='undefined' || typeof window==='undefined' || window.self!==window.top ||
+      window.MATHEXAM_BRIDGE_OFF || window.MathExamBridge || !/^https?:$/.test(window.location.protocol)) return;
+  const paths=["/ege-profil/","/ege-profil/start/","/ege-profil/part-two/"];
+  if(!paths.includes(window.location.pathname.replace(/index[.]html$/, '')) ||
+     document.querySelector('script[data-mathexam-bridge="v1"]')) return;
+  const script=document.createElement('script');
+  script.dataset.mathexamBridge='v1';
+  script.src='/assets/mathexam-bridge.js';
+  document.head.append(script);
+})();
 
 </script>
 <script data-inline-source="/ege-profil/start/checks.js">
@@ -4860,7 +4892,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
   const list = [
     {
       id: 'random-variables', title: 'Случайные величины', short: 'Случайные величины', numbers: [6],
-      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу.',
+      description: 'От исходов и таблицы вероятностей к ожиданию и разбросу. Курс «Вероятность и статистика» и подготовка к №4–5. Отдельного задания на распределения в ЕГЭ-2027 нет.',
       skills: {
         distribution: { title: 'Собираю распределение', numbers: [6] },
         expectation: { title: 'Нахожу математическое ожидание', numbers: [6] },
@@ -4921,6 +4953,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         'line-plane-angle': { title: 'Нахожу угол прямой с плоскостью', numbers: [3, 15] }
       },
       refs: [
+        ['От сечения к доказательству · №14а', '/ege-profil/trainers/geometry-bridges.html?task=14'],
         ['Атанасян 10–11', '/ege-profil/atanasyan-10-11/'],
         ['Сечения с нуля', '/stereo-course/sections/']
       ]
@@ -4934,6 +4967,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         radius: { title: 'Провожу радиус к точке касания', numbers: [1, 18] }
       },
       refs: [
+        ['Три коротких доказательства · №17а', '/ege-profil/trainers/geometry-bridges.html?task=17'],
         ['Планиметрия с доказательством', '/ege-profil/trainers/planimetry-t17.html'],
         ['Атанасян 7–9', '/geometry-course/textbook/']
       ]
@@ -4947,6 +4981,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         'bound-and-example': { title: 'Доказываю границу и даю пример', numbers: [20] }
       },
       refs: [
+        ['Глазами эксперта · найди ошибку в записи', '/ege-profil/trainers/expert-eye.html?clean=1'],
         ['Оценка плюс пример · 8 уроков', '/trainers/ege-methods.html'],
         ['Тренажёр «Проверь как эксперт»', '/ege-profil/trainers/expert.html']
       ]
@@ -5005,6 +5040,7 @@ const api={create,valid,independentSet,holeMistakes,matches,openAnswer,recognize
         plane: { title: 'Нахожу параметры по общей области', numbers: [19] }
       },
       refs: [
+        ['Подвижные графики · три первых шага №18', '/ege-profil/trainers/parameters-visual-start.html?clean=1'],
         ['Прежний практикум по задачам с параметром', '/ege-profil/trainers/parameters-18/'],
         ['№18 · дискриминант и положительные корни', '/ege-profil/part-two/index.html#lesson/param-positive-roots'],
         ['№18 · модули и число решений', '/ege-profil/part-two/index.html#lesson/param-modules'],
@@ -16989,6 +17025,8 @@ globalThis.MathTransfer19.push(
    state[step?'step':'final']=input.value;
    const expected=step?row[1]:t.answer;
    const error=check(input.value,expected,step);
+   if(!step && input.value.trim()) root.MathExamBridge?.mark('profile:practice:'+t.id,error?'neutral':'correct',{
+    assisted:!!(state.level||state.steps||state.shown||state.byMethod),corrected:state.errors>0,proof:true});
    if(error){
     if(course===18){
      if(!step){state.matched=false;get('#confirmed')?.remove()}
@@ -17188,10 +17226,10 @@ globalThis.MathTransfer19.push(
    }
    s.notes=e.target.value;save();
   };
-  on('hint',()=>{s.level++;if(course===18)s.hideClue=false;save();render('clue')});
+  on('hint',()=>{root.MathExamBridge?.mark('profile:practice:'+t.id,'hint');s.level++;if(course===18)s.hideClue=false;save();render('clue')});
   if(course===18)on('toggleClue',()=>{s.hideClue=!s.hideClue;save();render(s.hideClue?'toggleClue':'clue')});
   on('walk',()=>{s.steps=true;save();render('guided')});
-  on('show',()=>{s.shown=true;save();render('sample')});
+  on('show',()=>{root.MathExamBridge?.mark('profile:practice:'+t.id,'step');s.shown=true;save();render('sample')});
   on('again',()=>{
    get('#askAgain').innerHTML='Стереть черновик этой задачи и скрыть разбор? <div class="row">'+button('reset','Начать заново')+button('cancel','Оставить')+'</div>';
    on('cancel',()=>{get('#askAgain').textContent='';focus('again')});
@@ -18987,6 +19025,11 @@ function schools(m){
  const x=54+2*m,n=86-x;
  return {x,n,total:85*n+52*m,count:n+m};
 }
+const schoolClues={
+ possible:'При m = 8 такой балл возможен. Балл 70 достижим, и общее среднее целое. А можно ли получить больше? Проверь m > 8.',
+ column:'При m = 10 в итоговой строке таблицы 70 — общий средний балл. На сколько выросла сумма второй школы после перевода?',
+ other:'Какие размеры школ ты взял? Проверь, что общий средний балл целый. Если такой балл возможен, как узнать, бывает ли больший?'
+};
 labs.H1={
  part:2,
  move:[
@@ -19011,8 +19054,12 @@ labs.H1={
   return 'Балл '+x+' возможен. Проверь все значения m выше выбранного. Есть ли там ещё случай целого общего среднего?';
  },
  ask:'Какой наибольший балл мог быть у переведённого участника, если общий средний балл целый?',answer:74,
- error(v){
-  if(v===70)return 'Это может быть средний балл всех участников. Нужна прибавка к сумме второй школы.';
+ error(v,state){
+  if(v===70){
+   if(state?.m===8)return schoolClues.possible;
+   if(state?.m===10)return schoolClues.column;
+   return schoolClues.other;
+  }
   if(v<58||v>84||v%2)return 'Балл равен 54(m + 1) − 52m. Подставь ответ и проверь, получится ли целое m от 2 до 15.';
   const m=(v-54)/2,{count,total}=schools(m);
   return total%count?'При таком балле сумма '+total+' не делится на '+count+'. Проверь, можно ли уменьшить m до первого целого среднего.':'Прибавка достижима. Увеличь m и снова проверь делимость общей суммы.';
@@ -20345,6 +20392,9 @@ function experiment(el,t,a,detail){
  const next=pick(a.tasks,a.read,t.id);
  mark(t,a);
  const done=!!draft.done;
+ let restoring=true;
+ const trace=event=>{if(!restoring)root.MathExamBridge?.mark('work19:'+t.id+':model',event,
+   {assisted:!!(step||tipIndex),proof:true})};
  el.innerHTML='<div class="path">'+back()+link(problem,'К задаче '+a.number(t)+' · '+a.letters[requested]+')')+'</div>'+
   '<div class="x-lab"><div class="x-head"><div><p class="crumb">Опыт к задаче '+a.number(t)+'</p><h1>'+html(t.title)+'</h1></div>'+
   '<div class="line"><button class="chip x-mobile" data-jump>К догадке ↓</button>'+link(route(t,'idea'),'Как догадаться?')+'</div></div>'+
@@ -20380,8 +20430,9 @@ function experiment(el,t,a,detail){
  note.value=txt(draft.note);
  note.oninput=persist;
  const result=q('.x-hyp [data-verdict]');
- const input=bindField(q('.x-hyp'),l.answer,v=>{checked=true;persist();return l.error(v,s)},()=>{
-  already=true;checked=true;persist();return 'Верно. Проверь, объясняет ли твой довод все случаи.';
+ const input=bindField(q('.x-hyp'),l.answer,v=>{checked=true;persist();trace('help');return l.error(v,s)},()=>{
+  already=true;checked=true;persist();trace('correct');
+  return 'Верно. Проверь, объясняет ли твой довод все случаи.'+(t.id==='H1'?' Обоснование требует сверки.':'');
  },()=>{checked=false;persist()});
  input.value=txt(draft.value,32);
  const steps=q('[data-steps]'),proof=q('[data-proof]');
@@ -20393,7 +20444,7 @@ function experiment(el,t,a,detail){
   else proof.textContent='Следующий шаг · '+(step+1)+' из '+l.proof.length;
   if(!restore){line.setAttribute('tabindex','-1');line.focus({preventScroll:true});line.scrollIntoView({block:'nearest'});persist()}
  }
- proof.onclick=()=>showStep(false);
+ proof.onclick=()=>{trace('step');showStep(false)};
  function draw(message='',focusKey){
   ranges.forEach((r,i)=>{
    const [name,,min,max]=l.controls[i],v=s[name];
@@ -20459,11 +20510,12 @@ function experiment(el,t,a,detail){
   tip.disabled=tipIndex>=hints.length;
   tip.textContent=tip.disabled?'Подсказка открыта':'Ещё подсказка';
  };
- tip.onclick=()=>{revealTip();persist()};
+ tip.onclick=()=>{trace('hint');revealTip();persist()};
  replay(draft.history);
  if(Number.isInteger(draft.tipIndex))for(let n=0;n<Math.min(10,draft.tipIndex);n++)revealTip();
  if(Number.isInteger(draft.step))for(let n=0;n<Math.min(l.proof.length,draft.step);n++)showStep(true);
  if(draft.checked===true&&input.value)q('.x-hyp form').requestSubmit();
+ restoring=false;
  persist();
 }
 function render(el,[mode,id,detail],a){
@@ -26301,7 +26353,7 @@ function lesson(el,t,a,blind){
   const field=q('#bd-answer'),reply=q('[data-feedback]'),coach=q('[data-coach]');
   const reveal=(s,cl='note')=>{reply.className=cl;reply.innerHTML=math(s)};
   const correct=()=>{
-   const text=last?'Ответ верный. Теперь проверь свой пример и обоснуй ответ.':blind?'Верно. Запиши, как это получилось.':'Верно. '+solution;
+   const text=last?'Ответ верный. Обоснование требует сверки. Проверь свой пример и довод.':blind?'Верно. Запиши, как это получилось.':'Верно. '+solution;
    if(last)q('.bd-build').hidden=false;
    reveal(text,'ok');q('[data-advance]').hidden=false;
   };
@@ -26318,6 +26370,8 @@ function lesson(el,t,a,blind){
    if(!valid){reveal(binary?'Введи «да» или «нет».':'Нужно одно целое число.','oops');return}
    x.raw=field.value;if(!x.first){x.first=x.raw;const first=document.createElement('small');first.textContent='Первый ответ · '+x.first;panel.append(first)}
    x.ok=match(raw,p[1]);
+   root.MathExamBridge?.mark('ege:19:more:'+t.id+':'+i,x.ok?'correct':blind?'neutral':'explanation',
+     {proof:true,assisted:!!(x.assist||r.help||wasHelp)});
    if(x.ok)correct();
    else if(blind)reveal('Пока неверно. Проверь условие ещё раз или перейди к решению по шагам.','oops');
    else{
@@ -27614,7 +27668,15 @@ function catalogue(el){
  for(const c of all){
   const {t,tags}=c;
   const fields=c.group?[t.story,t.method,t.ask,c.group,...t.parts.map(p=>p[0])]:[t.signal,t.intro,...t.parts.map(p=>p.q),...t.methods,...groups[group(t)]];
-  c.label=norm([c.number,t.id,t.title,...fields,...tags,...tags.map(m=>familyOf.get(m))].join(' '));
+  // The paper supplement reuses the code H1 for a different problem.
+  const aliases=!c.group && t.id==='H1' ? [
+   'перекладывание чисел из одной группы в другую средние двух групп',
+   'оба обоих обоим обоими обе обеих обеим обеими двух школах школ',
+   'средний средняя среднее средние средних средним средними балл балла баллы баллов',
+   'вырос выросли выросло выросла возрос возросло возросли повысились увеличились поднялись рост',
+   'перевод ученика участника ученик перешел из школы в школу в другую школу переход между группами групп группы'
+  ] : [];
+  c.label=norm([c.number,t.id,t.title,...fields,...tags,...tags.map(m=>familyOf.get(m)),...aliases].join(' '));
  }
  function apply(){
   filters={method:method.value,search:search.value,level:level.value,status:status.value};
@@ -27854,6 +27916,7 @@ function exercise(el,t,mode,i,resume=false){
  const delayed=repeat&&mode==='recall'&&progress(t).delayed;
  const slot=delayed?againKey:i;
  const r=record(t,slot);
+ const ledger=(event,options)=>root.MathExamBridge?.mark('ege:19:work:'+keyFor(t,slot),event,options);
  const oldDraft=revised.has(t.id+'.'+i)?read(t.id+'.'+i)?.draft:null;
  const otherTask=i>=2?choose(tasks.filter(a=>a!==t&&a.level===t.level)):null;
  const design=typeof root.MathConstruct?.open==='function'&&((designs[t.id]&&i===2)||(t.id==='E7'&&i===1));
@@ -27901,7 +27964,10 @@ function exercise(el,t,mode,i,resume=false){
  if(!repeat&&explore)write('touched.'+t.id,true);
  // A stored guided action belongs to this item only. A prior unassisted
  // result remains on record if a learner later consults the worked example.
- function helped(){r.help=true;stash();}
+ function helped(kind='hint'){
+  if(!r.solved)ledger(kind);
+  r.help=true;stash();
+ }
  let guided=resume&&!solo,diagnosis='';
  const another=repeat&&typeof root.MathTransfer?.open==='function';
  const label=delayed?'Через три дня':repeat?'Повторение':solo?'Самостоятельно':'Свой ход и помощь';
@@ -27971,7 +28037,7 @@ function exercise(el,t,mode,i,resume=false){
    ${boolean?'<div class="line"><button type="button" class="chip" data-set="да">Да</button><button type="button" class="chip" data-set="нет">Нет</button></div>':''}</form>
    <div role="status" data-note class="${notice?ok?'ok':'oops':''}">${esc(notice)}</div>
    ${diagnosis?'<button type="button" class="quiet" data-reason>Разобрать мой ответ</button><div class="note" data-reason-text role="status" hidden>'+esc(diagnosis)+(seq.length?'<div class="line"><button type="button" class="chip" data-more-help>Ещё подсказка</button></div><p data-followup hidden></p>':'')+'</div>':''}
-   ${isDone&&!notice?'<p class="ok" data-confirmed>Ответ верный. Проверь обоснование.</p>':''}
+   ${isDone&&!notice?'<p class="ok" data-confirmed>Ответ верный. Обоснование требует сверки.</p>':''}
    ${hint&&step?'<div class="note">'+esc(step[2])+(hint>1?'<p>'+esc(step[3])+'</p>':'')+'</div>':''}
    ${hint>=3&&step?'<p class="ok">Получаем '+esc(step[1])+'. '+esc(step[4])+' Введи результат, чтобы продолжить.</p>':''}
    <div class="line">${step&&hint<3?'<button class="quiet" data-hint>'+['Подсказка','Ещё подсказка','Объяснить шаг'][hint]+'</button>':''}
@@ -28047,7 +28113,7 @@ function exercise(el,t,mode,i,resume=false){
   body.querySelectorAll('[data-set]').forEach(btn=>btn.onclick=()=>{input.value=btn.dataset.set;update();input.focus();});
   const tip=body.querySelector('[data-hint]'),solution=body.querySelector('[data-solution]');
   if(tip)tip.onclick=()=>{hint++;helped();notice='';paint(true);};
-  if(solution)solution.onclick=()=>{show=true;r.seen=true;helped();notice='';paint();body.querySelector('[data-explanation]')?.scrollIntoView({block:'start'});};
+  if(solution)solution.onclick=()=>{show=true;r.seen=true;helped('step');notice='';paint();body.querySelector('[data-explanation]')?.scrollIntoView({block:'start'});};
   form.onsubmit=e=>{
    e.preventDefault();r[field]=input.value;stash();
    const value=normalize(input.value,answer);
@@ -28061,11 +28127,13 @@ function exercise(el,t,mode,i,resume=false){
     r.step++;r.value='';hint=0;wrong=0;notice='';stash();paint(true);return;
    }
    if(ok){
+    ledger('correct',{proof:true,assisted:r.solved?r.solved==='guide':r.help,corrected:r.solved?r.solved==='retry':r.miss});
     if(!r.solved){r.solved=r.help?'guide':r.miss?'retry':'solo';r.stamp=Date.now();r.checks=[];}
-    notice='Ответ верный. Теперь обоснуй его и сверь свои доводы.';
+    notice='Ответ верный. Обоснование требует сверки. Запиши довод и проверь его.';
     const mark=el.querySelector('[data-mark="'+i+'"]');if(mark)mark.textContent='Ответ ✓';
     stash();paint();body.querySelector('textarea').focus({preventScroll:true});return;
    }
+   if(!r.solved)ledger(learning?'explanation':'neutral');
    wrong++;r.miss=true;stash();
    if(learning){
     hint=Math.max(hint,Math.min(wrong,2));
@@ -28178,6 +28246,34 @@ function render(main,route){
  else catalogue(el);
 }
 root.Profile19Workshop={entry,render};
+
+// Only explicit arrivals from the six-step school exercise. Keep the router,
+// native drafts and direct book links independent of this optional navigation.
+if(typeof document!=='undefined' && root.self===root.top && !root.MATHEXAM_BRIDGE_OFF &&
+   root.location?.pathname==='/ege-profil/part-two/index.html' && root.location.search==='?route=schools'){
+ const stages=['first','H1/learn/0','explore/H1','more/H12','proof/51'];
+ const names=['Первый ход','Условие','Опыт','Свой пример','Довод','Новая задача'];
+ const nav=document.createElement('nav');
+ nav.className='noprint school-steps';
+ nav.setAttribute('aria-label','Две школы');
+ function updatePath(){
+  nav.remove();
+  const i=stages.findIndex(s=>root.location.hash==='#work19/'+s);
+  const main=document.getElementById('main');
+  if(i<0||!main)return;
+  const all=document.createElement('a');
+  all.href='/ege-profil/19-svojstva-chisel/#schools';
+  all.textContent='Две школы · '+(i+1)+' из 6';
+  const next=document.createElement('a');
+  next.href=i+1<stages.length?'#work19/'+stages[i+1]:'?practice=N26';
+  next.textContent=names[i+1]+' →';
+  nav.replaceChildren(all,next);
+  main.before(nav);
+ }
+ root.addEventListener('hashchange',updatePath);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updatePath);
+ else updatePath();
+}
 })(globalThis);
 
 </script>
@@ -29889,7 +29985,7 @@ function stereoRouteMap(group){
   const lesson=group.find(l=>l.id===route.id),s=stats([lesson]),next=stereoFresh(lesson);
   return `<article class="card" data-stereo-route="${route.id}"><p class="eyebrow">${esc(route.phase)}</p><h3>${esc(route.title)}</h3><p><strong>Первый ход:</strong> ${esc(route.first)}</p><p>${stereoSpaceLinks(route)}</p><p class="caption">Если трудно: ${stereoPrep(route)}</p><p class="caption">Всего условий — ${s.total} · самостоятельных ответов — ${s.independent} из ${lesson.tasks.length-3} · с опорой: ${s.helped}. Письменное доказательство проверяет учитель.</p><div class="actions"><a class="button" href="#lesson/${lesson.id}">Вся тема</a><a class="button quiet" href="${taskURL(lesson.tasks[0].id,'guided')}">Разбор по шагам</a><a class="button quiet" href="${next.href}">${next.label}</a></div></article>`;
  }).join('');
- return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2>${stereoSpaceEntry()}<div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы из №2</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Что легче найти на рисунке — проекцию, высоту или координаты точек? Если сомневаешься, попробуй диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/books/ege/second-try.html#p14">Проверить три ученических решения</a> · <a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
+ return `<section class="panel" id="stereo-route-map" aria-labelledby="stereo-route-title"><p class="eyebrow">Учебная карта · задание №14</p><h2 id="stereo-route-title">От чертежа до полного решения</h2>${stereoSpaceEntry()}<div class="grid"><article class="card"><h3>1. Восстановить основу</h3><p><a href="/ege-profil/start/#calm/1">Планиметрия</a> · <a href="/ege-profil/start/#calm/2">Векторы из №2</a> · <a href="/stereo-course/literacy/">Пространственная грамотность</a></p><p><a href="/ege-profil/atanasyan-10-11/#route">Весь маршрут по Атанасяну</a> · <a href="/stereo-course/sections/">Сечения с нуля</a></p><p><a href="/ege-profil/trainers/geometry-bridges.html?task=14&amp;clean=1">От сечения к доказательству · три задачи №14а →</a></p></article><article class="card"><h3>2. Выбрать метод</h3><p>Что легче найти на рисунке — проекцию, высоту или координаты точек? Если сомневаешься, попробуй диагностику ниже.</p><p><a href="/ege-profil/atanasyan-10-11/#practice">Дополнительные полные задачи с двумя пунктами</a></p></article></div><details id="stereo-diagnostic"><summary>Мини-диагностика: шесть первых ходов (без зачёта)</summary><form id="stereo-diagnostic-form"><p>Ответь на вопросы. Если не знаешь — пропусти. Проверка подскажет, что повторить. Это не оценка экзамена и не меняет прогресс.</p>${stereoRoutes.map((r,i)=>`<fieldset class="checklist"><legend><strong>${i+1}. ${esc(r.q)}</strong></legend>${r.opts.map((o,j)=>`<label><input type="radio" name="stereo-q-${i}" value="${j}">${esc(o)}</label>`).join('')}</fieldset>`).join('')}<button type="submit">Показать мой маршрут</button><div id="stereo-diagnostic-result" aria-live="polite"></div></form></details><h2>3. Шесть связанных маршрутов</h2><div class="grid">${cards}</div><h2>4. Решить оба пункта</h2><p>Сначала выполни построение и напиши доказательство пункта а), затем расчёт пункта б). Проверь ответ, сопоставь доказательство с критериями и покажи его преподавателю. Подсказка или просмотр решения — работа с опорой; затем возьми новое условие.</p><p><a href="/books/ege/second-try.html#p14">Проверить три ученических решения</a> · <a href="/ege-profil/trainers/stereo-t14.html">Дополнительная подборка задач</a> · <a href="#progress">Журнал ответов</a></p></section>`;
 }
 function bindStereoRouteMap(){
  const form=document.getElementById('stereo-diagnostic-form');
@@ -30787,10 +30883,12 @@ async function taskView(item,mode,viewVersion=routeVersion,previous=active){
   const mistake=is15&&!correct?(openResult?.mistake||'field-'+results.indexOf(false)):undefined;
   const updated=await store.attempt(task.id,{kind:'final',answers:values,correct,mode,independentEligible,openFinal:!!openFinal,saveFinalDraft:true,mistake});
   if(!isCurrent())return;
+  root.MathExamBridge?.mark('profile:written:'+task.id,correct?'correct':'neutral',{
+   proof:true,assisted:!!(updated.helped||updated.attempts.at(-1)?.helped),corrected:updated.attempts.some(wrongFinal)});
   if(correct){
    await taskView(item,mode,viewVersion);if(!isCurrent())return;
    const message=blind?'Множество решений верно. Обоснование проверит учитель.':review?'Ответы верны.':task.proof?'Ответы верны. Сохраните обоснование и проверьте его с преподавателем.':'Ответы верны. Можно перейти к другому условию.';
-   feedback(message,'ok');
+   feedback(message+' Обоснование требует сверки.','ok');
    if(review)document.getElementById('final-form').querySelector('button[type="submit"]').focus();
    else document.getElementById('completion')?.scrollIntoView?.({block:'nearest',behavior:'auto'});
   }
@@ -30978,7 +31076,9 @@ function addVisualPractice(route){
   box.append(' ',link);
  }
 }
-async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
+async function render(){const version=++routeVersion;await store.flush();if(version!==routeVersion)return;const previous=active;active=null;if(labCleanup){labCleanup();labCleanup=null;}const route=root.location.hash.slice(1).split('/');
+ if(route[0]==='lesson'&&examMap?.lessonId)route[1]=examMap.lessonId(route[1]);
+ if(!lessons.length||!examMap){main.innerHTML='<section class="panel"><h1>Не удалось загрузить темы</h1><p>Обновите страницу. Если ошибка остаётся, <a href="/ege-profil/">откройте прежние материалы курса</a>.</p></section>';return;}if(route[0]==='work19'&&root.Profile19Workshop){
  const view=route[1]==='first'?root.Profile19First:route[1]==='bridge'?root.Profile19Route:null;
  (view||root.Profile19Workshop).render(main,route.slice(1));
 }else if(route[0]==='fipi'&&route[1]==='2027'){const entry=examMap.get(route[2]);if(entry?.legacyPartTwo)exam(entry.legacyPartTwo);else if(entry?.number===16)finance();else missing();}else if(route[0]==='topic'){const entry=examMap.topic(route[1]);if(entry?.legacyPartTwo&&!entry.number)exam(entry.legacyPartTwo);else missing();}else if(route[0]==='exam')exam(Number(route[1]));else if(route[0]==='lesson'&&byLesson.has(route[1]))lessonView(byLesson.get(route[1]));else if(route[0]==='task'&&byTask.has(route[1])){const item=byTask.get(route[1]),mode=modeLabels[route[2]]?route[2]:modeFor(item.index);await taskView(item,mode,version,previous);if(version!==routeVersion)return;}else if(route[0]==='progress')progress();else if(!route[0]||route[0]==='map')home();else missing();addVisualPractice(route);
@@ -30990,7 +31090,7 @@ async function render(){const version=++routeVersion;await store.flush();if(vers
 }
 root.addEventListener('hashchange',async()=>{
  const hash=root.location.hash,[page,id]=hash.slice(1).split('/');
- const lessonId=(page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?id:'')||'';
+ const lessonId=(page==='task'?byTask.get(id)?.lesson.id:page==='lesson'?(examMap?.lessonId?.(id)||id):'')||'';
  await render();
  if(root.location.hash===hash&&(lessonId.startsWith('p16-')||hash==='#fipi/2027/15'||hash==='#fipi/2027/17'||lessonId.startsWith('p2-18-')||page==='work19'||(page==='exam'&&id==='20')||hash==='#fipi/2027/19'||lessonId.startsWith('numbers-')||(page==='exam'&&id==='19')||(page==='fipi'&&hash==='#fipi/2027/18')||Object.hasOwn(parameterGraphs,lessonId)))root.scrollTo(0,0);
 });
@@ -31442,5 +31542,438 @@ root.ProfilePartTwoApp={render,store,lessons,financeLessons,byTask};render();
   return { solve, prepare, verifySides, createProgress, summary, install, storageKey };
 });
 
+</script>
+<script data-mathexam-bridge="v1" data-engine="/ege-profil/part-two/">
+// One tab, one set of drafts. Never read or award exam points here.
+(() => {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  if (window.MathExamBridge || window.MATHEXAM_BRIDGE_OFF || self !== top ||
+      /trainer-board/.test(location.pathname) || window.MathExamBookEdition ||
+      ['board','teacher','exam','clean','room','c','embed','demo','print','learning','groupLesson','mode','challenge','embedded','homework','token','invite','projector','g7-board','private','wl'].some(k => params.has(k))) return;
+  const key = 'mathexam.return.v1';
+  const $ = id => document.getElementById(id);
+  const memory = new Map(), blocked = new Set();
+  const read = k => {
+    try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; }
+  };
+  const write = (k, v) => {
+    if (window.MATHEXAM_BRIDGE_OFF) return false;
+    try { sessionStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; }
+  };
+  function remember(path, label) {
+    const recent = read(key);
+    const list = Array.isArray(recent) ? recent.filter(r => r?.path !== path) : [];
+    return write(key, [{path, label}, ...list.slice(0, 11)]);
+  }
+  // No grades or written arguments leave this browser. A record describes one
+  // attempt. Evidence for the answer is independent of the proof review.
+  const ledgerKey = 'mathexam.ledger.v1';
+  const host = document.currentScript?.dataset.engine || location.pathname.replace(/\/index\.html$/, '/');
+  const paused = () => !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
+    !!window.MathExamLearning?.managed || !!window.OgeCourseSharedMode ||
+    !!window.MathExamBookEdition || !!window.EgeClassroom?.active;
+  function ledger() {
+    if (!blocked.has(ledgerKey)) try {
+      const raw = localStorage.getItem(ledgerKey);
+      const list = raw===null ? [] : JSON.parse(raw);
+      if (!Array.isArray(list)) throw Error('Unknown local journal');
+      memory.set(ledgerKey,list.filter(x=>x && typeof x.id==='string'));
+    } catch { blocked.add(ledgerKey); }
+    return memory.get(ledgerKey)||[];
+  }
+  function mark(id, event, options={}) {
+    if (paused() || typeof id!=='string' || !id || id.length>300 ||
+        !['new','neutral','help','correct','hint','step','support','explanation'].includes(event)) return;
+    const list = ledger();
+    const prev = list.find(x=>x.id===id);
+    // Only the host can open a new attempt. Reading an explanation after
+    // solving cannot erase an earned result or validate a written proof.
+    if (event!=='new' && prev?.answer==='correct') return {...prev};
+    const row = event==='new' ? {id} : {...prev,id};
+    if (event==='neutral' || options.corrected) row.error=true;
+    if (event!=='new' && !['neutral','correct'].includes(event)) {
+      row.assisted=true;
+      row.help=[...new Set([...(Array.isArray(row.help)?row.help:[]),event])];
+    }
+    if (options.assisted) row.assisted=true;
+    if (event==='correct') {
+      row.answer='correct';
+      if (options.proof) row.proof='proof_pending';
+    }
+    row.method=row.assisted?'assisted':row.error && row.answer==='correct'?'self_fixed':'clean';
+    row.status=row.proof || (!row.assisted && row.answer!=='correct' ? 'in_progress' : row.method);
+    const rows=[row,...list.filter(x=>x.id!==id).slice(0,1199)];
+    memory.set(ledgerKey,rows);
+    if (!blocked.has(ledgerKey)) try { localStorage.setItem(ledgerKey,JSON.stringify(rows)); }
+    catch { blocked.add(ledgerKey); }
+    return {...row};
+  }
+  function stack() {
+    const saved=read(key);
+    return Array.isArray(saved) ? saved.filter(r=>r && typeof r.path==='string') : [];
+  }
+  function push(id, path, draft) {
+    if (paused() || !/^\/(?!\/)[a-zA-Z0-9./_-]+(?:#[a-zA-Z0-9=/_-]+)?$/.test(path)) return false;
+    if (!id || typeof id!=='string' || id.length>192) return false;
+    try { if (JSON.stringify(draft).length>64000) return false; } catch { return false; }
+    const rest=stack().filter(r=>r.id!==id);
+    return write(key,[{id,path,draft},...rest.slice(0,11)]);
+  }
+  function take(id, path) {
+    if (paused()) return;
+    const rows=stack(), entry=rows.find(r=>r.id===id && r.path===path);
+    if (!entry) return;
+    write(key, rows.filter(r=>r!==entry));
+    return entry.draft;
+  }
+  const peek=(id,path)=>paused()?undefined:stack().find(r=>r.id===id && r.path===path)?.draft;
+  window.MathExamBridge=Object.freeze({mark,push,take,peek,enabled:()=>!paused(),
+    read:id=>paused()?undefined:ledger().find(r=>r.id===id)});
+
+  // The fraction trainer owns its generated condition, current step and
+  // guidance. Keep a separate tab-only fallback for a detour to a prerequisite.
+  if (host==='/trainers/oge-task6-fractions.html' && !(typeof task6Lesson!=='undefined' && task6Lesson)) {
+    const problem=()=>typeof order!=='undefined' && typeof pos!=='undefined' && Number.isInteger(order[pos]) ? order[pos] : null;
+    const bookmark = 'oge:6:row';
+    function capture() {
+      if (paused() || answeredCur) return;
+      const h = hintSessions[problem()];
+      const i = h?.index;
+      push(bookmark,host, {
+        task:problem(), question:TASKS[problem()].html, field:$('ans').value.slice(0,128),
+        step:i, open:h?.open, prompt:h?.plan.steps[i]?.prompt,
+        draft:$('stepAnswer')?.value.slice(0,128)
+      });
+    }
+    // The native return restores the full hint (including experiments).
+    // This fallback covers F5 on the same row without replacing a live hint.
+    const row = problem()===null ? null : peek(bookmark,host);
+    if (row && row.task === problem() && row.question === TASKS[problem()].html &&
+        row.field === $('ans')?.value && row.open && !hintSessions[problem()]?.open &&
+        Number.isInteger(row.step) && row.step >= 0 && typeof row.draft === 'string' &&
+        !currentRecord().status && guidedTasks.has(problem())) {
+      const h = hintSession();
+      if (row.step < h.plan.steps.length && row.prompt === h.plan.steps[row.step].prompt) {
+        h.index = row.step;
+        hintStepState().draft = row.draft.slice(0,128);
+        $('hintToggle').click();
+      }
+    }
+    document.addEventListener('input', e => {
+      if (['ans','stepAnswer'].includes(e.target.id)) capture();
+    });
+    document.addEventListener('click',e=>{
+      if (e.target.closest('#restart,#again,#chips .chip:not(.on),#reveal')) take(bookmark,host);
+      if (['hintToggle','stepCheck'].includes(e.target.id)) capture();
+    });
+    const afterDetour=() => {
+      const n=problem();
+      if (paused() || n===null) return;
+      const row=take('oge6:'+n,host);
+      if (!row || row.prompt!==TASKS[n].html || row.mode!==TASKS[n].mode) return;
+      const field=document.getElementById('ans');
+      if (field && !field.disabled && !field.value && row.answer) {
+        field.value=row.answer;
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+      }
+      mark('oge6:'+n,'help');
+    };
+    afterDetour();
+    window.addEventListener('pageshow',afterDetour);
+    document.addEventListener('click',e=>{
+      const n=problem();
+      if (paused() || n===null || typeof task6Lesson!=='undefined' && task6Lesson) return;
+      const id='oge6:'+n;
+      const link=e.target.closest('a[href]');
+      if (link && /^\/trainers\/oge-basics\/fraction-(meaning|common-denominator)\.html$/.test(link.pathname)) {
+        mark(id,'support');
+        if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey) {
+          push(id,host,{prompt:TASKS[n].html,mode:TASKS[n].mode,
+            answer:document.getElementById('ans')?.value.slice(0,128)||'',
+            step:document.getElementById('stepAnswer')?.value.slice(0,128)||''});
+        }
+      }
+      if(e.target.closest('#reveal,#hintToggle[aria-expanded="false"]')) mark(id,'help');
+      if(e.target.closest('#restart,#again')) {
+        for(const k of order) mark('oge6:'+k,'new');
+      }
+    },true);
+    const verdict=()=>{
+      const n=problem();
+      if (paused() || n===null || typeof currentRecord!=='function') return;
+      const rec=currentRecord();
+      const assisted=rec.status==='supported' || (typeof guidedTasks!=='undefined' && guidedTasks.has(n));
+      if (['solved-first','solved-retry','supported'].includes(rec.status)) {
+        take(bookmark,host);
+        mark('oge6:'+n,'correct',{assisted,corrected:rec.status==='solved-retry'});
+      } else if (rec.wrongAttempts>0) {
+        const input=document.getElementById('ans');
+        if(!input || !input.hasAttribute('aria-invalid')) return;
+        const v=parseInput(input.value);
+        if(!v.ok)return;
+        mark('oge6:'+n,assisted?'help':'neutral',{assisted});
+      }
+    };
+    document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});
+    document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ans')verdict()});
+  }
+
+  // The fixed pair is entered only by its own link. A normal QR or a lesson
+  // on the teacher's board keeps the original selection and layout.
+  function panel(parent, label, href, action) {
+    const area = document.createElement('section');
+    area.className = 'noprint';
+    area.style.cssText = 'margin:1rem auto;max-width:44rem;padding:1rem;background:#eef8f6;color:#163345;border-radius:12px';
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = label;
+    link.style.cssText = 'color:#075f62;display:inline-block;padding:12px 0;font-weight:650';
+    if (action) link.addEventListener('click', action);
+    area.append(link);
+    parent.after(area);
+    return area;
+  }
+  const route=params.get('route'), online=location.protocol!=='file:';
+  const bank = window.__oge15;
+  if (bank && !bank.boardMode && typeof bank.debug === 'function') {
+    const pair = online && ['bisector','bisector-return'].includes(route);
+    const draft = 'oge:15:bisIso';
+    if (pair && bank.SUBS.bisIso) {
+      bank.trainWith('bisIso', {...bank.SUBS.bisIso.proto});
+      const field = $('ans'), problem = bank.debug().tr.t.text;
+      const prior = peek(draft,host);
+      if (prior?.problem === problem && typeof prior.value === 'string') field.value = prior.value.slice(0,128);
+      const save = () => push(draft,host, {problem,value:field.value.slice(0,128)});
+      field.addEventListener('input',save);
+      panel($('main'),'№24 · Докажи, что в фигуре есть равные отрезки →',
+        '/trainers/oge-task24-proofs.html?route=bisector',save);
+    }
+  }
+  if (host==='/trainers/oge-task15-triangles.html') {
+    const task=()=>document.querySelector('#taskText');
+    // Native trainer generates a new triangle on each load. The second tab
+    // keeps this exact diagram, numbers, working and cursor alive in the first.
+    function connectProof(){
+      const question=task(), hostEl=document.querySelector('#after');
+      if (paused() || route?.startsWith('bisector') || !question || !hostEl || document.querySelector('[data-mx-proof-route]')) return;
+      const link=document.createElement('a');
+      link.dataset.mxProofRoute='24';
+      link.href=new URL('/trainers/oge-task24-proofs.html?from=triangle15',
+        location.protocol==='file:'?'https://mathexam.space':location.origin).href;
+      link.textContent='К доказательству №24 · в новой вкладке';
+      link.target='_blank';
+      link.rel='noopener';
+      link.style.cssText='display:inline-block;padding:.8rem 0;line-height:1.45;overflow-wrap:anywhere';
+      hostEl.after(link);
+    }
+    connectProof();
+    const main=document.body;
+    new MutationObserver(connectProof).observe(main,{subtree:true,childList:true});
+    document.addEventListener('click',e=>{
+      if(paused()||!task())return;
+      const input=document.getElementById('ans');
+      const tr=bank?.debug().tr;
+      if(!tr)return;
+      const id='oge15:'+tr.t.variantId+':'+JSON.stringify(tr.t.p);
+      if(tr.shown)mark(id,'step');
+      else if(tr.done)mark(id,'correct',{assisted:!!tr.hinted,corrected:!!tr.missed});
+      else if(tr.hinted)mark(id,'explanation');
+      if(e.target.closest('#ladBtn') && input?.disabled) mark(id,'help');
+      const feedback=document.getElementById('fb')?.classList;
+      if(e.target.closest('#check') && feedback?.contains('show')) {
+        if (input?.disabled) mark(id,'correct');
+        else if (feedback.contains('diag')) mark(id,'help');
+        else if (feedback.contains('bad')) mark(id,'neutral');
+      }
+    });
+  }
+  if (host==='/trainers/oge-task24-proofs.html') {
+    const pair = online && route === 'bisector';
+    if (pair) {
+      startStudy('t3');
+      const area = panel($('view'),'← Вернуться к своей записи в №15',
+        '/trainers/oge-task15-triangles.html?route=bisector-return');
+      const label = document.createElement('label');
+      label.textContent = '№24 · Какие углы равны и почему? Запиши довод до подсказки.';
+      const field = document.createElement('textarea');
+      field.rows = 3;
+      field.maxLength = 3000;
+      field.style.cssText = 'display:block;width:100%;box-sizing:border-box;font:inherit;margin-top:8px';
+      const key = 'oge:24:t3:proof', old = peek(key,host);
+      if (typeof old === 'string') field.value = old.slice(0,3000);
+      field.addEventListener('input', () => push(key,host,field.value));
+      label.append(field);
+      area.prepend(label);
+      const help = document.createElement('small');
+      help.textContent = 'Обоснование требует сверки. Запись остаётся только в этой вкладке.';
+      area.append(document.createElement('br'),help);
+      const draw = () => { area.hidden = !ST?.queue || curTask()?.id !== 't3' || ST.mode !== 'study'; };
+      new MutationObserver(draw).observe($('view'),{childList:true});
+    }
+    if (params.get('from')==='triangle15') {
+      const note=document.createElement('p');
+      note.textContent='№15 остаётся в первой вкладке. Сформулируй, почему теорема применима, и сверь обоснование с учителем.';
+      document.querySelector('nav.oge-wayfinding')?.after(note);
+    }
+    document.addEventListener('click',e=>{
+      const control=e.target.closest('button');
+      if(typeof ST==='undefined' || !ST) return;
+      const n=ST.queue?.[ST.qi];
+      if(n==null || ST.mode==='exam')return;
+      const id='oge24:'+n;
+      queueMicrotask(()=>{
+        if(ST.solvedNow && ST.queue?.[ST.qi]===n)
+          mark(id,'correct',{proof:true,assisted:typeof selfSolved==='function' && !selfSolved(ST)});
+      });
+      if(['surrender()','useHint()','hintPlace()'].includes(control?.getAttribute('onclick')))mark(id,'help');
+    },true);
+  }
+
+  if (host==='/ege-profil/part-two/') {
+    document.addEventListener('click',e=>{
+      if(location.hash==='#work19/more/H12' &&
+         e.target.closest('[data-b="hint"],[data-b="sample"],[data-b="model"]')) mark('work19:more/H12','help');
+    });
+    document.addEventListener('submit',e=>{
+      if(e.target.querySelector('[data-vector]') && location.hash==='#work19/more/H12') {
+        const result=document.querySelector('[data-result]');
+        if(result?.classList.contains('ok'))mark('work19:more/H12','correct',{proof:true});
+      }
+    });
+  }
+  // Remember only a safe course URL, never duplicate a native written draft.
+  if (location.protocol!=='file:' && ['/ege-profil/start/','/ege-profil/part-two/'].includes(host)) {
+    document.addEventListener('input',e=>{
+      if (paused() || !e.target.matches('input:not([type=search]),textarea') ||
+          !e.target.closest('main,dialog') || e.target.closest('[data-trainer-download]')) return;
+      const practice=params.get('practice');
+      if (practice && /^[NP]\d{2}$/.test(practice)) {
+        remember(host+'index.html?practice='+practice,'Профиль · '+practice);
+      } else if (/^#(?:task|lesson|work19|calm|fipi)\/[a-zA-Z0-9/_-]{1,110}$/.test(location.hash)) {
+        const heading=document.querySelector('main h1')?.textContent.trim().slice(0,62);
+        remember(host+'index.html'+location.hash,'Профиль · '+(heading||'Задача'));
+      }
+    });
+  }
+  const scope = document.querySelector('main.mx-start[data-exam-start]')?.dataset.examStart;
+  if (!scope) {
+    // The drawing lesson owns its mathematical state and the full draft.
+    if (location.pathname === '/ege-profil/angle-to-proof.html') {
+      document.addEventListener('mx:angle', ({detail}) => {
+        if (Number.isInteger(detail) && detail >= 1 && detail <= 4) {
+          remember(location.pathname, '№ 1 → № 17 · рисунок '+detail+' из 4');
+        }
+      });
+    }
+    return;
+  }
+  if (scope === '/zadaniya/') {
+    const heading = document.querySelector('.mx-start h1');
+    function recentLink() {
+      heading.nextElementSibling?.matches('.mx-recent') && heading.nextElementSibling.remove();
+      const saved = read(key);
+      if (!Array.isArray(saved)) return;
+      const hit = saved.find(r => typeof r?.path === 'string' &&
+        [...document.querySelectorAll('.mx-numbers a')].some(a => a.getAttribute('href') === r.path.split('#')[0]) &&
+        /\/#mx-note-[123]$/.test(r.path));
+      if (!hit) return;
+      const link = document.createElement('a');
+      link.className = 'mx-recent';
+      link.href = hit.path;
+      link.textContent = 'Продолжить запись · ' + hit.label;
+      heading.after(link);
+    }
+    recentLink();
+    addEventListener('pageshow', recentLink);
+    return;
+  }
+
+  const pairs = [...document.querySelectorAll('.mx-pair, [data-profile-question]')];
+  const title = document.querySelector('.mx-start h1').textContent.split('. ')[0];
+  const ui = {
+    ru: {
+      parts: ['первая задача','самостоятельная задача','дополнительный вопрос'],
+      prompt: 'Моя запись', help: ['Открыт первый шаг','Открыто решение'],
+      empty: 'Запись останется в этой вкладке.', draft: 'Черновик сохранён в этой вкладке.',
+      failed: 'Хранение недоступно. Скопируй запись перед выходом.',
+      compare: 'Сверь свой ход с разбором. Текст не оценивается автоматически.'
+    }
+  }.ru;
+  pairs.forEach((pair, i) => {
+    const question = pair.querySelector(':scope > p');
+    const hints = [...pair.querySelectorAll(':scope > details:not([data-profile-question])')];
+    const id = 'mx-note-' + (i+1);
+    const draftKey = 'mathexam.ledger.v1:' + scope + ':' + id;
+    const previous = read(draftKey);
+    // A draft never moves to a different question at the same URL.
+    const prompt = question.textContent;
+    const row = previous?.prompt === prompt && typeof previous.text === 'string'
+      ? {prompt, text:previous.text.slice(0,3000), help:[1,2].includes(previous.help) ? previous.help : 0}
+      : {prompt, text:'', help:0};
+    const box = document.createElement('div');
+    box.id = id;
+    box.className = 'mx-draft';
+    const action = document.createElement('button');
+    const panel = document.createElement('div');
+    panel.id = id+'-panel';
+    panel.hidden = true;
+    action.type = 'button';
+    action.setAttribute('aria-controls', panel.id);
+    action.setAttribute('aria-expanded', 'false');
+    function expand(show) {
+      panel.hidden = !show;
+      action.setAttribute('aria-expanded', String(show));
+    }
+    action.onclick = () => expand(panel.hidden);
+    const field = document.createElement('textarea');
+    field.setAttribute('aria-label', ui.prompt+' · '+ui.parts[i]);
+    field.rows = 3;
+    field.maxLength = 3000;
+    field.value = row.text;
+    const status = document.createElement('div');
+    status.setAttribute('role','status');
+    const explain = document.createElement('small');
+    explain.textContent = ui.compare;
+    panel.append(field,status,explain);
+    box.append(action,panel);
+    question.after(box);
+    function report(stored) {
+      const badge = row.help ? ' · '+ui.help[row.help-1].toLowerCase() : '';
+      action.textContent = (row.text ? 'Продолжить запись' : ui.prompt) + badge;
+      const message = !stored ? ui.failed : row.text ? ui.draft : ui.empty;
+      if (status.textContent !== message) status.textContent = message;
+    }
+    function persist() {
+      const stored = write(draftKey, row);
+      if (stored && row.text.trim()) remember(scope+'#'+id, title+' · '+ui.parts[i]);
+      if (!row.text.trim()) {
+        const list = read(key);
+        if (Array.isArray(list)) write(key, list.filter(r => r?.path !== scope+'#'+id));
+      }
+      report(stored);
+    }
+    field.oninput = () => { row.text = field.value; persist(); };
+    // Only disclosure of actual support counts. The next exercise has its own record.
+    hints.forEach((hint, j) => hint.addEventListener('toggle', () => {
+      if (!hint.open) return;
+      row.help = Math.max(row.help, i === 0 && j === 0 ? 1 : 2);
+      mark(scope+id,row.help===1?'hint':'step');
+      persist();
+    }));
+    report(true);
+    function resume() {
+      if (location.hash !== '#'+id) return;
+      if (pair.tagName === 'DETAILS') pair.open = true;
+      expand(true);
+      field.focus({preventScroll:true});
+      box.scrollIntoView({block:'center'});
+    }
+    addEventListener('hashchange', resume);
+    resume();
+  });
+  const schools = document.getElementById('schools');
+  if (schools && location.hash === '#schools') schools.open = true;
+})();
 </script>
 </body></html>

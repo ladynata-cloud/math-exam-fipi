@@ -72,11 +72,12 @@ async function correctedDraft(page, keyboard) {
   await page.waitForSelector('#task6-credit',{state:'attached'});
   await page.fill('#ans','31/50');
   await page.click('#check');
+  assert.equal(await page.locator('#task6-advice').count(), 0);
+  await page.click('#hintToggle');
   await page.waitForSelector('#task6-advice');
   await page.fill('#ans','-31/');
   assert.equal(await page.textContent('#mark'), '');
   assert.equal(await page.locator('#task6-advice').count(), 0);
-  await page.click('#hintToggle');
   await page.fill('#stepAnswer','50');
   await page.click('#stepCheck');
   const accepted = await page.textContent('#hintSteps');
@@ -132,7 +133,7 @@ async function modelReturn(page) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE_PATH});
   try {
     for (const width of [360,1280]) {
       for (const link of [topLink,settingsLink]) await visit(browser,width,page => sameCredit(page,link));

@@ -69,3 +69,13 @@ html[data-projector] .profile-numbers a[data-mark] { box-shadow:none }
 #shift-result { display:block; color:#fbd07d; font-weight:600 }
 #shift-graph label { display:block; color:white; line-height:1.45 }
 @media print { .plan-share { display:none } }
+.guide-journeys { display:flex; flex-wrap:wrap; gap:0 1.25rem; margin-top:.6rem; font:500 .96rem/1.4 var(--entry-font) }
+.guide-journeys a { display:flex; align-items:center; min-height:44px; text-underline-offset:.2em }
+.guide-journeys a:first-child { width:100%; font-weight:600 }
+.guide-journeys [hidden], .guide-journeys[hidden], .profile-numbers[hidden]+.guide-journeys { display:none!important }
+.guide-probe { background:#edf5ff; color:#161616; border-inline-start:3px solid #0f62fe; padding:.65rem 1rem; margin-bottom:1rem; overflow-wrap:anywhere }
+.guide-probe button { min-height:44px; min-width:48px; padding:.55rem .85rem; background:white; color:#0043ce; border:1px solid #0f62fe; font:inherit; cursor:pointer; margin:.2rem .4rem .2rem 0 }
+.guide-probe button[aria-pressed=true] { background:#0043ce; color:white }
+.guide-probe button:disabled { cursor:default }
+.guide-probe button:focus-visible { outline:3px solid #161616; outline-offset:2px }
+@media print { .guide-journeys,.guide-probe { display:none!important } }

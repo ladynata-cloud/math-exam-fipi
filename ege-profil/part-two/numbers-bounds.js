@@ -204,7 +204,7 @@ function lesson(el,t,a,blind){
   const field=q('#bd-answer'),reply=q('[data-feedback]'),coach=q('[data-coach]');
   const reveal=(s,cl='note')=>{reply.className=cl;reply.innerHTML=math(s)};
   const correct=()=>{
-   const text=last?'Ответ верный. Теперь проверь свой пример и обоснуй ответ.':blind?'Верно. Запиши, как это получилось.':'Верно. '+solution;
+   const text=last?'Ответ верный. Обоснование требует сверки. Проверь свой пример и довод.':blind?'Верно. Запиши, как это получилось.':'Верно. '+solution;
    if(last)q('.bd-build').hidden=false;
    reveal(text,'ok');q('[data-advance]').hidden=false;
   };
@@ -221,6 +221,8 @@ function lesson(el,t,a,blind){
    if(!valid){reveal(binary?'Введи «да» или «нет».':'Нужно одно целое число.','oops');return}
    x.raw=field.value;if(!x.first){x.first=x.raw;const first=document.createElement('small');first.textContent='Первый ответ · '+x.first;panel.append(first)}
    x.ok=match(raw,p[1]);
+   root.MathExamBridge?.mark('ege:19:more:'+t.id+':'+i,x.ok?'correct':blind?'neutral':'explanation',
+     {proof:true,assisted:!!(x.assist||r.help||wasHelp)});
    if(x.ok)correct();
    else if(blind)reveal('Пока неверно. Проверь условие ещё раз или перейди к решению по шагам.','oops');
    else{

@@ -238,7 +238,15 @@ function catalogue(el){
  for(const c of all){
   const {t,tags}=c;
   const fields=c.group?[t.story,t.method,t.ask,c.group,...t.parts.map(p=>p[0])]:[t.signal,t.intro,...t.parts.map(p=>p.q),...t.methods,...groups[group(t)]];
-  c.label=norm([c.number,t.id,t.title,...fields,...tags,...tags.map(m=>familyOf.get(m))].join(' '));
+  // The paper supplement reuses the code H1 for a different problem.
+  const aliases=!c.group && t.id==='H1' ? [
+   'перекладывание чисел из одной группы в другую средние двух групп',
+   'оба обоих обоим обоими обе обеих обеим обеими двух школах школ',
+   'средний средняя среднее средние средних средним средними балл балла баллы баллов',
+   'вырос выросли выросло выросла возрос возросло возросли повысились увеличились поднялись рост',
+   'перевод ученика участника ученик перешел из школы в школу в другую школу переход между группами групп группы'
+  ] : [];
+  c.label=norm([c.number,t.id,t.title,...fields,...tags,...tags.map(m=>familyOf.get(m)),...aliases].join(' '));
  }
  function apply(){
   filters={method:method.value,search:search.value,level:level.value,status:status.value};
@@ -478,6 +486,7 @@ function exercise(el,t,mode,i,resume=false){
  const delayed=repeat&&mode==='recall'&&progress(t).delayed;
  const slot=delayed?againKey:i;
  const r=record(t,slot);
+ const ledger=(event,options)=>root.MathExamBridge?.mark('ege:19:work:'+keyFor(t,slot),event,options);
  const oldDraft=revised.has(t.id+'.'+i)?read(t.id+'.'+i)?.draft:null;
  const otherTask=i>=2?choose(tasks.filter(a=>a!==t&&a.level===t.level)):null;
  const design=typeof root.MathConstruct?.open==='function'&&((designs[t.id]&&i===2)||(t.id==='E7'&&i===1));
@@ -525,7 +534,10 @@ function exercise(el,t,mode,i,resume=false){
  if(!repeat&&explore)write('touched.'+t.id,true);
  // A stored guided action belongs to this item only. A prior unassisted
  // result remains on record if a learner later consults the worked example.
- function helped(){r.help=true;stash();}
+ function helped(kind='hint'){
+  if(!r.solved)ledger(kind);
+  r.help=true;stash();
+ }
  let guided=resume&&!solo,diagnosis='';
  const another=repeat&&typeof root.MathTransfer?.open==='function';
  const label=delayed?'Через три дня':repeat?'Повторение':solo?'Самостоятельно':'Свой ход и помощь';
@@ -595,7 +607,7 @@ function exercise(el,t,mode,i,resume=false){
    ${boolean?'<div class="line"><button type="button" class="chip" data-set="да">Да</button><button type="button" class="chip" data-set="нет">Нет</button></div>':''}</form>
    <div role="status" data-note class="${notice?ok?'ok':'oops':''}">${esc(notice)}</div>
    ${diagnosis?'<button type="button" class="quiet" data-reason>Разобрать мой ответ</button><div class="note" data-reason-text role="status" hidden>'+esc(diagnosis)+(seq.length?'<div class="line"><button type="button" class="chip" data-more-help>Ещё подсказка</button></div><p data-followup hidden></p>':'')+'</div>':''}
-   ${isDone&&!notice?'<p class="ok" data-confirmed>Ответ верный. Проверь обоснование.</p>':''}
+   ${isDone&&!notice?'<p class="ok" data-confirmed>Ответ верный. Обоснование требует сверки.</p>':''}
    ${hint&&step?'<div class="note">'+esc(step[2])+(hint>1?'<p>'+esc(step[3])+'</p>':'')+'</div>':''}
    ${hint>=3&&step?'<p class="ok">Получаем '+esc(step[1])+'. '+esc(step[4])+' Введи результат, чтобы продолжить.</p>':''}
    <div class="line">${step&&hint<3?'<button class="quiet" data-hint>'+['Подсказка','Ещё подсказка','Объяснить шаг'][hint]+'</button>':''}
@@ -671,7 +683,7 @@ function exercise(el,t,mode,i,resume=false){
   body.querySelectorAll('[data-set]').forEach(btn=>btn.onclick=()=>{input.value=btn.dataset.set;update();input.focus();});
   const tip=body.querySelector('[data-hint]'),solution=body.querySelector('[data-solution]');
   if(tip)tip.onclick=()=>{hint++;helped();notice='';paint(true);};
-  if(solution)solution.onclick=()=>{show=true;r.seen=true;helped();notice='';paint();body.querySelector('[data-explanation]')?.scrollIntoView({block:'start'});};
+  if(solution)solution.onclick=()=>{show=true;r.seen=true;helped('step');notice='';paint();body.querySelector('[data-explanation]')?.scrollIntoView({block:'start'});};
   form.onsubmit=e=>{
    e.preventDefault();r[field]=input.value;stash();
    const value=normalize(input.value,answer);
@@ -685,11 +697,13 @@ function exercise(el,t,mode,i,resume=false){
     r.step++;r.value='';hint=0;wrong=0;notice='';stash();paint(true);return;
    }
    if(ok){
+    ledger('correct',{proof:true,assisted:r.solved?r.solved==='guide':r.help,corrected:r.solved?r.solved==='retry':r.miss});
     if(!r.solved){r.solved=r.help?'guide':r.miss?'retry':'solo';r.stamp=Date.now();r.checks=[];}
-    notice='Ответ верный. Теперь обоснуй его и сверь свои доводы.';
+    notice='Ответ верный. Обоснование требует сверки. Запиши довод и проверь его.';
     const mark=el.querySelector('[data-mark="'+i+'"]');if(mark)mark.textContent='Ответ ✓';
     stash();paint();body.querySelector('textarea').focus({preventScroll:true});return;
    }
+   if(!r.solved)ledger(learning?'explanation':'neutral');
    wrong++;r.miss=true;stash();
    if(learning){
     hint=Math.max(hint,Math.min(wrong,2));
@@ -802,4 +816,32 @@ function render(main,route){
  else catalogue(el);
 }
 root.Profile19Workshop={entry,render};
+
+// Only explicit arrivals from the six-step school exercise. Keep the router,
+// native drafts and direct book links independent of this optional navigation.
+if(typeof document!=='undefined' && root.self===root.top && !root.MATHEXAM_BRIDGE_OFF &&
+   root.location?.pathname==='/ege-profil/part-two/index.html' && root.location.search==='?route=schools'){
+ const stages=['first','H1/learn/0','explore/H1','more/H12','proof/51'];
+ const names=['Первый ход','Условие','Опыт','Свой пример','Довод','Новая задача'];
+ const nav=document.createElement('nav');
+ nav.className='noprint school-steps';
+ nav.setAttribute('aria-label','Две школы');
+ function updatePath(){
+  nav.remove();
+  const i=stages.findIndex(s=>root.location.hash==='#work19/'+s);
+  const main=document.getElementById('main');
+  if(i<0||!main)return;
+  const all=document.createElement('a');
+  all.href='/ege-profil/19-svojstva-chisel/#schools';
+  all.textContent='Две школы · '+(i+1)+' из 6';
+  const next=document.createElement('a');
+  next.href=i+1<stages.length?'#work19/'+stages[i+1]:'?practice=N26';
+  next.textContent=names[i+1]+' →';
+  nav.replaceChildren(all,next);
+  main.before(nav);
+ }
+ root.addEventListener('hashchange',updatePath);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updatePath);
+ else updatePath();
+}
 })(globalThis);

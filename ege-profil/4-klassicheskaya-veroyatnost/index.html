@@ -18,11 +18,12 @@
   <link rel="stylesheet" href="/assets/design-tokens.css">
   <link rel="stylesheet" href="/zadaniya/starts.css">
   <script defer src="/assets/shell.js"></script>
+  <script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
   <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
   <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body data-mx-entry data-section="ЕГЭ профиль" data-topic="№4 · Классическая вероятность">
-<main id="main" class="mx-start">
+<main id="main" class="mx-start" data-exam-start="/ege-profil/4-klassicheskaya-veroyatnost/">
   <h1>ЕГЭ профиль № 4. Классическая вероятность</h1>
   <section class="mx-pair">
     <h2>Попробуй решить</h2>
@@ -34,9 +35,18 @@
     <h2>Теперь самостоятельно</h2>
     <p>Какова вероятность выбрать число, которое делится одновременно на 2 и на 3?</p>
     <details><summary>Проверить себя</summary><p>Подходит только число 6. Вероятность равна 1/10 = 0,1.</p></details>
+    <details data-profile-question="4">
+      <summary>Ещё один вопрос для самопроверки</summary>
+      <p>Наугад выбирают одно целое число от 1 до 10 включительно. Какова вероятность, что оно делится ровно на одно из чисел 2 и 3?</p>
+      <details><summary>Сверить рассуждение</summary>
+        <p>Подходят 2, 3, 4, 8, 9 и 10. Число 6 делится на оба числа, поэтому его исключаем. Получаем 6/10 = 0,6.</p>
+        <p><strong>Вопрос к решению.</strong> Что изменится, если достаточно делимости хотя бы на одно число?</p>
+      </details>
+    </details>
   </section>
   <nav class="mx-start-nav" aria-label="Заниматься дальше">
     <a class="mx-primary" href="/ege-profil/trainers/probability-t45.html?topic=basic">Тренироваться по № 4</a>
+    <a href="/ege-profil/start/index.html#fipi/2027/4">Все темы №4</a>
     <a href="/catalog/?view=exam&amp;exam=EGE_PROF&amp;task=4">Материалы по № 4</a>
   </nav>
   <nav class="mx-start-nav" aria-label="Другие задания">

@@ -123,8 +123,12 @@ def verify_edition(edition, args):
         check('<link rel="canonical" href="' + ORIGIN + canonical + '">' in page, name)
         check(not any(t in page.lower() for t in ('<script', '<iframe', '<form', 'refresh', '{{', '{%')), name)
         anchors = Links(page).hrefs
-        check(anchors == [urls[key] for key in (1, 52, 7, 14, *ids)], route)
-        seen.update(anchors)
+        # The site-wide return header precedes the frozen edition links.
+        # Pin both controls separately and retain exact order for every edition URL.
+        check(anchors[:2] == [ORIGIN+'/', '/books/'], 'Site navigation '+route)
+        check((ROOT/'index.html').is_file() and (ROOT/'books/index.html').is_file(), 'Return target')
+        check(anchors[2:] == [urls[key] for key in (1, 52, 7, 14, *ids)], route)
+        seen.update(anchors[2:])
     check(seen == set(urls.values()), 'Missing entry')
     for href in seen:
         file = ROOT / href[1:] / 'index.html' if href.endswith('/') else ROOT / href[1:]

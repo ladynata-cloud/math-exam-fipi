@@ -18,11 +18,12 @@
   <link rel="stylesheet" href="/assets/design-tokens.css">
   <link rel="stylesheet" href="/zadaniya/starts.css">
   <script defer src="/assets/shell.js"></script>
+  <script defer data-mathexam-bridge="v1" src="/assets/mathexam-bridge.js"></script>
   <script defer src="/assets/assistant/navigator-data.js?v=20261105-site1"></script>
   <script defer src="/assets/assistant/navigator-widget.js?v=20261105-site1"></script>
 </head>
 <body data-mx-entry data-section="ЕГЭ профиль" data-topic="№9 · Прикладная задача">
-<main id="main" class="mx-start">
+<main id="main" class="mx-start" data-exam-start="/ege-profil/9-prikladnye-zadachi/">
   <h1>ЕГЭ профиль № 9. Прикладная задача</h1>
   <section class="mx-pair">
     <h2>Попробуй решить</h2>
@@ -34,9 +35,18 @@
     <h2>Теперь самостоятельно</h2>
     <p>Во сколько раз возрастёт путь, если скорость увеличить в полтора раза?</p>
     <details><summary>Проверить себя</summary><p>Квадрат скорости возрастёт в 1,5² = 2,25 раза. Во столько же раз возрастёт путь.</p></details>
+    <details data-profile-question="9">
+      <summary>Ещё один вопрос для самопроверки</summary>
+      <p>В модели s = v²/10 скорость v положительна. Тормозной путь s вырос вдвое. Во сколько раз изменилась скорость?</p>
+      <details><summary>Сверить рассуждение</summary>
+        <p>Отношение путей равно квадрату отношения скоростей. Положительное отношение скоростей равно <math><msqrt><mn>2</mn></msqrt></math>. Удвоение скорости увеличило бы путь в четыре раза.</p>
+        <p><strong>Вопрос к решению.</strong> Изменится ли ответ, если вместо 10 в формуле поставить 20 в обоих опытах?</p>
+      </details>
+    </details>
   </section>
   <nav class="mx-start-nav" aria-label="Заниматься дальше">
     <a class="mx-primary" href="/ege-profil/trainers/applied-t910.html?topic=formulas">Тренироваться по № 9</a>
+    <a href="/ege-profil/start/index.html#fipi/2027/9">Все темы №9</a>
     <a href="/catalog/?view=exam&amp;exam=EGE_PROF&amp;task=9">Материалы по № 9</a>
   </nav>
   <nav class="mx-start-nav" aria-label="Другие задания">

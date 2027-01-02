@@ -1159,7 +1159,8 @@ function practiceRows(id){
   // guided answer to a final answer when converting the presentation.
   l.stage=3;l.draft=u.finalDraft;
   if(u.helpOpen||u.modelOpen||u.stepsOpen){l.help=true;expose(t);}
-  const markHelp=()=>{if(!root.document||!host.isConnected)return;l.help=true;expose(t);save();};
+  const trace=(event)=>root.MathExamBridge?.mark('base:'+meta.id+':'+l.seed,event,{assisted:l.help});
+  const markHelp=()=>{if(!root.document||!host.isConnected)return;trace('help');l.help=true;expose(t);save();};
   const currentIndex=D.meta.filter(m=>!m.grade7&&!m.pre7&&m.pos===meta.pos);
   const journey=context.journey?.line?context.journey:null;
   const lineNav=journey?`<nav class="journey-lesson-nav" aria-label="${journey.line.pos?'Задание ЕГЭ':'Учебная линия'}"><a class="back" href="${E(journey.line.href)}">← ${E(journey.line.title)}</a><a class="back" href="#map">Поиск по темам</a></nav>`:'<a class="back" href="#map">← Поиск по темам</a>';
@@ -1338,6 +1339,8 @@ function practiceRows(id){
   const writeFinal=value=>{
    if(learningCycle && l.done)return;
    u.finalDraft=value.slice(0,10000);l.draft=u.finalDraft;
+   if(!l.done && root.location?.protocol!=='file:')root.MathExamBridge?.push('base:resume','/ege-baza/path/',
+    {id:meta.id,seed:l.seed,field:'answer',text:u.finalDraft});
    if(desk&&u.feedbackKind==='bad'){
     u.feedback=u.feedbackKind='';$('#feedback').textContent='';$('#feedback').className='feedback';
     root.EgeRemediation.clear?.();
@@ -1384,6 +1387,7 @@ function practiceRows(id){
     return;
    }
    const ok=D.correct(t,value),independent=!l.attempted&&!l.help&&!seen(t);
+   trace(ok?'correct':'help');
    if(desk)root.EgeProgress?.record('path-'+meta.id,{pos:meta.pos,title:meta.title,answer:value,
     status:ok?(independent?'solved_independent':'solved_with_hint'):'needs_review'});
    l.attempted=true;expose(t);
