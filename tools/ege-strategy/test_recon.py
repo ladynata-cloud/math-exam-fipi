@@ -88,6 +88,8 @@ def test_recon():
         assert click('#recon input').input_value()=='1 2 4 5 77'
         answer(19,'13, 7 11,5,4')
         assert '4 + 5 + 7 + 11 + 13' in click('.success').inner_text()
+        page.reload()
+        assert 'Обоснование требует сверки' in click('[data-card="19"] [data-proof="proof_pending"]').inner_text()
         task(15)
         option(0,'−2')
         option(1,'нуля')
@@ -117,8 +119,12 @@ def test_recon():
         answer('p2','2 10 14 6','наибольшее')
         answer('p2','2 6 14 18')
         action('passport')
-        assert '7 из 7' in click('#recon').inner_text()
-        tap('#recon a')
+        result=click('#recon').inner_text()
+        assert 'Принято ответов — 7 из 7' in result and 'Решено' not in result
+        assert result.count('обоснование требует сверки') == 7
+        click('#recon a').click()
+        page.wait_for_url('**/*week-check*', wait_until='load')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert 'clean=1' in page.url and 'week-check' in page.url
         answer('w1','4','отрицательные')
         answer('w1','5')
