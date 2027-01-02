@@ -1,0 +1,39 @@
+name: Rebuild v1 • measurements
+on:
+  push:
+    branches: ['rebuild/v1']
+  pull_request:
+    paths: ['scripts/rebuild-inventory.mjs', 'scripts/verify-routes.mjs', 'scripts/apply-bridge-registry.mjs', 'assets/mathexam-bridge.js']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inventory:
+    if: github.event_name == 'push' || github.head_ref == 'rebuild/v1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Count tracked pages and compare the base
+        run: node scripts/rebuild-inventory.mjs
+      - name: Time existing workflows on the verified reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=3fd152c6bf7935af7f70bb8191e959b866e59586&event=pull_request&per_page=100" --jq '.workflow_runs[] | [.id,.conclusion,.name] | @tsv' |
+          while IFS=$'\t' read -r run result name; do
+            if [ "$result" = skipped ]; then
+              echo "SKIPPED $run $name"
+            else
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '.jobs | map(select(.started_at and .completed_at and .conclusion!="skipped")) | if length>0 then ((map(.completed_at|fromdateiso8601)|max) - (map(.started_at|fromdateiso8601)|min)) else 0 end' | xargs -I{} echo "ELAPSED $run {} $result $name"
+            fi
+          done
+      - name: Read-only registry and route checks
+        run: |
+          if test -f scripts/apply-bridge-registry.mjs; then node scripts/apply-bridge-registry.mjs --dry-run; fi
+          if test -f scripts/verify-routes.mjs; then node scripts/verify-routes.mjs; fi
+          git diff --exit-code
