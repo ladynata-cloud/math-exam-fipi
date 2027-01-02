@@ -228,6 +228,7 @@ async function geometry(browser) {
     await fractions(browser);
     await geometry(browser);
     await division(browser);
+    await phoneEntry(browser);
     await touchKeys(browser);
     await offline(browser);
     assert.deepEqual(errors,[]);
@@ -355,6 +356,40 @@ async function division(browser) {
   assert.equal(await p.locator('.mx-notebook:visible,.mx-home:visible').count(),0);
   await p.close();
   console.log('Division OK');
+}
+async function phoneEntry(browser) {
+  // Simulate the remaining space when a native keyboard is open. Verify
+  // hit-testing as well as the box, since a floating control can cover it.
+  for(const [route,prompt,input,action] of [
+    ['/trainers/oge-task6-fractions.html','#card>.expr','#ans','#check'],
+    [oge,'#taskText','#ans','#check'],
+    [v5+lesson,'.mx-active','#answer','#answer-form button']
+  ]){
+    const p=await browser.newPage({viewport:mobile,isMobile:true,hasTouch:true});
+    p.setDefaultTimeout(4200);
+    p.on('pageerror',e=>errors.push(String(e)));
+    await p.route('**/*',r=>r.request().url().startsWith(host+'/')?r.continue():r.abort());
+    await p.goto(host+route);
+    await p.waitForSelector('.mx-teacher-toggle');
+    assert.ok((await p.locator('.mx-teacher-toggle').boundingBox()).height>=44,route);
+    for (const height of [420,360]){
+      await p.setViewportSize(mobile);
+      await p.tap(input);
+      await p.setViewportSize({width:390,height});
+      await p.waitForFunction(({prompt,input,action,height})=>{
+        const ok=selector=>{
+          const el=document.querySelector(selector);
+          if(!el)return false;
+          const r=el.getBoundingClientRect();
+          return r.top>=0 && r.bottom<=height && r.height>0 && el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+        };
+        return document.activeElement.matches(input) && [prompt,input,action].every(ok);
+      },{prompt,input,action,height});
+      assert.ok((await layout(p))<=1);
+    }
+    await p.close();
+    console.log('Phone entry OK',route);
+  }
 }
 async function touchKeys(browser) {
   const p=await browser.newPage({viewport:{width:768,height:844},hasTouch:true,isMobile:true});

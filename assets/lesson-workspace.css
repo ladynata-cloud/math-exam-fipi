@@ -200,7 +200,7 @@ body[data-lesson-workspace].mx-projecting .mx-notebook {--cell:clamp(30px,3.6vw,
   body[data-lesson-workspace=triangle] .app:has([data-oge-reader-path]) .head .h1tail {display:none}
   body[data-lesson-workspace=division] .top .mx-home {font-size:13px}
   body[data-lesson-workspace] :is(.head,#main .lesson-head) h1 {font-size:20px}
-  body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools :is(a,button) {padding:5px 8px;min-height:40px;font-size:14px}
+  body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools :is(a,button) {padding:5px 8px;min-height:44px;font-size:14px}
   body[data-lesson-workspace] :is(.head,#main .lesson-head) .mx-tools {gap:5px;margin-left:auto}
   body[data-lesson-workspace] .tabs,body[data-lesson-workspace=division] #main .lesson-head .mx-modes {gap:4px;padding-bottom:9px}
   body[data-lesson-workspace] .tabs {padding-inline:9px}

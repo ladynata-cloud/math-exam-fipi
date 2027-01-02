@@ -171,8 +171,8 @@ def without_trainer_entry(record, text):
         # before checking every byte of the old prompt and its independent key.
         if record['id'] == '67' and '/assets/lesson-workspace.js' in record.get('resources', {}):
             for asset, expected in (
-                ('assets/lesson-workspace.js', 'a3b2f22f6b9acd462a70c6350b5fa6b39e18ccd30973e37aa4a4097d9a0700c7'),
-                ('assets/lesson-workspace.css', '07b6386a75f2df0fc634e15ae945c574dc6cda108ca08c2da5fc4b00d7e45791'),
+                ('assets/lesson-workspace.js', 'bb6f58c0cc089dd0e96689e14f89add69e814ad4b05e8ec653b68edab04e6644'),
+                ('assets/lesson-workspace.css', 'a30fc0c7827dc4d213f9857c1b5352c0e6fd0def06dd8811ad74c42edc1b4c30'),
             ):
                 served = record['resources'].get('/' + asset, {})
                 if (served.get('status') != 200 or served.get('sha256') != expected or

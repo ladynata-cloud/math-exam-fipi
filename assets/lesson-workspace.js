@@ -76,6 +76,39 @@
   const current = () => division ? taskFor(scene()) : bank.debug().tr?.t;
   const activeMode = () => division ? scene().mode : bank.debug().TAB;
 
+  // A phone keyboard often shrinks only the visual viewport. Keep the
+  // check action and the relevant line together, without locking scrolling
+  // or changing focus, zoom or the pupil's stored work.
+  function fitEntry(){
+    const input=document.activeElement;
+    if(body.dataset.lessonWorkspace!==kind || !main.contains(input) ||
+       !input.matches('#ans,#answer,#stepAnswer'))return;
+    const view=window.visualViewport;
+    const height=view?.height||innerHeight;
+    if(innerWidth>600 || height>480 || height<160 || (view && view.scale>1.01))return;
+    const step=input.id==='stepAnswer';
+    const action=main.querySelector(step?'#stepCheck':division?'#answer-form button':'#check');
+    if(!action?.getClientRects().length)return;
+    const prompt=main.querySelector(step?'#stepExpression':division?'.mx-active, #task-panel .question':fractions?'#card>.expr':'#taskText');
+    const y=view?.offsetTop||0;
+    const bottom=action.getBoundingClientRect().bottom;
+    const start=prompt?.getBoundingClientRect().top;
+    const top=Number.isFinite(start) && bottom-start<=height-24 ? start : input.getBoundingClientRect().top;
+    const shift=bottom>y+height-12 ? Math.ceil(bottom-y-height+12) : top<y+12 ? Math.floor(top-y-12) : 0;
+    if(shift)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  let fitFrame;
+  function queueFit(){
+    cancelAnimationFrame(fitFrame);
+    fitFrame=requestAnimationFrame(fitEntry);
+  }
+  window.visualViewport?.addEventListener('resize',queueFit);
+  window.addEventListener('resize',queueFit);
+  main.addEventListener('focusin',queueFit);
+  main.addEventListener('click',event=>{
+    if(event.target.matches('input'))queueFit();
+  });
+
   // Share a mode and a topic, never drafts, referrers or cabinet parameters.
   function lessonLink(view) {
     const url = new URL(division ? '/school/index.html' : location.pathname, location.origin);
