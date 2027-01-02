@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /tests/
 Disallow: /docs/review
+Disallow: /dist/commercial-release/
 Disallow: /private/
 Disallow: /board-server/
 Disallow: /assistant-service/

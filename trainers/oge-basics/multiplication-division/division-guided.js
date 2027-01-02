@@ -325,7 +325,7 @@
       if (from && to) {
         const x1 = from.left + from.width / 2, y1 = from.bottom + 2;
         const x2 = to.left + to.width / 2, y2 = to.top - 3;
-        marks += '<defs><marker id="bring-arrowhead" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z"/></marker></defs><path data-bring-arrow data-source-index="' + index + '" class="bring-arrow" pathLength="1" marker-end="url(#bring-arrowhead)" d="M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2 + '"/>';
+        marks += '<path data-bring-arrow data-source-index="' + index + '" class="bring-arrow" pathLength="1" d="M ' + x1 + ' ' + y1 + ' L ' + x2 + ' ' + y2 + '"/>';
       }
     }
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
@@ -432,7 +432,7 @@
     const writtenQuotient = esc(quotient).replace(',', '<span data-quotient-comma class="quotient-comma">,</span>');
     $('notebook').dataset.selectedEnd = String(chosenEnd);
     $('notebook').innerHTML = '<div class="working">' + rows + '</div><div class="right-side"><div class="divisor">' + p.normalizedDivisor + '</div><div class="quotient">' + writtenQuotient + slots + '</div></div><svg class="notebook-marks" aria-hidden="true"></svg>';
-    $('notebook-note').textContent = s.done ? 'Все строки решения остаются перед тобой.' : a.kind === 'start' ? s.accepted ? 'Первое неполное делимое выбрано. Можно продолжать.' : chosenEnd < 0 ? 'Нажми на последнюю цифру числа, с которого начнёшь делить.' : 'Дуга показывает твой выбор. Теперь проверь его.' : a.kind === 'shift-dividend' && s.accepted ? 'Числа подготовлены. Теперь начнём деление уголком.' : a.kind === 'bring' ? 'По стрелке сносим одну цифру к остатку.' : a.kind === 'digit' && !s.accepted ? 'Новую цифру ответа запишем справа, на отмеченном месте.' : countDone && !quotient ? 'Точки справа — места для цифр ответа.' : 'Выделено число, с которым сейчас работаем.';
+    $('notebook-note').textContent = s.done ? 'Все строки решения остаются перед тобой.' : a.kind === 'start' ? s.accepted ? 'Первое неполное делимое выбрано. Можно продолжать.' : chosenEnd < 0 ? 'Нажми на последнюю цифру числа, с которого начнёшь делить.' : 'Дуга показывает твой выбор. Теперь проверь его.' : a.kind === 'shift-dividend' && s.accepted ? 'Числа подготовлены. Теперь начнём деление уголком.' : a.kind === 'bring' ? 'По линии сносим одну цифру к остатку.' : a.kind === 'digit' && !s.accepted ? 'Новую цифру ответа запишем справа, на отмеченном месте.' : countDone && !quotient ? 'Точки справа — места для цифр ответа.' : 'Выделено число, с которым сейчас работаем.';
     const appended = earnedLength - p.originalLength;
     const commaAction = a.kind === 'comma';
     const appendAction = bringing && p.baseActions.some(b => b.kind === 'bring' && b.sourceIndex === a.sourceIndex && b.appended);

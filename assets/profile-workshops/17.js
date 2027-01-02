@@ -267,7 +267,6 @@ function figure({ratio, left, description, top, bottom, cross, demo, heights}) {
   const O = along(M, C, fraction);
   const path = (d, color = ink, width = 2) => `<path d="${d}" stroke="${color}" stroke-width="${width}"/>`;
   const label = ([x, y], text, color = ink) => `<text x="${x}" y="${y}" fill="${color}">${text}</text>`;
-  const arrow = (x, y) => path(`M${x-4} ${y-5}l7 5-7 5`, sea, 2.2);
   const area = (vertices, color) => `<polygon points="${vertices.join(' ')}" fill="${color}" fill-opacity=".16"/>`;
   const center = (a, b, c) => along(along(a, b, .5), c, 1/3);
   const upper = center(M, N, O), lower = center(B, C, O);
@@ -293,14 +292,14 @@ function figure({ratio, left, description, top, bottom, cross, demo, heights}) {
   if (bottom) markings += label([lower[0], lower[1]+5], bottom);
   if (cross) {
     const P = along(M, B, fraction), Q = along(N, C, fraction);
-    markings += path(`M${P}L${Q}`, sea, 2.3) + arrow((P[0]+O[0])/2, P[1]) +
+    markings += path(`M${P}L${Q}`, sea, 2.3) +
       label([P[0]-14, P[1]+5], 'P') + label([Q[0]+17, Q[1]+5], 'Q') +
       label([(M[0]+N[0])/2, 19], '8') + label([160, 201], 'PQ = 12');
   }
   const oLabel = along(O, [160, 174], 20/(174-O[1]));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 ${cross?210:200}" role="img" aria-label="${description}" fill="none" font-family="system-ui, sans-serif" font-size="17" font-weight="600" text-anchor="middle" stroke-linejoin="round" stroke-linecap="round">
     ${fill}${path(`M${M}L${N}L${C}L${B}Z`, sea, 2.4)}${path(`M${M}L${C}M${N}L${B}`)}
-    ${arrow((M[0]+N[0])/2, 30)}${arrow(160, 174)}${markings}
+    ${markings}
     <circle cx="${O[0]}" cy="${O[1]}" r="3" fill="${ink}"/>
     ${label([M[0]-7, 20], 'M')}${label([N[0]+7, 20], 'N')}${label([27, 187], 'B')}${label([293, 187], 'C')}
     ${label([oLabel[0], oLabel[1]+5], 'O')}

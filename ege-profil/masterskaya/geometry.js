@@ -209,14 +209,13 @@ function trapDiagram(model, section, compare, reveal) {
   const center = (Math.min(0,points.M[0])+Math.max(b,points.N[0]))/2;
   const project = ([x,y]) => [210+(x-center)*s,160+(h/2-y)*s];
   const {M,N,B,C,P,O,Q} = Object.fromEntries(Object.entries(points).map(([n,p])=>[n,project(p)]));
-  const arrow = ([x,y]) => line([[x-4,y-6],[x+4,y],[x-4,y+6]],teal,2.4);
   const ob = between(O,between(B,C),20/length(minus(between(B,C),O)));
   const parts = [[M,N,O],[M,B,O],[N,C,O],[B,C,O]];
   let art = section ? fill([M,N,C,B],'#e4f3ef',.68)
     : fill(parts[1],'#9bdbce',.73)+fill(parts[2],'#f2b692',.7)
       + (compare ? fill(parts[0],'#89abc4',.55) : '');
   art += line([M,N,C,B,M],ink,2.4) + line([M,C],ink,2.3) + line([N,B],ink,2.3);
-  art += line([M,N],teal,3.1) + line([B,C],teal,3.1) + arrow(between(M,N)) + arrow(between(B,C));
+  art += line([M,N],teal,3.1) + line([B,C],teal,3.1);
   if (section) {
     if (compare) {
       const L=between(M,B), R=between(N,C);

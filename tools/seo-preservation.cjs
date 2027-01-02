@@ -7,7 +7,18 @@ const original = require('../assets/assistant/page-rollout.json').addedPages;
 const changes = require('./seo-navigator-bindings.json');
 const hash = raw => createHash('sha256').update(raw).digest('hex');
 
+// Replay reviewed drawing edits before the independent, head-only SEO step.
+// Both whole documents are pinned. An extra changed byte fails the old gate.
+const drawings = require('./wave3-drawing-bindings.json');
 function beforeMetadata(file, input) {
+  const drawing = drawings[file];
+  if (drawing && hash(input) === drawing[0]) {
+    input = Buffer.from(input);
+    for (const [at,size,old] of [...drawing[2]].reverse()) {
+      input=Buffer.concat([input.subarray(0,at),Buffer.from(old),input.subarray(at+size)]);
+    }
+    assert.equal(hash(input),drawing[1],file+' before drawing revision');
+  }
   const binding = changes[file];
   if (!binding || hash(input) !== binding[0]) return input;
   let html = input.toString('utf8');

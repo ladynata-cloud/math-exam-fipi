@@ -370,7 +370,6 @@ function drawReflector(){
   seg(p.inStart,RH1,'#2d70b3',3.2);
   seg(RH1,p.H2,'#2d70b3',3.2);
   seg(p.H2,p.outEnd,'#2d70b3',3.2);
-  arrow(p.inStart,RH1,'#2d70b3'); arrow(p.H2,p.outEnd,'#2d70b3');
   // ЗАКОН ОТРАЖЕНИЯ: угол с зеркалом до = угол после (равные чёрточки) — видно всегда
   arcBetween(RH1,{x:1,y:0},{x:ct,y:-st},20,COL.A,1);     // у пола: входящий ↔ пол
   arcBetween(RH1,{x:-1,y:0},{x:-ct,y:-st},20,COL.A,1);   // у пола: отражённый ↔ пол  (= тому же)
@@ -388,14 +387,6 @@ function drawReflector(){
     lab(p.inStart.x+dx/2+12,p.inStart.y+dy/2,'∥',COL.G,18);
   }
   lab(RO.x-14,RO.y+16,'O',COL.C,14);
-}
-function arrow(from,to,col){
-  const a=Math.atan2(to.y-from.y,to.x-from.x), s=8, x=to.x-Math.cos(a)*16, y=to.y-Math.sin(a)*16;
-  ctx.save();ctx.fillStyle=col;ctx.beginPath();
-  ctx.moveTo(x+Math.cos(a)*s,y+Math.sin(a)*s);
-  ctx.lineTo(x+Math.cos(a+2.5)*s,y+Math.sin(a+2.5)*s);
-  ctx.lineTo(x+Math.cos(a-2.5)*s,y+Math.sin(a-2.5)*s);
-  ctx.closePath();ctx.fill();ctx.restore();
 }
 function drawHor(){ if(horText) lab(W/2,H-15,horText,horCol,14); }
 function draw(){

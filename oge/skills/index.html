@@ -10188,8 +10188,6 @@ window.OGE_SUBSTITUTION = function (task, fmt) {
       row.segments.forEach(function(s){
         var left=s.from===null?L:X(s.from),right=s.to===null?R:X(s.to);
         body+=line(left,y,right,y,"var(--accent)",4);
-        if(s.from===null)body+=arrow(L,y,false,"var(--accent)");
-        if(s.to===null)body+=arrow(R,y,true,"var(--accent)");
         [{value:s.from,closed:s.fromClosed},{value:s.to,closed:s.toClosed}].forEach(function(p){
           if(p.value===null)return;
           body+='<circle cx="'+X(p.value)+'" cy="'+y+'" r="5" fill="'+(p.closed?"var(--accent)":"var(--paper)")+'" stroke="var(--accent)" stroke-width="2"/>';

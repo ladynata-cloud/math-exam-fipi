@@ -133,7 +133,7 @@
       <p class="ml-caption">${config.goal ? esc(config.goal) : 'Перемещайте точку Q. Один полный оборот имеет длину 2π, а радиус окружности равен 1.'}</p>
       <svg class="ml-canvas" viewBox="0 0 480 385" tabindex="0" role="img" aria-labelledby="${id}-title ${id}-desc" data-circle-svg>
         <title id="${id}-title">Единичная окружность: точка Q и направленный поворот</title><desc id="${id}-desc">Стрелки двигают точку по выбранным делениям. Home возвращает к нулю. Значение можно ввести под рисунком.</desc>
-        <defs><clipPath id="${id}-clip"><rect x="22" y="28" width="432" height="320" rx="4"/></clipPath><marker id="${id}-arrow" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b87512"/></marker></defs>
+        <defs><clipPath id="${id}-clip"><rect x="22" y="28" width="432" height="320" rx="4"/></clipPath></defs>
         <path d="M100 190A130 130 0 0 1 230 60L230 190Z M230 190L360 190A130 130 0 0 1 230 320Z" fill="#e5f0f5"/>
         <g font-size="18" fill="#b0c0cc"><text x="296" y="121">I</text><text x="154" y="121">II</text><text x="151" y="277">III</text><text x="292" y="277">IV</text></g>
         <g data-slice-shade clip-path="url(#${id}-clip)"></g>
@@ -143,10 +143,10 @@
         <g fill="#435f74" font-size="14"><text x="433" y="195">x</text><text x="239" y="27">y</text><text x="212" y="208">0</text></g>
         <g font-size="15" font-weight="600" fill="#3b566a"><text x="366" y="180">A (0)</text><text x="242" y="49">B (π/2)</text><text x="43" y="181">C (π)</text><text x="241" y="341">D (3π/2)</text></g>
         <g data-slice-line clip-path="url(#${id}-clip)"></g><g data-slice-arc></g>
-        <path data-config-arc marker-end="url(#${id}-arrow)" fill="none" stroke="#8059bd" stroke-width="7" stroke-linecap="round" opacity=".6"/>
+        <path data-config-arc fill="none" stroke="#8059bd" stroke-width="7" stroke-linecap="round" opacity=".6"/>
         <g data-function-lines clip-path="url(#${id}-clip)"></g>
         <g data-fixed-points></g>
-        <path data-angle-arc fill="none" stroke="#b87512" stroke-width="3" marker-end="url(#${id}-arrow)"/>
+        <path data-angle-arc fill="none" stroke="#b87512" stroke-width="3"/>
         <path data-projections fill="none" stroke="#8097a7" stroke-width="1.5" stroke-dasharray="4 4"/>
         <line data-x-segment x1="230" y1="190" y2="190" stroke="#1768ba" stroke-width="6" stroke-linecap="round"/>
         <line data-y-segment x1="230" y1="190" x2="230" stroke="#ad376c" stroke-width="6" stroke-linecap="round"/>
