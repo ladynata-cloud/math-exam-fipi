@@ -23,6 +23,23 @@
   addEventListener('hashchange',openLesson);
   openLesson();
 
+  function share(config){
+    if(!get('distribute'))return;
+    const {title,limit,negative,board,question}=config;
+    const bytes=new TextEncoder().encode(JSON.stringify([1,title,limit,negative,board,question]));
+    const cfg=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+    const url='https://mathexam.space/pedagogam/web-coding/equation.html?cfg='+cfg;
+    get('lesson-url').value=url;
+    get('student-link').href=url;
+    const code=window.QR?.encode(url);
+    get('lesson-qr').innerHTML=code ? QR.svg(code,{border:4,label:'Открыть настроенный урок'}) : '';
+    get('link-state').textContent=code?'':'QR-код недоступен. Поделитесь ссылкой.';
+    get('distribute').hidden=false;
+    get('copy-link').onclick=async()=>{
+      try {await navigator.clipboard.writeText(url);get('link-state').textContent='Ссылка скопирована.';}
+      catch {get('lesson-url').select();get('link-state').textContent='Скопируйте выделенный адрес.';}
+    };
+  }
   async function source(){
     const packed=get('packed');
     if(packed)return JSON.parse(packed.textContent);
@@ -49,10 +66,12 @@
       url=URL.createObjectURL(blob);
       save.href=url;
       get('view').srcdoc=html;
+      share(config);
     }
     form.addEventListener('input',e=>{
       e.target.setCustomValidity('');
       save.removeAttribute('href');
+      if(get('distribute'))get('distribute').hidden=true;
       save.setAttribute('aria-disabled','true');
       get('note').textContent='Нажмите «Применить и проверить», чтобы сохранить изменения в файле.';
     });

@@ -89,3 +89,9 @@ footer{padding:26px 0 48px;border-top:1px solid var(--edge);font-size:.95rem}
   input,textarea,select{font-size:1rem}
 }
 .action[aria-disabled]{opacity:.55;cursor:default}
+
+#distribute{margin:12px 0 18px;padding:12px 14px;border-radius:12px;border:1px solid #aacbc2;background:white}
+#distribute summary{cursor:pointer;font-weight:700;color:#075648}
+#lesson-qr svg{display:block;width:min(100%,360px);height:auto;margin:10px auto}
+#lesson-url{display:block;width:100%;box-sizing:border-box;padding:8px;margin:6px 0}
+#link-state{display:block;margin-top:6px}

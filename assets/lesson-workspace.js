@@ -4,17 +4,20 @@
   'use strict';
   const {mxWorkspace:kind, shared} = document.currentScript.dataset;
   const division = kind === 'division';
+  const fractions = kind === 'fractions';
   const lesson = 'v5f-division-column';
   const school = window.Vilenkin5Quality;
   const bank = window.__oge15;
-  const main = document.getElementById('main');
-  if (!main || (division ? !school : !bank || bank.boardMode)) return;
+  const main = fractions ? document.querySelector('main.wrap') : document.getElementById('main');
+  if (!main || (division ? !school : fractions ? typeof TASKS==='undefined' : !bank || bank.boardMode)) return;
   const query = new URLSearchParams(location.search);
   const projector = query.get('mode') === 'projector' || query.get('projector') === '1';
   const body = document.body;
   const ru = {
     teacher:'Учителю', student:'К задаче', lesson:'Урок без личных записей',
     projector:'На проектор', board:'Открыть на доске', handout:'Лист А4', key:'Ответы учителю',
+    fractions:'ОГЭ № 6 · Вычисления', calculate:'Вычисли.', printNow:'Печать А4', close:'Закрыть предпросмотр',
+    transfer:'На бумаге раздели 612 на 6. Объясни, почему в частном три цифры.',
     printTitle:'Вариант {n}', printAnswer:'Ответ', noPrint:'Для этого примера пока нет четырёх разных вариантов.',
     share:'Ссылка ученику', link:'Адрес урока', copied:'Ссылка скопирована', downloads:'Скачать и изменить',
     triangle:'ОГЭ № 15 · Треугольники', division:'5 класс · Деление уголком',
@@ -38,8 +41,14 @@
     markMistake:'AB лежит напротив прямого угла. Где сходятся стороны этого угла?',
     markDone:'Оба катета отмечены. Какую роль играет оставшаяся сторона AB?',
     markSide:'Отметить сторону {name}', inspect:'Проверь чужое решение', inspectPrompt:'Где впервые появилась ошибка? Выбери строку.',
-    inspectFirst:'Цифра сотен в частном — {a}.', inspectMiddle:'Цифра десятков — 0, цифра единиц — {b}.',
-    inspectLast:'Значит, частное равно {wrong}.', inspectGood:'Здесь потеряно место десятков. {wrong} × {divisor} = {product}, а нужно получить {total}.',
+    inspectFirst:'Цифра сотен в частном — {a}.', inspectMiddle:'{part} меньше {divisor}. Пропущу десятки, снесу единицы и запишу сразу {b}.',
+    inspectLater:'Ответ не сходится. В какой строке раньше пропустили действие?',
+    inspectWhy:'Ты нашёл первый неверный шаг. Почему нельзя пропускать десятки?',
+    inspectReason:'Из {part} дес. не получается ни одной полной группы по {divisor}. На месте десятков нужно записать 0.',
+    inspectDistractor:'Чем меньше цифр в частном, тем больше остаток.',
+    inspectAgain:'Посмотри на место между сотнями и единицами. Что покажет цифра в этом разряде?',
+    inspectRight:'Именно так. {wrong} × {divisor} = {product}, а нужно получить {total}.',
+    inspectLast:'Значит, частное равно {wrong}.',
     inspectTry:'Этот шаг верный. Проверь, как из разрядов собрали число.',
     classroom:'Совместная работа · без записи в личный прогресс', solution:'Место для решения'
   };
@@ -70,6 +79,10 @@
   // Share a mode and a topic, never drafts, referrers or cabinet parameters.
   function lessonLink(view) {
     const url = new URL(division ? '/school/index.html' : location.pathname, location.origin);
+    if(fractions){
+      if(view)url.searchParams.set('mode',view);
+      return url.href;
+    }
     const mode = activeMode();
     if (division) {
       url.searchParams.set('course','vilenkin5');
@@ -88,7 +101,54 @@
   }
 
   // Generate a matching paper set without advancing either live sequence.
+  function preview(sheet,keys){
+    const modal=el('dialog','mx-print-modal');
+    const name=t(keys?'key':'handout');
+    modal.setAttribute('aria-label',name);
+    const bar=el('div','mx-print-bar');
+    const close=button(t('close'),()=>modal.close());
+    const print=button(t('printNow'),()=>{
+      // Printing a dialog can clip its second page. The original sheet stays
+      // in normal flow for the printer and returns to the preview on close.
+      body.append(sheet);
+      try{window.print();} finally{modal.append(sheet);}
+    });
+    bar.append(el('strong','',name),print,close);
+    modal.append(bar,sheet);
+    modal.addEventListener('close',()=>{
+      modal.remove();
+      find('.mx-teacher-toggle')?.focus({preventScroll:true});
+    },{once:true});
+    body.append(modal);
+    modal.showModal();
+    close.focus();
+  }
+  function printFractions(keys,status){
+    const sheet=el('section','mx-worksheet');
+    const pool=TASKS.filter(item=>cat==='all'||item.cat===cat);
+    const currentTask=TASKS[order[pos]];
+    const variants=new Map();
+    for(let i=0;i<pool.length && variants.size<4;i++){
+      const item=pool[(173+i)%pool.length];
+      if(item.html!==currentTask?.html)variants.set(item.html,item);
+    }
+    if(variants.size!==4){status.textContent=t('noPrint');return;}
+    let n=0;
+    for(const item of variants.values()){
+      const card=el('article');
+      const expr=el('div','expr');
+      expr.innerHTML=item.html;
+      const exercise=el('div','mx-paper-task');
+      exercise.append(el('p','',item.mode==='numerator'?NUMER_PROMPT:t('calculate')),expr);
+      card.append(el('h2','',t('fractions')+' · '+t('printTitle',{n:++n})),exercise);
+      const value=item.mode==='numerator'?String(item.n):item.ansDisp;
+      card.append(keys?el('strong','',t('printAnswer')+' · '+value):el('div','mx-lines',t('solution')));
+      sheet.append(card);
+    }
+    preview(sheet,keys);
+  }
   function printSet(keys, status) {
+    if(fractions)return printFractions(keys,status);
     const task = current();
     if (!task) return;
     const variants = new Map();
@@ -124,10 +184,10 @@
         const value = division ? item.answer : window.fmtNum(item.ans);
         card.append(el('strong','',t('printAnswer')+' · '+value));
       } else card.append(el('div','mx-lines',t('solution')));
+      if(division && keys && n===4)card.append(el('p','',t('transfer')));
       sheet.append(card);
     }
-    body.append(sheet);
-    try { window.print(); } finally { sheet.remove(); }
+    preview(sheet,keys);
   }
 
   let toolsOpen = false;
@@ -174,7 +234,7 @@
     }),field);
     if (canPrint) menu.append(button(t('handout'),()=>printSet(false,status)),button(t('key'),()=>printSet(true,status)));
     const download = find('#download');
-    if (download) menu.append(button(t('downloads'),() => {
+    if (download && !(fractions && shared==='true')) menu.append(button(t('downloads'),() => {
       const box = download.querySelector('details');
       box.open = true;
       box.querySelector('summary').focus();
@@ -456,13 +516,33 @@
     response.setAttribute('role','status');
     card.append(el('summary','',t('inspect')),el('p','',t('inspectPrompt')));
     for (const key of ['inspectFirst','inspectMiddle','inspectLast']) {
-      const item=button(t(key,{a,b,wrong}),()=>{
-        const ok=key==='inspectLast';
-        response.textContent=t(ok?'inspectGood':'inspectTry',{...data,wrong,product:wrong*data.divisor});
-        if(ok) {
-          item.setAttribute('aria-pressed','true');
-          card.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+      const values={a,b,part:rows[1].part,...data,wrong,product:wrong*data.divisor};
+      const item=button(t(key,values),()=>{
+        if(key!=='inspectMiddle'){
+          response.textContent=t(key==='inspectLast'?'inspectLater':'inspectTry');
+          return;
         }
+        item.setAttribute('aria-pressed','true');
+        card.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+        response.textContent=t('inspectWhy');
+        const why=el('div','mx-reasons');
+        const follow=el('p','mx-response');
+        follow.setAttribute('role','status');
+        const choices=['inspectReason','inspectDistractor'];
+        if(data.divisor%2)choices.reverse();
+        for(const choice of choices){
+          const btn=button(t(choice,values),()=>{
+            const correct=choice==='inspectReason';
+            follow.textContent=t(correct?'inspectRight':'inspectAgain',values);
+            if(correct){
+              btn.setAttribute('aria-pressed','true');
+              why.querySelectorAll('button').forEach(b=>{b.disabled=true;});
+              follow.tabIndex=-1;follow.focus();
+            }
+          });
+          why.append(btn);
+        }
+        card.append(why,follow);why.firstElementChild.focus();
       });
       card.append(item);
     }
@@ -543,6 +623,30 @@
     }
   }
   let focusAfter = false;
+  if(fractions){
+    const header=main.querySelector('header');
+    if(!header)return;
+    enter();
+    const board = link(t('board'),'/trainers/trainer-board.html?trainer='+encodeURIComponent(location.pathname));
+    board.target='_blank';
+    board.rel='noopener';
+    controls(header,board,true);
+    if(shared!=='true'){
+      // Keep the book and course return in place. Secondary reading follows
+      // the exercise so the pupil can enter and check an answer immediately.
+      const supplement=el('section','mx-more');
+      main.after(supplement);
+      const collect=()=>{
+        for(const item of [...body.children]){
+          if(item.matches('[data-oge-collection],[data-trainer-entry-links],[data-trainer-entry-examples],[data-oge-school]'))
+            supplement.append(item);
+        }
+      };
+      collect();
+      new MutationObserver(collect).observe(body,{childList:true});
+    }
+    return;
+  }
   if (!division) { triangles(); return; }
   window.addEventListener('hashchange',renderDivision);
   window.addEventListener('vilenkin5:scene-rendered',renderDivision);

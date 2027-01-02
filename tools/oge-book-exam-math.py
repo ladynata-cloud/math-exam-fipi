@@ -73,7 +73,7 @@ COLLECTION_ENTRIES = {
 # #1450 changes feedback and the opt-in notation mode, not the first
 # reviewed exercise. Bind the served bytes AND reverse the exact inline
 # delta to the previously reviewed complete page. No fixture is repinned.
-TASK6_COLLECTION_LIVE_SHA = 'cccd1793f0068c14f7228dc00a40908838a5b16589a2ddbb15a72f3266452df4'
+TASK6_COLLECTION_LIVE_SHA = 'ead3b8648bee28723247d1a68336086c739ac5a1dc999c033a2390c79aab96b8'
 
 
 def restore_task6_collection_page(raw):

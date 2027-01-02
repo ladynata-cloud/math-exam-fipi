@@ -192,7 +192,13 @@ async function isolatedLesson(browser, origin) {
     await page.goto(url);
     assert.equal(await page.locator('#ans').inputValue(),'23/51');
     assert.equal(await state(page,'currentRecord().wrongAttempts'),1);
-    assert(await page.locator('nav.oge-wayfinding').isVisible());
+    // Public pages use the common header. If it cannot load, the original
+    // two links must still work. No duplicates after leaving the projector.
+    for(const target of ['/','/trainers/oge-course/']){
+      const links=page.locator(`:is(nav.oge-wayfinding,#mx-shell) a[href="${target}"]:visible`);
+      assert.equal(await links.count(),1,target);
+      assert((await links.first().innerText()).trim());
+    }
     assert.deepEqual(await storage(),privateWork);
     console.log('PASS lesson and projector isolation, guided work and fresh independent task');
   }finally{await page.close();}

@@ -73,6 +73,11 @@ async function printTest(p,kind) {
   const lists=[];
   for(const title of ['Лист А4','Ответы учителю']){
     await p.getByRole('button',{name:title,exact:true}).click();
+    const modal=p.locator('.mx-print-modal');
+    assert(await modal.isVisible());
+    assert.equal(await modal.locator('article').count(),4);
+    assert.equal(await p.evaluate(()=>window.printed),undefined);
+    await modal.getByRole('button',{name:'Печать А4'}).click();
     const cards=await p.evaluate(()=>[...window.printed.querySelectorAll('article')].map(a=>({
       text:a.querySelector('.mx-paper-task').textContent, key:a.querySelector('strong')?.textContent,
       svg:!!a.querySelector('svg')
@@ -84,11 +89,36 @@ async function printTest(p,kind) {
       assert(c.key.endsWith(String(a/b)));
     }
     lists.push(cards.map(c=>c.text));
+    await p.evaluate(()=>{delete window.printed;});
+    await p.keyboard.press('Escape');
+    await modal.waitFor({state:'detached'});
+    assert(await p.locator('.mx-teacher-toggle').evaluate(b=>b===document.activeElement));
     assert.equal(await p.locator('.mx-worksheet').count(),0);
   }
   assert.deepEqual(...lists);
   await p.click('.mx-teacher-toggle');
   return link;
+}
+async function fractions(browser) {
+  const page=await open(browser,'/trainers/oge-task6-fractions.html');
+  await screens(page,'fractions','#ans');
+  await page.setViewportSize(mobile);
+  const button=await page.locator('#check').boundingBox();
+  assert(button.y+button.height<=mobile.height);
+  await page.fill('#ans','-62/100');
+  assert.equal(await page.innerText('#answerPreview .fn'),'62');
+  assert.equal(await page.innerText('#answerPreview .fd'),'100');
+  await page.press('#ans','Enter');
+  assert.match(await page.innerText('#mark'),/Сократи/);
+  assert.equal(await page.evaluate(()=>currentRecord().wrongAttempts),0);
+  await shot(page,'fractions-reduce');
+  const share=await printTest(page,'fractions');
+  assert.match(share,/mode=projector/);
+  assert.equal(await page.inputValue('#ans'),'-62/100');
+  await answer(page,'#ans','-31/50');
+  assert.equal(await page.evaluate(()=>currentRecord().status),'solved-first');
+  await page.close();
+  console.log('Fractions OK');
 }
 async function geometry(browser) {
   const p=await open(browser,oge);
@@ -195,6 +225,7 @@ async function geometry(browser) {
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined});
   try{
+    await fractions(browser);
     await geometry(browser);
     await division(browser);
     await touchKeys(browser);
@@ -260,7 +291,10 @@ async function division(browser) {
   await p.locator('.mx-review button').first().click();
   assert.match(await p.innerText('.mx-response'),/шаг верный/);
   await p.locator('.mx-review button').last().click();
-  assert.match(await p.innerText('.mx-response'),/22 × 2 = 44/);
+  assert.match(await p.innerText('.mx-response'),/раньше/);
+  await p.locator('.mx-review button').nth(1).click();
+  await p.locator('.mx-reasons button').filter({hasText:'полной группы'}).click();
+  assert.match(await p.locator('.mx-response').last().innerText(),/22 × 2 = 44/);
   assert.equal(await p.inputValue('#answer'),'202');
   await shot(p,'division-review');
   await p.click(next);
