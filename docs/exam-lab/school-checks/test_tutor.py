@@ -198,6 +198,7 @@ def main():
                         check(local.locator(active_content).is_visible(),"assigned finance homework")
                         other="week" if stage=="later" else "later"
                         check(local.locator("#"+other).is_hidden(),"only assigned finance task shown")
+                    local.wait_for_load_state("load")
                     visible=local.locator(active_content).inner_text()
                     check(visible not in observed_conditions and len(visible)>100,"distinct task "+destination)
                     if route_id == "firstmove":

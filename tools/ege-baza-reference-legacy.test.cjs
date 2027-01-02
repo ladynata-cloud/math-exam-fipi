@@ -26,6 +26,7 @@ function boot(file, hash = '', saved = {}, search = '') {
  w.URL.revokeObjectURL = () => {};
  for (const [key, value] of Object.entries(saved)) w.localStorage.setItem(key, value);
  for (const script of w.document.querySelectorAll('script')) {
+    if(!script.src && script.type==='application/ld+json'){JSON.parse(script.textContent);continue;}
   const source = script.src ? fs.readFileSync(path.join(root, new URL(script.src).pathname), 'utf8') : script.textContent;
   w.eval(source);
  }

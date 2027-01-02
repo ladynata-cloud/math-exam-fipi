@@ -63,6 +63,7 @@ def test(page, url, use_help):
         assert 'открыта помощь' in page.locator('#transfer .status').inner_text()
     page.locator('#firstMove').fill('Рассмотрю обе стороны от нуля.')
     page.reload()
+    page.wait_for_function("document.querySelector('#firstMove').value==='Рассмотрю обе стороны от нуля.'")
     assert page.locator('#firstMove').input_value() == 'Рассмотрю обе стороны от нуля.'
     for field, value in [('low','0'),('high','3')]:
         page.locator('#'+field).fill(value)

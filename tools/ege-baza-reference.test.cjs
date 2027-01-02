@@ -52,6 +52,7 @@ function fixture({ file = 'ege-baza/path/index.html', hash = 'lesson=box', searc
     w.localStorage.setItem('reference-unrelated-sentinel', 'preserved');
   }
   for (const script of d.querySelectorAll('script')) {
+    if(!script.src && script.type==='application/ld+json'){JSON.parse(script.textContent);continue;}
     if (!script.src) { if (script.textContent.trim()) w.eval(script.textContent); continue; }
     const url = new URL(script.src);
     assert.equal(url.origin, w.location.origin, 'fixture only loads repository scripts');
