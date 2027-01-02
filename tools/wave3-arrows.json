@@ -72,5 +72,6 @@
   "geometry-course/atlas/vector-scale.html": "367bc02431a968202a1088226eed98fd6e940c8984d4112cdb861e508ba8075c",
   "geometry-course/atlas/vectors.html": "367bc02431a968202a1088226eed98fd6e940c8984d4112cdb861e508ba8075c",
   "oge/skills/engine.js": "ae93e8da5925b40a5b4477a773023d0db2cc62b29bc5bcff5dc03fa21da6591b",
-  "oge/skills/index.html": "ae93e8da5925b40a5b4477a773023d0db2cc62b29bc5bcff5dc03fa21da6591b"
+  "oge/skills/index.html": "ae93e8da5925b40a5b4477a773023d0db2cc62b29bc5bcff5dc03fa21da6591b",
+  "oge/skills/validate-ui.js": "8cddc97e92030bba796ed7f609afda0f783acf0b77292bd308084b0dce1c1fd5"
 }
