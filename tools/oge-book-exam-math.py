@@ -73,7 +73,7 @@ COLLECTION_ENTRIES = {
 # #1450 changes feedback and the opt-in notation mode, not the first
 # reviewed exercise. Bind the served bytes AND reverse the exact inline
 # delta to the previously reviewed complete page. No fixture is repinned.
-TASK6_COLLECTION_LIVE_SHA = 'ef510e67b6d5fbc5aa1e0c5f8117912bd319d2ab15daf6719533db8a883b3dfd'
+TASK6_COLLECTION_LIVE_SHA = 'ee06c8db2b9d85bcf97018e85f201db211612d30c3eaba1f9127caf96db29c94'
 
 
 def restore_task6_collection_page(raw):
@@ -81,11 +81,14 @@ def restore_task6_collection_page(raw):
         raise ValueError('Unreviewed task 6 collection page')
     script = r"""
 const fs = require('node:fs'), assert = require('node:assert/strict');
-const {restoreTask6Neutral,restoreTask6Lesson,restoreTask6AnswerFormat} = require(process.argv[1]);
-const html = fs.readFileSync(0, 'utf8');
+const {restoreTask6V2Shell,restoreTask6V2Engine,restoreTask6Neutral,restoreTask6Lesson,restoreTask6AnswerFormat} = require(process.argv[1]);
+const html = restoreTask6V2Shell(fs.readFileSync(0, 'utf8'));
 const blocks = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
 assert.equal(blocks.length, 1);
 const block = blocks[0], start = block.index + '<script>'.length;
+const beforeV2 = html.slice(0,start) + restoreTask6V2Engine(block[1]) + html.slice(start+block[1].length);
+assert.equal(require('node:crypto').createHash('sha256').update(beforeV2).digest('hex'),
+  'ef510e67b6d5fbc5aa1e0c5f8117912bd319d2ab15daf6719533db8a883b3dfd');
 const beforeRetry = html.slice(0,start) + restoreTask6Neutral(block[1]) + html.slice(start+block[1].length);
 assert.equal(require('node:crypto').createHash('sha256').update(beforeRetry).digest('hex'),
   'ead3b8648bee28723247d1a68336086c739ac5a1dc999c033a2390c79aab96b8');

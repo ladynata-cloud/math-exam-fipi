@@ -6642,7 +6642,7 @@ const q=(s,host=doc)=>host.querySelector(s),qa=(s,host=doc)=>Array.from(host.que
   // attempt. Evidence for the answer is independent of the proof review.
   const ledgerKey = 'mathexam.ledger.v1';
   const host = document.currentScript?.dataset.engine || location.pathname.replace(/\/index\.html$/, '/');
-  const paused = () => !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
+  const paused = () => location.protocol==='file:' || !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
     !!window.MathExamLearning?.managed || !!window.OgeCourseSharedMode ||
     !!window.MathExamBookEdition || !!window.EgeClassroom?.active;
   function ledger() {
@@ -6705,6 +6705,7 @@ const q=(s,host=doc)=>host.querySelector(s),qa=(s,host=doc)=>Array.from(host.que
 
   // The fraction trainer owns its generated condition, current step and
   // guidance. Keep a separate tab-only fallback for a detour to a prerequisite.
+  if (paused()) return;
   if (host==='/trainers/oge-task6-fractions.html' && !(typeof task6Lesson!=='undefined' && task6Lesson)) {
     const problem=()=>typeof order!=='undefined' && typeof pos!=='undefined' && Number.isInteger(order[pos]) ? order[pos] : null;
     const bookmark = 'oge:6:row';
@@ -6784,7 +6785,7 @@ const q=(s,host=doc)=>host.querySelector(s),qa=(s,host=doc)=>Array.from(host.que
         if(!input || !input.hasAttribute('aria-invalid')) return;
         const v=parseInput(input.value);
         if(!v.ok)return;
-        mark('oge6:'+n,assisted?'help':'neutral',{assisted});
+        mark('oge6:'+n,assisted?'explanation':'neutral',{assisted});
       }
     };
     document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});

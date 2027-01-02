@@ -1,6 +1,6 @@
 // Retain all public files, the protected checker, teacher canvas and QR targets.
 // Actual query/hash navigation and storage are exercised by exam-return.browser.py.
-import {restoreTask6Neutral} from '../tools/task6-assessment-preservation.cjs';
+import {restoreTask6Neutral,restoreTask6V2Shell} from '../tools/task6-assessment-preservation.cjs';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -41,7 +41,7 @@ if(process.argv.includes('--compare-base')){
    'trainers/oge-task6-fractions.html','trainers/oge-task15-triangles.html','trainers/oge-task24-proofs.html'];
  for(const f of core){
   if(f==='trainers/oge-task6-fractions.html'){
-   const page=read(f), engine=page.split('<script>')[1].split('</script>')[0];
+   const page=restoreTask6V2Shell(read(f)), engine=page.split('<script>')[1].split('</script>')[0];
    assert.equal(page.replace(engine,()=>restoreTask6Neutral(engine)),run('git','show',legacy+':'+f),f);
   }else assert.equal(run('git','hash-object',f).trim(),run('git','rev-parse',legacy+':'+f).trim(),f);
  }

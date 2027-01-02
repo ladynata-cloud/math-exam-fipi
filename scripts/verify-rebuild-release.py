@@ -31,8 +31,13 @@ assert 'trainers/drobi-oge-trainer.html' in now
 bundle = live('likbez/course-links.js').split('// The public navigator')[0].replace('export function offer','function offer')
 assert bundle in live('assets/oge-task6-support.js')
 for key in ['fraction-mixed','decimal-mixed']:
-    assert live('trainers/oge-task6-fractions.html').count('./drobi-oge-trainer.html#practice='+key+'"')==2
-    assert live('downloads/trainers/oge-task6-fractions/oge-task6-fractions.html').count(DOMAIN+'trainers/drobi-oge-trainer.html#practice='+key+'"')==2
+    assert '/trainers/drobi-oge-trainer.html#practice='+key+'"' in live('trainers/oge-task6-fractions.html')
+    assert DOMAIN+'trainers/drobi-oge-trainer.html#practice='+key+'"' in live('downloads/trainers/oge-task6-fractions/oge-task6-fractions.html')
+for lesson in ['fraction-common-denominator','decimal-add-subtract']:
+    dest='trainers/oge-basics/'+lesson+'.html'
+    assert dest in now
+    assert live('trainers/oge-task6-fractions.html').count('href="/'+dest+'"')==2
+    assert live('downloads/trainers/oge-task6-fractions/oge-task6-fractions.html').count('href="'+DOMAIN+dest+'"')>=2
 
 class Links(html.parser.HTMLParser):
     def __init__(self):

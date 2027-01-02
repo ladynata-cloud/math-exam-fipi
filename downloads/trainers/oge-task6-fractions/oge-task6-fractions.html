@@ -121,7 +121,8 @@ nav.oge-wayfinding[hidden]{display:none!important}
 <p class="legend" id="taskLegend">✓ с первой · ↻ после ошибок · ◇ с помощью · 👁 ответ показан · — пропущено · ○ ещё не пройдено</p>
 <div class="dotline" id="dots" aria-hidden="true"></div><p id="taskInfo"></p>
 <aside class="help" aria-label="Повторить дроби"><a href="https://mathexam.space/trainers/oge-basics/fraction-meaning.html">Повторить смысл дроби</a><a href="https://mathexam.space/trainers/oge-basics/fraction-common-denominator.html">Потренировать общий знаменатель</a></aside>
-<aside class="help" aria-label="Новые примеры с дробями"><a href="https://mathexam.space/trainers/drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Ещё примеры с обычными дробями →</a><a href="https://mathexam.space/trainers/drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Ещё примеры с десятичными дробями →</a></aside>
+<aside class="help" aria-label="Новые примеры с дробями"><a href="https://mathexam.space/trainers/oge-basics/fraction-common-denominator.html" target="_blank" rel="noopener">Общий знаменатель</a><a href="https://mathexam.space/trainers/oge-basics/decimal-add-subtract.html" target="_blank" rel="noopener">Сложение и вычитание десятичных дробей</a></aside>
+<details><summary>Смешанные примеры</summary><a href="/trainers/drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Обыкновенные дроби</a> · <a href="/trainers/drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Десятичные дроби</a></details>
 <footer>Ответ вводите целым числом, десятичной дробью через запятую или точку либо обыкновенной дробью через /. Смешанное число сначала переведите в неправильную дробь. Если нужен числитель, запись должна быть точно равна этому целому числу.<p>Enter — проверить, ещё раз Enter — следующая задача. Источники: открытый банк заданий, «Полный прогон по заданию №6», прототипы «МояМатематика.рф».</p></footer>
 </details></main>
 
@@ -163,7 +164,9 @@ function rememberGuidance(){
   if(window.OgeCourseSharedMode||window.MathExamBookEdition||!Number.isInteger(id)||
       guidedTasks.has(id)||isIndependent(record.status)||record.answerWasRevealed)return;
   guidedTasks.add(id);
+  streak=0;
   saveProgress();
+  if($('stats'))renderStats();
 }
 const PROGRESS_KEY='mathExam.oge6.practice.v1';
 function saveProgress(){
@@ -260,11 +263,11 @@ function oppositeValue(value,n,d){
 }
 function answerMismatch(task,value){
   const numerator=task.mode==='numerator';
-  if(oppositeValue(value,task.n,numerator?1:task.d)){
+  if(guidedTasks.has(order[pos])&&oppositeValue(value,task.n,numerator?1:task.d)){
     return numerator?'Числитель по модулю верен. Проверь знак числителя несократимой дроби.':'Число по модулю верно. Проверь знак результата: какое действие и какой порядок чисел стоят в выражении?';
   }
   if(numerator&&eqFrac(value,task.n,task.d))return 'Значение выражения верно. В ответ запиши только числитель несократимой дроби.';
-  return 'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.';
+  return guidedTasks.has(order[pos])?'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.':'Пока неверно. Попробуй ещё раз.';
 }
 function examFormatActive(){return examNotation&&!window.OgeCourseSharedMode&&!window.MathExamBookEdition;}
 function answerFormatText(task){
@@ -426,7 +429,7 @@ function check(){
     else showMessage('✓ Верно! '+(result.record.status==='solved-first'?'Самостоятельно с первой попытки.':'Самостоятельно после ошибок.'),true);
     finishAnswer();
   }else{
-    applyCurrent('wrong');showMessage(hintSessions[order[pos]]?.open ? answerMismatch(task,parsed.value) : 'Пока неверно. Попробуй ещё раз.',false);input.setAttribute('aria-invalid','true');input.select();
+    applyCurrent('wrong');showMessage(answerMismatch(task,parsed.value),false);input.setAttribute('aria-invalid','true');input.select();
   }
   renderStats();renderNavigation();$('taskState').textContent=statusLabel(currentRecord());
 }
@@ -475,7 +478,7 @@ function renderSummary(){
   $('card').innerHTML='<div class="summary"><h2 id="taskHeading" tabindex="-1">Раздел завершён</h2>'+
     '<div class="bigscore">'+count.independent+' / '+count.total+'</div><p>Самостоятельно '+count.independent+' из '+count.total+'.</p>'+
     '<p>✓ с первой: '+count.first+' · ↻ после ошибок: '+count.retry+' · ◇ с помощью: '+count.supported+' · 👁 ответ показан: '+count.revealed+' · — пропущено: '+count.skipped+' · ○ ещё не пройдено: '+count.unseen+'.</p>'+
-    '<button type="button" class="b-primary" id="again">Повторить задания банка</button><p>Хочешь другие числа? Продолжай по одному действию:</p><p><a href="https://mathexam.space/trainers/drobi-oge-trainer.html#practice=fraction-mixed" target="_blank" rel="noopener">Ещё примеры с обычными дробями →</a></p><p><a href="https://mathexam.space/trainers/drobi-oge-trainer.html#practice=decimal-mixed" target="_blank" rel="noopener">Ещё примеры с десятичными дробями →</a></p></div>';
+    '<button type="button" class="b-primary" id="again">Повторить задания банка</button><p>Хочешь другие числа? Продолжай по одному действию:</p><p><a href="https://mathexam.space/trainers/oge-basics/fraction-common-denominator.html" target="_blank" rel="noopener">Общий знаменатель</a></p><p><a href="https://mathexam.space/trainers/oge-basics/decimal-add-subtract.html" target="_blank" rel="noopener">Сложение и вычитание десятичных дробей</a></p></div>';
   $('again').onclick=startSet;renderStats();renderNavigation();$('taskHeading').focus();
 }
 const Task6Hints = (() => {
@@ -1654,7 +1657,7 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
     for(const link of document.querySelectorAll('#settings aside[aria-label="Повторить дроби"] a'))bindPracticeLink(link);
     // The deferred navigator creates its links after this script runs.
     if(online&&practice)document.addEventListener('DOMContentLoaded',()=>{
-      const link=document.querySelector('[data-trainer-entry-links] a[href="/trainers/oge-basics/fraction-common-denominator.html"]');
+      const link=document.querySelector('[data-trainer-entry-links] a[href="https://mathexam.space/trainers/oge-basics/fraction-common-denominator.html"]');
       if(!link)return;
       link.removeAttribute('aria-label'); // The normal action now stays in this tab.
       bindPracticeLink(link);
@@ -1796,7 +1799,8 @@ if(restoreProgress()){$('shuffle').checked=shuffle;buildChips();renderTask();}el
 (() => {
   'use strict';
   const params = new URLSearchParams(location.search);
-  const standalone = document.currentScript?.dataset.oge6Support === 'v1';
+  const standalone = document.currentScript?.dataset.oge6Support === 'v1' ||
+    (location.protocol==='file:' && document.body?.dataset.ogeFoundation==='6');
   if (self !== top || (!standalone && location.pathname !== '/trainers/oge-task6-fractions.html') ||
       window.MathExamBookEdition || window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
       params.getAll('mode').some(x => ['exam','teacher'].includes(x)) ||
@@ -1982,8 +1986,28 @@ function offer(host, trap, onOpen) {
     const parsed = field && parseInput(field.value);
     let text = '', task, plan, item;
     if (!step && feedback.classList.contains('ok')) byId('task6-step-advice')?.remove();
-    if (hintSessions[order[pos]]?.open && !byId('hintPanel')?.hidden &&
-        feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
+    const taskId=order[pos];
+    const error=feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok;
+    if (!step) {
+      byId('task6-ask')?.remove();
+      if (error && !guidedTasks.has(taskId)) {
+        const ask=document.createElement('button');
+        ask.id='task6-ask';
+        ask.type='button';
+        ask.className='b-ghost';
+        ask.textContent='Наводящий вопрос по моему ответу';
+        ask.addEventListener('click',()=>{
+          if(!ask.isConnected || order[pos]!==taskId || field.readOnly || !feedback.classList.contains('bad'))return;
+          rememberGuidance();
+          window.MathExamBridge?.mark('oge6:'+taskId,'hint',{assisted:true});
+          update(feedback,false);
+          field.focus({preventScroll:true});
+          byId('task6-advice')?.scrollIntoView({block:'nearest'});
+        });
+        feedback.after(ask);
+      }
+    }
+    if (error && (step ? hintSessions[taskId]?.open && !byId('hintPanel')?.hidden : guidedTasks.has(taskId))) {
       task = TASKS[order[pos]];
       const session = hintSessions[order[pos]];
       plan = step ? session?.plan : task && Task6Hints.plan(task);
@@ -2029,10 +2053,13 @@ function offer(host, trap, onOpen) {
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('#hintToggle') && byId('mark')) update(byId('mark'), false);
+    if (e.target.closest('#hintToggle') && byId('mark')) {
+      if(byId('hintPanel')?.hidden)byId('task6-advice')?.remove();
+      else update(byId('mark'), false);
+    }
   });
   document.addEventListener('input', e => {
-    if (e.target.id === 'ans') byId('task6-advice')?.remove();
+    if (e.target.id === 'ans') {byId('task6-advice')?.remove();byId('task6-ask')?.remove();}
   });
   // Both keyboard and button submissions change these two live regions.
   // Listen only to completed checks, never to typing or an empty hint panel.
@@ -2072,7 +2099,7 @@ function offer(host, trap, onOpen) {
   // attempt. Evidence for the answer is independent of the proof review.
   const ledgerKey = 'mathexam.ledger.v1';
   const host = document.currentScript?.dataset.engine || location.pathname.replace(/\/index\.html$/, '/');
-  const paused = () => !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
+  const paused = () => location.protocol==='file:' || !!window.MATHEXAM_BRIDGE_OFF || window.self !== window.top ||
     !!window.MathExamLearning?.managed || !!window.OgeCourseSharedMode ||
     !!window.MathExamBookEdition || !!window.EgeClassroom?.active;
   function ledger() {
@@ -2135,6 +2162,7 @@ function offer(host, trap, onOpen) {
 
   // The fraction trainer owns its generated condition, current step and
   // guidance. Keep a separate tab-only fallback for a detour to a prerequisite.
+  if (paused()) return;
   if (host==='/trainers/oge-task6-fractions.html' && !(typeof task6Lesson!=='undefined' && task6Lesson)) {
     const problem=()=>typeof order!=='undefined' && typeof pos!=='undefined' && Number.isInteger(order[pos]) ? order[pos] : null;
     const bookmark = 'oge:6:row';
@@ -2214,7 +2242,7 @@ function offer(host, trap, onOpen) {
         if(!input || !input.hasAttribute('aria-invalid')) return;
         const v=parseInput(input.value);
         if(!v.ok)return;
-        mark('oge6:'+n,assisted?'help':'neutral',{assisted});
+        mark('oge6:'+n,assisted?'explanation':'neutral',{assisted});
       }
     };
     document.addEventListener('click',e=>{if(e.target.closest('#check'))verdict()});

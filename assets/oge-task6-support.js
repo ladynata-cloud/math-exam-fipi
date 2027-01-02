@@ -3,7 +3,8 @@
 (() => {
   'use strict';
   const params = new URLSearchParams(location.search);
-  const standalone = document.currentScript?.dataset.oge6Support === 'v1';
+  const standalone = document.currentScript?.dataset.oge6Support === 'v1' ||
+    (location.protocol==='file:' && document.body?.dataset.ogeFoundation==='6');
   if (self !== top || (!standalone && location.pathname !== '/trainers/oge-task6-fractions.html') ||
       window.MathExamBookEdition || window.OgeCourseSharedMode || window.MathExamLearning?.managed ||
       params.getAll('mode').some(x => ['exam','teacher'].includes(x)) ||
@@ -189,8 +190,28 @@ function offer(host, trap, onOpen) {
     const parsed = field && parseInput(field.value);
     let text = '', task, plan, item;
     if (!step && feedback.classList.contains('ok')) byId('task6-step-advice')?.remove();
-    if (hintSessions[order[pos]]?.open && !byId('hintPanel')?.hidden &&
-        feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok) {
+    const taskId=order[pos];
+    const error=feedback.textContent && feedback.classList.contains('bad') && !field?.readOnly && parsed?.ok;
+    if (!step) {
+      byId('task6-ask')?.remove();
+      if (error && !guidedTasks.has(taskId)) {
+        const ask=document.createElement('button');
+        ask.id='task6-ask';
+        ask.type='button';
+        ask.className='b-ghost';
+        ask.textContent='Наводящий вопрос по моему ответу';
+        ask.addEventListener('click',()=>{
+          if(!ask.isConnected || order[pos]!==taskId || field.readOnly || !feedback.classList.contains('bad'))return;
+          rememberGuidance();
+          window.MathExamBridge?.mark('oge6:'+taskId,'hint',{assisted:true});
+          update(feedback,false);
+          field.focus({preventScroll:true});
+          byId('task6-advice')?.scrollIntoView({block:'nearest'});
+        });
+        feedback.after(ask);
+      }
+    }
+    if (error && (step ? hintSessions[taskId]?.open && !byId('hintPanel')?.hidden : guidedTasks.has(taskId))) {
       task = TASKS[order[pos]];
       const session = hintSessions[order[pos]];
       plan = step ? session?.plan : task && Task6Hints.plan(task);
@@ -236,10 +257,13 @@ function offer(host, trap, onOpen) {
   }
 
   document.addEventListener('click', e => {
-    if (e.target.closest('#hintToggle') && byId('mark')) update(byId('mark'), false);
+    if (e.target.closest('#hintToggle') && byId('mark')) {
+      if(byId('hintPanel')?.hidden)byId('task6-advice')?.remove();
+      else update(byId('mark'), false);
+    }
   });
   document.addEventListener('input', e => {
-    if (e.target.id === 'ans') byId('task6-advice')?.remove();
+    if (e.target.id === 'ans') {byId('task6-advice')?.remove();byId('task6-ask')?.remove();}
   });
   // Both keyboard and button submissions change these two live regions.
   // Listen only to completed checks, never to typing or an empty hint panel.

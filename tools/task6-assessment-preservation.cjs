@@ -95,7 +95,26 @@ const answerFormatChanges=Object.freeze([
   ]
 ]);
 // Only reverse the verified lesson adapter. Keep all former engine pins.
+function restoreTask6V2Shell(html){
+  return reverseExact(html,[
+    ["<aside class=\"help\" aria-label=\"Новые примеры с дробями\"><a href=\"/trainers/oge-basics/fraction-common-denominator.html\" target=\"_blank\" rel=\"noopener\">Общий знаменатель</a><a href=\"/trainers/oge-basics/decimal-add-subtract.html\" target=\"_blank\" rel=\"noopener\">Сложение и вычитание десятичных дробей</a></aside>\n<details><summary>Смешанные примеры</summary><a href=\"/trainers/drobi-oge-trainer.html#practice=fraction-mixed\" target=\"_blank\" rel=\"noopener\">Обыкновенные дроби</a> · <a href=\"/trainers/drobi-oge-trainer.html#practice=decimal-mixed\" target=\"_blank\" rel=\"noopener\">Десятичные дроби</a></details>", "<aside class=\"help\" aria-label=\"Новые примеры с дробями\"><a href=\"./drobi-oge-trainer.html#practice=fraction-mixed\" target=\"_blank\" rel=\"noopener\">Ещё примеры с обычными дробями →</a><a href=\"./drobi-oge-trainer.html#practice=decimal-mixed\" target=\"_blank\" rel=\"noopener\">Ещё примеры с десятичными дробями →</a></aside>"]
+  ]);
+}
+function restoreTask6V2Engine(script){
+  assert.equal(hash(script),'bfe87427b549a8971ff13adf95681fe0428c7f8eb0b82b3d9d57e167b3e1b4a8','Current task 6 requested guidance');
+  return reverseExact(script,[
+    ["  guidedTasks.add(id);\n  streak=0;\n  saveProgress();\n  if($('stats'))renderStats();", "  guidedTasks.add(id);\n  saveProgress();"],
+    ["  if(guidedTasks.has(order[pos])&&oppositeValue(value,task.n,numerator?1:task.d)){", "  if(oppositeValue(value,task.n,numerator?1:task.d)){"],
+    ["  return guidedTasks.has(order[pos])?'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.':'Пока неверно. Попробуй ещё раз.';", "  return 'Пока неверно. Проверь знак и порядок действий. Если нужно, открой пошаговую подсказку.';"],
+    ["applyCurrent('wrong');showMessage(answerMismatch(task,parsed.value),false);", "applyCurrent('wrong');showMessage(hintSessions[order[pos]]?.open ? answerMismatch(task,parsed.value) : 'Пока неверно. Попробуй ещё раз.',false);"],
+    ["/trainers/oge-basics/fraction-common-denominator.html", "./drobi-oge-trainer.html#practice=fraction-mixed"],
+    ["/trainers/oge-basics/decimal-add-subtract.html", "./drobi-oge-trainer.html#practice=decimal-mixed"],
+    [">Общий знаменатель</a>", ">Ещё примеры с обычными дробями →</a>"],
+    ["Сложение и вычитание десятичных дробей", "Ещё примеры с десятичными дробями →"]
+  ]);
+}
 function restoreTask6Neutral(script){
+  script=restoreTask6V2Engine(script);
   assert.equal(hash(script),'f0584771d1822bdf8d36b4b683b32a52ba988a18665cbb48bb1874268006a5cb','Current task 6 neutral retry engine');
   return reverseExact(script,[
     ["next.wrongAttempts++;", "next.wrongAttempts++; resetStreak=true;"],
@@ -150,6 +169,7 @@ function restoreTask6Scoring(script){
   return previous;
 }
 function restoreTask6Page(html){
+  html=restoreTask6V2Shell(html);
   const blocks=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(blocks.length,1,'One task 6 inline engine');
   const oldEngine=restoreTask6Scoring(blocks[0][1]);
@@ -191,4 +211,4 @@ function restoreTask6Return(script){
   assert.equal(hash(previous),'85cdde870d07478670ac02f0d5e345d4eba7f5ee721d578f834481d0783973e8','Preserved pre-scoring support return');
   return previous;
 }
-module.exports={restoreTask6Neutral,restoreTask6Lesson,restoreTask6Scoring,restoreTask6Page,restoreTask6Return,restoreTask6AnswerFormat};
+module.exports={restoreTask6V2Shell,restoreTask6V2Engine,restoreTask6Neutral,restoreTask6Lesson,restoreTask6Scoring,restoreTask6Page,restoreTask6Return,restoreTask6AnswerFormat};
