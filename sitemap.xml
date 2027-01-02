@@ -97,6 +97,27 @@
     <loc>https://mathexam.space/articles/stroynost-kursa-geometrii/12-kak-sobrat-stroinyi-kurs/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/azbuka-postroeniy-reviewed/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/azbuka-postroeniy-reviewed/trainers/angle-trainer-v2.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/azbuka-postroeniy-reviewed/trainers/bisector-trainer-v4.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/azbuka-postroeniy-reviewed/trainers/midpoint-trainer-v2.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/azbuka-postroeniy-reviewed/trainers/perpendicular-external-trainer-v2.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/azbuka-postroeniy-reviewed/trainers/perpendicular-trainer-v2.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/azbuka-postroeniy-reviewed/trainers/segment-trainer-v6.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/books/</loc>
   </url>
   <url>
@@ -364,6 +385,9 @@
     <loc>https://mathexam.space/ege-profil/atanasyan-10-11/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/ege-profil/atanasyan-10-11/lesson.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/ege-profil/azbuka-metodov/</loc>
   </url>
   <url>
@@ -521,6 +545,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/exam-lab/first-move.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/exam-lab/first-step/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/exam-lab/help.html</loc>
@@ -1603,6 +1630,45 @@
     <loc>https://mathexam.space/laboratory/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/learning/grade6-percent-proportions/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/grade6-percent-proportions/practice.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/grade6-proportions-course.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/mathexam-game-lab-2.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/mathexam-game-lab-3.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/mathexam-game-lab.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/mathexam-math-breaks.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/mathexam-story-quests.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/proportions.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/solo-expeditions.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/live-math/solo-missions.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/learning/oge-tri-temy/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/lessons/</loc>
   </url>
   <url>
@@ -1708,10 +1774,19 @@
     <loc>https://mathexam.space/oge/9-uravneniya/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/oge/algebra/task-09-linear-equations.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/algebra/task-14-sequences.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/oge/geometry/task-15-external-angle.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/oge/novye-zadaniya/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/oge/probability/task-10-probability.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/oge/skills/</loc>
@@ -1843,7 +1918,19 @@
     <loc>https://mathexam.space/route/fractions/lesson/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/school-discovery/class-set.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/school-discovery/grid-area.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school-discovery/labs/tangent-rise-run/secant.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school-discovery/percent-check.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/school-discovery/riddles-practice.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/school/alimov10-11/</loc>
@@ -2071,6 +2158,12 @@
     <loc>https://mathexam.space/trainers/attestaciya-1-kurs.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/bisector-trainer-v2.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/braking-bounces-step.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/central-symmetry-6.html</loc>
   </url>
   <url>
@@ -2107,6 +2200,9 @@
     <loc>https://mathexam.space/trainers/credit-differential-payment-trainer.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/credit-payment-table-trainer.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/decimal-cash-trainer.html</loc>
   </url>
   <url>
@@ -2128,19 +2224,37 @@
     <loc>https://mathexam.space/trainers/dvi/math-18-20.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/ege-baza/</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/ege-baza/course/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/ege-baza/data-course/</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/ege-informatics-19-21-fipi.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/ege-informatics-19-21-yandex.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/ege-informatics-task1-graphs-trainer.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/ege-informatics-task15-logic-operations-mini.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/ege-informatics-task15-logic-operations.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/ege-methods.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/ege-profile-task1-planimetry-fipi-catalog.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/ege-profile-task3-stereometry-catalog.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/ege-profile-vectors-trainer.html</loc>
@@ -2194,6 +2308,9 @@
     <loc>https://mathexam.space/trainers/grade6-nok.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/grade6-proportion-foundations-lesson.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/grade8-roots-pythagoras.html</loc>
   </url>
   <url>
@@ -2209,6 +2326,9 @@
     <loc>https://mathexam.space/trainers/inequalities-workshop-ege18.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/jsxgraph-midpoint.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/like-terms-factory.html</loc>
   </url>
   <url>
@@ -2216,6 +2336,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/like-terms-trainer.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/linear-function-lab.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/linear-inequalities-basic.html</loc>
@@ -2228,6 +2351,12 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/log-powers/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/logarithm-radar-basic.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/logic-trainer/</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/long-division-claude.html</loc>
@@ -2254,7 +2383,13 @@
     <loc>https://mathexam.space/trainers/motion-grade6/river-lab.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/multiplication-table/elevator-sprint.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/muravin7/</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/negative-numbers-alternative.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/negative-numbers-line.html</loc>
@@ -2306,6 +2441,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/oge-2027-analogue-1.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/oge-6-8-workshop.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/oge-basics/</loc>
@@ -2590,6 +2728,9 @@
     <loc>https://mathexam.space/trainers/otricatelnye-chisla-trainer.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/percent-part-whole-trainer.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/percent-proportion-word-problems-6.html</loc>
   </url>
   <url>
@@ -2597,6 +2738,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/pitosha-python-trainer.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/practice-1-5-tires.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/practice-topics/</loc>
@@ -2612,6 +2756,9 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/pythagoras-lab.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/python-for-nested-if-trainer.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/quadratic-inequalities-lab.html</loc>
@@ -2653,7 +2800,19 @@
     <loc>https://mathexam.space/trainers/teatr-formul-daily.html</loc>
   </url>
   <url>
+    <loc>https://mathexam.space/trainers/trainers/long-division-notebook-css.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/trainers/long-multiplication.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/trainers/task14-progressions-trainer.html</loc>
+  </url>
+  <url>
     <loc>https://mathexam.space/trainers/trenazher-mcko-linejka-progress.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/trainers/trig-sum-to-product-trainer-updated.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/trainers/turing-trainer-modular-v3.html</loc>
@@ -2693,6 +2852,12 @@
   </url>
   <url>
     <loc>https://mathexam.space/trainers/who-is-stronger.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/video-lessons/cheatsheets.html</loc>
+  </url>
+  <url>
+    <loc>https://mathexam.space/video-lessons/studio.html</loc>
   </url>
   <url>
     <loc>https://mathexam.space/vpr/</loc>
