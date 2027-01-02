@@ -240,6 +240,7 @@ function catalogue(el){
   const fields=c.group?[t.story,t.method,t.ask,c.group,...t.parts.map(p=>p[0])]:[t.signal,t.intro,...t.parts.map(p=>p.q),...t.methods,...groups[group(t)]];
   // The paper supplement reuses the code H1 for a different problem.
   const aliases=!c.group && t.id==='H1' ? [
+   'перекладывание чисел из одной группы в другую средние двух групп',
    'оба обоих обоим обоими обе обеих обеим обеими двух школах школ',
    'средний средняя среднее средние средних средним средними балл балла баллы баллов',
    'вырос выросли выросло выросла возрос возросло возросли повысились увеличились поднялись рост',

@@ -398,7 +398,7 @@ def check_lookup():
     prefix='/ege-profil/part-two/index.html'
     visit(p,prefix+'#work19')
     field=p.locator('.w19 input[type=search]')
-    for query in ('оба средних выросли','обе средние выросли','№ 051','51','85'):
+    for query in ('оба средних выросли','обе средние выросли','перекладывание','ученик перешёл в другую школу','№ 051','51','85'):
         field.fill(query)
         assert '· 1 из 114' in p.locator('.w19 [data-count]').inner_text(),query
         expected='more/H1' if query=='85' else 'H1/'
